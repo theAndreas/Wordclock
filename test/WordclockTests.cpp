@@ -41,9 +41,9 @@ int main() {
   TestUndrawableCharacterShiftsAsASpace();
   TestReadingPastTheEndIsEmpty();
   TestWritingPastTheEndIsRefused();
-  TestGlyphAccessorsCheckBothWays();
+  TestGlyphAccessorsRefusePastTheGlyph();
   TestWordAccessorsCheckBothWays();
-  TestGlyphWidthChecksBothWays();
+  TestFontRefusesAGlyphPastTheTable();
   TestGridRowsAndColumnsReadTheLitPixels();
   TestRegionalWordings();
   TestOverlayPeriodAndEndurance();

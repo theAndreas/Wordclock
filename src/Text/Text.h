@@ -27,11 +27,6 @@
 #define TEXT_SUPPORT_FONT_9X10 STD_ON  /*!< STD_ON builds in FontLucidaSans9x10. */
 #define TEXT_SUPPORT_FONT_10X10 STD_ON /*!< STD_ON builds in FontTahoma10x10. */
 
-/*! \brief The offset that turns an ASCII code into the index of its glyph in a font table. */
-#define TEXT_ASCII_TABLE_OFFSET (-32)
-#define TEXT_ASCII_CHAR_MIN 32  /*!< The first ASCII code with a glyph. */
-#define TEXT_ASCII_CHAR_MAX 127 /*!< The last ASCII code with a glyph. */
-
 /*!
  * \brief The text output: draws a character in a font at a place of the display, or shifts a
  *        character or a text in from the right, one column per Task().
@@ -91,26 +86,13 @@ class Text {
   // The first glyph of every table is the space, which is what a character with no glyph
   // of its own is drawn as.
   static constexpr byte kSpaceFontIndex{0u};
+  // The ASCII codes with a glyph, which sit at the start of every table from the space on.
+  static constexpr byte kAsciiCharMin{32u};
+  static constexpr byte kAsciiCharMax{127u};
   Transformation wc_transformation_;
   ShiftType shift_;
   byte task_cycle_{TEXT_TASK_CYCLE_INIT_VALUE};
   StateType state_{StateType::kIdle};
-
-#if (TEXT_SUPPORT_FONT_5X8 == STD_ON)
-  FontSprite5x8 font5x8_;
-#endif
-#if (TEXT_SUPPORT_FONT_7X9 == STD_ON)
-  FontCourierNew7x9 font7x9_;
-#endif
-#if (TEXT_SUPPORT_FONT_7X10 == STD_ON)
-  FontCourierNew7x10 font7x10_;
-#endif
-#if (TEXT_SUPPORT_FONT_9X10 == STD_ON)
-  FontLucidaSans9x10 font9x10_;
-#endif
-#if (TEXT_SUPPORT_FONT_10X10 == STD_ON)
-  FontTahoma10x10 font10x10_;
-#endif
 
   constexpr Text()
       : wc_transformation_(),
@@ -141,14 +123,20 @@ class Text {
   static StdReturnType SetCharColumn(ColumnType char_column, byte column_abs, byte row,
                                      byte font_height);
 
+  /*
+   * The same once more: this used to have a twin answering the space's index for a character
+   * without a glyph. The one caller that wants the space, GetFontCharWidth(), says so itself.
+   */
   static StdReturnType ConvertCharToFontIndex(char character, byte& index);
-  static byte ConvertCharToFontIndex(char character);
+  // The width of the glyph at `font_index` of `FontClass`, or 0 if there is none.
+  template <typename FontClass>
+  static byte GetCharWidth(byte font_index);
   void StringShiftTask();
   void CharShiftTask();
-  byte GetColumnCenter(FontType font) const {
+  static byte GetColumnCenter(FontType font) {
     return (DISPLAY_NUMBER_OF_COLUMNS / 2u) - (GetFontWidth(font) / 2u);
   }
-  byte GetRowCenter(FontType font) const {
+  static byte GetRowCenter(FontType font) {
     return (DISPLAY_NUMBER_OF_ROWS / 2u) - (GetFontHeight(font) / 2u);
   }
 
@@ -297,7 +285,7 @@ class Text {
    * \param[in] font The font.
    * \return The height, such as 8 for kFont5x8, or 0 if `font` is not built in.
    */
-  byte GetFontHeight(FontType font) const;
+  static byte GetFontHeight(FontType font);
 
   /*!
    * \brief Returns the width of `font` in columns.
@@ -305,7 +293,7 @@ class Text {
    * \param[in] font The font.
    * \return The width, such as 5 for kFont5x8, or 0 if `font` is not built in.
    */
-  byte GetFontWidth(FontType font) const;
+  static byte GetFontWidth(FontType font);
 
   /*!
    * \brief Returns the width of the glyph of `character` in `font`, in columns.
@@ -315,7 +303,7 @@ class Text {
    * \return The width; the space's for a character without a glyph, and 0 if `font` is not built
    *         in.
    */
-  byte GetFontCharWidth(FontType font, char character) const;
+  static byte GetFontCharWidth(FontType font, char character);
 
   /*!
    * \brief Returns how the table of `font` is packed.
@@ -324,7 +312,7 @@ class Text {
    * \return kOrientationHorizontal or kOrientationVertical, or kOrientationNone if `font` is not
    *         built in.
    */
-  Orientation GetFontOrientation(FontType font) const;
+  static Orientation GetFontOrientation(FontType font);
 };
 
 #endif  // WORDCLOCK_SRC_TEXT_TEXT_H_

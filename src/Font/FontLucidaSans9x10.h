@@ -14,12 +14,6 @@
 #include "FontChar.h"
 #include "StandardTypes.h"
 
-/*! \brief The width of the font in columns. */
-#define FONT_LUCIDA_SANS_9X10_WIDTH 9u
-#define FONT_LUCIDA_SANS_9X10_HEIGHT 10u /*!< The height of the font in rows. */
-/*! \brief The number of glyphs in the table. */
-#define FONT_LUCIDA_SANS_9X10_FONT_TABLE_SIZE 103u
-
 /*!
  * \brief The Lucida Sans font, 9 columns by 10 rows, packed by columns into a `uint16_t` each.
  *
@@ -28,40 +22,39 @@
  * sign, Latin-1 0xB0, at 102. Text maps a character to its index. docs/fonts.md says how the
  * table is made.
  */
-class FontLucidaSans9x10 : public Font<FontCharVertical<uint16_t, FONT_LUCIDA_SANS_9X10_WIDTH>,
-                                       FONT_LUCIDA_SANS_9X10_FONT_TABLE_SIZE> {
+class FontLucidaSans9x10 {
  public:
-  /*! \copydoc Font::FontTableElementType */
-  using FontCharType = FontCharVertical<uint16_t, FONT_LUCIDA_SANS_9X10_WIDTH>;
+  static constexpr byte kWidth{9u};       /*!< The width of the font in columns. */
+  static constexpr byte kHeight{10u};     /*!< The height of the font in rows. */
+  static constexpr byte kTableSize{103u}; /*!< The number of glyphs in the table. */
 
-  /*! \brief The 9 columns of a glyph, from the left. */
-  using ColumnsType = std::array<uint16_t, FONT_LUCIDA_SANS_9X10_WIDTH>;
+  /*! \brief How the table is packed: a word per column. */
+  static constexpr Orientation kOrientation{Orientation::kOrientationVertical};
 
- private:
-  static FontTableType const kFontTable;
+  /*! \brief A glyph of the font, as the table holds it. */
+  using FontCharType = FontCharVertical<uint16_t, kWidth>;
 
- public:
-  /*! \brief Makes the font, which reads its glyph table. */
-  constexpr FontLucidaSans9x10() : Font(kFontTable) {}
-
-  /*! \brief Destroys the font. */
-  ~FontLucidaSans9x10() = default;
-
-  /*! \brief Returns the width of the font in columns, FONT_LUCIDA_SANS_9X10_WIDTH. */
-  static byte GetWidth() { return FONT_LUCIDA_SANS_9X10_WIDTH; }
-
-  /*! \brief Returns the height of the font in rows, FONT_LUCIDA_SANS_9X10_HEIGHT. */
-  static byte GetHeight() { return FONT_LUCIDA_SANS_9X10_HEIGHT; }
-
-  /*! \brief Returns how the table is packed, kOrientationVertical: a word per column. */
-  static Orientation GetOrientation() { return Orientation::kOrientationVertical; }
+  /*! \brief Not made: a font is its table, which is static. */
+  FontLucidaSans9x10() = delete;
 
   /*!
-   * \brief Returns the glyph table of the font.
+   * \brief Copies the glyph at `index` into `font_char`.
    *
-   * The table is declared PROGMEM, and Font reads it through memcpy_P.
+   * \param[in] index The index of the glyph in the table.
+   * \param[out] font_char The glyph.
+   * \return kEOk, or kENotOk if `index` lies past the end of the table; `font_char` is then left as
+   *         it was.
    */
-  static FontTableType const& GetFontTable() { return kFontTable; }
+  static StdReturnType GetChar(byte index, FontCharType& font_char) {
+    return Font<FontCharType, kTableSize>::GetChar(kFontTable, index, font_char);
+  }
+
+ private:
+  // The name each line of the table in FontLucidaSans9x10.cpp is written with.
+  using FontTableElementType = FontCharType;
+  using FontTableType = Font<FontCharType, kTableSize>::FontTableType;
+
+  static FontTableType const kFontTable;
 };
 
 #endif  // WORDCLOCK_SRC_FONT_FONTLUCIDASANS9X10_H_

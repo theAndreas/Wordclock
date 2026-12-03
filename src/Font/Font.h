@@ -3,7 +3,7 @@
 
 /*!
  * \file
- * \brief A font: a table of glyphs, read by index.
+ * \brief A font's glyph table and the one place that reads it.
  */
 
 #ifndef WORDCLOCK_SRC_FONT_FONT_H_
@@ -22,106 +22,43 @@ enum class Orientation {
 };
 
 /*!
- * \brief A font: a table of glyphs, read by index.
+ * \brief A glyph table and the one read of it: by index, out of flash, refused past the end.
  *
- * The table belongs to the font class that derives from this one, such as FontSprite5x8; the font
- * keeps a reference to it. Each read copies the glyph out of the table with memcpy_P, as the
- * tables are declared PROGMEM.
+ * A font such as FontSprite5x8 holds its table as a static member and reads it through
+ * GetChar(). Nothing derives from this class and nothing makes one: a font used to derive from it
+ * and hand it a reference to its table, which cost every font object a pointer to a table that is
+ * static anyway.
  *
  * \tparam FontCharType The type of a glyph, a FontCharHorizontal or a FontCharVertical.
  * \tparam FontTableSize The number of glyphs in the table.
  */
-template <typename FontCharType, size_t FontTableSize>
+template <typename FontCharType, byte FontTableSize>
 class Font {
  public:
-  /*! \brief A glyph of the font, as the table holds it. */
-  using FontTableElementType = FontCharType;
-
   /*! \brief The glyph table: one glyph per index, from 0. */
   using FontTableType = std::array<FontCharType, FontTableSize>;
 
- private:
-  FontTableType const& font_table_;
-
-  FontTableElementType GetFontTableElement(byte index) const {
-    FontTableElementType font_table_element;
-    memcpy_P(&font_table_element, &font_table_[index], sizeof(FontTableElementType));
-    return font_table_element;
-  }
-
- public:
-  /*!
-   * \brief Makes a font that reads `font_table`.
-   *
-   * \param[in] font_table The glyph table. The font keeps a reference to it, not a copy.
-   */
-  explicit constexpr Font(FontTableType const& font_table) : font_table_(font_table) {}
-
-  /*! \brief Destroys the font. */
-  ~Font() = default;
-
-  /*
-   * Two forms of every reader, and the argument list says which: the one taking a
-   * reference answers whether the glyph is in the table, the one taking none answers the
-   * glyph. Both check, and the unchecked read is the private table element above - a
-   * glyph outside the table is the default one, which is zero columns wide and therefore
-   * draws nothing.
-   */
+  /*! \brief Not made: the class only groups the table's type and its read. */
+  Font() = delete;
 
   /*!
-   * \brief Returns the glyph at `index`.
+   * \brief Copies the glyph at `index` of `font_table` into `font_char`.
    *
-   * \param[in] index The index of the glyph in the table.
-   * \return The glyph, or an empty one, zero columns wide, if `index` lies past the end of the
-   *         table.
-   */
-  FontCharType GetChar(byte index) const {
-    if (!IsIndexValid(index)) {
-      return FontCharType{};
-    }
-    return GetFontTableElement(index);
-  }
-
-  /*!
-   * \brief Returns the width of the glyph at `index`, in columns.
+   * The tables are declared PROGMEM, so the copy is memcpy_P.
    *
-   * \param[in] index The index of the glyph in the table.
-   * \return The width, or 0 if `index` lies past the end of the table.
-   */
-  byte GetCharWidth(byte index) const { return GetChar(index).GetWidth(); }
-
-  /*!
-   * \brief Copies the glyph at `index` into `font_char`.
-   *
+   * \param[in] font_table The glyph table, in flash.
    * \param[in] index The index of the glyph in the table.
    * \param[out] font_char The glyph.
    * \return kEOk, or kENotOk if `index` lies past the end of the table; `font_char` is then left as
    *         it was.
    */
-  StdReturnType GetChar(byte index, FontCharType& font_char) const {
-    if (IsIndexValid(index)) {
-      font_char = GetFontTableElement(index);
-      return kEOk;
-    } else {
+  static StdReturnType GetChar(FontTableType const& font_table, byte index,
+                               FontCharType& font_char) {
+    if (!IsIndexValid(index)) {
       return kENotOk;
     }
-  }
-
-  /*!
-   * \brief Copies the width of the glyph at `index`, in columns, into `width`.
-   *
-   * \param[in] index The index of the glyph in the table.
-   * \param[out] width The width.
-   * \return kEOk, or kENotOk if `index` lies past the end of the table; `width` is then left as it
-   *         was.
-   */
-  StdReturnType GetCharWidth(byte index, byte& width) const {
-    if (IsIndexValid(index)) {
-      width = GetFontTableElement(index).GetWidth();
-      return kEOk;
-    } else {
-      return kENotOk;
-    }
+    memcpy_P(&font_char, &font_table[index], sizeof(FontCharType));
+    return kEOk;
   }
 
   /*!

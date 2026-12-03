@@ -12,10 +12,7 @@
 #include "Arduino.h"
 #include "Font.h"
 #include "FontChar.h"
-
-#define FONT_SPRITE_5X8_WIDTH 5u             /*!< The width of the font in columns. */
-#define FONT_SPRITE_5X8_HEIGHT 8u            /*!< The height of the font in rows. */
-#define FONT_SPRITE_5X8_FONT_TABLE_SIZE 103u /*!< The number of glyphs in the table. */
+#include "StandardTypes.h"
 
 /*!
  * \brief The Sprite font, 5 columns by 8 rows, packed by columns into a `byte` each.
@@ -25,40 +22,39 @@
  * sign, Latin-1 0xB0, at 102. Text maps a character to its index. docs/fonts.md says how the
  * table is made.
  */
-class FontSprite5x8
-    : public Font<FontCharVertical<byte, FONT_SPRITE_5X8_WIDTH>, FONT_SPRITE_5X8_FONT_TABLE_SIZE> {
+class FontSprite5x8 {
  public:
-  /*! \copydoc Font::FontTableElementType */
-  using FontCharType = FontCharVertical<byte, FONT_SPRITE_5X8_WIDTH>;
+  static constexpr byte kWidth{5u};       /*!< The width of the font in columns. */
+  static constexpr byte kHeight{8u};      /*!< The height of the font in rows. */
+  static constexpr byte kTableSize{103u}; /*!< The number of glyphs in the table. */
 
-  /*! \brief The 5 columns of a glyph, from the left. */
-  using ColumnsType = std::array<byte, FONT_SPRITE_5X8_WIDTH>;
+  /*! \brief How the table is packed: a word per column. */
+  static constexpr Orientation kOrientation{Orientation::kOrientationVertical};
 
- private:
-  static FontTableType const kFontTable;
+  /*! \brief A glyph of the font, as the table holds it. */
+  using FontCharType = FontCharVertical<byte, kWidth>;
 
- public:
-  /*! \brief Makes the font, which reads its glyph table. */
-  constexpr FontSprite5x8() : Font(kFontTable) {}
-
-  /*! \brief Destroys the font. */
-  ~FontSprite5x8() = default;
-
-  /*! \brief Returns the width of the font in columns, FONT_SPRITE_5X8_WIDTH. */
-  static byte GetWidth() { return FONT_SPRITE_5X8_WIDTH; }
-
-  /*! \brief Returns the height of the font in rows, FONT_SPRITE_5X8_HEIGHT. */
-  static byte GetHeight() { return FONT_SPRITE_5X8_HEIGHT; }
-
-  /*! \brief Returns how the table is packed, kOrientationVertical: a word per column. */
-  static Orientation GetOrientation() { return Orientation::kOrientationVertical; }
+  /*! \brief Not made: a font is its table, which is static. */
+  FontSprite5x8() = delete;
 
   /*!
-   * \brief Returns the glyph table of the font.
+   * \brief Copies the glyph at `index` into `font_char`.
    *
-   * The table is declared PROGMEM, and Font reads it through memcpy_P.
+   * \param[in] index The index of the glyph in the table.
+   * \param[out] font_char The glyph.
+   * \return kEOk, or kENotOk if `index` lies past the end of the table; `font_char` is then left as
+   *         it was.
    */
-  static FontTableType const& GetFontTable() { return kFontTable; }
+  static StdReturnType GetChar(byte index, FontCharType& font_char) {
+    return Font<FontCharType, kTableSize>::GetChar(kFontTable, index, font_char);
+  }
+
+ private:
+  // The name each line of the table in FontSprite5x8.cpp is written with.
+  using FontTableElementType = FontCharType;
+  using FontTableType = Font<FontCharType, kTableSize>::FontTableType;
+
+  static FontTableType const kFontTable;
 };
 
 #endif  // WORDCLOCK_SRC_FONT_FONTSPRITE5X8_H_

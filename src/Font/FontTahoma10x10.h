@@ -14,10 +14,6 @@
 #include "FontChar.h"
 #include "StandardTypes.h"
 
-#define FONT_TAHOMA_10X10_WIDTH 10u            /*!< The width of the font in columns. */
-#define FONT_TAHOMA_10X10_HEIGHT 10u           /*!< The height of the font in rows. */
-#define FONT_TAHOMA_10X10_FONT_TABLE_SIZE 103u /*!< The number of glyphs in the table. */
-
 /*!
  * \brief The Tahoma font, 10 columns by 10 rows, packed by rows into a `uint16_t` each.
  *
@@ -26,40 +22,39 @@
  * sign, Latin-1 0xB0, at 102. Text maps a character to its index. docs/fonts.md says how the
  * table is made.
  */
-class FontTahoma10x10 : public Font<FontCharHorizontal<uint16_t, FONT_TAHOMA_10X10_HEIGHT>,
-                                    FONT_TAHOMA_10X10_FONT_TABLE_SIZE> {
+class FontTahoma10x10 {
  public:
-  /*! \copydoc Font::FontTableElementType */
-  using FontCharType = FontCharHorizontal<uint16_t, FONT_TAHOMA_10X10_HEIGHT>;
+  static constexpr byte kWidth{10u};      /*!< The width of the font in columns. */
+  static constexpr byte kHeight{10u};     /*!< The height of the font in rows. */
+  static constexpr byte kTableSize{103u}; /*!< The number of glyphs in the table. */
 
-  /*! \brief The 10 rows of a glyph, from the top. */
-  using RowsType = std::array<uint16_t, FONT_TAHOMA_10X10_HEIGHT>;
+  /*! \brief How the table is packed: a word per row. */
+  static constexpr Orientation kOrientation{Orientation::kOrientationHorizontal};
 
- private:
-  static FontTableType const kFontTable;
+  /*! \brief A glyph of the font, as the table holds it. */
+  using FontCharType = FontCharHorizontal<uint16_t, kHeight>;
 
- public:
-  /*! \brief Makes the font, which reads its glyph table. */
-  constexpr FontTahoma10x10() : Font(kFontTable) {}
-
-  /*! \brief Destroys the font. */
-  ~FontTahoma10x10() = default;
-
-  /*! \brief Returns the width of the font in columns, FONT_TAHOMA_10X10_WIDTH. */
-  static byte GetWidth() { return FONT_TAHOMA_10X10_WIDTH; }
-
-  /*! \brief Returns the height of the font in rows, FONT_TAHOMA_10X10_HEIGHT. */
-  static byte GetHeight() { return FONT_TAHOMA_10X10_HEIGHT; }
-
-  /*! \brief Returns how the table is packed, kOrientationHorizontal: a word per row. */
-  static Orientation GetOrientation() { return Orientation::kOrientationHorizontal; }
+  /*! \brief Not made: a font is its table, which is static. */
+  FontTahoma10x10() = delete;
 
   /*!
-   * \brief Returns the glyph table of the font.
+   * \brief Copies the glyph at `index` into `font_char`.
    *
-   * The table is declared PROGMEM, and Font reads it through memcpy_P.
+   * \param[in] index The index of the glyph in the table.
+   * \param[out] font_char The glyph.
+   * \return kEOk, or kENotOk if `index` lies past the end of the table; `font_char` is then left as
+   *         it was.
    */
-  static FontTableType const& GetFontTable() { return kFontTable; }
+  static StdReturnType GetChar(byte index, FontCharType& font_char) {
+    return Font<FontCharType, kTableSize>::GetChar(kFontTable, index, font_char);
+  }
+
+ private:
+  // The name each line of the table in FontTahoma10x10.cpp is written with.
+  using FontTableElementType = FontCharType;
+  using FontTableType = Font<FontCharType, kTableSize>::FontTableType;
+
+  static FontTableType const kFontTable;
 };
 
 #endif  // WORDCLOCK_SRC_FONT_FONTTAHOMA10X10_H_

@@ -23,46 +23,46 @@ StdReturnType Text::SetFontIndex(byte column, byte row, byte font_index, FontTyp
 #if (TEXT_SUPPORT_FONT_5X8 == STD_ON)
   if (font == FontType::kFont5x8) {
     FontSprite5x8::FontCharType font_char;
-    if (font5x8_.GetChar(font_index, font_char) == kENotOk) {
+    if (FontSprite5x8::GetChar(font_index, font_char) == kENotOk) {
       return kENotOk;
     }
-    return SetCharFontVertical(column, row, font_char, FONT_SPRITE_5X8_HEIGHT);
+    return SetCharFontVertical(column, row, font_char, FontSprite5x8::kHeight);
   }
 #endif
 #if (TEXT_SUPPORT_FONT_7X9 == STD_ON)
   if (font == FontType::kFont7x9) {
     FontCourierNew7x9::FontCharType font_char;
-    if (font7x9_.GetChar(font_index, font_char) == kENotOk) {
+    if (FontCourierNew7x9::GetChar(font_index, font_char) == kENotOk) {
       return kENotOk;
     }
-    return SetCharFontHorizontal(column, row, font_char, FONT_COURIER_NEW_7X9_HEIGHT);
+    return SetCharFontHorizontal(column, row, font_char, FontCourierNew7x9::kHeight);
   }
 #endif
 #if (TEXT_SUPPORT_FONT_7X10 == STD_ON)
   if (font == FontType::kFont7x10) {
     FontCourierNew7x10::FontCharType font_char;
-    if (font7x10_.GetChar(font_index, font_char) == kENotOk) {
+    if (FontCourierNew7x10::GetChar(font_index, font_char) == kENotOk) {
       return kENotOk;
     }
-    return SetCharFontHorizontal(column, row, font_char, FONT_COURIER_NEW_7X10_HEIGHT);
+    return SetCharFontHorizontal(column, row, font_char, FontCourierNew7x10::kHeight);
   }
 #endif
 #if (TEXT_SUPPORT_FONT_9X10 == STD_ON)
   if (font == FontType::kFont9x10) {
     FontLucidaSans9x10::FontCharType font_char;
-    if (font9x10_.GetChar(font_index, font_char) == kENotOk) {
+    if (FontLucidaSans9x10::GetChar(font_index, font_char) == kENotOk) {
       return kENotOk;
     }
-    return SetCharFontVertical(column, row, font_char, FONT_LUCIDA_SANS_9X10_HEIGHT);
+    return SetCharFontVertical(column, row, font_char, FontLucidaSans9x10::kHeight);
   }
 #endif
 #if (TEXT_SUPPORT_FONT_10X10 == STD_ON)
   if (font == FontType::kFont10x10) {
     FontTahoma10x10::FontCharType font_char;
-    if (font10x10_.GetChar(font_index, font_char) == kENotOk) {
+    if (FontTahoma10x10::GetChar(font_index, font_char) == kENotOk) {
       return kENotOk;
     }
-    return SetCharFontHorizontal(column, row, font_char, FONT_TAHOMA_10X10_HEIGHT);
+    return SetCharFontHorizontal(column, row, font_char, FontTahoma10x10::kHeight);
   }
 #endif
   return kENotOk;
@@ -104,80 +104,93 @@ void Text::Stop() {
   shift_.state = ShiftStateType::kIdle;
 }
 
-byte Text::GetFontHeight(FontType font) const {
+byte Text::GetFontHeight(FontType font) {
 #if (TEXT_SUPPORT_FONT_5X8 == STD_ON)
-  if (font == FontType::kFont5x8) return font5x8_.GetHeight();
+  if (font == FontType::kFont5x8) return FontSprite5x8::kHeight;
 #endif
 #if (TEXT_SUPPORT_FONT_7X9 == STD_ON)
-  if (font == FontType::kFont7x9) return font7x9_.GetHeight();
+  if (font == FontType::kFont7x9) return FontCourierNew7x9::kHeight;
 #endif
 #if (TEXT_SUPPORT_FONT_7X10 == STD_ON)
-  if (font == FontType::kFont7x10) return font7x10_.GetHeight();
+  if (font == FontType::kFont7x10) return FontCourierNew7x10::kHeight;
 #endif
 #if (TEXT_SUPPORT_FONT_9X10 == STD_ON)
-  if (font == FontType::kFont9x10) return font9x10_.GetHeight();
+  if (font == FontType::kFont9x10) return FontLucidaSans9x10::kHeight;
 #endif
 #if (TEXT_SUPPORT_FONT_10X10 == STD_ON)
-  if (font == FontType::kFont10x10) return font10x10_.GetHeight();
+  if (font == FontType::kFont10x10) return FontTahoma10x10::kHeight;
 #endif
   return 0;
 }
 
-byte Text::GetFontWidth(FontType font) const {
+byte Text::GetFontWidth(FontType font) {
 #if (TEXT_SUPPORT_FONT_5X8 == STD_ON)
-  if (font == FontType::kFont5x8) return font5x8_.GetWidth();
+  if (font == FontType::kFont5x8) return FontSprite5x8::kWidth;
 #endif
 #if (TEXT_SUPPORT_FONT_7X9 == STD_ON)
-  if (font == FontType::kFont7x9) return font7x9_.GetWidth();
+  if (font == FontType::kFont7x9) return FontCourierNew7x9::kWidth;
 #endif
 #if (TEXT_SUPPORT_FONT_7X10 == STD_ON)
-  if (font == FontType::kFont7x10) return font7x10_.GetWidth();
+  if (font == FontType::kFont7x10) return FontCourierNew7x10::kWidth;
 #endif
 #if (TEXT_SUPPORT_FONT_9X10 == STD_ON)
-  if (font == FontType::kFont9x10) return font9x10_.GetWidth();
+  if (font == FontType::kFont9x10) return FontLucidaSans9x10::kWidth;
 #endif
 #if (TEXT_SUPPORT_FONT_10X10 == STD_ON)
-  if (font == FontType::kFont10x10) return font10x10_.GetWidth();
+  if (font == FontType::kFont10x10) return FontTahoma10x10::kWidth;
 #endif
   return 0;
 }
 
-byte Text::GetFontCharWidth(FontType font, char character) const {
-  byte index = ConvertCharToFontIndex(character);
+template <typename FontClass>
+byte Text::GetCharWidth(byte font_index) {
+  typename FontClass::FontCharType font_char;
+  if (FontClass::GetChar(font_index, font_char) == kENotOk) {
+    return 0u;
+  }
+  return font_char.GetWidth();
+}
+
+byte Text::GetFontCharWidth(FontType font, char character) {
+  byte font_index;
+  if (ConvertCharToFontIndex(character, font_index) == kENotOk) {
+    // A character without a glyph is shifted through as the space, so it is as wide as one.
+    font_index = kSpaceFontIndex;
+  }
 
 #if (TEXT_SUPPORT_FONT_5X8 == STD_ON)
-  if (font == FontType::kFont5x8) return font5x8_.GetCharWidth(index);
+  if (font == FontType::kFont5x8) return GetCharWidth<FontSprite5x8>(font_index);
 #endif
 #if (TEXT_SUPPORT_FONT_7X9 == STD_ON)
-  if (font == FontType::kFont7x9) return font7x9_.GetCharWidth(index);
+  if (font == FontType::kFont7x9) return GetCharWidth<FontCourierNew7x9>(font_index);
 #endif
 #if (TEXT_SUPPORT_FONT_7X10 == STD_ON)
-  if (font == FontType::kFont7x10) return font7x10_.GetCharWidth(index);
+  if (font == FontType::kFont7x10) return GetCharWidth<FontCourierNew7x10>(font_index);
 #endif
 #if (TEXT_SUPPORT_FONT_9X10 == STD_ON)
-  if (font == FontType::kFont9x10) return font9x10_.GetCharWidth(index);
+  if (font == FontType::kFont9x10) return GetCharWidth<FontLucidaSans9x10>(font_index);
 #endif
 #if (TEXT_SUPPORT_FONT_10X10 == STD_ON)
-  if (font == FontType::kFont10x10) return font10x10_.GetCharWidth(index);
+  if (font == FontType::kFont10x10) return GetCharWidth<FontTahoma10x10>(font_index);
 #endif
   return 0;
 }
 
-Orientation Text::GetFontOrientation(FontType font) const {
+Orientation Text::GetFontOrientation(FontType font) {
 #if (TEXT_SUPPORT_FONT_5X8 == STD_ON)
-  if (font == FontType::kFont5x8) return font5x8_.GetOrientation();
+  if (font == FontType::kFont5x8) return FontSprite5x8::kOrientation;
 #endif
 #if (TEXT_SUPPORT_FONT_7X9 == STD_ON)
-  if (font == FontType::kFont7x9) return font7x9_.GetOrientation();
+  if (font == FontType::kFont7x9) return FontCourierNew7x9::kOrientation;
 #endif
 #if (TEXT_SUPPORT_FONT_7X10 == STD_ON)
-  if (font == FontType::kFont7x10) return font7x10_.GetOrientation();
+  if (font == FontType::kFont7x10) return FontCourierNew7x10::kOrientation;
 #endif
 #if (TEXT_SUPPORT_FONT_9X10 == STD_ON)
-  if (font == FontType::kFont9x10) return font9x10_.GetOrientation();
+  if (font == FontType::kFont9x10) return FontLucidaSans9x10::kOrientation;
 #endif
 #if (TEXT_SUPPORT_FONT_10X10 == STD_ON)
-  if (font == FontType::kFont10x10) return font10x10_.GetOrientation();
+  if (font == FontType::kFont10x10) return FontTahoma10x10::kOrientation;
 #endif
   return Orientation::kOrientationNone;
 }
@@ -335,25 +348,10 @@ StdReturnType Text::ConvertCharToFontIndex(char character, byte& index) {
      */
     byte const value = static_cast<byte>(character);
 
-    if ((value >= TEXT_ASCII_CHAR_MIN) && (value <= TEXT_ASCII_CHAR_MAX)) {
-      index = static_cast<byte>(value + TEXT_ASCII_TABLE_OFFSET);
+    if ((value >= kAsciiCharMin) && (value <= kAsciiCharMax)) {
+      index = static_cast<byte>(value - kAsciiCharMin);
       return_value = kEOk;
     }
   }
   return return_value;
-}
-
-// Converts `character` to the index of its glyph in the font tables, or to the space's if it
-// has no glyph.
-byte Text::ConvertCharToFontIndex(char character) {
-  byte index;
-
-  // The mapping is written once, above. It used to be written here as well, which made
-  // adding a glyph a change in two branches that had to agree - see fonts.md.
-  if (ConvertCharToFontIndex(character, index) == kENotOk) {
-    // The space, which is the first glyph: a character that cannot be drawn leaves a gap
-    // rather than whatever byte sits past the end of the table.
-    return kSpaceFontIndex;
-  }
-  return index;
 }

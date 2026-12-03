@@ -65,9 +65,9 @@ void TestUndrawableCharacterShiftsAsASpace();
 /* accessor_test.cpp */
 void TestReadingPastTheEndIsEmpty();
 void TestWritingPastTheEndIsRefused();
-void TestGlyphAccessorsCheckBothWays();
+void TestGlyphAccessorsRefusePastTheGlyph();
 void TestWordAccessorsCheckBothWays();
-void TestGlyphWidthChecksBothWays();
+void TestFontRefusesAGlyphPastTheTable();
 void TestGridRowsAndColumnsReadTheLitPixels();
 
 /* clock_test.cpp */

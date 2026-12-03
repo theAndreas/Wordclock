@@ -12,12 +12,7 @@
 #include "Arduino.h"
 #include "Font.h"
 #include "FontChar.h"
-
-/*! \brief The width of the font in columns. */
-#define FONT_COURIER_NEW_7X9_WIDTH 7u
-#define FONT_COURIER_NEW_7X9_HEIGHT 9u /*!< The height of the font in rows. */
-/*! \brief The number of glyphs in the table. */
-#define FONT_COURIER_NEW_7X9_FONT_TABLE_SIZE 103u
+#include "StandardTypes.h"
 
 /*!
  * \brief The Courier New font, 7 columns by 9 rows, packed by rows into a `byte` each.
@@ -27,40 +22,39 @@
  * sign, Latin-1 0xB0, at 102. Text maps a character to its index. docs/fonts.md says how the
  * table is made.
  */
-class FontCourierNew7x9 : public Font<FontCharHorizontal<byte, FONT_COURIER_NEW_7X9_HEIGHT>,
-                                      FONT_COURIER_NEW_7X9_FONT_TABLE_SIZE> {
+class FontCourierNew7x9 {
  public:
-  /*! \copydoc Font::FontTableElementType */
-  using FontCharType = FontCharHorizontal<byte, FONT_COURIER_NEW_7X9_HEIGHT>;
+  static constexpr byte kWidth{7u};       /*!< The width of the font in columns. */
+  static constexpr byte kHeight{9u};      /*!< The height of the font in rows. */
+  static constexpr byte kTableSize{103u}; /*!< The number of glyphs in the table. */
 
-  /*! \brief The 9 rows of a glyph, from the top. */
-  using RowsType = std::array<byte, FONT_COURIER_NEW_7X9_HEIGHT>;
+  /*! \brief How the table is packed: a word per row. */
+  static constexpr Orientation kOrientation{Orientation::kOrientationHorizontal};
 
- private:
-  static FontTableType const kFontTable;
+  /*! \brief A glyph of the font, as the table holds it. */
+  using FontCharType = FontCharHorizontal<byte, kHeight>;
 
- public:
-  /*! \brief Makes the font, which reads its glyph table. */
-  constexpr FontCourierNew7x9() : Font(kFontTable) {}
-
-  /*! \brief Destroys the font. */
-  ~FontCourierNew7x9() = default;
-
-  /*! \brief Returns the width of the font in columns, FONT_COURIER_NEW_7X9_WIDTH. */
-  static byte GetWidth() { return FONT_COURIER_NEW_7X9_WIDTH; }
-
-  /*! \brief Returns the height of the font in rows, FONT_COURIER_NEW_7X9_HEIGHT. */
-  static byte GetHeight() { return FONT_COURIER_NEW_7X9_HEIGHT; }
-
-  /*! \brief Returns how the table is packed, kOrientationHorizontal: a word per row. */
-  static Orientation GetOrientation() { return Orientation::kOrientationHorizontal; }
+  /*! \brief Not made: a font is its table, which is static. */
+  FontCourierNew7x9() = delete;
 
   /*!
-   * \brief Returns the glyph table of the font.
+   * \brief Copies the glyph at `index` into `font_char`.
    *
-   * The table is declared PROGMEM, and Font reads it through memcpy_P.
+   * \param[in] index The index of the glyph in the table.
+   * \param[out] font_char The glyph.
+   * \return kEOk, or kENotOk if `index` lies past the end of the table; `font_char` is then left as
+   *         it was.
    */
-  static FontTableType const& GetFontTable() { return kFontTable; }
+  static StdReturnType GetChar(byte index, FontCharType& font_char) {
+    return Font<FontCharType, kTableSize>::GetChar(kFontTable, index, font_char);
+  }
+
+ private:
+  // The name each line of the table in FontCourierNew7x9.cpp is written with.
+  using FontTableElementType = FontCharType;
+  using FontTableType = Font<FontCharType, kTableSize>::FontTableType;
+
+  static FontTableType const kFontTable;
 };
 
 #endif  // WORDCLOCK_SRC_FONT_FONTCOURIERNEW7X9_H_
