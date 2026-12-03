@@ -70,11 +70,11 @@ clang: ## The same tests by clang, which warns about other things
 	cmake --workflow --preset $(PRESET)clang
 
 sanitize: ## The tests under AddressSanitizer and UBSan
-	cmake --workflow --preset sanitize
+	cmake --workflow --preset $(PRESET)sanitize
 
 # Into the job's summary as well when there is one, which is CI's.
 coverage: ## The tests with --coverage, and what they reach of src/
-	tools/coverage.sh
+	tools/coverage.sh $(PRESET)coverage
 	if [[ -n "$${GITHUB_STEP_SUMMARY:-}" ]]; then \
 	    { echo '```text'; cat build/coverage/coverage.txt; echo '```'; } >> "$$GITHUB_STEP_SUMMARY"; \
 	fi
@@ -90,14 +90,15 @@ sizes: ## The table of flash and RAM in README.md against the last make examples
 self-check: ## examples/SelfCheck in simavr, for each target and variant
 	tools/self_check.sh
 
-# Where an AVR target is built by CMake: arduino:avr's avr-gcc 7.3 writes no call graph.
+# Where an AVR target is built by CMake: arduino:avr's avr-gcc 7.3 writes no call graph. What each
+# rule of tools/stack.toml cuts is checked against tools/stack_cuts.txt; FIX=1 writes it there.
 stack: ## The deepest stack of each program against the RAM it leaves, on each AVR target
-	tools/stack.sh
+	tools/stack.sh $(if $(FIX),--fix)
 
 # Built with clang, which brings libFuzzer, into build/fuzz; what each found before is the corpus
 # it goes on from.
 fuzz: ## The fuzzers of test/fuzz/, FUZZ_SECONDS each, under ASan and UBSan
-	cmake --workflow --preset fuzz
+	cmake --workflow --preset $(PRESET)fuzz
 	tools/fuzz.sh
 
 ## Analysers
@@ -120,8 +121,8 @@ docs: ## The reference from the Doxygen blocks, failing on a gap
 	tools/docs.sh
 
 # What git has, tracked or new, copied into build/arduino-lint/<name>: the Library Manager sees
-# the repository, not the working tree with its build/ and .venv, whose links arduino-lint would
-# report.
+# the repository, not the working tree with its build/ and uv's environments, whose links
+# arduino-lint would report.
 arduino-lint: ## The rules of the Arduino Library Manager
 	tools/arduino_lint.sh
 
