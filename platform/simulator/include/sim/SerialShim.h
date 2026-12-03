@@ -225,11 +225,16 @@ class SerialShim {
    * timer rather than run in a task of its own. That is what lets this be a wxString at all: on
    * hardware the equivalent buffer is lock-free because a second task writes it.
    *
-   * \param[in] text The text, as UTF-8; it need not be terminated. Text that is not valid UTF-8
-   *                 adds nothing.
+   * Takes the bytes as they are, in Latin-1, as the hardware's ports do:
+   * WebFrontend::InjectCommand() has narrowed the browser's UTF-8 by then. This used to decode
+   * UTF-8 itself, which is what kept the simulator showing umlauts the hardware lost.
+   *
+   * \param[in] text The text, in Latin-1; it need not be terminated.
    * \param[in] length The number of bytes of `text`.
    */
-  void Inject(char const* text, size_t length) { send_buffer_ += wxString::FromUTF8(text, length); }
+  void Inject(char const* text, size_t length) {
+    send_buffer_ += wxString(text, wxConvISO8859_1, length);
+  }
 
   /*!
    * \brief A function a finished output line is handed to, terminated and without its line end.

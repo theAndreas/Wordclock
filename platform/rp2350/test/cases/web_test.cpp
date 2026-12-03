@@ -362,6 +362,24 @@ int main() {
       !webStubState().Text.empty() && webStubState().Text.back().find('\xFC') == std::string::npos,
       "and no raw Latin-1 byte survives into the frame");
 
+  /*
+   * The way in, the other half of the same round trip. A browser's text frame is UTF-8 and the
+   * firmware's text is Latin-1; taken as it arrived, the u with an umlaut was stored as the two
+   * bytes 0xC3 0xBC, which the font has no glyph for, and came back out widened a second time.
+   */
+  webStubState().Text.clear();
+  SendFrame("7 -TGr\xC3\xBCn");
+  communication.Task();
+  communication.Task();
+
+  found = false;
+  for (auto const& line : webStubState().Text) {
+    if (line.find("T=Gr\xC3\xBCn S=") != std::string::npos) {
+      found = true;
+    }
+  }
+  Check(found, "an umlaut sent as UTF-8 comes back as the same UTF-8, encoded once");
+
   /* the display frame */
   WebInterface& web = WebInterface::GetInstance();
   constexpr unsigned kInterval{WEB_FRONTEND_FRAME_INTERVAL_TICKS};
