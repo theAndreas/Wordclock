@@ -86,34 +86,26 @@ void TestWritingPastTheEndIsRefused() {
 }
 
 /*
- * The glyph accessors, which are the ones this collapse found something in: their checked
- * halves were templates nobody instantiated, and the setter among them assigned a member
- * from a const function. That does not compile - and it never had to, because only the
- * unchecked half was ever called. These cases call the survivors, so the code is compiled
- * rather than merely written.
+ * A glyph's row and column, read the one way there is: a row or column past the glyph is
+ * refused and the out parameter left alone, so a caller cannot miss that it read nothing.
  */
-void TestGlyphAccessorsCheckBothWays() {
-  FontCharHorizontal<uint16_t, 3u> rows(2u, {0b11u, 0b01u, 0b10u});
+void TestGlyphAccessorsRefusePastTheGlyph() {
+  FontCharHorizontal<uint16_t, 3u> const rows(2u, {0b11u, 0b01u, 0b10u});
   uint16_t row{0u};
 
   Expect(rows.GetRow(0u, row) == kEOk && row == 0b11u, "a row of the glyph must read back");
-  Expect(rows.GetRow(0u) == 0b11u, "and the form answering the row itself must agree");
-  Expect(rows.GetRow(3u, row) == kENotOk, "a row past the glyph must be refused");
-  Expect(rows.GetRow(3u) == 0u, "and answered as empty where no code is asked for");
-  Expect(rows.SetRow(1u, 0b111u) == kEOk && rows.GetRow(1u) == 0b111u, "a row must be writable");
-  Expect(rows.SetRow(3u, 0b111u) == kENotOk, "a row past the glyph must not be writable");
+  row = 0xA5u;
+  Expect(rows.GetRow(3u, row) == kENotOk && row == 0xA5u,
+         "a row past the glyph must be refused, the row left as it was");
 
-  FontCharVertical<uint16_t, 3u> columns(2u, {0b11u, 0b01u, 0b10u});
+  FontCharVertical<uint16_t, 3u> const columns(2u, {0b11u, 0b01u, 0b10u});
   uint16_t column{0u};
 
-  Expect(columns.GetColumn(0u, column) == kEOk && column == 0b11u,
+  Expect(columns.GetColumn(2u, column) == kEOk && column == 0b10u,
          "a column of the glyph must read back");
-  Expect(columns.GetColumn(0u) == 0b11u, "and the form answering the column itself must agree");
-  Expect(columns.GetColumn(3u, column) == kENotOk, "a column past the glyph must be refused");
-  Expect(columns.GetColumn(3u) == 0u, "and answered as empty where no code is asked for");
-  Expect(columns.SetColumn(1u, 0b111u) == kEOk && columns.GetColumn(1u) == 0b111u,
-         "a column must be writable");
-  Expect(columns.SetColumn(3u, 0b111u) == kENotOk, "a column past the glyph must not be writable");
+  column = 0xA5u;
+  Expect(columns.GetColumn(3u, column) == kENotOk && column == 0xA5u,
+         "a column past the glyph must be refused, the column left as it was");
 }
 
 /*
@@ -166,20 +158,19 @@ void TestWordAccessorsCheckBothWays() {
          "and the word");
 }
 
-void TestGlyphWidthChecksBothWays() {
-  FontSprite5x8 const font;
-  byte width{0xFFu};
+void TestFontRefusesAGlyphPastTheTable() {
+  FontSprite5x8::FontCharType glyph;
 
-  for (byte index = 0u; index < FONT_SPRITE_5X8_FONT_TABLE_SIZE; index++) {
-    Expect(font.GetCharWidth(index, width) == kEOk && width == font.GetCharWidth(index),
-           "both forms of a glyph's width must agree on every glyph of the font");
+  for (byte index = 0u; index < FontSprite5x8::kTableSize; index++) {
+    Expect(FontSprite5x8::GetChar(index, glyph) == kEOk, "every glyph of the table must read back");
   }
 
-  width = 0xA5u;
-  Expect(font.GetCharWidth(FONT_SPRITE_5X8_FONT_TABLE_SIZE, width) == kENotOk && width == 0xA5u,
-         "a glyph past the table must be refused, the width left as it was");
-  Expect(font.GetCharWidth(FONT_SPRITE_5X8_FONT_TABLE_SIZE) == 0u,
-         "and answered as no width at all");
+  // The space is 3 columns wide; a refused read must leave it standing.
+  Expect(FontSprite5x8::GetChar(0u, glyph) == kEOk && glyph.GetWidth() == 3u,
+         "the first glyph must be the space");
+  Expect(
+      FontSprite5x8::GetChar(FontSprite5x8::kTableSize, glyph) == kENotOk && glyph.GetWidth() == 3u,
+      "a glyph past the table must be refused, the glyph left as it was");
 }
 
 void TestGridRowsAndColumnsReadTheLitPixels() {
