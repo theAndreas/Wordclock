@@ -70,6 +70,7 @@ Checks: >
   -readability-suspicious-call-argument,
   -readability-use-anyofallof,
   -readability-use-std-min-max,
+  -bugprone-dynamic-static-initializers,
   -house-braced-var-init,
   -modernize-macro-to-enum,
   -modernize-use-nodiscard,
@@ -94,7 +95,13 @@ Checks: >
   -cppcoreguidelines-owning-memory,
   -readability-math-missing-parentheses,
   -readability-redundant-member-init,
-  -cppcoreguidelines-avoid-const-or-ref-data-members
+  -cppcoreguidelines-avoid-const-or-ref-data-members,
+  -house-operator-precedence,
+  -house-bitwise-in-bit-class,
+  -bugprone-unsafe-functions,
+  -house-no-friend,
+  -house-else-if-without-else,
+  -house-operator-form
 # house-*: the checks of our own, in tools/lib/tidy_module/; tools/tidy.sh loads them. Without
 #   the module, as in clangd, the name matches nothing. house-bitwise-in-bit-class takes the
 #   bit class to be any class named Bit (docs/CodingStyle.md H-9); a project whose class has
@@ -204,6 +211,10 @@ Checks: >
 #   bit_value) called with pixel_row, column and pixel_value looks swapped to it by the prefix.
 # readability-use-anyofallof, readability-use-std-min-max: <algorithm> is not in the std the
 #   AVR has, and the core is shared by every target.
+# bugprone-dynamic-static-initializers: every finding is a singleton's GetInstance(), whose
+#   function-local static CLAUDE.md keeps in the class body. It is made on the first call, after
+#   every static of the image is, so the order of initialisation the check is about does not
+#   arise; the template turned the check on in v0.10.0.
 #
 # Wordclock's own, for now: every check after readability-enum-initial-value found
 # something when Wordclock came onto the template, the number given below. Each is answered in a
@@ -237,9 +248,17 @@ Checks: >
 #      43 google-readability-braces-around-statements
 #      35 cppcoreguidelines-init-variables
 #      34 cppcoreguidelines-owning-memory
-#      19 readability-math-missing-parentheses
 #      14 readability-redundant-member-init
 #       6 cppcoreguidelines-avoid-const-or-ref-data-members
+# These came with the update to the template's v0.19.1 - its checks of its own, house-*, and the
+# C library's functions that MISRA C++:2023 bans - and are answered the same way. The number is of
+# the places found, each once however many targets read it.
+#     255 house-operator-precedence
+#     169 house-bitwise-in-bit-class
+#     121 bugprone-unsafe-functions
+#      23 house-no-friend
+#      12 house-else-if-without-else
+#       6 house-operator-form
 WarningsAsErrors: '*'
 # clang's warnings beyond -Wall -Wextra, which tools/tidy.sh passes: what an IDE such as CLion
 # finds with its own analysis of the code, reported here by clang-tidy as clang-diagnostic-*
