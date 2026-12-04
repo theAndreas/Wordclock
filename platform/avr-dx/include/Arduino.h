@@ -31,6 +31,7 @@
  */
 // IWYU pragma: begin_exports
 #include <avr/pgmspace.h>
+#include <stddef.h>
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
@@ -80,6 +81,50 @@ class __FlashStringHelper;  // NOLINT(bugprone-reserved-identifier): the Arduino
  * \param[in] String The string literal.
  */
 #define F(String) (reinterpret_cast<const __FlashStringHelper*>(PSTR(String)))
+
+/*!
+ * \brief Where text is printed to, as Arduino's Print: the part of it that Utl prints through.
+ *
+ * Utl's Error and Status print themselves to a Print, and their sources are compiled into the
+ * image whether the firmware prints one or not. SerialPort is not one, so nothing here is
+ * virtual at run time: the class is never made, and its table never comes into the image.
+ *
+ * A class that derives from it is `final`: the destructor is protected and not virtual, as no
+ * Print is deleted through one, which -Wnon-virtual-dtor accepts of a final class alone. And
+ * UTL_CHECK_ACCESS stays off, as Utl then reports a misuse on Serial, which is no Print here.
+ */
+class Print {
+ public:
+  /*!
+   * \brief Writes one byte.
+   *
+   * \param[in] value The byte.
+   * \return The number of bytes written, 1 or 0.
+   */
+  virtual size_t write(uint8_t value) = 0;  // NOLINT(readability-identifier-naming)
+
+  /*!
+   * \brief Prints a text in flash, up to its terminating null character.
+   *
+   * \param[in] text The text, F("...") or a PROGMEM array; nullptr prints nothing.
+   * \return The number of bytes written.
+   */
+  size_t print(__FlashStringHelper const* text);  // NOLINT(readability-identifier-naming)
+
+  /*!
+   * \brief Prints one character.
+   *
+   * \param[in] character The character.
+   * \return The number of bytes written, 1 or 0.
+   */
+  size_t print(char character) {  // NOLINT(readability-identifier-naming)
+    return write(static_cast<uint8_t>(character));
+  }
+
+ protected:
+  Print() = default;
+  ~Print() = default;
+};
 
 #ifndef bitRead
 /*!
@@ -141,7 +186,7 @@ uint32_t millis();  // NOLINT(readability-identifier-naming)
  * when the transmit queue is full, for as long as one character takes. What arrives waits in the
  * receive queue for read(); when that queue is full, the newest character is dropped.
  *
- * The overload set is the simulator's, plus the flash-string one that F() needs. byte and the
+ * The overload set is the simulator's, the flash-string one that F() needs among it. byte and the
  * smaller integers reach PrintNumber() through the int overload by integral promotion, which is
  * what makes a byte print as a number here and on the simulator alike rather than as a character.
  *

@@ -23,6 +23,17 @@ set(PLATFORM simulator CACHE STRING "Target platform: simulator | esp32 | avr-dx
 # run.sh read as well. Why each is on, and why some are not, is in that file.
 file(STRINGS "${CMAKE_SOURCE_DIR}/platform/warnings.txt" WORDCLOCK_WARNINGS REGEX "^-")
 
+# Utl, the small standard library the firmware builds on, is the submodule extern/Utl. Its
+# sources are compiled into each image as the firmware's own are, with the same flags; its
+# headers are included as a system's, so that neither the warnings nor clang-tidy read another
+# project's code by this one's rules.
+set(UTL_DIR "${CMAKE_SOURCE_DIR}/extern/Utl/src")
+if(NOT EXISTS "${UTL_DIR}/Utl.h")
+    message(FATAL_ERROR "extern/Utl is empty, as a clone without --recursive leaves it: "
+                        "git submodule update --init --recursive")
+endif()
+file(GLOB_RECURSE UTL_SOURCES CONFIGURE_DEPENDS "${UTL_DIR}/*.cpp")
+
 if(PLATFORM STREQUAL "simulator")
     add_subdirectory(platform/simulator)
 elseif(PLATFORM STREQUAL "esp32")

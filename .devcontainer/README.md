@@ -170,6 +170,12 @@ local dev container feature in `shared/`, which every configuration references:
 Feature metadata is merged with the referencing `devcontainer.json`, so a
 variant can add its own extensions on top without repeating the shared list.
 
+Before either, the feature's `onCreateCommand` checks out the submodules, Utl in `extern/Utl`
+among them, which a clone without `--recursive` leaves empty: before VS Code attaches, as CMake
+configures on open and stops without Utl, and apart from the checks below, whose failure would
+leave them empty as well. Once, when the container is created, so that a submodule a developer
+has taken onto a branch stays there.
+
 `wordclock-tool-env` runs first in the same `postCreateCommand` and links the workspace's
 `.venv` to the image's tool environment, `/opt/wordclock-env`, so that `uv run` uses the
 environment the image built instead of making a second one. A link and not

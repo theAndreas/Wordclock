@@ -244,8 +244,8 @@ class WordclockSerial {
    * \copydoc print(const char*)
    *
    * The overload for what F() makes on the target. Flash is read through the same address space
-   * here, so what F() wrapped is read as an ordinary string. The simulator's F() is a no-op, so
-   * the same firmware call lands on print(const char*) there.
+   * here, so what F() wrapped is read as an ordinary string, as the simulator's SerialShim reads
+   * what its F() wrapped.
    */
   void print(__FlashStringHelper const* text);  // NOLINT(readability-identifier-naming)
 

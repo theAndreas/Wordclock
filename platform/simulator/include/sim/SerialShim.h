@@ -19,6 +19,7 @@
 
 #include <wx/wx.h>
 
+#include "arduino/Progmem.h"
 #include "arduino/Types.h"
 
 /*!
@@ -122,6 +123,14 @@ class SerialShim {
    */
   void print(char const* text) {  // NOLINT(readability-identifier-naming)
     AppendOutput(FromFirmware(text));
+  }
+  /*!
+   * \brief Prints `text`, a text "in flash" as F() makes one, which is a text in RAM here.
+   *
+   * \param[in] text The text, as print(char const*) takes it.
+   */
+  void print(__FlashStringHelper const* text) {  // NOLINT(readability-identifier-naming)
+    print(reinterpret_cast<char const*>(text));
   }
   /*!
    * \brief Prints `number` in decimal.

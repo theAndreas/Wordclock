@@ -41,6 +41,9 @@ main() {
   list_files sources '\.(h|cpp|ino)$' "${paths[@]}"
   local scripts
   list_files scripts '\.sh$' '*.sh'
+  # The project's own, as ruff, given a folder, would read a submodule's as well.
+  local python
+  list_files python '\.py$' '*.py'
 
   local failed=0
   # The lines that continue a command of a Doxygen block start under its text,
@@ -58,7 +61,7 @@ main() {
   "${UV_RUN[@]}" python tools/lib/cpplint_house.py --quiet "${sources[@]}" || failed=1
   "${UV_RUN[@]}" shellcheck -x "${scripts[@]}" || failed=1
   "${UV_RUN[@]}" actionlint || failed=1
-  "${UV_RUN[@]}" ruff check --quiet || failed=1
+  "${UV_RUN[@]}" ruff check --quiet --force-exclude "${python[@]}" || failed=1
   exit "${failed}"
 }
 

@@ -39,13 +39,15 @@ foreach(Entry ${FIRMWARE_INCLUDE_ENTRIES})
     endif()
 endforeach()
 
-add_executable(Wordclock ${PLATFORM_SOURCES} ${FIRMWARE_SOURCES})
+add_executable(Wordclock ${PLATFORM_SOURCES} ${FIRMWARE_SOURCES} ${UTL_SOURCES})
 
 target_include_directories(Wordclock PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/include
     ${CMAKE_CURRENT_SOURCE_DIR}/include/stl
     ${FIRMWARE_DIR}
     ${FIRMWARE_INCLUDE_DIRS})
+# Utl's headers, as a system's: see the top-level CMakeLists.txt.
+target_include_directories(Wordclock SYSTEM PRIVATE ${UTL_DIR})
 
 target_compile_definitions(Wordclock PRIVATE F_CPU=${AVR_F_CPU}UL)
 

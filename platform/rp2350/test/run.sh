@@ -55,6 +55,9 @@ while IFS= read -r directory; do INCLUDES+=(-I"$directory"); done <<< "$director
 # The path this platform's Arduino.h includes the core's own through. On the target the
 # build script finds it in the framework; here it is the stub.
 INCLUDES+=(-DWORDCLOCK_CORE_ARDUINO_H="\"$TEST_DIR/stubs/Arduino.h\"")
+# Utl, from the submodule extern/Utl, its headers as a system's, as every build of the firmware
+# takes them: see the top-level CMakeLists.txt.
+INCLUDES+=(-isystem "$ROOT/extern/Utl/src")
 
 # The warnings are the ones in platform/warnings.txt, which says why each is on.
 FLAGS=(-std=gnu++17 -Werror)
@@ -111,6 +114,8 @@ fi
 # already makes, now that half of what it served lives in the firmware.
 CORE=()
 sources="$(find "$ROOT/src" -name '*.cpp' -not -name 'WebFrontend.cpp')"
+while IFS= read -r source; do CORE+=("$source"); done <<< "$sources"
+sources="$(find "$ROOT/extern/Utl/src/utl" -name '*.cpp')"
 while IFS= read -r source; do CORE+=("$source"); done <<< "$sources"
 
 # WebInterface is not in here: it needs the HTTP server, and the two tests that want it
