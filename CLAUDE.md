@@ -118,11 +118,11 @@ with the copyright, an SPDX line and a `\file` block. What a block holds, and ho
 - `test/` — the core's regression tests and fuzzers, built with the simulator's backend.
 - `extern/Utl/` — [Utl](https://github.com/theAndreas/Utl), the small standard library the
   firmware builds on, as a git submodule pinned to a release. The CMake builds and the host
-  suites compile its sources with the firmware's flags and include its headers as a system's,
-  so that neither the warnings nor clang-tidy read its code by this project's rules; PlatformIO
-  takes it as a library, with `build_flags` but not `build_src_flags`, and the core's
-  `Arduino.h`. A clone without `--recursive` gets it with `git submodule update --init
-  --recursive`, the dev container when it is created.
+  suites compile its sources with the firmware's flags and include its headers as a system's;
+  PlatformIO takes it as a library, with `build_flags` but not `build_src_flags`, and the core's
+  `Arduino.h`. Neither the warnings, clang-tidy nor cppcheck judge its code by this project's
+  rules. A clone without `--recursive` gets it with `git submodule update --init --recursive`,
+  the dev container when it is created.
 - `platform/simulator/` — wxWidgets stand-ins for the hardware (pixel matrix,
   light sensor, Arduino `Serial`), mirroring the hardware classes' public API.
 - `.devcontainer/` — one `Dockerfile` plus a `devcontainer.json` per host
