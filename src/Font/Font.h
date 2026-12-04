@@ -57,7 +57,7 @@ class Font {
     if (!IsIndexValid(index)) {
       return kENotOk;
     }
-    memcpy_P(&font_char, &font_table[index], sizeof(FontCharType));
+    memcpy_P(&font_char, &font_table[index], sizeof(font_char));
     return kEOk;
   }
 
