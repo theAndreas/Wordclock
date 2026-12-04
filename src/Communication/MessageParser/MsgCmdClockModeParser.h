@@ -13,6 +13,7 @@
 #include "Clock.h"
 #include "MsgParameterParser.h"
 #include "StandardTypes.h"
+#include "utl/status.h"
 
 /*! \brief The number of options in the parameter table of the clock mode command. */
 #define MSG_CMD_CLOCK_MODE_PARSER_PARAMETER_TABLE_SIZE 2u
@@ -71,15 +72,15 @@ class MsgCmdClockModeParser
   }
 
   void SetMode(ModeType mode) const {
-    StdReturnType return_value = Clock::GetInstance().SetMode(mode);
-    error_.CheckReturnValueAndSend(kModeOptionShortName, return_value,
-                                   ErrorMessage::ErrorType::kValueOutOfBounds);
+    utl::Status const status{Clock::GetInstance().SetMode(mode)};
+    error_.CheckStatusAndSend(kModeOptionShortName, status,
+                              ErrorMessage::ErrorType::kValueOutOfBounds);
   }
 
   void Show() const {
-    StdReturnType return_value = Clock::GetInstance().Show();
-    error_.CheckReturnValueAndSend(ErrorMessage::ApiType::kClockShow, return_value,
-                                   ErrorMessage::ErrorType::kDisplayPending);
+    utl::Status const status{Clock::GetInstance().Show()};
+    error_.CheckStatusAndSend(ErrorMessage::ApiType::kClockShow, status,
+                              ErrorMessage::ErrorType::kDisplayPending);
   }
 
  public:

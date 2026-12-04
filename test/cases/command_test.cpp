@@ -25,6 +25,9 @@
 #include "Power.h"
 #include "RealTimeClock.h"
 #include "Scheduler.h"
+#include "StorageError.h"
+#include "System.h"
+#include "SystemError.h"
 #include "Text.h"
 #include "WebFrontend.h"
 #include "test/cases.h"
@@ -87,7 +90,7 @@ void Send(CommandType command, std::string const& options) {
   Message message;
 
   for (char const character : line) {
-    Expect(message.AddChar(character) == kEOk, "a test command must fit the message buffer");
+    Expect(message.AddChar(character).IsOk(), "a test command must fit the message buffer");
   }
   MsgCmdParser(message).Parse();
 }
@@ -391,7 +394,7 @@ void TestProcedureSelectionsWrapAround() {
   auto const last_animation =
       static_cast<Animations::AnimationIdType>(Animations::kNumberOfAnimations - 1u);
 
-  Expect(animations.SetAnimation(last_animation) == kEOk, "the last animation must be selectable");
+  Expect(animations.SetAnimation(last_animation).IsOk(), "the last animation must be selectable");
   Call(RpcIdType::kAnimationNext);
   Expect(animations.GetAnimation() == Animations::AnimationIdType::kNone,
          "after the last animation comes id 0");
@@ -720,11 +723,19 @@ void TestProceduresReachTheirTargets() {
   display.SetBrightness(77u);
   Call(RpcIdType::kSettingsSave);
   display.SetBrightness(10u);
-  Expect(Persistence::Load() == kEOk && display.GetBrightness() == 77u,
+  Expect(Persistence::Load().IsOk() && display.GetBrightness() == 77u,
          "the save writes the settings to the store");
   Call(RpcIdType::kSettingsReset);
   Expect(display.GetBrightness() == 255u, "the reset puts the settings back to a new clock's");
-  Expect(Persistence::Load() == kENotOk, "and empties the store");
+  Expect(Persistence::Load() == StorageError::kNotFound, "and empties the store");
   display.SetBrightness(brightness_before);
   display.Clear();
+
+  // The restart's refusal, asked directly, beside the rest of what only a board can do.
+  System& system = System::GetInstance();
+  Expect(system.Restart() == SystemError::kUnsupported &&
+             system.SetNetworkCredentials("Home", "homepass") == SystemError::kUnsupported &&
+             system.SetConsolePassword("hunter2") == SystemError::kUnsupported &&
+             system.GetFreeMemoryInKibibytes().status() == SystemError::kUnsupported,
+         "the simulator refuses what only a board can do as unsupported");
 }

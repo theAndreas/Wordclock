@@ -58,6 +58,7 @@ int main() {
   TestClockModeStepsThroughEveryWording();
   TestClockWordsComparison();
   TestWeekdayOfEveryDate();
+  TestTimeAndDateRefuseWhatTheyCannotHold();
   TestItoaWritesEveryInt32();
   TestStringReverseTakesAnyLength();
   TestStringCopyIntoNoRoom();
@@ -68,6 +69,7 @@ int main() {
   TestAnimationStepsThroughEveryOne();
   TestFixedModeRunsEveryTimeAsTheFirst();
   TestEveryAnimationReportsItsStart();
+  TestAnimationSettersSayWhyTheyRefuse();
   TestFlickerLeavesADarkDisplayDark();
   TestSelectingModesAnimateWithNothingSelected();
   TestLeavingAFadeUndimsTheDisplay();
@@ -85,6 +87,7 @@ int main() {
   TestWordsAreClearedOneOrAll();
   TestPixelRowsAndColumnsAreWritten();
   TestPixelByIndexTogglesAndReads();
+  TestEveryWordLiesOnTheGrid();
   TestInitTurnsEveryPixelOff();
   TestNightWindowIncludesMidnight();
   TestNightSwitchDimsWithoutLosingTheSetting();

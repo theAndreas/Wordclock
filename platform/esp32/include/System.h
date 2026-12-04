@@ -10,10 +10,10 @@
  * platform can carry out - restarting, asking the network for the time again, and joining the
  * network again. The uptime is not asked of this class at all: the core counts it in Uptime.
  *
- * Every getter answers with a return code rather than a value alone, because on every one of them
- * "there is no answer" is a real state: a clock with no network has no address and no link quality,
- * and a simulator has no heap worth reporting. A number that means "unknown" would be a number a
- * reader has to know about; a return code is one the compiler makes them handle.
+ * Every getter answers a utl::Status or a utl::Result rather than a value alone, because on every
+ * one of them "there is no answer" is a real state: a clock with no network has no address and no
+ * link quality, and a simulator has no heap worth reporting. A number that means "unknown" would be
+ * a number a reader has to know about; an error is one that says why there is none.
  */
 
 #ifndef WORDCLOCK_PLATFORM_ESP32_INCLUDE_SYSTEM_H_
@@ -21,6 +21,8 @@
 
 #include "Arduino.h"
 #include "StandardTypes.h"
+#include "utl/result.h"
+#include "utl/status.h"
 
 /*!
  * \brief The length of a buffer for the network address, its terminator included.
@@ -67,9 +69,9 @@
  *        memory, the network, the console's password and a restart.
  *
  * The status command, the network command, the console command and the procedures call it. Every
- * function that answers a StdReturnType may answer kENotOk, and a backend that cannot do a thing
- * has to: a clock with no network has no address, and the status command sends an empty field
- * rather than a zero.
+ * function that answers a utl::Status may answer an error of SystemError, and a backend that
+ * cannot do a thing has to: a clock with no network has no address, and the status command sends an
+ * empty field rather than a zero.
  *
  * On the ESP32 the free memory is the free heap, and the network is WiFi. The network's name, its
  * pass phrase and the console's password are kept with Preferences in an NVS namespace of their
@@ -114,10 +116,10 @@ class System {
    * the clock is leaking, which is the one thing a device that runs for months has to be watched
    * for.
    *
-   * \param[out] free_memory The free memory, in kibibytes, rounded down.
-   * \return kEOk, or kENotOk if the backend cannot tell; `free_memory` is then left as it was.
+   * \return The free memory, in kibibytes, rounded down, or SystemError::kUnsupported if the
+   *         backend cannot tell.
    */
-  StdReturnType GetFreeMemoryInKibibytes(uint16_t& free_memory) const;
+  utl::Result<uint16_t> GetFreeMemoryInKibibytes() const;
 
   /*!
    * \brief Writes the address the clock answers on in its network.
@@ -128,9 +130,11 @@ class System {
    * refused if the address does not fit `string`.
    *
    * \param[out] string A buffer of kAddressStringLength.
-   * \return kEOk, or kENotOk while the clock is on no network; `string` is then an empty string.
+   * \return Ok, or SystemError::kNotJoined while the clock is on no network or
+   *         SystemError::kInvalidString if the address does not fit; `string` is then an empty
+   *         string.
    */
-  StdReturnType GetNetworkAddress(char* string) const;
+  utl::Status GetNetworkAddress(char* string) const;
 
   /*!
    * \brief Writes the received signal strength, in dBm.
@@ -140,9 +144,10 @@ class System {
    * unsigned values.
    *
    * \param[out] string A buffer of kLinkQualityStringLength.
-   * \return kEOk, or kENotOk while the clock is on no network; `string` is then an empty string.
+   * \return Ok, or SystemError::kNotJoined while the clock is on no network; `string` is then an
+   *         empty string.
    */
-  StdReturnType GetLinkQuality(char* string) const;
+  utl::Status GetLinkQuality(char* string) const;
 
   /*!
    * \brief Writes the name of the network the clock is configured for.
@@ -154,9 +159,11 @@ class System {
    * The pass phrase is deliberately not readable: it goes in and is never handed back out.
    *
    * \param[out] ssid A buffer of kSsidStringLength.
-   * \return kEOk, or kENotOk if no network is configured; `ssid` is then an empty string.
+   * \return Ok, or SystemError::kNotConfigured if no network is configured or
+   *         SystemError::kInvalidString if the compiled-in name does not fit; `ssid` is then an
+   *         empty string.
    */
-  StdReturnType GetNetworkSsid(char* ssid) const;
+  utl::Status GetNetworkSsid(char* ssid) const;
 
   /*!
    * \brief Returns whether a network is configured for the clock to join.
@@ -184,13 +191,15 @@ class System {
    *
    * \param[in] ssid The name of the network, terminated.
    * \param[in] password The pass phrase, terminated.
-   * \return kEOk, or kENotOk if the pair was not stored; the clock then stays on the network it was
-   *         on.
+   * \return Ok, or SystemError::kUnsupported if the backend has no network,
+   *         SystemError::kInvalidString if a string is missing or too long, or
+   *         SystemError::kNotStored if the store did not take the pair; the clock then stays on the
+   *         network it was on.
    * \warning The two are written one after the other. A store that fails after the name was
    *          written, or a power cut between the two writes, can leave the new name beside the old
    *          pass phrase.
    */
-  StdReturnType SetNetworkCredentials(char const* ssid, char const* password);
+  utl::Status SetNetworkCredentials(char const* ssid, char const* password);
 
   /*!
    * \brief Returns whether the web console asks for a password.
@@ -239,11 +248,12 @@ class System {
    * the console.
    *
    * \param[in] password The password, terminated; an empty one clears it.
-   * \return kEOk, or kENotOk if it was not stored; the console then asks for what it asked for
-   *         before. On the ESP32 an empty `password` while none is stored answers kENotOk as well,
-   *         as there is nothing to remove.
+   * \return Ok, or SystemError::kInvalidString if `password` is null or too long, or
+   *         SystemError::kNotStored if the store did not open or take it; the console then asks for
+   *         what it asked for before. On the ESP32 an empty `password` while none is stored answers
+   *         SystemError::kNotStored as well, as there is nothing to remove.
    */
-  StdReturnType SetConsolePassword(char const* password);
+  utl::Status SetConsolePassword(char const* password);
 
   /*!
    * \brief Brings the network up as configured.
@@ -270,12 +280,13 @@ class System {
    * command asks within the tick, and the restart follows at its end; the firmware update asks
    * from the web server's task, and the restart follows at the end of the next tick.
    *
-   * \return kEOk if the restart was asked for, which the application carries out at the end of its
-   *         tick; or kENotOk if the backend cannot restart, and then nothing happens.
+   * \return Ok if the restart was asked for, which the application carries out at the end of its
+   *         tick; or SystemError::kUnsupported if the backend cannot restart, and then nothing
+   *         happens.
    */
-  StdReturnType Restart() {
+  utl::Status Restart() {
     restart_pending_ = true;
-    return kEOk;
+    return utl::Status::Ok();
   }
 
   /*!
@@ -292,14 +303,14 @@ class System {
    * \brief Asks the network for the time again.
    *
    * On the ESP32 it installs the zone rule and the time servers again with `configTzTime()`, the
-   * same call the application makes at start, which is what restarts the SNTP query. kEOk says
+   * same call the application makes at start, which is what restarts the SNTP query. Ok says
    * the query was started, not that an answer arrived. What it is for is the clock that came up
    * while the time server was unreachable.
    *
-   * \return kEOk if the time was asked for, or kENotOk if there is no network to ask over; the time
-   *         is then left as it was.
+   * \return Ok if the time was asked for, or SystemError::kNotJoined if there is no network to ask
+   *         over; the time is then left as it was.
    */
-  StdReturnType ResynchroniseTime();
+  utl::Status ResynchroniseTime();
 
   /*!
    * \brief Joins the network again.
@@ -308,9 +319,10 @@ class System {
    * point was away longer than WiFi's own retries lasted. Refused while no network is configured,
    * IsNetworkConfigured(), and when `WiFi.reconnect()` answers false.
    *
-   * \return kEOk if an attempt to join was started, or kENotOk if none was.
+   * \return Ok if an attempt to join was started, or SystemError::kNotConfigured if no network is
+   *         configured or SystemError::kRefused if the framework did not start one.
    */
-  StdReturnType ReconnectNetwork();
+  utl::Status ReconnectNetwork();
 };
 
 #endif  // WORDCLOCK_PLATFORM_ESP32_INCLUDE_SYSTEM_H_

@@ -8,13 +8,15 @@ down is checked twice over on two different frameworks — and written down once
 platform/test/
 ├── check.h     the one assertion the tests share, and the tally main() returns
 └── cases/
-    ├── ds3231_test.cpp   the clock chip in both directions
-    └── serial_test.cpp   a command's path from a socket into the parser and back
+    ├── bh1750_test.cpp         what the light sensor refuses, and a sensor that does not answer
+    ├── ds3231_test.cpp         the clock chip in both directions
+    ├── power_switch_test.cpp   the supply switch on a board built without one
+    └── serial_test.cpp         a command's path from a socket into the parser and back
 ```
 
 The rule for what belongs here is simple and worth keeping: **a case belongs here when its
-own source names neither platform.** These two reach the backend only through `Wire` and
-through `WordclockSerial`, both of which every backend provides under the same name — so
+own source names neither platform.** These reach the backend only through `Wire`,
+`WordclockSerial` and `PowerSwitch`, each of which every backend provides under the same name — so
 the case reads the same whichever one is underneath.
 
 `frame_test.cpp` and `web_test.cpp` fail that test and stay with their platforms. The first

@@ -19,6 +19,7 @@
 
 #include "Arduino.h"
 #include "Pixels.h"
+#include "PixelsError.h"
 #include "WS2812Pio.h"
 #include "platform/test/check.h"
 
@@ -40,6 +41,8 @@ pio_hw pio1_hw{};
 static bool state_machine_claimed = false;
 static int programs_loaded = 0;
 static bool dma_channel_free = true;
+// Set to have DMA still feeding the previous frame.
+static bool dma_busy = false;
 
 int pio_add_program(PIO, pio_program_t const*) {
   programs_loaded++;
@@ -69,7 +72,7 @@ void channel_config_set_transfer_data_size(dma_channel_config*, dma_channel_tran
 void channel_config_set_read_increment(dma_channel_config*, bool) {}
 void channel_config_set_write_increment(dma_channel_config*, bool) {}
 void channel_config_set_dreq(dma_channel_config*, uint) {}
-bool dma_channel_is_busy(uint) { return false; }
+bool dma_channel_is_busy(uint) { return dma_busy; }
 
 void dma_channel_configure(uint, dma_channel_config const*, void volatile*, void const* source,
                            uint count, bool) {
@@ -106,7 +109,12 @@ int main() {
         "a call that finds no DMA channel gives back the program and the state machine");
   dma_channel_free = true;
 
+  WS2812Pio::WordType const word{0u};
   Pixels& p = Pixels::GetInstance();
+  Check(transmitter.Transmit(&word, 1u) == PixelsError::kNotInitialised,
+        "a transmitter that is not set up sends nothing");
+  Check(p.Render() == PixelsError::kNotInitialised && p.IsDirty(),
+        "and the frame stays owed until it is");
   p.Init(10);
   Check(transmitter.IsReady() && programs_loaded == 1 && state_machine_claimed,
         "a call that succeeds holds the state machine and the program");
@@ -141,5 +149,17 @@ int main() {
   p.Render();
   Check(Green(captured[0]) == 20u && Red(captured[0]) == 10u && Blue(captured[0]) == 30u,
         "enablePixels restores it without a redraw");
+
+  Check(transmitter.Transmit(nullptr, 1u) == PixelsError::kNotSent &&
+            transmitter.Transmit(&word, 0u) == PixelsError::kNotSent,
+        "a frame of no words is not sent");
+
+  dma_busy = true;
+  Check(transmitter.Transmit(&word, 1u) == PixelsError::kBusy,
+        "nor one while DMA still feeds the previous");
+  p.SetPixel(0u, 1u, 1u, 1u);
+  Check(p.Render() == PixelsError::kBusy && !p.IsDirty(),
+        "which render reports, and does not try again on every tick");
+  dma_busy = false;
   return Report();
 }

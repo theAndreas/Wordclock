@@ -11,6 +11,7 @@
 
 #include "Arduino.h"
 #include "StandardTypes.h"
+#include "utl/status.h"
 
 /*!
  * \brief Shifts of the pixels of the display: of the whole display, or of one row or column.
@@ -31,40 +32,32 @@ class Transformation {
    *
    * \param[in] rotate True to bring the leftmost column in again at the right; false turns the new
    *                   column at the right off.
-   * \return kEOk, or kENotOk if the display refuses to read or write a pixel; the other rows are
-   *         shifted all the same.
    */
-  static StdReturnType ShiftLeft(bool rotate = false);
+  static void ShiftLeft(bool rotate = false);
 
   /*!
    * \brief Shifts the whole display one column to the right.
    *
    * \param[in] rotate True to bring the rightmost column in again at the left; false turns the new
    *                   column at the left off.
-   * \return kEOk, or kENotOk if the display refuses to read or write a pixel; the other rows are
-   *         shifted all the same.
    */
-  static StdReturnType ShiftRight(bool rotate = false);
+  static void ShiftRight(bool rotate = false);
 
   /*!
    * \brief Shifts the whole display one row up.
    *
    * \param[in] rotate True to bring the top row in again at the bottom; false turns the new row at
    *                   the bottom off.
-   * \return kEOk, or kENotOk if the display refuses to read or write a pixel; the other columns are
-   *         shifted all the same.
    */
-  static StdReturnType ShiftUp(bool rotate = false);
+  static void ShiftUp(bool rotate = false);
 
   /*!
    * \brief Shifts the whole display one row down.
    *
    * \param[in] rotate True to bring the bottom row in again at the top; false turns the new row at
    *                   the top off.
-   * \return kEOk, or kENotOk if the display refuses to read or write a pixel; the other columns are
-   *         shifted all the same.
    */
-  static StdReturnType ShiftDown(bool rotate = false);
+  static void ShiftDown(bool rotate = false);
 
   /*!
    * \brief Shifts one row one column to the left.
@@ -72,9 +65,10 @@ class Transformation {
    * \param[in] row The row, counted from 0.
    * \param[in] rotate True to bring the leftmost pixel in again at the right; false turns the new
    *                   pixel at the right off.
-   * \return kEOk, or kENotOk if `row` lies off the display; the pixels are then left as they were.
+   * \return Ok, or utl::IndexError::kOutOfRange if `row` lies off the display; the pixels are then
+   *         left as they were.
    */
-  static StdReturnType ShiftRowLeft(byte row, bool rotate = false);
+  static utl::Status ShiftRowLeft(byte row, bool rotate = false);
 
   /*!
    * \brief Shifts one row one column to the right.
@@ -82,9 +76,10 @@ class Transformation {
    * \param[in] row The row, counted from 0.
    * \param[in] rotate True to bring the rightmost pixel in again at the left; false turns the new
    *                   pixel at the left off.
-   * \return kEOk, or kENotOk if `row` lies off the display; the pixels are then left as they were.
+   * \return Ok, or utl::IndexError::kOutOfRange if `row` lies off the display; the pixels are then
+   *         left as they were.
    */
-  static StdReturnType ShiftRowRight(byte row, bool rotate = false);
+  static utl::Status ShiftRowRight(byte row, bool rotate = false);
 
   /*!
    * \brief Shifts one column one row up.
@@ -92,10 +87,10 @@ class Transformation {
    * \param[in] column The column, counted from 0.
    * \param[in] rotate True to bring the top pixel in again at the bottom; false turns the new pixel
    *                   at the bottom off.
-   * \return kEOk, or kENotOk if `column` lies off the display; the pixels are then left as they
-   *         were.
+   * \return Ok, or utl::IndexError::kOutOfRange if `column` lies off the display; the pixels are
+   *         then left as they were.
    */
-  static StdReturnType ShiftColumnUp(byte column, bool rotate = false);
+  static utl::Status ShiftColumnUp(byte column, bool rotate = false);
 
   /*!
    * \brief Shifts one column one row down.
@@ -103,10 +98,10 @@ class Transformation {
    * \param[in] column The column, counted from 0.
    * \param[in] rotate True to bring the bottom pixel in again at the top; false turns the new pixel
    *                   at the top off.
-   * \return kEOk, or kENotOk if `column` lies off the display; the pixels are then left as they
-   *         were.
+   * \return Ok, or utl::IndexError::kOutOfRange if `column` lies off the display; the pixels are
+   *         then left as they were.
    */
-  static StdReturnType ShiftColumnDown(byte column, bool rotate = false);
+  static utl::Status ShiftColumnDown(byte column, bool rotate = false);
 };
 
 #endif  // WORDCLOCK_SRC_TRANSFORMATION_TRANSFORMATION_H_

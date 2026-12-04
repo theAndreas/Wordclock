@@ -9,6 +9,7 @@
 #include "Pixels.h"
 
 #include "Arduino.h"
+#include "PixelsError.h"
 #include "WS2812.h"
 
 namespace {
@@ -42,7 +43,7 @@ void Pixels::FillFrameBuffer() const {
   }
 }
 
-StdReturnType Pixels::TransmitFrame() {
+utl::Status Pixels::TransmitFrame() {
   FillFrameBuffer();
 
   return WS2812::GetInstance().Send(frame_buffer, kFrameSize);
@@ -55,21 +56,21 @@ void Pixels::Init(byte pin) {
   initialised_ = true;
 }
 
-StdReturnType Pixels::Render() {
+utl::Status Pixels::Render() {
   /*
    * Before the dirty check, and the buffer is left marked on purpose: while the strip has
    * no supply nothing may reach DIN, and the supply coming back has to find a frame still
    * owed rather than a buffer that looks up to date.
    */
   if (output_suspended_) {
-    return kEOk;
+    return utl::Status::Ok();
   }
 
   if (!dirty_) {
-    return kEOk;
+    return utl::Status::Ok();
   }
   if (!initialised_) {
-    return kENotOk;
+    return PixelsError::kNotInitialised;
   }
   /*
    * Not waited for, and the mark kept: a frame still on the wire means the previous tick's
@@ -78,10 +79,10 @@ StdReturnType Pixels::Render() {
    * else was drawn - the last step of an animation, say, until the next word change.
    */
   if (WS2812::GetInstance().IsBusy()) {
-    return kEOk;
+    return utl::Status::Ok();
   }
 
-  StdReturnType const result = TransmitFrame();
+  utl::Status const result{TransmitFrame()};
   // Cleared even when the transmission failed, so a strip that does not take the frame
   // cannot turn every following tick into another failing attempt.
   dirty_ = false;
@@ -100,13 +101,11 @@ StdReturnType Pixels::Render() {
 bool Pixels::IsFrameOnTheWire() const { return WS2812::GetInstance().IsBusy(); }
 // NOLINTEND(readability-convert-member-functions-to-static)
 
-StdReturnType Pixels::GetPixel(byte index, PixelType& pixel) const {
+utl::Result<Pixels::PixelType> Pixels::GetPixelAt(byte index) const {
   if (!IsIndexValid(index)) {
-    return kENotOk;
+    return utl::IndexError::kOutOfRange;
   }
-
-  pixel = GetPixel(index);
-  return kEOk;
+  return GetPixel(index);
 }
 
 Pixels::PixelType Pixels::GetPixel(byte index) const {
@@ -119,17 +118,17 @@ Pixels::PixelType Pixels::GetPixel(byte index) const {
   return pixel_buffer_[ToRow(index)][ToColumn(index)];
 }
 
-StdReturnType Pixels::SetPixel(byte index, PixelType pixel) {
+utl::Status Pixels::SetPixel(byte index, PixelType pixel) {
   if (!IsIndexValid(index)) {
-    return kENotOk;
+    return utl::IndexError::kOutOfRange;
   }
 
   pixel_buffer_[ToRow(index)][ToColumn(index)] = pixel;
   dirty_ = true;
-  return kEOk;
+  return utl::Status::Ok();
 }
 
-StdReturnType Pixels::SetPixel(byte index, byte red, byte green, byte blue) {
+utl::Status Pixels::SetPixel(byte index, byte red, byte green, byte blue) {
   return SetPixel(index, PixelType(red, green, blue));
 }
 

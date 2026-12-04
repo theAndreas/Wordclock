@@ -13,6 +13,7 @@
 #include "Arduino.h"
 #include "ClockWords.h"
 #include "StandardTypes.h"
+#include "utl/status.h"
 
 /*!
  * \brief The squeeze animation: the words of the previous time are eaten away letter by letter,
@@ -83,11 +84,11 @@ class AnimationSqueeze : public Animation {
    *
    * \param[in] hour The hour, 0 to 23.
    * \param[in] minute The minute, 0 to 59.
-   * \return kEOk, or kENotOk if `hour` is above 23 or `minute` above 59, and the animation is then
-   *         left as it was, or if it is not idle; a running one then runs on, but ends on the words
-   *         of `hour`:`minute`.
+   * \return Ok, or ClockError::kInvalidTime if `hour` is above 23 or `minute` above 59, and the
+   *         animation is then left as it was, or AnimationError::kBusy if it is not idle; a running
+   *         one then runs on, but ends on the words of `hour`:`minute`.
    */
-  StdReturnType SetTime(byte hour, byte minute);
+  utl::Status SetTime(byte hour, byte minute);
 
   /*!
    * \brief Takes one step of the animation; does nothing while it is idle.

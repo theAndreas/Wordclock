@@ -20,6 +20,7 @@
 
 #include "Arduino.h"
 #include "Pixels.h"
+#include "PixelsError.h"
 // clang-format on
 
 namespace {
@@ -127,24 +128,24 @@ void Pixels::Init(byte pin) {
   }
 }
 
-StdReturnType Pixels::Render() {
+utl::Status Pixels::Render() {
   /*
    * Before the dirty check, and the buffer is left marked on purpose: while the strip has
    * no supply nothing may reach DIN, and the supply coming back has to find a frame still
    * owed rather than a buffer that looks up to date.
    */
   if (output_suspended_) {
-    return kEOk;
+    return utl::Status::Ok();
   }
 
   if (!dirty_) {
-    return kEOk;
+    return utl::Status::Ok();
   }
   if (rmt_channel == nullptr) {
-    return kENotOk;
+    return PixelsError::kNotInitialised;
   }
 
-  StdReturnType const result = TransmitFrame();
+  utl::Status const result{TransmitFrame()};
   // Cleared even when the transmission failed, so a strip that does not answer cannot
   // turn every following tick into another failing attempt.
   dirty_ = false;
@@ -168,13 +169,11 @@ bool Pixels::IsFrameOnTheWire() const {
 }
 // NOLINTEND(readability-convert-member-functions-to-static)
 
-StdReturnType Pixels::GetPixel(byte index, PixelType& pixel) const {
+utl::Result<Pixels::PixelType> Pixels::GetPixelAt(byte index) const {
   if (!IsIndexValid(index)) {
-    return kENotOk;
+    return utl::IndexError::kOutOfRange;
   }
-
-  pixel = pixel_buffer_[ToRow(index)][ToColumn(index)];
-  return kEOk;
+  return pixel_buffer_[ToRow(index)][ToColumn(index)];
 }
 
 Pixels::PixelType Pixels::GetPixel(byte index) const {
@@ -187,17 +186,17 @@ Pixels::PixelType Pixels::GetPixel(byte index) const {
   return pixel_buffer_[ToRow(index)][ToColumn(index)];
 }
 
-StdReturnType Pixels::SetPixel(byte index, PixelType pixel) {
+utl::Status Pixels::SetPixel(byte index, PixelType pixel) {
   if (!IsIndexValid(index)) {
-    return kENotOk;
+    return utl::IndexError::kOutOfRange;
   }
 
   pixel_buffer_[ToRow(index)][ToColumn(index)] = pixel;
   dirty_ = true;
-  return kEOk;
+  return utl::Status::Ok();
 }
 
-StdReturnType Pixels::SetPixel(byte index, byte red, byte green, byte blue) {
+utl::Status Pixels::SetPixel(byte index, byte red, byte green, byte blue) {
   return SetPixel(index, PixelType(red, green, blue));
 }
 
@@ -241,13 +240,13 @@ void Pixels::FillFrameBuffer() const {
 }
 
 /*
- * Hands one frame to the RMT peripheral; kEOk if the frame was queued. Waits for the
+ * Hands one frame to the RMT peripheral; Ok if the frame was queued. Waits for the
  * previous frame first, because the peripheral is still reading frame_buffer until it is
  * done.
  */
-StdReturnType Pixels::TransmitFrame() {
+utl::Status Pixels::TransmitFrame() {
   if (rmt_tx_wait_all_done(rmt_channel, kTransmitTimeoutMs) != ESP_OK) {
-    return kENotOk;
+    return PixelsError::kBusy;
   }
 
   FillFrameBuffer();
@@ -257,8 +256,8 @@ StdReturnType Pixels::TransmitFrame() {
 
   if (rmt_transmit(rmt_channel, rmt_encoder, frame_buffer, sizeof(frame_buffer),
                    &transmit_config) != ESP_OK) {
-    return kENotOk;
+    return PixelsError::kNotSent;
   }
 
-  return kEOk;
+  return utl::Status::Ok();
 }

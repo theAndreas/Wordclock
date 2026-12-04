@@ -46,9 +46,9 @@ void Overlays::Task() {
   }
 }
 
-StdReturnType Overlays::Abort() {
+utl::Status Overlays::Abort() {
   if (!IsShow()) {
-    return kENotOk;
+    return OverlayError::kNoneShowing;
   }
 
   ClockDate date = RealTimeClock::GetInstance().GetDate();
@@ -76,7 +76,7 @@ StdReturnType Overlays::Abort() {
    * show is running that this call has just ended.
    */
   show_timer_in_seconds_ = 0u;
-  return kEOk;
+  return utl::Status::Ok();
 }
 
 // In the order date, temperature, text: the first overlay that starts sets the timer, and
@@ -176,32 +176,32 @@ void Overlays::ResetToDefaults() {
  * display, because there is one show timer for all of them.
  */
 template <typename OverlayClassType>
-StdReturnType Overlays::ShowNow(OverlayClassType& overlay) {
+utl::Status Overlays::ShowNow(OverlayClassType& overlay) {
   if (!overlay.GetIsActive()) {
-    return kENotOk;
+    return OverlayError::kSwitchedOff;
   }
   if (!overlay.CanShow()) {
-    return kENotOk;
+    return OverlayError::kNothingToShow;
   }
   if (IsShow()) {
-    return kENotOk;
+    return OverlayError::kBusy;
   }
 
   show_timer_in_seconds_ = overlay.StartShow(RealTimeClock::GetInstance().GetDate(),
                                              RealTimeClock::GetInstance().GetTime());
   AbortAnimation();
-  return kEOk;
+  return utl::Status::Ok();
 }
 
 #if (OVERLAYS_SUPPORT_DATE == STD_ON)
-StdReturnType Overlays::ShowDateNow() { return ShowNow(date_); }
+utl::Status Overlays::ShowDateNow() { return ShowNow(date_); }
 #endif
 
 #if (OVERLAYS_SUPPORT_TEMPERATURE == STD_ON)
-StdReturnType Overlays::ShowTemperatureNow() { return ShowNow(temperature_); }
+utl::Status Overlays::ShowTemperatureNow() { return ShowNow(temperature_); }
 #endif
 
 #if (OVERLAYS_SUPPORT_TEXT == STD_ON)
-StdReturnType Overlays::ShowTextNow() { return ShowNow(text_); }
+utl::Status Overlays::ShowTextNow() { return ShowNow(text_); }
 
 #endif

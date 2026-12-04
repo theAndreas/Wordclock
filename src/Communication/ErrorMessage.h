@@ -12,6 +12,7 @@
 #include "Arduino.h"
 #include "MsgParameter.h"
 #include "StandardTypes.h"
+#include "utl/status.h"
 
 /*!
  * \brief The error answer: writes `Error=` and an error code to Serial, alone, with the short name
@@ -20,10 +21,13 @@
  * Every function is static and writes straight to Serial; the object holds nothing. The answer
  * takes one of three forms, CODE being the number of the ErrorType, NAME the short name of the
  * option and ID the number of the ApiType:
- * - `Error=CODE`, from Send(ErrorType, bool) and Send(StdReturnType, bool);
+ * - `Error=CODE`, from Send(ErrorType, bool) and Send(utl::Status const&, bool);
  * - `Error=CODE:NAME`, from Send(char, ErrorType, bool), Send(MsgParameter, ErrorType, bool) and
- *   CheckReturnValueAndSend(char, StdReturnType, ErrorType, bool);
- * - `Api=ID:Error=CODE`, from CheckReturnValueAndSend(ApiType, StdReturnType, ErrorType, bool).
+ *   CheckStatusAndSend(char, utl::Status const&, ErrorType, bool);
+ * - `Api=ID:Error=CODE`, from CheckStatusAndSend(ApiType, utl::Status const&, ErrorType, bool).
+ *
+ * The reason a status carries is not sent: the wire has codes of its own, and a reader of the
+ * answer is a browser or a script that knows those, not the clock's error groups.
  *
  * None of them ends the line; the caller does, the command parser once the whole answer is out.
  */
@@ -131,13 +135,13 @@ class ErrorMessage {
   }
 
   /*!
-   * \brief Sends `Error=0` for kEOk and `Error=8`, ErrorType::kUnknown, for anything else.
+   * \brief Sends `Error=0` for Ok and `Error=8`, ErrorType::kUnknown, for an error.
    *
-   * \param[in] return_value What the call to answer for returned.
+   * \param[in] status What the call to answer for returned.
    * \param[in] append_space True to send a space behind it, for a field that follows.
    */
-  static void Send(StdReturnType return_value, bool append_space = true) {
-    if (return_value == kEOk) {
+  static void Send(utl::Status const& status, bool append_space = true) {
+    if (status.IsOk()) {
       Send(ErrorType::kNoError, append_space);
     } else {
       Send(ErrorType::kUnknown, append_space);
@@ -145,19 +149,19 @@ class ErrorMessage {
   }
 
   /*!
-   * \brief Sends `Api=ID:Error=CODE` for `api` and `error` if `return_value` is kENotOk, and
-   *        nothing otherwise.
+   * \brief Sends `Api=ID:Error=CODE` for `api` and `error` if `status` is an error, and nothing
+   *        otherwise.
    *
-   * \param[in] api The call that returned `return_value`.
-   * \param[in] return_value What the call returned.
-   * \param[in] error The error to send for kENotOk.
+   * \param[in] api The call that returned `status`.
+   * \param[in] status What the call returned.
+   * \param[in] error The error to send for an error.
    * \param[in] append_space True to send a second space behind it; see the note.
    *
    * \note A space always follows the code, and `append_space` true adds a second one.
    */
-  static void CheckReturnValueAndSend(ApiType api, StdReturnType return_value, ErrorType error,
-                                      bool append_space = true) {
-    if (return_value == kENotOk) {
+  static void CheckStatusAndSend(ApiType api, utl::Status const& status, ErrorType error,
+                                 bool append_space = true) {
+    if (!status.IsOk()) {
       Send(api);
       SendColon();
       Send(error);
@@ -168,17 +172,17 @@ class ErrorMessage {
   }
 
   /*!
-   * \brief Sends `Error=CODE:NAME` for `error` about the option `option_short_name` if
-   *        `return_value` is kENotOk, and nothing otherwise.
+   * \brief Sends `Error=CODE:NAME` for `error` about the option `option_short_name` if `status` is
+   *        an error, and nothing otherwise.
    *
    * \param[in] option_short_name The short name of the option the call set.
-   * \param[in] return_value What the call returned.
-   * \param[in] error The error to send for kENotOk.
+   * \param[in] status What the call returned.
+   * \param[in] error The error to send for an error.
    * \param[in] append_space True to send a space behind it, for a field that follows.
    */
-  static void CheckReturnValueAndSend(char option_short_name, StdReturnType return_value,
-                                      ErrorType error, bool append_space = true) {
-    if (return_value == kENotOk) {
+  static void CheckStatusAndSend(char option_short_name, utl::Status const& status, ErrorType error,
+                                 bool append_space = true) {
+    if (!status.IsOk()) {
       Send(option_short_name, error, append_space);
     }
   }

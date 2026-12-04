@@ -8,6 +8,7 @@
 
 #include "AnimationSnake.h"
 
+#include "AnimationError.h"
 #include "Bit.h"
 #include "Clock.h"
 #include "Display.h"
@@ -17,12 +18,14 @@ void AnimationSnake::Init() {
   Reset();
 }
 
-StdReturnType AnimationSnake::SetTime(byte hour, byte minute) {
-  StdReturnType return_value{kENotOk};
+utl::Status AnimationSnake::SetTime(byte hour, byte minute) {
+  // The words first, as a running animation takes the newer time and ends on it.
+  utl::Status return_value{Clock::GetInstance().GetClockWords(hour, minute, clock_words_table_)};
+  if (return_value.IsOk() && (state_ != StateType::kIdle)) {
+    return_value = AnimationError::kBusy;
+  }
 
-  if (Clock::GetInstance().GetClockWords(hour, minute, clock_words_table_) == kEOk &&
-      state_ == StateType::kIdle) {
-    return_value = kEOk;
+  if (return_value.IsOk()) {
     snake_begin_index_ = 0u;
     snake_end_index_ = 0u;
     state_ = StateType::kSetTime;

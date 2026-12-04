@@ -10,7 +10,9 @@
 #define WORDCLOCK_SRC_REALTIMECLOCK_CLOCKTIME_H_
 
 #include "Arduino.h"
+#include "RealTimeClockError.h"
 #include "StandardTypes.h"
+#include "utl/status.h"
 
 /*!
  * \brief A time of day: hour, minute and second.
@@ -72,45 +74,45 @@ class ClockTime {
    * \brief Sets the hour.
    *
    * \param[in] hour The hour, 0 to 23.
-   * \return kEOk, or kENotOk if `hour` is above 23; the hour is then left as it was.
+   * \return Ok, or RealTimeClockError::kInvalidTime if `hour` is above 23; the hour is then left as
+   *         it was.
    */
-  constexpr StdReturnType SetHour(HourType hour) {
-    if (IsHourValid(hour)) {
-      hour_ = hour;
-      return kEOk;
-    } else {
-      return kENotOk;
+  constexpr utl::Status SetHour(HourType hour) {
+    if (!IsHourValid(hour)) {
+      return RealTimeClockError::kInvalidTime;
     }
+    hour_ = hour;
+    return utl::Status::Ok();
   }
 
   /*!
    * \brief Sets the minute.
    *
    * \param[in] minute The minute, 0 to 59.
-   * \return kEOk, or kENotOk if `minute` is above 59; the minute is then left as it was.
+   * \return Ok, or RealTimeClockError::kInvalidTime if `minute` is above 59; the minute is then
+   *         left as it was.
    */
-  constexpr StdReturnType SetMinute(MinuteType minute) {
-    if (IsMinuteValid(minute)) {
-      minute_ = minute;
-      return kEOk;
-    } else {
-      return kENotOk;
+  constexpr utl::Status SetMinute(MinuteType minute) {
+    if (!IsMinuteValid(minute)) {
+      return RealTimeClockError::kInvalidTime;
     }
+    minute_ = minute;
+    return utl::Status::Ok();
   }
 
   /*!
    * \brief Sets the second.
    *
    * \param[in] second The second, 0 to 59.
-   * \return kEOk, or kENotOk if `second` is above 59; the second is then left as it was.
+   * \return Ok, or RealTimeClockError::kInvalidTime if `second` is above 59; the second is then
+   *         left as it was.
    */
-  constexpr StdReturnType SetSecond(SecondType second) {
-    if (IsSecondValid(second)) {
-      second_ = second;
-      return kEOk;
-    } else {
-      return kENotOk;
+  constexpr utl::Status SetSecond(SecondType second) {
+    if (!IsSecondValid(second)) {
+      return RealTimeClockError::kInvalidTime;
     }
+    second_ = second;
+    return utl::Status::Ok();
   }
 
   /*!
@@ -141,6 +143,18 @@ class ClockTime {
    */
   static constexpr bool IsSecondValid(SecondType second) {
     return (second >= kSecondMinValue) && (second <= kSecondMaxValue);
+  }
+
+  /*!
+   * \brief Returns whether `hour`, `minute` and `second` make a time of day.
+   *
+   * \param[in] hour The hour to check.
+   * \param[in] minute The minute to check.
+   * \param[in] second The second to check.
+   * \return True if each of them lies in its range.
+   */
+  static constexpr bool IsTimeValid(HourType hour, MinuteType minute, SecondType second) {
+    return IsHourValid(hour) && IsMinuteValid(minute) && IsSecondValid(second);
   }
 };
 

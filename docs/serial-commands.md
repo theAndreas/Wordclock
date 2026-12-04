@@ -325,7 +325,7 @@ The RPC answer is `RpcId=<id> Error=<code>`. An unknown or missing id (including
 (`ErrorType::kRpcIdUnknown`) instead of being silently accepted.
 
 Ids `1`, `2` and `22` to `30` are the ones that can be refused: they answer `Error=8`
-(`ErrorType::kUnknown`, the general `kENotOk`) when they could not be carried out —
+(`ErrorType::kUnknown`, whatever reason the firmware gave) when they could not be carried out —
 `1` and `2` while the light sensor has not measured anything yet, `29` and `30` when the
 store did not take the write, the rest when the display is busy
 with something else rather than doing it anyway. The clock cannot be refreshed and no animation
@@ -356,7 +356,7 @@ Returned in the `Error=<code>` field
 | 5 | `ErrorType::kNoValueGiven` | Option given without a value |
 | 6 | `ErrorType::kDisplayPending` | Display busy / show still pending |
 | 7 | `ErrorType::kRpcIdUnknown` | RPC command with an unknown/missing `-P<id>` |
-| 8 | `ErrorType::kUnknown` | Unspecified failure — what an `kENotOk` from the firmware becomes |
+| 8 | `ErrorType::kUnknown` | Unspecified failure — what an error from the firmware becomes, whatever its reason |
 | 9 | `ErrorType::kPowerSwitchAbsent` | Ids 20 and 21 on a clock whose supply switch was not built. Appended behind `ErrorType::kUnknown` rather than sorted in beside its neighbours, for the reason the RPC ids are appended too: inserting one would silently change every code behind it |
 
 ## Examples

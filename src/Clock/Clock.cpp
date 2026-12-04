@@ -8,6 +8,7 @@
 
 #include "Clock.h"
 
+#include "ClockError.h"
 #include "Display.h"
 #include "DisplayWords.h"
 
@@ -260,67 +261,58 @@ Clock::MinuteType const Clock::kMinutesTable[][CLOCK_NUMBER_OF_MINUTE_STEPS] PRO
           DisplayWords::WordIdType::kNone}},  // 55
     }};
 
-StdReturnType Clock::GetClockWords(byte hour, byte minute, ClockWords& clock_words) const {
-  StdReturnType return_value{kENotOk};
-
-  if (hour < CLOCK_NUMBER_OF_HOURS_PER_DAY && minute < CLOCK_NUMBER_OF_MINUTES_PER_HOUR) {
-    return_value = kEOk;
-    /*
-     * Show "it is" permanently, or only at the full and the half hour. The switch this
-     * was is now the default of the setting; what a running clock does is asked here
-     * rather than compiled in.
-     */
-    clock_words.SetShowItIs(show_it_is_permanently_ || CalculateItIs(minute));
-    MinuteTableElementType minutes_table_element = GetMinutesTableElement(minute);
-    hour = Transform24hTo12hFormat(hour);
-    // correct the hour offset from the minutes and take care of overflow
-    hour = static_cast<byte>((hour + minutes_table_element.hour_offset) % CLOCK_NUMBER_OF_HOURS);
-
-    clock_words.SetHourWords(GetHoursTableElement(minutes_table_element.hour_mode, hour));
-    clock_words.SetMinuteWords(minutes_table_element.words);
-  } else {
-    return_value = kENotOk;
+utl::Status Clock::GetClockWords(byte hour, byte minute, ClockWords& clock_words) const {
+  if (!IsTimeValid(hour, minute)) {
+    return ClockError::kInvalidTime;
   }
-  return return_value;
+  /*
+   * Show "it is" permanently, or only at the full and the half hour. The switch this
+   * was is now the default of the setting; what a running clock does is asked here
+   * rather than compiled in.
+   */
+  clock_words.SetShowItIs(show_it_is_permanently_ || CalculateItIs(minute));
+  MinuteTableElementType minutes_table_element = GetMinutesTableElement(minute);
+  hour = Transform24hTo12hFormat(hour);
+  // correct the hour offset from the minutes and take care of overflow
+  hour = static_cast<byte>((hour + minutes_table_element.hour_offset) % CLOCK_NUMBER_OF_HOURS);
+
+  clock_words.SetHourWords(GetHoursTableElement(minutes_table_element.hour_mode, hour));
+  clock_words.SetMinuteWords(minutes_table_element.words);
+  return utl::Status::Ok();
 }
 
-StdReturnType Clock::GetClockWords(byte hour, byte minute,
-                                   ClockWordsListType& clock_words_list) const {
+utl::Status Clock::GetClockWords(byte hour, byte minute,
+                                 ClockWordsListType& clock_words_list) const {
   ClockWords clock_words;
-
-  if (GetClockWords(hour, minute, clock_words) == kEOk) {
+  utl::Status const status{GetClockWords(hour, minute, clock_words)};
+  if (status.IsOk()) {
     clock_words_list = clock_words.GetWordsList();
-    return kEOk;
-  } else {
-    return kENotOk;
   }
+  return status;
 }
 
-StdReturnType Clock::SetTime(byte hour, byte minute) const {
-  StdReturnType return_value{kEOk};
+utl::Status Clock::SetTime(byte hour, byte minute) const {
   ClockWords clock_words;
-
-  if (GetClockWords(hour, minute, clock_words) == kENotOk) return_value = kENotOk;
-
+  utl::Status const status{GetClockWords(hour, minute, clock_words)};
+  if (!status.IsOk()) {
+    return status;
+  }
+  // The words of the tables are words of the display, so none of these can be refused.
   if (clock_words.GetShowItIs()) {
-    if (Display::GetInstance().SetWord(DisplayWords::WordIdType::kEs) == kENotOk)
-      return_value = kENotOk;
-    if (Display::GetInstance().SetWord(DisplayWords::WordIdType::kIst) == kENotOk)
-      return_value = kENotOk;
+    Display::GetInstance().SetWord(DisplayWords::WordIdType::kEs);
+    Display::GetInstance().SetWord(DisplayWords::WordIdType::kIst);
   }
   for (byte index = 0u; index < clock_words.GetHourWords().size() &&
                         clock_words.GetHourWord(index) != DisplayWords::WordIdType::kNone;
        index++) {
-    if (Display::GetInstance().SetWord(clock_words.GetHourWord(index)) == kENotOk)
-      return_value = kENotOk;
+    Display::GetInstance().SetWord(clock_words.GetHourWord(index));
   }
   for (byte index = 0u; index < clock_words.GetMinuteWords().size() &&
                         clock_words.GetMinuteWord(index) != DisplayWords::WordIdType::kNone;
        index++) {
-    if (Display::GetInstance().SetWord(clock_words.GetMinuteWord(index)) == kENotOk)
-      return_value = kENotOk;
+    Display::GetInstance().SetWord(clock_words.GetMinuteWord(index));
   }
-  return return_value;
+  return utl::Status::Ok();
 }
 
 bool Clock::CalculateItIs(byte minute) {
@@ -329,13 +321,12 @@ bool Clock::CalculateItIs(byte minute) {
   return minute_steps == 0u || minute_steps == (CLOCK_NUMBER_OF_MINUTE_STEPS / 2u);
 }
 
-StdReturnType Clock::SetMode(ModeType mode) {
-  if (IsModeValid(mode)) {
-    mode_ = mode;
-    return kEOk;
-  } else {
-    return kENotOk;
+utl::Status Clock::SetMode(ModeType mode) {
+  if (!IsModeValid(mode)) {
+    return ClockError::kInvalidMode;
   }
+  mode_ = mode;
+  return utl::Status::Ok();
 }
 
 void Clock::SetTime(ClockWords::WordsListType clock_words_table, byte max_length) {
@@ -344,15 +335,10 @@ void Clock::SetTime(ClockWords::WordsListType clock_words_table, byte max_length
   }
 }
 
-StdReturnType Clock::Show() { return Display::GetInstance().Show(); }
+utl::Status Clock::Show() { return Display::GetInstance().Show(); }
 
-StdReturnType Clock::Refresh(byte hour, byte minute) const {
-  StdReturnType return_value{kEOk};
-  if (SetTime(hour, minute) == kENotOk) {
-    return_value = kENotOk;
-  }
-  if (Show() == kENotOk) {
-    return_value = kENotOk;
-  }
-  return return_value;
+utl::Status Clock::Refresh(byte hour, byte minute) const {
+  utl::Status const status{SetTime(hour, minute)};
+  utl::Status const shown{Show()};
+  return status.IsOk() ? shown : status;
 }

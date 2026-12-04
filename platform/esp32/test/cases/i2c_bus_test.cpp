@@ -8,6 +8,7 @@
 #include <Wire.h>
 
 #include "I2cBus.h"
+#include "I2cError.h"
 #include "platform/test/check.h"
 
 namespace {
@@ -17,7 +18,7 @@ constexpr uint32_t kFastClockHz{400000u};
 
 void TestOpenHandsOverThePinsAndTheClock() {
   Wire = TwoWire{};
-  Check(I2cBus::Open(kPinSda, kPinScl, kFastClockHz) == kEOk, "the bus opens");
+  Check(I2cBus::Open(kPinSda, kPinScl, kFastClockHz).IsOk(), "the bus opens");
   Check((Wire.Sda == kPinSda) && (Wire.Scl == kPinScl) && (Wire.Clock == kFastClockHz),
         "with the pins and the clock asked for");
 }
@@ -25,7 +26,7 @@ void TestOpenHandsOverThePinsAndTheClock() {
 void TestARefusedBusIsNotOpen() {
   Wire = TwoWire{};
   Wire.BeginAnswer = false;
-  Check(I2cBus::Open(kPinSda, kPinScl, kFastClockHz) == kENotOk,
+  Check(I2cBus::Open(kPinSda, kPinScl, kFastClockHz) == I2cError::kNotOpen,
         "a bus Wire.begin() refused is not open");
 }
 }  // namespace

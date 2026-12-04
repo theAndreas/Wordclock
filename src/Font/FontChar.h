@@ -13,6 +13,8 @@
 
 #include "Arduino.h"
 #include "StandardTypes.h"
+#include "utl/index_error.h"
+#include "utl/result.h"
 
 /*!
  * \brief What every glyph has: its width in columns.
@@ -68,19 +70,16 @@ class FontCharHorizontal : public FontChar {
   constexpr FontCharHorizontal() : FontChar(0u), rows_{} {}
 
   /*!
-   * \brief Copies the row at `index` into `row`.
+   * \brief Returns the row at `index`.
    *
    * \param[in] index The row, counted from 0 at the top.
-   * \param[out] row The row.
-   * \return kEOk, or kENotOk if `index` lies past the last row; `row` is then left as it was.
+   * \return The row, or utl::IndexError::kOutOfRange if `index` lies past the last row.
    */
-  StdReturnType GetRow(byte index, RowType& row) const {
-    if (IsIndexValid(index)) {
-      row = rows_[index];
-      return kEOk;
-    } else {
-      return kENotOk;
+  utl::Result<RowType> GetRow(byte index) const {
+    if (!IsIndexValid(index)) {
+      return utl::IndexError::kOutOfRange;
     }
+    return rows_[index];
   }
 
   /*!
@@ -122,19 +121,16 @@ class FontCharVertical : public FontChar {
   constexpr FontCharVertical() : FontChar(0), columns_{} {}
 
   /*!
-   * \brief Copies the column at `index` into `column`.
+   * \brief Returns the column at `index`.
    *
    * \param[in] index The column, counted from 0 at the left.
-   * \param[out] column The column.
-   * \return kEOk, or kENotOk if `index` lies past the last column; `column` is then left as it was.
+   * \return The column, or utl::IndexError::kOutOfRange if `index` lies past the last column.
    */
-  StdReturnType GetColumn(byte index, ColumnType& column) const {
-    if (IsIndexValid(index)) {
-      column = columns_[index];
-      return kEOk;
-    } else {
-      return kENotOk;
+  utl::Result<ColumnType> GetColumn(byte index) const {
+    if (!IsIndexValid(index)) {
+      return utl::IndexError::kOutOfRange;
     }
+    return columns_[index];
   }
 
   /*!

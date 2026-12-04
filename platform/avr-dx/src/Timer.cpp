@@ -15,6 +15,7 @@
 #include <util/atomic.h>
 
 #include "Bit.h"
+#include "TimerError.h"
 
 // Local to this file, so Doxygen leaves it out.
 /*! \cond */
@@ -27,12 +28,11 @@
 /*! \endcond */
 
 template <typename TimerTraits>
-StdReturnType Timer<TimerTraits>::Init(uint32_t microseconds,
-                                       TimerIsrCallbackFVoid timer_overflow_callback) {
-  StdReturnType return_value{kENotOk};
+utl::Status Timer<TimerTraits>::Init(uint32_t microseconds,
+                                     TimerIsrCallbackFVoid timer_overflow_callback) {
+  utl::Status return_value{TimerError::kAlreadyInitialised};
 
   if (StateType::kNone == state_) {
-    return_value = kEOk;
     state_ = StateType::kInit;
 
     /*
@@ -53,9 +53,11 @@ StdReturnType Timer<TimerTraits>::Init(uint32_t microseconds,
     Bit<uint8_t>::WriteBitGroup(GetTimer().CTRLB, TCA_SINGLE_WGMODE_gm,
                                 TCA_SINGLE_WGMODE_DSBOTTOM_gc);
 
-    if (SetPeriod(microseconds) == kENotOk) return_value = kENotOk;
-    if (timer_overflow_callback != nullptr)
-      if (AttachInterrupt(timer_overflow_callback) == kENotOk) return_value = kENotOk;
+    return_value = SetPeriod(microseconds);
+    // Checked for null here, so the attach cannot fail.
+    if (timer_overflow_callback != nullptr) {
+      AttachInterrupt(timer_overflow_callback);
+    }
 
     state_ = StateType::kReady;
   }
@@ -97,12 +99,12 @@ typename Timer<TimerTraits>::TimerClockSelectType Timer<TimerTraits>::ToClockSel
 }
 
 template <typename TimerTraits>
-StdReturnType Timer<TimerTraits>::SetPeriod(uint32_t microseconds) {
-  StdReturnType return_value{kENotOk};
+utl::Status Timer<TimerTraits>::SetPeriod(uint32_t microseconds) {
+  utl::Status return_value{TimerError::kInvalidPeriod};
 
   /* was request out of bounds? An out of range period is refused and changes nothing */
   if ((microseconds > 0u) && (microseconds < TIMER_MAX_PERIOD)) {
-    return_value = kEOk;
+    return_value = utl::Status::Ok();
     /* calculate timer cycles to reach timer period, counter runs backwards after TOP, interrupt is
      * at BOTTOM so divide microseconds by 2 */
     uint32_t timer_cycles = (F_CPU / 2000000uL) * microseconds;
@@ -137,12 +139,12 @@ StdReturnType Timer<TimerTraits>::SetPeriod(uint32_t microseconds) {
 }
 
 template <typename TimerTraits>
-StdReturnType Timer<TimerTraits>::Start() {
-  StdReturnType return_value{kENotOk};
+utl::Status Timer<TimerTraits>::Start() {
+  utl::Status return_value{TimerError::kNotInitialised};
 
   if (StateType::kReady == state_ || StateType::kRunning == state_ ||
       StateType::kStopped == state_) {
-    return_value = kEOk;
+    return_value = utl::Status::Ok();
     SetRunning(false);
     LoadPeriodAndCompare();
     SetClockSelect(clock_select_bit_group_);
@@ -166,11 +168,11 @@ void Timer<TimerTraits>::Stop() {
 }
 
 template <typename TimerTraits>
-StdReturnType Timer<TimerTraits>::Resume() {
-  StdReturnType return_value{kENotOk};
+utl::Status Timer<TimerTraits>::Resume() {
+  utl::Status return_value{TimerError::kNotStopped};
 
   if (StateType::kStopped == state_) {
-    return_value = kEOk;
+    return_value = utl::Status::Ok();
     SetRunning(true);
     state_ = StateType::kRunning;
   }
@@ -178,11 +180,11 @@ StdReturnType Timer<TimerTraits>::Resume() {
 }
 
 template <typename TimerTraits>
-StdReturnType Timer<TimerTraits>::AttachInterrupt(TimerIsrCallbackFVoid timer_overflow_callback) {
-  StdReturnType return_value{kENotOk};
+utl::Status Timer<TimerTraits>::AttachInterrupt(TimerIsrCallbackFVoid timer_overflow_callback) {
+  utl::Status return_value{TimerError::kNoCallback};
 
   if (timer_overflow_callback != nullptr) {
-    return_value = kEOk;
+    return_value = utl::Status::Ok();
     ATOMIC_BLOCK(ATOMIC_RESTORESTATE) { timer_overflow_callback_ = timer_overflow_callback; }
     /*
      * The flag is set at every BOTTOM whether the interrupt is on or not, so one left over from
@@ -204,14 +206,13 @@ void Timer<TimerTraits>::DetachInterrupt() {
 }
 
 template <typename TimerTraits>
-StdReturnType Timer<TimerTraits>::Read(uint32_t& microseconds) {
-  StdReturnType return_value{kENotOk};
+utl::Result<uint32_t> Timer<TimerTraits>::Read() {
+  utl::Result<uint32_t> return_value{TimerError::kNotRunning};
 
   if (StateType::kRunning == state_ || StateType::kStopped == state_) {
     uint32_t counter_value{0u};
     uint32_t top_value{0u};
     TimerCountDirection direction{TimerCountDirection::kUp};
-    return_value = kEOk;
 
     // counter and direction have to come from the same instant, or a turn at TOP in between
     // reads as a whole period too much
@@ -225,7 +226,7 @@ StdReturnType Timer<TimerTraits>::Read(uint32_t& microseconds) {
       counter_value = (top_value - counter_value) + top_value;
     }
 
-    microseconds = ToMicroseconds(counter_value, clock_select_bit_group_);
+    return_value = ToMicroseconds(counter_value, clock_select_bit_group_);
   }
   return return_value;
 }
@@ -298,10 +299,10 @@ void Timer<TimerTraits>::LoadPeriodAndCompare() {
 }
 
 template <typename TimerTraits>
-StdReturnType Timer<TimerTraits>::EnablePwmChannel(TimerChannelType channel, uint16_t duty) {
-  StdReturnType return_value = SetPwmDutyChannel(channel, duty);
+utl::Status Timer<TimerTraits>::EnablePwmChannel(TimerChannelType channel, uint16_t duty) {
+  utl::Status const return_value{SetPwmDutyChannel(channel, duty)};
 
-  if (kEOk == return_value) {
+  if (return_value.IsOk()) {
     TimerTraits::GetPort().DIRSET = ToPinMask(channel);
     Bit<uint8_t>::SetBits(GetTimer().CTRLB, ToChannelEnableMask(channel));
   }
@@ -309,10 +310,9 @@ StdReturnType Timer<TimerTraits>::EnablePwmChannel(TimerChannelType channel, uin
 }
 
 template <typename TimerTraits>
-StdReturnType Timer<TimerTraits>::DisablePwmChannel(TimerChannelType channel) {
+void Timer<TimerTraits>::DisablePwmChannel(TimerChannelType channel) {
   Bit<uint8_t>::ClearBits(GetTimer().CTRLB, ToChannelEnableMask(channel));
   /* the pin stays an output, it now shows its PORT.OUT value instead of the waveform */
-  return kEOk;
 }
 
 /*
@@ -321,11 +321,11 @@ StdReturnType Timer<TimerTraits>::DisablePwmChannel(TimerChannelType channel) {
  * each.
  */
 template <typename TimerTraits>
-StdReturnType Timer<TimerTraits>::SetPwmDutyChannel(TimerChannelType channel, uint16_t duty) {
-  StdReturnType return_value{kENotOk};
+utl::Status Timer<TimerTraits>::SetPwmDutyChannel(TimerChannelType channel, uint16_t duty) {
+  utl::Status return_value{TimerError::kInvalidDuty};
 
   if (duty <= kPwmDutyMax) {
-    return_value = kEOk;
+    return_value = utl::Status::Ok();
     ATOMIC_BLOCK(ATOMIC_RESTORESTATE) {
       pwm_duty_[ToUnderlying(channel)] = duty;
       SetCompareBuffer(channel);

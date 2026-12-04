@@ -20,6 +20,9 @@
 #include "Bit.h"
 #include "ClockDateTime.h"
 #include "StandardTypes.h"
+#include "TemperatureError.h"
+#include "utl/result.h"
+#include "utl/status.h"
 
 /*!
  * \brief The bus address of the chip.
@@ -108,12 +111,12 @@ class DS3231 {
   // away rather than showing a zero that looks like a reading.
   bool temperature_valid_{false};
 
-  static StdReturnType StartBus();
-  StdReturnType ReadTemperature();
-  static StdReturnType ReadRegisters(byte register_address, byte* values, byte length);
-  static StdReturnType WriteRegisters(byte register_address, byte const* values, byte length);
-  static StdReturnType ClearOscillatorStopped();
-  static bool HasOscillatorStopped();
+  static void StartBus();
+  void ReadTemperature();
+  static utl::Status ReadRegisters(byte register_address, byte* values, byte length);
+  static utl::Status WriteRegisters(byte register_address, byte const* values, byte length);
+  static utl::Status ClearOscillatorStopped();
+  static utl::Status CheckOscillatorRunning();
 
  public:
   /*! \brief Makes a chip that has no reading yet. */
@@ -176,19 +179,18 @@ class DS3231 {
   /*!
    * \brief Gives the temperature last read.
    *
-   * kENotOk while no reading has arrived yet, which is what a caller has to tell apart from a
-   * reading of zero degrees. Once there is a reading it stays, through any later failed read.
+   * TemperatureError::kNoReading while no reading has arrived yet, which is what a caller has to
+   * tell apart from a reading of zero degrees. Once there is a reading it stays, through any later
+   * failed read.
    *
-   * \param[out] temperature The temperature, in tenths of a degree Celsius.
-   * \return kEOk, or kENotOk while there is no reading; `temperature` is then left as it was.
+   * \return The temperature, in tenths of a degree Celsius, or TemperatureError::kNoReading while
+   *         there is none.
    */
-  StdReturnType GetTemperature(TemperatureType& temperature) const {
+  utl::Result<TemperatureType> GetTemperature() const {
     if (!temperature_valid_) {
-      return kENotOk;
+      return TemperatureError::kNoReading;
     }
-
-    temperature = temperature_;
-    return kEOk;
+    return temperature_;
   }
 
   /*!
@@ -201,17 +203,19 @@ class DS3231 {
    * registers that still read like a date, and taking that date would set the clock to whenever
    * the battery gave out.
    *
-   * What the setters reject is what decides whether the block is a date at all - a fresh chip
-   * reads 0x00 everywhere, which is month zero and day zero, and a transfer that lost its way
-   * reads anything. Hence the value is assembled through ClockDateTime's own setters and their
-   * return codes rather than trusted. The weekday register is ignored.
+   * The ranges of ClockTime and ClockDate are what decide whether the block is a date at all - a
+   * fresh chip reads 0x00 everywhere, which is month zero and day zero, and a transfer that lost
+   * its way reads anything. Hence every field is checked against its range rather than trusted, and
+   * none is taken unless all pass. The weekday register is ignored.
    *
    * \param[out] date_time The date and time.
-   * \return kEOk, or kENotOk if the chip does not answer, if it reports that its oscillator stopped
-   *         - a battery that ran out, so what it counted since is nothing - or if the registers do
-   *         not form a date; `date_time` is then left as it was.
+   * \return Ok, or TwiError's code if the chip does not answer,
+   *         RealTimeClockError::kOscillatorStopped if the chip reports that its oscillator stopped
+   *         - a battery that ran out, so what it counted since is nothing - or
+   *         RealTimeClockError::kInvalidTime or RealTimeClockError::kInvalidDate if the registers
+   *         do not form a time or a date; `date_time` is then left as it was.
    */
-  StdReturnType GetDateTime(ClockDateTime& date_time);
+  utl::Status GetDateTime(ClockDateTime& date_time);
 
   /*!
    * \brief Writes `date_time` to the chip, and clears its stopped flag with it.
@@ -221,11 +225,11 @@ class DS3231 {
    * time is written as it is given, with no conversion between zones.
    *
    * \param[in] date_time The date and time.
-   * \return kEOk, or kENotOk if the chip did not take the date and time whole or its stopped flag
-   *         was not cleared; the chip may then hold part of the date and time, and its stopped flag
-   *         is left as it was.
+   * \return Ok, or TwiError's code if the chip did not take the date and time whole or its stopped
+   *         flag was not cleared; the chip may then hold the date and time or part of it, and its
+   *         stopped flag is left as it was.
    */
-  StdReturnType SetDateTime(ClockDateTime const& date_time);
+  utl::Status SetDateTime(ClockDateTime const& date_time);
 
   /*!
    * \brief Brings the temperature up to date.

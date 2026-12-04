@@ -13,10 +13,14 @@
 
 #include "Arduino.h"
 #include "Pixels.h"
+#include "PixelsError.h"
 #include "platform/test/check.h"
 
 static byte captured[512];
 static size_t captured_size = 0;
+// Set to have the peripheral still busy with the previous frame, or refuse the next one.
+static bool previous_frame_pending = false;
+static bool frame_refused = false;
 
 esp_err_t rmt_new_tx_channel(rmt_tx_channel_config_t const*, rmt_channel_handle_t* h) {
   *h = reinterpret_cast<rmt_channel_handle_t>(1);
@@ -28,9 +32,14 @@ esp_err_t rmt_new_bytes_encoder(rmt_bytes_encoder_config_t const*, rmt_encoder_h
 }
 esp_err_t rmt_enable(rmt_channel_handle_t) { return ESP_OK; }
 esp_err_t rmt_del_channel(rmt_channel_handle_t) { return ESP_OK; }
-esp_err_t rmt_tx_wait_all_done(rmt_channel_handle_t, int) { return ESP_OK; }
+esp_err_t rmt_tx_wait_all_done(rmt_channel_handle_t, int) {
+  return previous_frame_pending ? ESP_FAIL : ESP_OK;
+}
 esp_err_t rmt_transmit(rmt_channel_handle_t, rmt_encoder_handle_t, void const* d, size_t n,
                        rmt_transmit_config_t const*) {
+  if (frame_refused) {
+    return ESP_FAIL;
+  }
   captured_size = n;
   memcpy(captured, d, n);
   return ESP_OK;
@@ -38,6 +47,8 @@ esp_err_t rmt_transmit(rmt_channel_handle_t, rmt_encoder_handle_t, void const* d
 
 int main() {
   Pixels& p = Pixels::GetInstance();
+  Check(p.Render() == PixelsError::kNotInitialised && p.IsDirty(),
+        "before Init() there is no channel, and the frame stays owed");
   p.Init(10);
 
   p.ClearPixels();
@@ -68,5 +79,16 @@ int main() {
   p.Render();
   Check(captured[0] == 20u && captured[1] == 10u && captured[2] == 30u,
         "enablePixels restores it without a redraw");
+
+  p.SetPixel(0u, 1u, 1u, 1u);
+  previous_frame_pending = true;
+  Check(p.Render() == PixelsError::kBusy && !p.IsDirty(),
+        "a previous frame that does not finish keeps this one off the wire");
+  previous_frame_pending = false;
+
+  p.SetPixel(0u, 2u, 2u, 2u);
+  frame_refused = true;
+  Check(p.Render() == PixelsError::kNotSent && !p.IsDirty(), "and a frame the driver refuses");
+  frame_refused = false;
   return Report();
 }

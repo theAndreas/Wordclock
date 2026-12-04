@@ -9,6 +9,7 @@
 #include "Power.h"
 
 #include "Display.h"
+#include "PowerError.h"
 
 namespace {
 Display& GetDisplay() { return Display::GetInstance(); }
@@ -46,9 +47,9 @@ void Power::ReleaseSupply() {
   state_ = StateType::kSupplyOn;
 }
 
-StdReturnType Power::SwitchSupplyOn() {
+utl::Status Power::SwitchSupplyOn() {
   if constexpr (!IsSwitchFitted()) {
-    return kENotOk;
+    return PowerError::kNoSwitch;
   }
 
   switch (state_) {
@@ -67,12 +68,12 @@ StdReturnType Power::SwitchSupplyOn() {
       break;
   }
 
-  return kEOk;
+  return utl::Status::Ok();
 }
 
-StdReturnType Power::SwitchSupplyOff() {
+utl::Status Power::SwitchSupplyOff() {
   if constexpr (!IsSwitchFitted()) {
-    return kENotOk;
+    return PowerError::kNoSwitch;
   }
 
   switch (state_) {
@@ -93,7 +94,7 @@ StdReturnType Power::SwitchSupplyOff() {
       break;
   }
 
-  return kEOk;
+  return utl::Status::Ok();
 }
 
 void Power::Task() {

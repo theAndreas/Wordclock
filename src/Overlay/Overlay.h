@@ -13,10 +13,12 @@
 
 #include "Arduino.h"
 #include "ClockDateTime.h"
+#include "OverlayError.h"
 #include "RealTimeClock.h"
 #include "Scheduler.h"
 #include "StandardTypes.h"
 #include "Text.h"
+#include "utl/status.h"
 
 /*!
  * \brief The base of the date, temperature and text overlays: when an overlay starts, how long it
@@ -356,15 +358,15 @@ class Overlay {
    * minute 0. A new overlay has a period of 1, every minute.
    *
    * \param[in] period_in_minutes The period, in minutes.
-   * \return kEOk, or kENotOk if `period_in_minutes` is 0; the period is then left as it was.
+   * \return Ok, or OverlayError::kInvalidPeriod if `period_in_minutes` is 0; the period is then
+   *         left as it was.
    */
-  StdReturnType SetPeriodInMinutes(MinuteType period_in_minutes) {
-    if (IsPeriodValid(period_in_minutes)) {
-      period_in_minutes_ = period_in_minutes;
-      return kEOk;
-    } else {
-      return kENotOk;
+  utl::Status SetPeriodInMinutes(MinuteType period_in_minutes) {
+    if (!IsPeriodValid(period_in_minutes)) {
+      return OverlayError::kInvalidPeriod;
     }
+    period_in_minutes_ = period_in_minutes;
+    return utl::Status::Ok();
   }
 
   /*!
@@ -374,15 +376,15 @@ class Overlay {
    * started with. A new overlay has an endurance of 1.
    *
    * \param[in] endurance_in_seconds The endurance, in seconds.
-   * \return kEOk, or kENotOk if `endurance_in_seconds` is 0; the endurance is then left as it was.
+   * \return Ok, or OverlayError::kInvalidEndurance if `endurance_in_seconds` is 0; the endurance is
+   *         then left as it was.
    */
-  StdReturnType SetEnduranceInSeconds(SecondType endurance_in_seconds) {
-    if (IsEnduranceValid(endurance_in_seconds)) {
-      endurance_in_seconds_ = endurance_in_seconds;
-      return kEOk;
-    } else {
-      return kENotOk;
+  utl::Status SetEnduranceInSeconds(SecondType endurance_in_seconds) {
+    if (!IsEnduranceValid(endurance_in_seconds)) {
+      return OverlayError::kInvalidEndurance;
     }
+    endurance_in_seconds_ = endurance_in_seconds;
+    return utl::Status::Ok();
   }
 
   /*!
@@ -392,16 +394,15 @@ class Overlay {
    * shows. A new overlay has Text::FontType::kFont10x10.
    *
    * \param[in] font The font; whether it is built in is not checked, see Text.
-   * \return kEOk, or kENotOk if Text::IsFontValid() refuses `font`; the font is then left as it
-   *         was.
+   * \return Ok, or OverlayError::kInvalidFont if Text::IsFontValid() refuses `font`; the font is
+   *         then left as it was.
    */
-  StdReturnType SetFont(FontType font) {
-    if (Text::IsFontValid(font)) {
-      font_ = font;
-      return kEOk;
-    } else {
-      return kENotOk;
+  utl::Status SetFont(FontType font) {
+    if (!Text::IsFontValid(font)) {
+      return OverlayError::kInvalidFont;
     }
+    font_ = font;
+    return utl::Status::Ok();
   }
 
   /*!

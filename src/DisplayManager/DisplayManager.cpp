@@ -11,6 +11,7 @@
 #include "Animations.h"
 #include "Clock.h"
 #include "Display.h"
+#include "DisplayManagerError.h"
 #include "Overlays.h"
 #include "RealTimeClock.h"
 
@@ -39,7 +40,7 @@ void DisplayManager::TaskClockWordsChange(HourType hour, MinuteType minute) {
 
 bool DisplayManager::UpdateClockWords(HourType hour, MinuteType minute) {
   ClockWords clock_words;
-  if (Clock::GetInstance().GetClockWords(hour, minute, clock_words) == kENotOk) {
+  if (!Clock::GetInstance().GetClockWords(hour, minute, clock_words).IsOk()) {
     return false;
   }
 
@@ -82,27 +83,27 @@ void DisplayManager::Task() {
   }
 }
 
-StdReturnType DisplayManager::RefreshClock() {
+utl::Status DisplayManager::RefreshClock() {
   if (IsOverlayShowing()) {
-    return kENotOk;
+    return DisplayManagerError::kOverlayShowing;
   }
 
   ClockTime const time = RealTimeClock::GetInstance().GetTime();
   UpdateClockWords(time.GetHour(), time.GetMinute());
   ShowClock(time.GetHour(), time.GetMinute());
-  return kEOk;
+  return utl::Status::Ok();
 }
 
-StdReturnType DisplayManager::StartAnimation() {
+utl::Status DisplayManager::StartAnimation() {
   if (IsOverlayShowing()) {
-    return kENotOk;
+    return DisplayManagerError::kOverlayShowing;
   }
 
   ClockTime const time = RealTimeClock::GetInstance().GetTime();
   return Animations::GetInstance().SetTime(time.GetHour(), time.GetMinute());
 }
 
-StdReturnType DisplayManager::AbortAnimation() {
+utl::Status DisplayManager::AbortAnimation() {
   Animations::GetInstance().Abort();
   return RefreshClock();
 }

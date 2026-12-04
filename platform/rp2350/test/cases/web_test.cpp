@@ -28,9 +28,11 @@
 #include "Communication.h"
 #include "Pixels.h"
 #include "System.h"
+#include "SystemError.h"
 #include "WebInterface.h"
 #include "WordclockSerial.h"
 #include "platform/test/check.h"
+#include "utl/status.h"
 
 /*
  * Enough of a parse to say the document is well formed: brackets balanced and no string
@@ -150,8 +152,7 @@ static void SendFrame(std::string const& payload, bool final = true) {
 }
 
 int main() {
-  Check(WebInterface::GetInstance().Begin() == kEOk,
-        "the server starts and registers its handlers");
+  Check(WebInterface::GetInstance().Begin().IsOk(), "the server starts and registers its handlers");
   Check(webStubState().Listening, "and it is listening");
   /*
    * "/" is the panel and the console has its own route, so both have to be there: a missing
@@ -484,10 +485,13 @@ int main() {
    * no. Base64 over plain http is not encryption either way, and this backend's notes say so.
    */
   Check(!System::GetInstance().IsConsoleProtected(), "a clock with no password is not protected");
+  char none[16]{};
+  Check(System::GetInstance().GetConsolePassword(none, sizeof(none)) == SystemError::kNotFound,
+        "and has none to hand out");
   request_authorised = false;
   Check(!Fetch("/display").empty(), "and answers a request that carries no credential");
 
-  Check(System::GetInstance().SetConsolePassword("hunter2") == kEOk, "a password can be stored");
+  Check(System::GetInstance().SetConsolePassword("hunter2").IsOk(), "a password can be stored");
   Check(System::GetInstance().IsConsoleProtected(), "which is what protected means");
 
   /*
@@ -495,17 +499,18 @@ int main() {
    * and a capacity of 0 used to write the terminator anyway and read without a bound.
    */
   littleFsWriteBudget() = 3u;
-  Check(System::GetInstance().SetConsolePassword("swordfish") == kENotOk,
+  Check(System::GetInstance().SetConsolePassword("swordfish") == SystemError::kNotStored,
         "a password whose write stops short is refused");
   littleFsWriteBudget() = static_cast<size_t>(-1);
   char kept[16]{};
-  Check(System::GetInstance().GetConsolePassword(kept, sizeof(kept)) == kEOk &&
+  Check(System::GetInstance().GetConsolePassword(kept, sizeof(kept)).IsOk() &&
             std::strcmp(kept, "hunter2") == 0,
         "and the password before it stays");
   Check(littleFsStore().count("/wc-network/console-pass.new") == 0u,
         "and nothing is left beside it");
   char untouched[1]{'x'};
-  Check(System::GetInstance().GetConsolePassword(untouched, 0u) == kENotOk && untouched[0] == 'x',
+  Check(System::GetInstance().GetConsolePassword(untouched, 0u) == SystemError::kInvalidString &&
+            untouched[0] == 'x',
         "a capacity of 0 is refused, and the buffer left alone");
 
   for (char const* route : {"/", "/console", "/commands", "/display", "/manifest.webmanifest",
@@ -537,7 +542,7 @@ int main() {
   Check(!Fetch("/display").empty(), "the right credential is let through");
 
   /* And the way back for a clock nobody can log into any more. */
-  Check(System::GetInstance().SetConsolePassword("") == kEOk, "the password can be cleared");
+  Check(System::GetInstance().SetConsolePassword("").IsOk(), "the password can be cleared");
   Check(!System::GetInstance().IsConsoleProtected(), "which unprotects the console");
   request_authorised = false;
   Check(!Fetch("/display").empty(), "and answers everybody again");
@@ -557,7 +562,7 @@ int main() {
     char password[SYSTEM_PASSWORD_STRING_LENGTH]{};
 
     run("16 -Psecret -A1\n");
-    Check(System::GetInstance().GetConsolePassword(password, sizeof(password)) == kEOk &&
+    Check(System::GetInstance().GetConsolePassword(password, sizeof(password)).IsOk() &&
               strcmp(password, "secret") == 0,
           "a password is taken up to the next option");
     run("16\n");
@@ -574,7 +579,7 @@ int main() {
   {
     AwsHandshakeHandler const& handshake = webStubState().SocketHandshake;
     Check(static_cast<bool>(handshake), "the web socket checks its handshake");
-    Check(System::GetInstance().SetConsolePassword("secret") == kEOk, "a console password is set");
+    Check(System::GetInstance().SetConsolePassword("secret").IsOk(), "a console password is set");
 
     AsyncWebServerRequest refused;
     refused.Authorised = false;
@@ -584,7 +589,7 @@ int main() {
     accepted.Authorised = true;
     Check(handshake && handshake(&accepted), "and one with it is taken");
 
-    Check(System::GetInstance().SetConsolePassword("") == kEOk, "the password is cleared");
+    Check(System::GetInstance().SetConsolePassword("").IsOk(), "the password is cleared");
     Check(handshake && handshake(&refused), "after which any handshake is taken");
   }
 
@@ -597,17 +602,17 @@ int main() {
     System& system = System::GetInstance();
     char address[64]{};
 
-    Check(system.SetNetworkCredentials("", "") == kEOk && WiFi.Mode == WIFI_AP,
+    Check(system.SetNetworkCredentials("", "").IsOk() && WiFi.Mode == WIFI_AP,
           "with no network the access point opens");
     WiFi.Status = WL_CONNECTED;
-    Check(!system.IsNetworkJoined() && system.GetNetworkAddress(address) == kENotOk,
+    Check(!system.IsNetworkJoined() && system.GetNetworkAddress(address) == SystemError::kNotJoined,
           "and the clock does not take it for a joined network");
-    Check(system.SetNetworkCredentials("Home", "homepass") == kEOk && WiFi.Mode == WIFI_STA &&
+    Check(system.SetNetworkCredentials("Home", "homepass").IsOk() && WiFi.Mode == WIFI_STA &&
               system.IsNetworkJoined(),
           "a network entered then is joined");
 
     // A stored open network keeps its empty pass phrase; the compiled-in one replaced it.
-    Check(system.SetNetworkCredentials("Cafe", "") == kEOk && WiFi.Joined == "Cafe" &&
+    Check(system.SetNetworkCredentials("Cafe", "").IsOk() && WiFi.Joined == "Cafe" &&
               WiFi.JoinedWith.empty(),
           "an open network is joined without the compiled-in pass phrase");
     WiFi.Status = WL_IDLE_STATUS;

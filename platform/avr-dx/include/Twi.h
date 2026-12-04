@@ -21,6 +21,7 @@
 
 #include "Arduino.h"
 #include "StandardTypes.h"
+#include "utl/status.h"
 
 /*! \brief The clock of the bus, in hertz. */
 #define TWI_FREQUENCY_HZ 100000uL
@@ -62,8 +63,8 @@ class Twi {
   Twi() {}
   ~Twi() = default;
 
-  static StdReturnType WaitForWrite();
-  static StdReturnType WaitForRead();
+  static utl::Status WaitForWrite();
+  static utl::Status WaitForRead();
   static void Stop();
 
  public:
@@ -91,12 +92,13 @@ class Twi {
    *                    sheets; the read/write bit is added here.
    * \param[in] data The bytes to write.
    * \param[in] length The number of bytes.
-   * \return kEOk, or kENotOk in two cases. Before Init(), the bus is not touched. When the device
-   *         does not acknowledge its address or a byte, the arbitration is lost, the bus reports an
-   *         error or a byte is not reported as sent in time, the transfer is stopped there; the
-   *         bytes before that one have reached the device.
+   * \return Ok, or TwiError::kNotInitialised before Init(), which leaves the bus untouched. Or
+   *         TwiError::kNoAcknowledge if the device does not acknowledge its address or a byte,
+   *         TwiError::kBusError if the arbitration is lost or the bus reports an error, or
+   *         TwiError::kTimeout if a byte is not reported as sent in time; the transfer is then
+   *         stopped there, and the bytes before that one have reached the device.
    */
-  StdReturnType Write(byte address, byte const* data, byte length);
+  utl::Status Write(byte address, byte const* data, byte length);
 
   /*!
    * \brief Reads `length` bytes from a device.
@@ -109,13 +111,14 @@ class Twi {
    *                    sheets; the read/write bit is added here.
    * \param[out] data Where the bytes go.
    * \param[in] length The number of bytes, at least 1.
-   * \return kEOk, or kENotOk in two cases. Before Init() or with a `length` of 0, the bus is not
-   *         touched and `data` is left as it was. When a byte does not arrive in time, which is
-   *         also what a device that does not acknowledge its address leads to, the arbitration is
-   *         lost or the bus reports an error, the transfer is stopped there; `data` then holds the
+   * \return Ok, or TwiError::kNotInitialised before Init() or TwiError::kNothingToRead with a
+   *         `length` of 0, which leave the bus untouched and `data` as it was. Or
+   *         TwiError::kTimeout if a byte does not arrive in time, which is also what a device that
+   *         does not acknowledge its address leads to, or TwiError::kBusError if the arbitration is
+   *         lost or the bus reports an error; the transfer is then stopped there, `data` holds the
    *         bytes that arrived before, and the rest of it is left as it was.
    */
-  StdReturnType Read(byte address, byte* data, byte length);
+  utl::Status Read(byte address, byte* data, byte length);
 
   /*!
    * \brief Writes `value` into the register `register_address` of a device.
@@ -126,9 +129,9 @@ class Twi {
    * \param[in] address The address of the device in seven-bit form.
    * \param[in] register_address The register.
    * \param[in] value The value.
-   * \return kEOk, or kENotOk as Write() returns it.
+   * \return Ok, or an error of Write().
    */
-  StdReturnType WriteRegister(byte address, byte register_address, byte value);
+  utl::Status WriteRegister(byte address, byte register_address, byte value);
 
   /*!
    * \brief Points a device at a register and reads `length` bytes from there, which is how both
@@ -142,10 +145,10 @@ class Twi {
    * \param[in] register_address The register to start at.
    * \param[out] data Where the bytes go.
    * \param[in] length The number of bytes, at least 1.
-   * \return kEOk, or kENotOk if the pointer write fails as Write() does, which leaves `data` as it
-   *         was, or if the read fails as Read() does.
+   * \return Ok, or an error of Write() for the pointer write, which leaves `data` as it was, or one
+   *         of Read().
    */
-  StdReturnType ReadRegister(byte address, byte register_address, byte* data, byte length);
+  utl::Status ReadRegister(byte address, byte register_address, byte* data, byte length);
 };
 
 #endif  // WORDCLOCK_PLATFORM_AVR_DX_INCLUDE_TWI_H_

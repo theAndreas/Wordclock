@@ -16,25 +16,22 @@
  * out, keeps the default date and shows an obviously wrong time - which is what tells a
  * first bring-up apart from a display that is simply dark.
  */
-StdReturnType RealTimeClock::ReadChip() {
+void RealTimeClock::ReadChip() {
   ClockDateTime value;
 
-  if (chip_.GetDateTime(value) == kENotOk) {
-    return kENotOk;
+  if (chip_.GetDateTime(value).IsOk()) {
+    date_time_ = value;
   }
-
-  date_time_ = value;
-  return kEOk;
 }
 
 /*
- * Puts what was just set into the chip. The return code is dropped on purpose: a clock with
+ * Puts what was just set into the chip. Its status is dropped on purpose: a clock with
  * no chip has to keep what a command set it to, and there is nobody here to report a
  * failure to - the command's own answer has already been decided by the parser that called
  * this.
  */
 void RealTimeClock::WriteChip() {
-  chip_.SetDateTime(date_time_);
+  (void)chip_.SetDateTime(date_time_);
 
   /*
    * Restarted, so the value just written is not read back over in the same second - the

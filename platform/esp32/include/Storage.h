@@ -21,6 +21,7 @@
 
 #include "Arduino.h"
 #include "StandardTypes.h"
+#include "utl/status.h"
 
 /* Both are limited to 15 characters by NVS. */
 /*! \brief The NVS namespace the blob is kept in. */
@@ -83,10 +84,12 @@ class Storage {
    *
    * \param[out] buffer A buffer of `size` bytes.
    * \param[in] size The length of the blob, from 1 to kCapacity.
-   * \return kEOk, or kENotOk if `buffer` is null, `size` is 0 or above kCapacity, or no blob of
-   *         `size` bytes could be read; `buffer` may then have been written in part.
+   * \return Ok, or StorageError::kInvalidBlob if `buffer` is null or `size` is 0 or above
+   *         kCapacity, StorageError::kUnavailable if the store could not be opened, or
+   *         StorageError::kNotFound if no blob of `size` bytes could be read; `buffer` may then
+   *         have been written in part.
    */
-  StdReturnType Read(byte* buffer, size_t size) const;
+  utl::Status Read(byte* buffer, size_t size) const;
 
   /*!
    * \brief Replaces the stored blob with the `size` bytes at `buffer`.
@@ -97,11 +100,12 @@ class Storage {
    *
    * \param[in] buffer The blob.
    * \param[in] size The length of the blob, from 1 to kCapacity.
-   * \return kEOk, or kENotOk if `buffer` is null, `size` is 0 or above kCapacity, or the blob did
-   *         not reach the store whole. For a null `buffer` or such a `size`, the store is left as
-   *         it was; otherwise it may hold part of the blob.
+   * \return Ok, or StorageError::kInvalidBlob if `buffer` is null or `size` is 0 or above
+   *         kCapacity, and the store is then left as it was, StorageError::kUnavailable if the
+   *         store could not be opened, or StorageError::kNotStored if the blob did not reach the
+   *         store whole, which may then hold part of it.
    */
-  StdReturnType Write(byte const* buffer, size_t size);
+  utl::Status Write(byte const* buffer, size_t size);
 
   /*!
    * \brief Forgets the stored blob.
@@ -110,13 +114,14 @@ class Storage {
    * error.
    *
    * It removes STORAGE_KEY and then asks whether the key is still there, which is how a store
-   * that held nothing counts as cleared. A namespace that does not open answers kENotOk, whether
-   * a blob is stored or not.
+   * that held nothing counts as cleared. A namespace that does not open answers
+   * StorageError::kUnavailable, whether a blob is stored or not.
    *
-   * \return kEOk if nothing is stored afterwards, or kENotOk if the blob could not be removed; the
-   *         store then still holds it.
+   * \return Ok if nothing is stored afterwards, or StorageError::kUnavailable if the store could
+   *         not be opened, or StorageError::kNotRemoved if the blob could not be removed; the store
+   *         then still holds it.
    */
-  StdReturnType Clear();
+  utl::Status Clear();
 };
 
 #endif  // WORDCLOCK_PLATFORM_ESP32_INCLUDE_STORAGE_H_

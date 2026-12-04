@@ -18,6 +18,8 @@
 #include "FontTahoma10x10.h"
 #include "StandardTypes.h"
 #include "Transformation.h"
+#include "utl/result.h"
+#include "utl/status.h"
 
 /*! \brief The scheduler ticks between two calls of Text::Task() to start with: 1, every tick. */
 #define TEXT_TASK_CYCLE_INIT_VALUE 1u
@@ -36,8 +38,8 @@
  * 0xC4, 0xD6, 0xDC, 0xE4, 0xF6 and 0xFC, and for the degree sign, Latin-1 0xB0.
  *
  * The TEXT_SUPPORT_FONT macros say which fonts are built in. A font of FontType that is not built
- * in draws nothing: SetChar() returns kENotOk for it, and the font getters return 0 or
- * kOrientationNone.
+ * in draws nothing: SetChar() returns TextError::kFontNotBuiltIn for it, and the font getters
+ * return 0 or kOrientationNone.
  */
 class Text {
  public:
@@ -107,27 +109,26 @@ class Text {
    * [[nodiscard]] that used to police it is gone with the twins.
    */
   // The glyph at `font_index` of `font`, drawn with its top left corner at `column` and `row`.
-  StdReturnType SetFontIndex(byte column, byte row, byte font_index, FontType font);
+  utl::Status SetFontIndex(byte column, byte row, byte font_index, FontType font);
   template <typename RowType, byte RowsSize>
-  StdReturnType SetCharFontHorizontal(byte column, byte row,
-                                      FontCharHorizontal<RowType, RowsSize> const& font_char,
-                                      byte font_height);
+  utl::Status SetCharFontHorizontal(byte column, byte row,
+                                    FontCharHorizontal<RowType, RowsSize> const& font_char,
+                                    byte font_height);
   template <typename RowType>
-  static StdReturnType SetCharRow(RowType char_row, byte column, byte row_abs, byte font_width);
+  static void SetCharRow(RowType char_row, byte column, byte row_abs, byte font_width);
 
   template <typename ColumnType, byte ColumnsSize>
-  StdReturnType SetCharFontVertical(byte column, byte row,
-                                    FontCharVertical<ColumnType, ColumnsSize> const& font_char,
-                                    byte font_height);
+  utl::Status SetCharFontVertical(byte column, byte row,
+                                  FontCharVertical<ColumnType, ColumnsSize> const& font_char,
+                                  byte font_height);
   template <typename ColumnType>
-  static StdReturnType SetCharColumn(ColumnType char_column, byte column_abs, byte row,
-                                     byte font_height);
+  static void SetCharColumn(ColumnType char_column, byte column_abs, byte row, byte font_height);
 
   /*
    * The same once more: this used to have a twin answering the space's index for a character
    * without a glyph. The one caller that wants the space, GetFontCharWidth(), says so itself.
    */
-  static StdReturnType ConvertCharToFontIndex(char character, byte& index);
+  static utl::Result<byte> ConvertCharToFontIndex(char character);
   // The width of the glyph at `font_index` of `FontClass`, or 0 if there is none.
   template <typename FontClass>
   static byte GetCharWidth(byte font_index);
@@ -196,7 +197,7 @@ class Text {
    *
    * \return What Display::Show() returns.
    */
-  static StdReturnType Show() { return Display::GetInstance().Show(); }
+  static utl::Status Show() { return Display::GetInstance().Show(); }
 
   /*!
    * \brief Takes one step of the shift that runs; does nothing while the text output is idle.
@@ -233,11 +234,10 @@ class Text {
    * \param[in] character The character: an ASCII code from 32 to 127, an umlaut or the degree sign
    *                      of Latin-1.
    * \param[in] font The font.
-   * \return kEOk, or kENotOk if `character` has no glyph or `font` is not built in; the display is
-   *         then left as it was. kENotOk also if the display refuses a pixel; the glyph is then
-   *         drawn in part.
+   * \return Ok, or TextError::kNoGlyph if `character` has no glyph or TextError::kFontNotBuiltIn if
+   *         `font` is not built in; the display is then left as it was.
    */
-  StdReturnType SetChar(byte column, byte row, char character, FontType font);
+  utl::Status SetChar(byte column, byte row, char character, FontType font);
 
   /*!
    * \brief Starts shifting `character` in from the right, in `font`.

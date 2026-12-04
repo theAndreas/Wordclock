@@ -21,6 +21,7 @@
 
 #include "Arduino.h"
 #include "StandardTypes.h"
+#include "utl/status.h"
 
 /*! \brief The directory of LittleFS the blob is kept in, below the root. */
 #define STORAGE_NAMESPACE "wordclock"
@@ -52,7 +53,8 @@
  *
  * On the RP2350 the store is one file of LittleFS, `/STORAGE_NAMESPACE/STORAGE_KEY`, reached
  * through the Arduino core's `LittleFS`. The first call of any of the three mounts the filesystem;
- * a mount that failed is not tried again, and every later call then answers kENotOk.
+ * a mount that failed is not tried again, and every later call then answers
+ * StorageError::kUnavailable.
  */
 class Storage {
  public:
@@ -82,10 +84,12 @@ class Storage {
    *
    * \param[out] buffer A buffer of `size` bytes.
    * \param[in] size The length of the blob, from 1 to kCapacity.
-   * \return kEOk, or kENotOk if `buffer` is null, `size` is 0 or above kCapacity, or no blob of
-   *         `size` bytes could be read; `buffer` may then have been written in part.
+   * \return Ok, or StorageError::kInvalidBlob if `buffer` is null or `size` is 0 or above
+   *         kCapacity, StorageError::kUnavailable if the store could not be opened, or
+   *         StorageError::kNotFound if no blob of `size` bytes could be read; `buffer` may then
+   *         have been written in part.
    */
-  StdReturnType Read(byte* buffer, size_t size) const;
+  utl::Status Read(byte* buffer, size_t size) const;
 
   /*!
    * \brief Replaces the stored blob with the `size` bytes at `buffer`.
@@ -98,11 +102,12 @@ class Storage {
    *
    * \param[in] buffer The blob.
    * \param[in] size The length of the blob, from 1 to kCapacity.
-   * \return kEOk, or kENotOk if `buffer` is null, `size` is 0 or above kCapacity, or the blob did
-   *         not reach the store whole. For a null `buffer` or such a `size`, the store is left as
-   *         it was; otherwise it may hold part of the blob.
+   * \return Ok, or StorageError::kInvalidBlob if `buffer` is null or `size` is 0 or above
+   *         kCapacity, and the store is then left as it was, StorageError::kUnavailable if the
+   *         store could not be opened, or StorageError::kNotStored if the blob did not reach the
+   *         store whole, which may then hold part of it.
    */
-  StdReturnType Write(byte const* buffer, size_t size);
+  utl::Status Write(byte const* buffer, size_t size);
 
   /*!
    * \brief Forgets the stored blob.
@@ -110,13 +115,14 @@ class Storage {
    * A store that was empty to begin with counts as cleared, so calling this twice is not an
    * error.
    *
-   * It removes the file where there is one, and answers kEOk where there is none. A filesystem
-   * that is not mounted answers kENotOk, whether a blob is stored or not.
+   * It removes the file where there is one, and answers Ok where there is none. A filesystem
+   * that is not mounted answers StorageError::kUnavailable, whether a blob is stored or not.
    *
-   * \return kEOk if nothing is stored afterwards, or kENotOk if the blob could not be removed; the
-   *         store then still holds it.
+   * \return Ok if nothing is stored afterwards, or StorageError::kUnavailable if the store could
+   *         not be opened, or StorageError::kNotRemoved if the blob could not be removed; the store
+   *         then still holds it.
    */
-  StdReturnType Clear();
+  utl::Status Clear();
 };
 
 #endif  // WORDCLOCK_PLATFORM_RP2350_INCLUDE_STORAGE_H_

@@ -115,8 +115,10 @@ fi
 CORE=()
 sources="$(find "$ROOT/src" -name '*.cpp' -not -name 'WebFrontend.cpp')"
 while IFS= read -r source; do CORE+=("$source"); done <<< "$sources"
+UTL=()
 sources="$(find "$ROOT/extern/Utl/src/utl" -name '*.cpp')"
-while IFS= read -r source; do CORE+=("$source"); done <<< "$sources"
+while IFS= read -r source; do UTL+=("$source"); done <<< "$sources"
+CORE+=("${UTL[@]}")
 
 # WebInterface is not in here: it needs the HTTP server, and the two tests that want it
 # bring their own so they can see what it sends. A test that has no business with HTTP
@@ -124,6 +126,7 @@ while IFS= read -r source; do CORE+=("$source"); done <<< "$sources"
 BACKEND=(
     "$ROOT/platform/arduino/src/BH1750.cpp"
     "$ROOT/platform/arduino/src/DS3231.cpp"
+    "$ROOT/platform/arduino/src/I2cError.cpp"
     "$PLATFORM_DIR/src/I2cBus.cpp"
     "$PLATFORM_DIR/src/Pixels.cpp"
     "$PLATFORM_DIR/src/PowerSwitch.cpp"
@@ -230,6 +233,7 @@ PYTHON
 
 SOURCES=("${CORE[@]}" "${BACKEND[@]}" "${SHARED[@]}" "${WEB[@]}"
          "$TEST_DIR/cases/frame_test.cpp" "$SHARED_TEST_DIR/cases/serial_test.cpp" "$SHARED_TEST_DIR/cases/ds3231_test.cpp"
+         "$SHARED_TEST_DIR/cases/bh1750_test.cpp" "$SHARED_TEST_DIR/cases/power_switch_test.cpp"
          "$TEST_DIR/cases/i2c_bus_test.cpp"
          "$TEST_DIR/cases/web_test.cpp" "$TEST_DIR/stubs/pio_stubs.cpp")
 
@@ -244,10 +248,16 @@ compileAll "${SOURCES[@]}"
 # frame_test brings its own PIO and DMA calls, because it keeps the frame that was handed
 # over. It still needs WordclockSerial, which Pixels reports a failed driver through.
 link frame_test  "$TEST_DIR/cases/frame_test.cpp" "$PLATFORM_DIR/src/Pixels.cpp" \
-                 "$PLATFORM_DIR/src/WS2812Pio.cpp" "$PLATFORM_DIR/src/WordclockSerial.cpp"
+                 "$PLATFORM_DIR/src/WS2812Pio.cpp" "$PLATFORM_DIR/src/WordclockSerial.cpp" \
+                 "$ROOT/src/Pixels/PixelsError.cpp" \
+                 "$ROOT/src/Communication/CommunicationError.cpp" "${UTL[@]}"
 link serial_test "$SHARED_TEST_DIR/cases/serial_test.cpp" "${BACKEND[@]}" "${CORE[@]}" "$TEST_DIR/stubs/pio_stubs.cpp"
 link ds3231_test "$SHARED_TEST_DIR/cases/ds3231_test.cpp" "${BACKEND[@]}" "${CORE[@]}" "$TEST_DIR/stubs/pio_stubs.cpp"
-link i2c_bus_test "$TEST_DIR/cases/i2c_bus_test.cpp" "$PLATFORM_DIR/src/I2cBus.cpp"
+link bh1750_test "$SHARED_TEST_DIR/cases/bh1750_test.cpp" "${BACKEND[@]}" "${CORE[@]}" "$TEST_DIR/stubs/pio_stubs.cpp"
+link power_switch_test "$SHARED_TEST_DIR/cases/power_switch_test.cpp" "${BACKEND[@]}" "${CORE[@]}" \
+                  "$TEST_DIR/stubs/pio_stubs.cpp"
+link i2c_bus_test "$TEST_DIR/cases/i2c_bus_test.cpp" "$PLATFORM_DIR/src/I2cBus.cpp" \
+                  "$ROOT/platform/arduino/src/I2cError.cpp" "${UTL[@]}"
 link web_test    "$TEST_DIR/cases/web_test.cpp" "${WEB[@]}" "${BACKEND[@]}" "${CORE[@]}" "$TEST_DIR/stubs/pio_stubs.cpp"
 # No `serve` here, and none in the ESP32's harness either any more - the simulator serves the
 # pages itself.
@@ -266,7 +276,7 @@ link web_test    "$TEST_DIR/cases/web_test.cpp" "${WEB[@]}" "${BACKEND[@]}" "${C
 # it belongs, under Gaps in this platform's README.
 
 FAILED=0
-for name in frame_test serial_test ds3231_test i2c_bus_test web_test; do
+for name in frame_test serial_test ds3231_test bh1750_test power_switch_test i2c_bus_test web_test; do
     echo
     echo "--- $name ---"
     "$WORK/$name" || FAILED=1

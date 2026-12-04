@@ -20,6 +20,7 @@
 #include "Communication.h"
 #include "Pixels.h"
 #include "System.h"
+#include "SystemError.h"
 #include "Update.h"
 #include "WebInterface.h"
 #include "WordclockSerial.h"
@@ -70,7 +71,13 @@ static std::string root_body;      // NOLINT(runtime/string)
 static std::string root_encoding;  // NOLINT(runtime/string)
 static std::string chunked;        // NOLINT(runtime/string)
 
+// Set to have the framework refuse to start the server.
+static bool server_refused = false;
+
 esp_err_t httpd_start(httpd_handle_t* h, httpd_config_t const*) {
+  if (server_refused) {
+    return ESP_FAIL;
+  }
   *h = reinterpret_cast<httpd_handle_t>(1);
   return ESP_OK;
 }
@@ -239,8 +246,11 @@ static bool IsBalancedJson(std::string const& text) {
 }
 
 int main() {
-  Check(WebInterface::GetInstance().Begin() == kEOk,
-        "the server starts and registers its handlers");
+  server_refused = true;
+  Check(WebInterface::GetInstance().Begin() == SystemError::kRefused && socket_handler == nullptr,
+        "a server the framework will not start is refused, with nothing registered");
+  server_refused = false;
+  Check(WebInterface::GetInstance().Begin().IsOk(), "the server starts and registers its handlers");
   Check((socket_handler != nullptr) && (root_handler != nullptr) && (commands_handler != nullptr) &&
             (display_handler != nullptr),
         "all four handlers were registered");
@@ -605,7 +615,7 @@ int main() {
   fetch_console(nullptr);
   Check(sent_status.empty(), "and so does the console");
 
-  Check(System::GetInstance().SetConsolePassword("hunter2") == kEOk, "a password can be stored");
+  Check(System::GetInstance().SetConsolePassword("hunter2").IsOk(), "a password can be stored");
   Check(System::GetInstance().IsConsoleProtected(), "which is what protected means");
 
   fetch_root(nullptr);
@@ -655,7 +665,7 @@ int main() {
   }
 
   /* And the way back for a clock nobody can log into any more. */
-  Check(System::GetInstance().SetConsolePassword("") == kEOk, "the password can be cleared");
+  Check(System::GetInstance().SetConsolePassword("").IsOk(), "the password can be cleared");
   Check(!System::GetInstance().IsConsoleProtected(), "which unprotects the console");
   fetch_root(nullptr);
   Check(sent_status.empty(), "and answers everybody again");
@@ -669,20 +679,25 @@ int main() {
     System& system = System::GetInstance();
     int const reconnects = WiFi.Reconnects;
 
-    Check(system.SetNetworkCredentials("Home", "homepass") == kEOk && WiFi.Mode == WIFI_STA &&
+    Check(system.SetNetworkCredentials("Home", "homepass").IsOk() && WiFi.Mode == WIFI_STA &&
               WiFi.Joined == "Home" && WiFi.JoinedWith == "homepass",
           "a stored network is joined");
-    Check(system.ReconnectNetwork() == kEOk && WiFi.Reconnects == reconnects + 1,
+    Check(system.ReconnectNetwork().IsOk() && WiFi.Reconnects == reconnects + 1,
           "and RPC 33 reconnects to a network entered with command 13");
-    Check(system.SetNetworkCredentials("OpenNet", "") == kEOk && WiFi.Joined == "OpenNet" &&
+    WiFi.ReconnectAnswer = false;
+    Check(system.ReconnectNetwork() == SystemError::kRefused,
+          "unless WiFi does not start the attempt");
+    WiFi.ReconnectAnswer = true;
+    Check(system.SetNetworkCredentials("OpenNet", "").IsOk() && WiFi.Joined == "OpenNet" &&
               WiFi.JoinedWith.empty(),
           "an empty pass phrase joins an open network");
 
     WiFi.AccessPoint.clear();
-    Check(system.SetNetworkCredentials("", "") == kEOk && !system.IsNetworkConfigured() &&
+    Check(system.SetNetworkCredentials("", "").IsOk() && !system.IsNetworkConfigured() &&
               WiFi.Mode == WIFI_AP && WiFi.AccessPoint == SYSTEM_ACCESS_POINT_SSID,
           "an empty name forgets the network and opens the access point");
-    Check(system.ReconnectNetwork() == kENotOk, "after which RPC 33 has nothing to join");
+    Check(system.ReconnectNetwork() == SystemError::kNotConfigured,
+          "after which RPC 33 has nothing to join");
   }
 
   /*

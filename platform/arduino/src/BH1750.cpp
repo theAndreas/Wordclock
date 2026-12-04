@@ -17,6 +17,8 @@
 #include "BH1750.h"
 #include "Bit.h"
 #include "I2cBus.h"
+#include "I2cError.h"
+#include "IlluminanceError.h"
 // clang-format on
 
 namespace {
@@ -25,9 +27,10 @@ constexpr uint8_t kWireTransmissionSuccess{0u};
 
 }  // namespace
 
-StdReturnType BH1750::Init(ModeType mode) {
-  if (StartBus() == kENotOk) {
-    return kENotOk;
+utl::Status BH1750::Init(ModeType mode) {
+  utl::Status const status{StartBus()};
+  if (!status.IsOk()) {
+    return status;
   }
 
   /*
@@ -35,11 +38,7 @@ StdReturnType BH1750::Init(ModeType mode) {
    * which is where it sits after reset, and where a one-time measurement leaves it -
    * ignores a mode command.
    */
-  if (SendCommand(BH1750_CMD_POWER_ON) == kENotOk) {
-    return kENotOk;
-  }
-
-  return SetMode(mode);
+  return SendCommand(BH1750_CMD_POWER_ON).AndThen([this, mode] { return SetMode(mode); });
 }
 
 /*
@@ -49,26 +48,25 @@ StdReturnType BH1750::Init(ModeType mode) {
  * which leaves the sensor powered on but converting nothing, and every later reading is the
  * empty data register.
  */
-StdReturnType BH1750::SetMode(ModeType mode) {
+utl::Status BH1750::SetMode(ModeType mode) {
   if (mode == ModeType::kNone) {
-    return kENotOk;
+    return IlluminanceError::kInvalidMode;
   }
 
-  if (SendCommand(ToUnderlying(mode)) == kENotOk) {
-    return kENotOk;
+  utl::Status const status{SendCommand(ToUnderlying(mode))};
+  if (status.IsOk()) {
+    mode_ = mode;
   }
-
-  mode_ = mode;
-  return kEOk;
+  return status;
 }
 
 /*
  * The register is split over two commands, and in both of them the value bits sit below
  * the opcode bits - so the value is ORed in rather than shifted into place.
  */
-StdReturnType BH1750::ChangeMeasurementTime(byte mt_reg_value) {
+utl::Status BH1750::ChangeMeasurementTime(byte mt_reg_value) {
   if (!IsMtRegValueInRange(mt_reg_value)) {
-    return kENotOk;
+    return IlluminanceError::kInvalidMeasurementTime;
   }
 
   byte const high_bits = Bit<byte>::ReadBitGroup(mt_reg_value, BH1750_MT_REG_VALUE_HIGH_BITS_GM,
@@ -76,24 +74,24 @@ StdReturnType BH1750::ChangeMeasurementTime(byte mt_reg_value) {
   byte const low_bits = Bit<byte>::ReadBitGroup(mt_reg_value, BH1750_MT_REG_VALUE_LOW_BITS_GM,
                                                 BH1750_MT_REG_VALUE_LOW_BITS_GP);
 
-  if (SendCommand(BH1750_CMD_CHANGE_MEASUREMENT_TIME_HIGH_BITS | high_bits) == kENotOk) {
-    return kENotOk;
-  }
-  if (SendCommand(BH1750_CMD_CHANGE_MEASUREMENT_TIME_LOW_BITS | low_bits) == kENotOk) {
-    return kENotOk;
-  }
   /* The measurement time only takes effect with the next mode command. */
-  if (SendMode() == kENotOk) {
-    return kENotOk;
-  }
+  utl::Status const status{
+      SendCommand(static_cast<byte>(BH1750_CMD_CHANGE_MEASUREMENT_TIME_HIGH_BITS | high_bits))
+          .AndThen([low_bits] {
+            return SendCommand(
+                static_cast<byte>(BH1750_CMD_CHANGE_MEASUREMENT_TIME_LOW_BITS | low_bits));
+          })
+          .AndThen([this] { return SendMode(); })};
 
   /*
    * Kept last, and only once all three went through, because this is what
    * ConvertRawToLux() divides by: a value stored after a failed transfer would scale
    * every later reading by a measurement time the sensor is not using.
    */
-  measurement_time_ = mt_reg_value;
-  return kEOk;
+  if (status.IsOk()) {
+    measurement_time_ = mt_reg_value;
+  }
+  return status;
 }
 
 /*
@@ -114,7 +112,7 @@ void BH1750::Task() {
     return;
   }
 
-  if (ReadIlluminance() == kENotOk) {
+  if (!ReadIlluminance().IsOk()) {
     CountReadFailure();
     return;
   }
@@ -123,38 +121,37 @@ void BH1750::Task() {
   SendModeForOneTimeMode();
 }
 
-// Opens the I2C bus, once; kENotOk while I2cBus::Open() refuses, which the next call retries.
-StdReturnType BH1750::StartBus() {
+// Opens the I2C bus, once; I2cError::kNotOpen while I2cBus::Open() refuses, which the next
+// call retries.
+utl::Status BH1750::StartBus() {
   if (bus_started_) {
-    return kEOk;
+    return utl::Status::Ok();
   }
 
-  if (I2cBus::Open(BH1750_I2C_PIN_SDA, BH1750_I2C_PIN_SCL, BH1750_I2C_FREQUENCY_HZ) == kENotOk) {
-    return kENotOk;
-  }
-
-  bus_started_ = true;
-  return kEOk;
+  utl::Status const status{
+      I2cBus::Open(BH1750_I2C_PIN_SDA, BH1750_I2C_PIN_SCL, BH1750_I2C_FREQUENCY_HZ)};
+  bus_started_ = status.IsOk();
+  return status;
 }
 
 /*
- * Reads the last measurement and converts it to lux; kENotOk unless both bytes arrived. The
- * reading is kept as it was when the sensor does not answer, rather than falling to zero:
- * the brightness automatic works on this value, so a dropped reading would otherwise dim the
- * display for a second. What bounds that is the caller - see CountReadFailure().
+ * Reads the last measurement and converts it to lux; I2cError::kShortRead unless both bytes
+ * arrived. The reading is kept as it was when the sensor does not answer, rather than falling to
+ * zero: the brightness automatic works on this value, so a dropped reading would otherwise dim
+ * the display for a second. What bounds that is the caller - see CountReadFailure().
  */
-StdReturnType BH1750::ReadIlluminance() {
+utl::Status BH1750::ReadIlluminance() {
   if (Wire.requestFrom(static_cast<uint8_t>(BH1750_I2C_ADDR),
                        static_cast<size_t>(BH1750_ILLUMINANCE_RAW_VALUE_NUMBER_OF_BYTES)) !=
       BH1750_ILLUMINANCE_RAW_VALUE_NUMBER_OF_BYTES) {
-    return kENotOk;
+    return I2cError::kShortRead;
   }
 
   byte const high_byte = static_cast<byte>(Wire.read());
   byte const low_byte = static_cast<byte>(Wire.read());
 
   illuminance_ = ConvertRawToLux(CombineRawValueParts(high_byte, low_byte));
-  return kEOk;
+  return utl::Status::Ok();
 }
 
 /*
@@ -171,14 +168,14 @@ void BH1750::SendModeForOneTimeMode() {
   SendMode();
 }
 
-// Writes one command byte to the sensor; kEOk if the sensor acknowledged it.
-StdReturnType BH1750::SendCommand(byte command) {
+// Writes one command byte to the sensor; Ok if the sensor acknowledged it.
+utl::Status BH1750::SendCommand(byte command) {
   Wire.beginTransmission(static_cast<uint8_t>(BH1750_I2C_ADDR));
   Wire.write(command);
 
   if (Wire.endTransmission() != kWireTransmissionSuccess) {
-    return kENotOk;
+    return I2cError::kNoAcknowledge;
   }
 
-  return kEOk;
+  return utl::Status::Ok();
 }

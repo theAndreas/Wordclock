@@ -80,13 +80,46 @@ Google's names, the same as in MaxMatrix and Utl, and checked: `.clang-tidy` run
   loops stays the enumeration's last enumerator - so the compiler keeps counting, behind
   `#if`s too - and is offered beside it as a number: `static constexpr byte
   kNumberOfWords{static_cast<byte>(WordIdType::kNumberOfWords)}`.
-- `StdReturnType` is the exception and still a plain `enum`, `kEOk` and `kENotOk`.
 - A name that belongs to someone else keeps its spelling and says so with a
   `NOLINT(readability-identifier-naming)` where it is declared: Arduino's `Serial`,
   `millis()` and `byte`, the standard library's `std::array`, the frameworks the host
   tests stub.
 - The check does not see a name used inside a macro body: it neither renames nor
   reports it. Grep for the old spelling after renaming anything a macro reaches.
+
+### Errors
+
+A function that can fail says why, through Utl's errors (extern/Utl, its README's "Errors"):
+
+- **Nothing to return but whether it worked:** `utl::Status`, ok or an error.
+- **A small value, some four bytes at most:** `utl::Result<T>`, the value or an error.
+- **A large value, a glyph or a row of a table:** an out parameter and a `utl::Status`. A
+  `utl::Result` copies its value once more on the way out, as it hands it out read-only; for the
+  fonts' glyphs that was 290 bytes of flash against 30.
+
+The error is a code of a group. Utl's own where it fits - `utl::IndexError::kOutOfRange` for a
+position off the grid, the strip or a table - and otherwise the group of the module, an
+`enum class <Module>Error : uint8_t` in `<Module>Error.h` beside the module's header, with its name
+defined once in `<Module>Error.cpp`, as Utl's README defines one. No texts: an error prints as
+`group: code`, and the wire protocol has codes of its own, `ErrorMessage`.
+
+A function checks what it was given once, before it does anything, and then does not collect
+the results of steps that can no longer fail: a shift of one row that has checked the row writes
+pixels that lie on the grid, and asks none of them. A function that cannot fail at all - a shift
+of the whole display, clearing every word - returns nothing. Collecting a `utl::Status` per pixel
+cost the shifts and the word writers some 500 bytes of flash, for errors that could not happen.
+
+A question with one obvious no answers a `bool`: whether a lookup found what it looked for, whether
+a stepper has a next step, whether a frame is whole yet. There is no second reason for the caller to
+tell apart, so a group would only name the `false` - the parameter parser's lookup, the web socket's
+decoder and the animations' steppers are such.
+
+A getter with an unchecked twin of the same parameters, which returns false or 0 off the grid,
+names its checked form `...At`, as `at()` is the checked access of `std::array` and Utl:
+`GetPixel(column, row)` and `GetPixelAt(column, row)`.
+
+A `\return` says what comes back and each error by its code: `Ok, or utl::IndexError::kOutOfRange
+if ...`.
 
 ### Constants
 

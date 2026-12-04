@@ -10,7 +10,9 @@
 #define WORDCLOCK_SRC_REALTIMECLOCK_CLOCKDATE_H_
 
 #include "Arduino.h"
+#include "RealTimeClockError.h"
 #include "StandardTypes.h"
+#include "utl/status.h"
 
 /*!
  * \brief A calendar date: year, month and day, with its weekday.
@@ -130,31 +132,30 @@ class ClockDate {
    * \brief Sets the year.
    *
    * \param[in] year The year, 2000 to 2099.
-   * \return kEOk, or kENotOk if `year` lies below 2000 or above 2099; the year is then left as it
-   *         was.
+   * \return Ok, or RealTimeClockError::kInvalidDate if `year` lies below 2000 or above 2099; the
+   *         year is then left as it was.
    */
-  constexpr StdReturnType SetYear(YearType year) {
-    if (IsYearValid(year)) {
-      year_ = year;
-      return kEOk;
-    } else {
-      return kENotOk;
+  constexpr utl::Status SetYear(YearType year) {
+    if (!IsYearValid(year)) {
+      return RealTimeClockError::kInvalidDate;
     }
+    year_ = year;
+    return utl::Status::Ok();
   }
 
   /*!
    * \brief Sets the month.
    *
    * \param[in] month The month, 1 to 12.
-   * \return kEOk, or kENotOk if `month` is 0 or above 12; the month is then left as it was.
+   * \return Ok, or RealTimeClockError::kInvalidDate if `month` is 0 or above 12; the month is then
+   *         left as it was.
    */
-  constexpr StdReturnType SetMonth(MonthType month) {
-    if (IsMonthValid(month)) {
-      month_ = month;
-      return kEOk;
-    } else {
-      return kENotOk;
+  constexpr utl::Status SetMonth(MonthType month) {
+    if (!IsMonthValid(month)) {
+      return RealTimeClockError::kInvalidDate;
     }
+    month_ = month;
+    return utl::Status::Ok();
   }
 
   /*!
@@ -163,15 +164,15 @@ class ClockDate {
    * The day is checked against 31, not against the days of the month.
    *
    * \param[in] day The day, 1 to 31.
-   * \return kEOk, or kENotOk if `day` is 0 or above 31; the day is then left as it was.
+   * \return Ok, or RealTimeClockError::kInvalidDate if `day` is 0 or above 31; the day is then left
+   *         as it was.
    */
-  constexpr StdReturnType SetDay(DayType day) {
-    if (IsDayValid(day)) {
-      day_ = day;
-      return kEOk;
-    } else {
-      return kENotOk;
+  constexpr utl::Status SetDay(DayType day) {
+    if (!IsDayValid(day)) {
+      return RealTimeClockError::kInvalidDate;
     }
+    day_ = day;
+    return utl::Status::Ok();
   }
 
   /*!
@@ -202,6 +203,18 @@ class ClockDate {
    */
   static constexpr bool IsDayValid(DayType day) {
     return (day >= kDayMinValue) && (day <= kDayMaxValue);
+  }
+
+  /*!
+   * \brief Returns whether `year`, `month` and `day` make a date the date takes.
+   *
+   * \param[in] year The year to check.
+   * \param[in] month The month to check.
+   * \param[in] day The day to check, against 31 as SetDay() does.
+   * \return True if each of them lies in its range.
+   */
+  static constexpr bool IsDateValid(YearType year, MonthType month, DayType day) {
+    return IsYearValid(year) && IsMonthValid(month) && IsDayValid(day);
   }
 
   /*!

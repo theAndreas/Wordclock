@@ -21,6 +21,7 @@
 #include <hardware/pio.h>
 
 #include "Arduino.h"
+#include "PixelsError.h"
 #include "WS2812Pio.h"
 // clang-format on
 
@@ -145,12 +146,15 @@ bool WS2812Pio::IsBusy() const {
 // Not const, though nothing here writes a member: it drives the hardware, and a const
 // would say it changes nothing.
 // NOLINTBEGIN(readability-make-member-function-const)
-StdReturnType WS2812Pio::Transmit(WordType const* frame, size_t count) {
-  if (!is_ready_ || (frame == nullptr) || (count == 0u)) {
-    return kENotOk;
+utl::Status WS2812Pio::Transmit(WordType const* frame, size_t count) {
+  if (!is_ready_) {
+    return PixelsError::kNotInitialised;
+  }
+  if ((frame == nullptr) || (count == 0u)) {
+    return PixelsError::kNotSent;
   }
   if (IsBusy()) {
-    return kENotOk;
+    return PixelsError::kBusy;
   }
 
   dma_channel_config configuration =
@@ -165,6 +169,6 @@ StdReturnType WS2812Pio::Transmit(WordType const* frame, size_t count) {
   dma_channel_configure(static_cast<uint>(dma_channel_), &configuration,
                         &Block()->txf[kStateMachine], frame, static_cast<uint>(count), true);
 
-  return kEOk;
+  return utl::Status::Ok();
 }
 // NOLINTEND(readability-make-member-function-const)

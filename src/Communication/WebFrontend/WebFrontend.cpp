@@ -25,6 +25,7 @@
 
 #include "WebPage.h"
 #include "WordclockSerial.h"
+#include "utl/status.h"
 
 namespace {
 /*

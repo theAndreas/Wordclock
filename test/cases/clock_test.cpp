@@ -5,6 +5,7 @@
 
 #include "Clock.h"
 
+#include "ClockError.h"
 #include "Display.h"
 #include "DisplayManager.h"
 #include "Pixels.h"
@@ -137,8 +138,10 @@ void TestInvalidTimeIsRejected() {
   Clock& clock = Clock::GetInstance();
   ClockWords invalid_words;
 
-  Expect(clock.GetClockWords(24u, 0u, invalid_words) == kENotOk, "hour 24 must be rejected");
-  Expect(clock.GetClockWords(10u, 60u, invalid_words) == kENotOk, "minute 60 must be rejected");
+  Expect(clock.GetClockWords(24u, 0u, invalid_words) == ClockError::kInvalidTime,
+         "hour 24 must be rejected");
+  Expect(clock.GetClockWords(10u, 60u, invalid_words) == ClockError::kInvalidTime,
+         "minute 60 must be rejected");
 }
 
 void TestClockModes() {
@@ -153,6 +156,11 @@ void TestClockModes() {
   clock.SetMode(Clock::ModeType::kWessi);
   Expect(wessi_words == WordsAt(10u, 15u),
          "the same mode and time must produce the same words again");
+
+  Expect(clock.SetMode(static_cast<Clock::ModeType>(Clock::kNumberOfModes)) ==
+                 ClockError::kInvalidMode &&
+             clock.GetMode() == Clock::ModeType::kWessi,
+         "a mode past the last must be rejected, and the wording kept");
 }
 
 /*

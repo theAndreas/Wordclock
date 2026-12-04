@@ -13,6 +13,7 @@
 #include "MsgParameterParser.h"
 #include "RealTimeClock.h"
 #include "StandardTypes.h"
+#include "utl/status.h"
 
 /*! \brief The number of options in the parameter table of the date command. */
 #define MSG_CMD_DATE_PARSER_PARAMETER_TABLE_SIZE 3u
@@ -92,19 +93,19 @@ class MsgCmdDateParser
   }
 
   void SetYear(YearType year) {
-    StdReturnType return_value = date_.SetYear(year);
-    error_.CheckReturnValueAndSend(kYearOptionShortName, return_value,
-                                   ErrorMessage::ErrorType::kValueOutOfBounds);
+    utl::Status const status{date_.SetYear(year)};
+    error_.CheckStatusAndSend(kYearOptionShortName, status,
+                              ErrorMessage::ErrorType::kValueOutOfBounds);
   }
   void SetMonth(MonthType month) {
-    StdReturnType return_value = date_.SetMonth(month);
-    error_.CheckReturnValueAndSend(kMonthOptionShortName, return_value,
-                                   ErrorMessage::ErrorType::kValueOutOfBounds);
+    utl::Status const status{date_.SetMonth(month)};
+    error_.CheckStatusAndSend(kMonthOptionShortName, status,
+                              ErrorMessage::ErrorType::kValueOutOfBounds);
   }
   void SetDay(DayType day) {
-    StdReturnType return_value = date_.SetDay(day);
-    error_.CheckReturnValueAndSend(kDayOptionShortName, return_value,
-                                   ErrorMessage::ErrorType::kValueOutOfBounds);
+    utl::Status const status{date_.SetDay(day)};
+    error_.CheckStatusAndSend(kDayOptionShortName, status,
+                              ErrorMessage::ErrorType::kValueOutOfBounds);
   }
 
  public:

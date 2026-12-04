@@ -31,6 +31,7 @@ void TestDisplayCharacterLookup();
 void TestWordsAreClearedOneOrAll();
 void TestPixelRowsAndColumnsAreWritten();
 void TestPixelByIndexTogglesAndReads();
+void TestEveryWordLiesOnTheGrid();
 void TestInitTurnsEveryPixelOff();
 
 /* overlay_test.cpp */
@@ -48,6 +49,7 @@ void TestEveryAnimationEndsOnTheNewTime();
 void TestAnimationStepsThroughEveryOne();
 void TestFixedModeRunsEveryTimeAsTheFirst();
 void TestEveryAnimationReportsItsStart();
+void TestAnimationSettersSayWhyTheyRefuse();
 void TestFlickerLeavesADarkDisplayDark();
 void TestSelectingModesAnimateWithNothingSelected();
 void TestLeavingAFadeUndimsTheDisplay();
@@ -81,6 +83,7 @@ void TestClockWordsComparison();
 
 /* date_test.cpp */
 void TestWeekdayOfEveryDate();
+void TestTimeAndDateRefuseWhatTheyCannotHold();
 
 /* serial_shim_test.cpp */
 void TestSerialShimSpeaksLatin1();

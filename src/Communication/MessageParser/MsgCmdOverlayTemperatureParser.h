@@ -13,6 +13,7 @@
 #include "MsgCmdOverlayParser.h"
 #include "Overlays.h"
 #include "StandardTypes.h"
+#include "utl/status.h"
 
 /*!
  * \brief The parser of command 6, the temperature overlay command: sets when the temperature
@@ -75,9 +76,10 @@ class MsgCmdOverlayTemperatureParser : public MsgCmdOverlayParser<MsgCmdOverlayT
    * \brief Sets the period of the temperature overlay, for `-P`.
    *
    * \param[in] period_in_minutes The period, in minutes.
-   * \return kEOk, or kENotOk if `period_in_minutes` is 0; the period is then left as it was.
+   * \return Ok, or OverlayError::kInvalidPeriod if `period_in_minutes` is 0; the period is then
+   *         left as it was.
    */
-  static StdReturnType SetPeriodInMinutes(MinuteType period_in_minutes) {
+  static utl::Status SetPeriodInMinutes(MinuteType period_in_minutes) {
     return Overlays::GetInstance().SetTemperaturePeriodInMinutes(period_in_minutes);
   }
 
@@ -85,9 +87,10 @@ class MsgCmdOverlayTemperatureParser : public MsgCmdOverlayParser<MsgCmdOverlayT
    * \brief Sets the endurance of the temperature overlay, for `-E`.
    *
    * \param[in] endurance_in_seconds The endurance, in seconds.
-   * \return kEOk, or kENotOk if `endurance_in_seconds` is 0; the endurance is then left as it was.
+   * \return Ok, or OverlayError::kInvalidEndurance if `endurance_in_seconds` is 0; the endurance is
+   *         then left as it was.
    */
-  static StdReturnType SetEnduranceInSeconds(SecondType endurance_in_seconds) {
+  static utl::Status SetEnduranceInSeconds(SecondType endurance_in_seconds) {
     return Overlays::GetInstance().SetTemperatureEnduranceInSeconds(endurance_in_seconds);
   }
 
@@ -126,10 +129,10 @@ class MsgCmdOverlayTemperatureParser : public MsgCmdOverlayParser<MsgCmdOverlayT
    * \brief Sets the font of the temperature overlay's text, for `-F`.
    *
    * \param[in] font The font.
-   * \return kEOk, or kENotOk if `font` is not one of Text::FontType; the font is then left as it
-   *         was.
+   * \return Ok, or OverlayError::kInvalidFont if `font` is not one of Text::FontType; the font is
+   *         then left as it was.
    */
-  static StdReturnType SetFont(FontType font) {
+  static utl::Status SetFont(FontType font) {
     return Overlays::GetInstance().SetTemperatureFont(font);
   }
 

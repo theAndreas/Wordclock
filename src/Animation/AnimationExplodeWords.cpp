@@ -8,6 +8,7 @@
 
 #include "AnimationExplodeWords.h"
 
+#include "AnimationError.h"
 #include "Clock.h"
 #include "Display.h"
 #include "DisplayWords.h"
@@ -17,13 +18,15 @@ void AnimationExplodeWords::Init() {
   Reset();
 }
 
-StdReturnType AnimationExplodeWords::SetTime(byte hour, byte minute) {
-  StdReturnType return_value{kENotOk};
+utl::Status AnimationExplodeWords::SetTime(byte hour, byte minute) {
+  // The words first, as a running animation takes the newer time and ends on it.
+  utl::Status return_value{Clock::GetInstance().GetClockWords(hour, minute, clock_words_table_)};
+  if (return_value.IsOk() && (state_ != StateType::kIdle)) {
+    return_value = AnimationError::kBusy;
+  }
 
-  if (Clock::GetInstance().GetClockWords(hour, minute, clock_words_table_) == kEOk &&
-      state_ == StateType::kIdle) {
-    return_value = kEOk;
-    if (SetNextWordToClear() == kEOk) {
+  if (return_value.IsOk()) {
+    if (SetNextWordToClear()) {
       state_ = StateType::kClearTime;
     } else {
       StartSetTime();
@@ -49,9 +52,9 @@ void AnimationExplodeWords::Reset() {
 }
 
 void AnimationExplodeWords::ClearTimeTask() {
-  if (ShiftWord(GetClearFinalColumn(), GetClearFinalRow()) == kENotOk) {
+  if (!ShiftWord(GetClearFinalColumn(), GetClearFinalRow())) {
     ToggleWordOnDisplay();
-    if (SetNextWordToClear() == kENotOk) {
+    if (!SetNextWordToClear()) {
       StartSetTime();
     }
   }
@@ -68,7 +71,7 @@ void AnimationExplodeWords::StartSetTime() {
 
   if (clock_words_table_[clock_words_table_index_] != DisplayWords::WordIdType::kNone) {
     SetWordToSet(clock_words_table_[clock_words_table_index_]);
-  } else if (SetNextWordToSet() == kENotOk) {
+  } else if (!SetNextWordToSet()) {
     FinishWithClockWords(clock_words_table_);
     return;
   }
@@ -76,8 +79,8 @@ void AnimationExplodeWords::StartSetTime() {
 }
 
 void AnimationExplodeWords::SetTimeTask() {
-  if (ShiftWord(GetSetFinalColumn(), GetSetFinalRow()) == kENotOk) {
-    if (SetNextWordToSet() == kENotOk) {
+  if (!ShiftWord(GetSetFinalColumn(), GetSetFinalRow())) {
+    if (!SetNextWordToSet()) {
       FinishWithClockWords(clock_words_table_);
     } else {
       ToggleWordOnDisplay();
@@ -85,15 +88,15 @@ void AnimationExplodeWords::SetTimeTask() {
   }
 }
 
-StdReturnType AnimationExplodeWords::ShiftWord(byte final_colum, byte final_row) {
+bool AnimationExplodeWords::ShiftWord(byte final_colum, byte final_row) {
   if (current_column_ != GetNextColumn(final_colum) || current_row_ != GetNextRow(final_row)) {
     ToggleWordOnDisplay();
     current_column_ = GetNextColumn(final_colum);
     current_row_ = GetNextRow(final_row);
     ToggleWordOnDisplay();
-    return kEOk;
+    return true;
   } else {
-    return kENotOk;
+    return false;
   }
 }
 
@@ -111,55 +114,55 @@ void AnimationExplodeWords::SetWordOnDisplay() const {
   }
 }
 
-StdReturnType AnimationExplodeWords::SetNextWordToClear() {
+bool AnimationExplodeWords::SetNextWordToClear() {
   current_column_ =
       Display::GetInstance().IndexToColumn(current_word_index_) + current_word_length_;
   current_row_ = Display::GetInstance().IndexToRow(current_word_index_);
 
   do {
-    if (SetNextWordToClearInColumn() == kEOk) {
-      return kEOk;
+    if (SetNextWordToClearInColumn()) {
+      return true;
     }
     current_column_ = 0;
-  } while (SetNextRowToClear() == kEOk);
+  } while (SetNextRowToClear());
 
-  return kENotOk;
+  return false;
 }
 
-StdReturnType AnimationExplodeWords::SetNextWordToClearInColumn() {
+bool AnimationExplodeWords::SetNextWordToClearInColumn() {
   for (; current_column_ < DISPLAY_NUMBER_OF_COLUMNS; current_column_++) {
     if (Display::GetInstance().GetPixel(current_column_, current_row_)) {
       current_word_index_ =
           Display::GetInstance().ColumnAndRowToIndex(current_column_, current_row_);
       SetWordLength();
-      return kEOk;
+      return true;
     }
   }
-  return kENotOk;
+  return false;
 }
 
-StdReturnType AnimationExplodeWords::SetNextRowToClear() {
+bool AnimationExplodeWords::SetNextRowToClear() {
   if (current_row_ > 0 && current_row_ < DISPLAY_NUMBER_OF_ROWS) {
     if (current_row_ >= kRowCenter) {
       current_row_ = DISPLAY_NUMBER_OF_ROWS - current_row_ - 1u;
     } else {
       current_row_ = DISPLAY_NUMBER_OF_ROWS - current_row_;
     }
-    return kEOk;
+    return true;
   } else {
-    return kENotOk;
+    return false;
   }
 }
 
-StdReturnType AnimationExplodeWords::SetNextWordToSet() {
+bool AnimationExplodeWords::SetNextWordToSet() {
   for (byte index = clock_words_table_index_ + 1u; index < clock_words_table_.size(); index++) {
     if (clock_words_table_[index] != DisplayWords::WordIdType::kNone) {
       clock_words_table_index_ = index;
       SetWordToSet(clock_words_table_[clock_words_table_index_]);
-      return kEOk;
+      return true;
     }
   }
-  return kENotOk;
+  return false;
 }
 
 void AnimationExplodeWords::SetWordToSet(DisplayWords::WordIdType word_id) {

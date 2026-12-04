@@ -16,6 +16,9 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "CommunicationError.h"
+#include "utl/status.h"
+
 /*
  * Instance methods, though some of them read no member: they are the interface the
  * firmware core calls through GetInstance(), and every backend - the simulator's
@@ -30,9 +33,9 @@ void WordclockSerial::begin(unsigned long baud_rate) {  // NOLINT(runtime/int)
 
 // Written by the producer only, which is what keeps this free of a lock - see the note on
 // the indices in the header.
-StdReturnType WordclockSerial::Inject(char const* characters, size_t length) {
+utl::Status WordclockSerial::Inject(char const* characters, size_t length) {
   if ((characters == nullptr) || (length == 0u)) {
-    return kENotOk;
+    return CommunicationError::kNoCharacters;
   }
 
   size_t head = inject_head_.load(std::memory_order_relaxed);
@@ -42,7 +45,7 @@ StdReturnType WordclockSerial::Inject(char const* characters, size_t length) {
 
     /* One slot stays empty, which is what tells a full buffer from an empty one. */
     if (next == inject_tail_.load(std::memory_order_acquire)) {
-      return kENotOk;
+      return CommunicationError::kBufferFull;
     }
 
     inject_buffer_[head] = characters[index];
@@ -52,7 +55,7 @@ StdReturnType WordclockSerial::Inject(char const* characters, size_t length) {
     inject_head_.store(head, std::memory_order_release);
   }
 
-  return kEOk;
+  return utl::Status::Ok();
 }
 
 int WordclockSerial::available() const {

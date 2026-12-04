@@ -63,8 +63,8 @@ void StartFromWhiteClockFace() {
   display.Enable();
   display.SetBrightness(255u);
   display.SetColor(255u, 255u, 255u);
-  Expect(Clock::GetInstance().SetTime(10u, 5u) == kEOk, "test clock time must be accepted");
-  Expect(display.Show() == kEOk, "the clock face must reach the strip");
+  Expect(Clock::GetInstance().SetTime(10u, 5u).IsOk(), "test clock time must be accepted");
+  Expect(display.Show().IsOk(), "the clock face must reach the strip");
 }
 
 }  // namespace

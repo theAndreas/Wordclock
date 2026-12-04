@@ -8,6 +8,7 @@
 
 #include "Animations.h"
 
+#include "AnimationError.h"
 #include "Clock.h"
 #include "Display.h"
 #include "utl/overload.h"
@@ -31,39 +32,38 @@ void Animations::Task(bool show) {
   }
 }
 
-StdReturnType Animations::Show() const {
+utl::Status Animations::Show() const {
   if (GetStateOfCurrentAnimation() == Animation::StateType::kClearTime ||
       GetStateOfCurrentAnimation() == Animation::StateType::kSetTime) {
     return ShowOfCurrentAnimation();
   }
 
-  return kENotOk;
+  return AnimationError::kNoneRunning;
 }
 
-StdReturnType Animations::SetTaskCycle(AnimationIdType animation_id, byte cycle) {
-  if (IsAnimationValid(animation_id)) {
-    task_cycles_[ToUnderlying(animation_id)] = cycle;
-    return kEOk;
-  } else {
-    return kENotOk;
-  }
-}
-
-StdReturnType Animations::SetAnimation(AnimationIdType animation_id) {
+utl::Status Animations::SetTaskCycle(AnimationIdType animation_id, byte cycle) {
   if (!IsAnimationValid(animation_id)) {
-    return kENotOk;
+    return AnimationError::kInvalidAnimation;
+  }
+  task_cycles_[ToUnderlying(animation_id)] = cycle;
+  return utl::Status::Ok();
+}
+
+utl::Status Animations::SetAnimation(AnimationIdType animation_id) {
+  if (!IsAnimationValid(animation_id)) {
+    return AnimationError::kInvalidAnimation;
   }
 
   animation_id_ = animation_id;
   // the selected animation becomes the current one right away, even in a mode that selects
   // on its own; that mode picks again on the next word change
   SwitchCurrentAnimation(animation_id_);
-  return kEOk;
+  return utl::Status::Ok();
 }
 
-StdReturnType Animations::SetMode(ModeType mode) {
+utl::Status Animations::SetMode(ModeType mode) {
   if (!IsModeValid(mode)) {
-    return kENotOk;
+    return AnimationError::kInvalidMode;
   }
 
   mode_ = mode;
@@ -73,7 +73,22 @@ StdReturnType Animations::SetMode(ModeType mode) {
   if (mode_ == ModeType::kFixed) {
     SwitchCurrentAnimation(animation_id_);
   }
-  return kEOk;
+  return utl::Status::Ok();
+}
+
+utl::Status Animations::SetFavourite(AnimationIdType animation_id, bool favourite) {
+  /* AnimationIdType::kNone is no animation and cannot be a favourite */
+  if (ToUnderlying(animation_id) < kFirstAnimation || !IsAnimationValid(animation_id)) {
+    return AnimationError::kInvalidAnimation;
+  }
+  // the last favourite may not be dropped, the selecting modes would be left
+  // with nothing to pick
+  if (!favourite && IsFavourite(animation_id) && NumberOfFavourites() <= 1u) {
+    return AnimationError::kLastFavourite;
+  }
+
+  favourites_[ToUnderlying(animation_id)] = favourite;
+  return utl::Status::Ok();
 }
 
 void Animations::InitCurrentAnimation() {
@@ -81,7 +96,7 @@ void Animations::InitCurrentAnimation() {
       utl::Overload([](utl::monostate) {}, [](auto& animation) { animation.Init(); }));
 }
 
-StdReturnType Animations::SetTime(byte hour, byte minute) {
+utl::Status Animations::SetTime(byte hour, byte minute) {
   /*
    * Only while nothing is running, so a word change during a still running animation starts
    * nothing here; the running animation gets the time and ends on it. A new run starts from
@@ -113,7 +128,7 @@ void Animations::TaskOfCurrentAnimation() {
       utl::Overload([](utl::monostate) {}, [](auto& animation) { animation.Task(); }));
 }
 
-StdReturnType Animations::ShowOfCurrentAnimation() const {
+utl::Status Animations::ShowOfCurrentAnimation() const {
   return animations_.visit(
       utl::Overload([](utl::monostate) { return Display::GetInstance().Show(); },
                     [](auto const& animation) { return animation.Show(); }));

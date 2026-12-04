@@ -175,36 +175,34 @@ bool RealTimeClock::ReadSystemDateTime(ClockDateTime& value) {
 }
 
 /*
- * Puts what the clock chip kept into the system clock, and answers kEOk if the chip had a time
- * and the system clock took it.
+ * Puts what the clock chip kept into the system clock, if the chip has a time and the system
+ * clock takes it.
  *
  * Only ever called while the system clock holds nothing, so there is nothing here that could
  * overwrite a synchronised time. Retried once a second until it works, which is what picks up
  * a chip that answers late - and what keeps the retry off a bus the light sensor shares.
  */
-StdReturnType RealTimeClock::ReadChip() {
+void RealTimeClock::ReadChip() {
   if (chip_read_countdown_ > 0u) {
     chip_read_countdown_--;
-    return kENotOk;
+    return;
   }
 
   chip_read_countdown_ = kChipReadInterval;
 
   ClockDateTime utc;
-
-  if (chip_.GetDateTime(utc) == kENotOk) {
-    return kENotOk;
+  if (!chip_.GetDateTime(utc).IsOk()) {
+    return;
   }
 
   const struct timeval time{ToSecondsUtc(utc), 0};
   if (settimeofday(&time, nullptr) != 0) {
-    return kENotOk;
+    return;
   }
 
   // Not written back at once: what was just read is what the chip already holds, and the
   // hour it belongs to is what the next write is measured against.
   hour_written_to_chip_ = utc.GetTimeHour();
-  return kEOk;
 }
 
 /*
@@ -226,25 +224,22 @@ void RealTimeClock::WriteChip() {
   ClockDateTime utc;
   ToDateTimeUtc(time(nullptr), utc);
 
-  chip_.SetDateTime(utc);
+  (void)chip_.SetDateTime(utc);
   hour_written_to_chip_ = date_time_.GetTimeHour();
 }
 
-// Puts a date and time into the system clock, as local time; kEOk if the system clock took
-// the value.
-StdReturnType RealTimeClock::WriteSystemDateTime(ClockDateTime const& value) {
+/*
+ * Puts a date and time into the system clock, as local time. A value the system clock does not
+ * take leaves it as it was: nobody is left to tell, as the command that set the time has had its
+ * answer, and the next SNTP answer sets the clock anyway.
+ */
+void RealTimeClock::WriteSystemDateTime(ClockDateTime const& value) {
   struct tm local{};
   ToTm(value, local);
 
   time_t const seconds = mktime(&local);
-  if (seconds == static_cast<time_t>(-1)) {
-    return kENotOk;
+  if (seconds != static_cast<time_t>(-1)) {
+    const struct timeval time{seconds, 0};
+    static_cast<void>(settimeofday(&time, nullptr));
   }
-
-  const struct timeval time{seconds, 0};
-  if (settimeofday(&time, nullptr) != 0) {
-    return kENotOk;
-  }
-
-  return kEOk;
 }

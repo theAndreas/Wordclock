@@ -13,6 +13,8 @@
 
 #include "Arduino.h"
 #include "StandardTypes.h"
+#include "utl/index_error.h"
+#include "utl/status.h"
 
 /*! \brief How a font's table is packed: one word per pixel row, or one per pixel column. */
 enum class Orientation {
@@ -44,21 +46,22 @@ class Font {
   /*!
    * \brief Copies the glyph at `index` of `font_table` into `font_char`.
    *
-   * The tables are declared PROGMEM, so the copy is memcpy_P.
+   * The tables are declared PROGMEM, so the copy is memcpy_P. An out parameter rather than a
+   * utl::Result: a glyph is up to 22 bytes, which a Result would copy once more on the way out,
+   * and five fonts read inline paid that five times.
    *
    * \param[in] font_table The glyph table, in flash.
    * \param[in] index The index of the glyph in the table.
    * \param[out] font_char The glyph.
-   * \return kEOk, or kENotOk if `index` lies past the end of the table; `font_char` is then left as
-   *         it was.
+   * \return Ok, or utl::IndexError::kOutOfRange if `index` lies past the end of the table;
+   *         `font_char` is then left as it was.
    */
-  static StdReturnType GetChar(FontTableType const& font_table, byte index,
-                               FontCharType& font_char) {
+  static utl::Status GetChar(FontTableType const& font_table, byte index, FontCharType& font_char) {
     if (!IsIndexValid(index)) {
-      return kENotOk;
+      return utl::IndexError::kOutOfRange;
     }
     memcpy_P(&font_char, &font_table[index], sizeof(font_char));
-    return kEOk;
+    return utl::Status::Ok();
   }
 
   /*!

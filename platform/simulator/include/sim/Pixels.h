@@ -21,6 +21,9 @@
 
 #include "Pixel.h"
 #include "StandardTypes.h"
+#include "utl/index_error.h"
+#include "utl/result.h"
+#include "utl/status.h"
 
 /*! \brief The number of LEDs of the strip. */
 #define PIXELS_NUMBER_OF_LEDS 110
@@ -105,13 +108,12 @@ class Pixels {
   byte GetBrightness() const { return brightness_; }
 
   /*!
-   * \brief Gives the pixel at `index`, as it was written.
+   * \brief Returns the pixel at `index`, as it was written, or why not.
    *
    * \param[in] index The index of the pixel, counted from 0.
-   * \param[out] pixel The pixel.
-   * \return kEOk, or kENotOk if `index` is not on the strip; `pixel` is then left as it was.
+   * \return The pixel, or utl::IndexError::kOutOfRange if `index` is not on the strip.
    */
-  StdReturnType GetPixel(byte index, PixelType& pixel) const;
+  utl::Result<PixelType> GetPixelAt(byte index) const;
 
   /*!
    * \brief Returns the pixel at `index`, as it was written.
@@ -122,19 +124,17 @@ class Pixels {
   PixelType GetPixel(byte index) const;
 
   /*!
-   * \brief Gives the pixel at `index` as it goes out: dimmed by the master brightness.
+   * \brief Returns the pixel at `index` as it goes out, dimmed by the master brightness, or why
+   *        not.
    *
    * \param[in] index The index of the pixel, counted from 0.
-   * \param[out] pixel The pixel, dimmed.
-   * \return kEOk, or kENotOk if `index` is not on the strip; `pixel` is then left as it was.
+   * \return The pixel, dimmed, or utl::IndexError::kOutOfRange if `index` is not on the strip.
    */
-  StdReturnType GetOutputPixel(byte index, PixelType& pixel) const {
-    if (GetPixel(index, pixel) == kENotOk) {
-      return kENotOk;
+  utl::Result<PixelType> GetOutputPixelAt(byte index) const {
+    if (!IsIndexValid(index)) {
+      return utl::IndexError::kOutOfRange;
     }
-
-    pixel.DimmPixel(brightness_);
-    return kEOk;
+    return GetOutputPixel(index);
   }
 
   /*!
@@ -172,9 +172,10 @@ class Pixels {
    *
    * \param[in] index The index of the pixel, counted from 0.
    * \param[in] pixel The pixel.
-   * \return kEOk, or kENotOk if `index` is not on the strip; the buffer is then left as it was.
+   * \return Ok, or utl::IndexError::kOutOfRange if `index` is not on the strip; the buffer is then
+   *         left as it was.
    */
-  StdReturnType SetPixel(byte index, PixelType pixel);
+  utl::Status SetPixel(byte index, PixelType pixel);
 
   /*!
    * \brief Writes the pixel of `red`, `green` and `blue` at `index`, and marks the buffer to be
@@ -184,17 +185,19 @@ class Pixels {
    * \param[in] red The red value.
    * \param[in] green The green value.
    * \param[in] blue The blue value.
-   * \return kEOk, or kENotOk if `index` is not on the strip; the buffer is then left as it was.
+   * \return Ok, or utl::IndexError::kOutOfRange if `index` is not on the strip; the buffer is then
+   *         left as it was.
    */
-  StdReturnType SetPixel(byte index, byte red, byte green, byte blue);
+  utl::Status SetPixel(byte index, byte red, byte green, byte blue);
 
   /*!
    * \brief Turns the pixel at `index` off, and marks the buffer to be sent.
    *
    * \param[in] index The index of the pixel, counted from 0.
-   * \return kEOk, or kENotOk if `index` is not on the strip; the buffer is then left as it was.
+   * \return Ok, or utl::IndexError::kOutOfRange if `index` is not on the strip; the buffer is then
+   *         left as it was.
    */
-  StdReturnType ClearPixel(byte index) { return SetPixel(index, 0, 0, 0); }
+  utl::Status ClearPixel(byte index) { return SetPixel(index, 0, 0, 0); }
 
   /*!
    * \brief Returns whether `index` is on the strip.
@@ -229,11 +232,11 @@ class Pixels {
    * however many calls came before. Here it only asks for a render, which PixelsFrame picks up
    * on the next tick.
    *
-   * \return kEOk on every backend.
+   * \return Ok, on every backend.
    */
-  StdReturnType Show() {
+  utl::Status Show() {
     dirty_ = true;
-    return kEOk;
+    return utl::Status::Ok();
   }
 
   /*!

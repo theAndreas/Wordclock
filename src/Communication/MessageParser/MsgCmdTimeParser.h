@@ -13,6 +13,7 @@
 #include "MsgParameterParser.h"
 #include "RealTimeClock.h"
 #include "StandardTypes.h"
+#include "utl/status.h"
 
 /*! \brief The number of options in the parameter table of the time command. */
 #define MSG_CMD_TIME_PARSER_PARAMETER_TABLE_SIZE 3u
@@ -88,21 +89,21 @@ class MsgCmdTimeParser
   }
 
   void SetHour(HourType hour) {
-    StdReturnType return_value = time_.SetHour(hour);
-    error_.CheckReturnValueAndSend(kHourOptionShortName, return_value,
-                                   ErrorMessage::ErrorType::kValueOutOfBounds);
+    utl::Status const status{time_.SetHour(hour)};
+    error_.CheckStatusAndSend(kHourOptionShortName, status,
+                              ErrorMessage::ErrorType::kValueOutOfBounds);
   }
 
   void SetMinute(MinuteType minute) {
-    StdReturnType return_value = time_.SetMinute(minute);
-    error_.CheckReturnValueAndSend(kMinuteOptionShortName, return_value,
-                                   ErrorMessage::ErrorType::kValueOutOfBounds);
+    utl::Status const status{time_.SetMinute(minute)};
+    error_.CheckStatusAndSend(kMinuteOptionShortName, status,
+                              ErrorMessage::ErrorType::kValueOutOfBounds);
   }
 
   void SetSecond(SecondType second) {
-    StdReturnType return_value = time_.SetSecond(second);
-    error_.CheckReturnValueAndSend(kSecondOptionShortName, return_value,
-                                   ErrorMessage::ErrorType::kValueOutOfBounds);
+    utl::Status const status{time_.SetSecond(second)};
+    error_.CheckStatusAndSend(kSecondOptionShortName, status,
+                              ErrorMessage::ErrorType::kValueOutOfBounds);
   }
 
  public:

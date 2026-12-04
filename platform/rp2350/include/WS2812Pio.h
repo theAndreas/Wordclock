@@ -24,6 +24,7 @@
 #include <stdint.h>
 
 #include "StandardTypes.h"
+#include "utl/status.h"
 
 /*!
  * \brief The PIO block the strip's state machine runs in: 0 selects `pio0`, any other value `pio1`.
@@ -150,12 +151,13 @@ class WS2812Pio {
    * \param[in] frame The words, one per LED, each with its three colour bytes in bits 31..8, in the
    *                  order the strip takes them.
    * \param[in] count The number of words.
-   * \return kEOk, or kENotOk if the transmitter is not set up, `frame` is `nullptr`, `count` is 0
-   *         or IsBusy() is true; nothing is then sent, and a frame on the wire goes on.
+   * \return Ok, or PixelsError::kNotInitialised if the transmitter is not set up,
+   *         PixelsError::kNotSent if `frame` is `nullptr` or `count` is 0, or PixelsError::kBusy if
+   *         IsBusy() is true; nothing is then sent, and a frame on the wire goes on.
    * \pre `frame` outlives the transfer, which is why Pixels keeps a frame of its own rather than
    *      passing its pixel buffer.
    */
-  StdReturnType Transmit(WordType const* frame, size_t count);
+  utl::Status Transmit(WordType const* frame, size_t count);
 };
 
 #endif  // WORDCLOCK_PLATFORM_RP2350_INCLUDE_WS2812PIO_H_

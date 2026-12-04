@@ -42,10 +42,10 @@ class FontTahoma10x10 {
    *
    * \param[in] index The index of the glyph in the table.
    * \param[out] font_char The glyph.
-   * \return kEOk, or kENotOk if `index` lies past the end of the table; `font_char` is then left as
-   *         it was.
+   * \return Ok, or utl::IndexError::kOutOfRange if `index` lies past the end of the table;
+   *         `font_char` is then left as it was.
    */
-  static StdReturnType GetChar(byte index, FontCharType& font_char) {
+  static utl::Status GetChar(byte index, FontCharType& font_char) {
     return Font<FontCharType, kTableSize>::GetChar(kFontTable, index, font_char);
   }
 

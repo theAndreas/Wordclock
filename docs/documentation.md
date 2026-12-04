@@ -41,10 +41,10 @@ the line it is for.
    *
    * \param[in] column The column of the grid, counted from 0.
    * \param[in] row The row of the grid, counted from 0.
-   * \return kEOk, or kENotOk if `column` or `row` lies off the grid; the pixels are then left as
-   *         they were.
+   * \return Ok, or utl::IndexError::kOutOfRange if `column` or `row` lies off the grid; the
+   *         pixels are then left as they were.
    */
-  StdReturnType SetPixel(byte column, byte row);
+  utl::Status SetPixel(byte column, byte row);
 ```
 
 - `/*!` on a line of its own, each further line starting with ` * `, and ` */` on a line of its
@@ -67,7 +67,7 @@ the line it is for.
 | Description | After an empty line: what the caller has to know beyond the brief, in a few short paragraphs. |
 | `\tparam` | Each template parameter that the caller chooses. |
 | `\param[in]`, `[out]`, `[in,out]` | Each parameter, with its direction. |
-| `\return` | What comes back. For a `StdReturnType`, when `kENotOk` comes back and what is left as it was. A one-line block whose brief already says it, "Returns the number of rows.", leaves it out. |
+| `\return` | What comes back. For a `utl::Status` or a `utl::Result`, each error by its code, when it comes back and what is left as it was. A one-line block whose brief already says it, "Returns the number of rows.", leaves it out. |
 | `\pre` | What the caller must ensure, such as `Init()` first. |
 | `\note`, `\warning` | What is easy to miss. `\warning` only where a mistake is costly. |
 | `\see` | A related entity, where the link helps. |

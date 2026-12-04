@@ -170,60 +170,47 @@ void Display::ResumeAtCurrentLimit() {
   pixel_stripe_.SetBrightness(applied_current_limit_);
 }
 
-StdReturnType Display::SetWord(WordIdType word_id, byte max_length) {
-  StdReturnType return_value{kENotOk};
-  byte length;
-
-  if (word_id < WordIdType::kNumberOfWords) {
-    return_value = kEOk;
-    DisplayWord word = words_.GetDisplayWord(word_id);
-    byte word_length = word.GetLength();
-
-    if (max_length == kWordLengthUnlimited || max_length >= word_length) {
-      length = word_length;
-    } else {
-      length = max_length;
-    }
-
-    for (IndexType index = 0; index < length; index++) {
-      if (SetPixel(word.GetColumn() + index, word.GetRow()) == kENotOk) return_value = kENotOk;
-    }
-  } else {
-    return_value = kENotOk;
+utl::Status Display::SetWord(WordIdType word_id, byte max_length) {
+  if (word_id >= WordIdType::kNumberOfWords) {
+    return utl::IndexError::kOutOfRange;
   }
-  return return_value;
+  DisplayWord const word{words_.GetDisplayWord(word_id)};
+  byte const word_length{word.GetLength()};
+  bool const whole{(max_length == kWordLengthUnlimited) || (max_length >= word_length)};
+  byte const length{whole ? word_length : max_length};
+
+  // Every letter of a word of the table lies on the grid, as TestEveryWordLiesOnTheGrid checks,
+  // so none of the writes can fail, and none is asked.
+  for (IndexType index = 0; index < length; index++) {
+    SetPixel(word.GetColumn() + index, word.GetRow());
+  }
+  return utl::Status::Ok();
 }
 
-StdReturnType Display::ClearWord(WordIdType word_id) {
-  StdReturnType return_value{kENotOk};
-
-  if (word_id < WordIdType::kNumberOfWords) {
-    return_value = kEOk;
-    DisplayWord word = words_.GetDisplayWord(word_id);
-
-    for (IndexType index = 0; index < word.GetLength(); index++) {
-      if (ClearPixel(word.GetColumn() + index, word.GetRow()) == kENotOk) return_value = kENotOk;
-    }
-  } else {
-    return_value = kENotOk;
+utl::Status Display::ClearWord(WordIdType word_id) {
+  if (word_id >= WordIdType::kNumberOfWords) {
+    return utl::IndexError::kOutOfRange;
   }
-  return return_value;
+  DisplayWord const word{words_.GetDisplayWord(word_id)};
+
+  // As in SetWord(): every letter of a word lies on the grid.
+  for (IndexType index = 0; index < word.GetLength(); index++) {
+    ClearPixel(word.GetColumn() + index, word.GetRow());
+  }
+  return utl::Status::Ok();
 }
 
-StdReturnType Display::ClearWords() {
-  StdReturnType return_value{kEOk};
-
+void Display::ClearWords() {
   for (byte i = ToUnderlying(WordIdType::kEs); i < DisplayWords::kNumberOfWords; i++) {
-    if (ClearWord(static_cast<WordIdType>(i)) == kENotOk) return_value = kENotOk;
+    ClearWord(static_cast<WordIdType>(i));
   }
-  return return_value;
 }
 
-StdReturnType Display::GetPixel(IndexType index, PixelValueType& value) const {
+utl::Result<Display::PixelValueType> Display::GetPixelAt(IndexType index) const {
   byte row;
   byte column;
   IndexToColumnAndRow(index, column, row);
-  return GetPixel(column, row, value);
+  return GetPixelAt(column, row);
 }
 
 Display::PixelValueType Display::GetPixel(IndexType index) const {
@@ -233,13 +220,11 @@ Display::PixelValueType Display::GetPixel(IndexType index) const {
   return GetPixel(column, row);
 }
 
-StdReturnType Display::GetPixel(byte column, byte row, PixelValueType& value) const {
+utl::Result<Display::PixelValueType> Display::GetPixelAt(byte column, byte row) const {
   if (!IsColumnAndRowValid(column, row)) {
-    return kENotOk;
+    return utl::IndexError::kOutOfRange;
   }
-
-  value = GetPixel(column, row);
-  return kEOk;
+  return GetPixel(column, row);
 }
 
 Display::PixelValueType Display::GetPixel(byte column, byte row) const {
@@ -253,9 +238,9 @@ Display::PixelValueType Display::GetPixel(byte column, byte row) const {
   return pixel.GetRed() != 0u || pixel.GetGreen() != 0u || pixel.GetBlue() != 0u;
 }
 
-StdReturnType Display::SetPixel(byte column, byte row) {
+utl::Status Display::SetPixel(byte column, byte row) {
   if (!IsColumnAndRowValid(column, row)) {
-    return kENotOk;
+    return utl::IndexError::kOutOfRange;
   }
 
   return pixel_stripe_.SetPixel(ToIndex(column, row), GetColorToWrite());
@@ -270,39 +255,39 @@ Pixel Display::GetColorDimmed(byte brightness) const {
   return pixel_color;
 }
 
-StdReturnType Display::SetPixel(byte column, byte row, byte brightness) {
+utl::Status Display::SetPixel(byte column, byte row, byte brightness) {
   if (!IsColumnAndRowValid(column, row)) {
-    return kENotOk;
+    return utl::IndexError::kOutOfRange;
   }
 
   return pixel_stripe_.SetPixel(ToIndex(column, row), GetColorDimmed(brightness));
 }
 
-StdReturnType Display::SetPixel(IndexType index) {
+utl::Status Display::SetPixel(IndexType index) {
   byte row;
   byte column;
   IndexToColumnAndRow(index, column, row);
   return SetPixel(column, row);
 }
 
-StdReturnType Display::ClearPixel(byte column, byte row) {
+utl::Status Display::ClearPixel(byte column, byte row) {
   if (!IsColumnAndRowValid(column, row)) {
-    return kENotOk;
+    return utl::IndexError::kOutOfRange;
   }
 
   return pixel_stripe_.ClearPixel(ToIndex(column, row));
 }
 
-StdReturnType Display::ClearPixel(IndexType index) {
+utl::Status Display::ClearPixel(IndexType index) {
   byte row;
   byte column;
   IndexToColumnAndRow(index, column, row);
   return ClearPixel(column, row);
 }
 
-StdReturnType Display::TogglePixel(byte column, byte row) {
+utl::Status Display::TogglePixel(byte column, byte row) {
   if (!IsColumnAndRowValid(column, row)) {
-    return kENotOk;
+    return utl::IndexError::kOutOfRange;
   }
 
   /*
@@ -320,25 +305,18 @@ StdReturnType Display::TogglePixel(byte column, byte row) {
   }
 }
 
-StdReturnType Display::TogglePixel(IndexType index) {
+utl::Status Display::TogglePixel(IndexType index) {
   byte row;
   byte column;
   IndexToColumnAndRow(index, column, row);
   return TogglePixel(column, row);
 }
 
-StdReturnType Display::GetPixelRow(byte row, PixelRowType& pixel_row) const {
-  StdReturnType return_value{kEOk};
-  PixelValueType pixel_value;
-
-  for (byte column = 0; column < DISPLAY_NUMBER_OF_COLUMNS; column++) {
-    if (GetPixel(column, row, pixel_value) == kEOk) {
-      pixel_row = Bit<PixelRowType>::WriteBit(pixel_row, column, pixel_value);
-    } else {
-      return_value = kENotOk;
-    }
+utl::Result<Display::PixelRowType> Display::GetPixelRowAt(byte row) const {
+  if (row >= DISPLAY_NUMBER_OF_ROWS) {
+    return utl::IndexError::kOutOfRange;
   }
-  return return_value;
+  return GetPixelRow(row);
 }
 
 Display::PixelRowType Display::GetPixelRow(byte row) const {
@@ -350,18 +328,11 @@ Display::PixelRowType Display::GetPixelRow(byte row) const {
   return pixel_row.GetValue();
 }
 
-StdReturnType Display::GetPixelColumn(byte column, PixelColumnType& pixel_column) const {
-  StdReturnType return_value{kEOk};
-  PixelValueType pixel_value;
-
-  for (byte row = 0; row < DISPLAY_NUMBER_OF_ROWS; row++) {
-    if (GetPixel(column, row, pixel_value) == kEOk) {
-      pixel_column = Bit<PixelColumnType>::WriteBit(pixel_column, row, pixel_value);
-    } else {
-      return_value = kENotOk;
-    }
+utl::Result<Display::PixelColumnType> Display::GetPixelColumnAt(byte column) const {
+  if (column >= DISPLAY_NUMBER_OF_COLUMNS) {
+    return utl::IndexError::kOutOfRange;
   }
-  return return_value;
+  return GetPixelColumn(column);
 }
 
 Display::PixelColumnType Display::GetPixelColumn(byte column) const {
@@ -373,23 +344,24 @@ Display::PixelColumnType Display::GetPixelColumn(byte column) const {
   return pixel_column.GetValue();
 }
 
-StdReturnType Display::SetPixelRow(byte row, PixelRowType pixel_row) {
-  StdReturnType return_value{kEOk};
-
-  for (byte column = 0; column < DISPLAY_NUMBER_OF_COLUMNS; column++) {
-    if (WritePixel(column, row, Bit<PixelRowType>::ReadBit(pixel_row, column)) == kENotOk)
-      return_value = kENotOk;
+utl::Status Display::SetPixelRow(byte row, PixelRowType pixel_row) {
+  if (row >= DISPLAY_NUMBER_OF_ROWS) {
+    return utl::IndexError::kOutOfRange;
   }
-  return return_value;
+  for (byte column = 0; column < DISPLAY_NUMBER_OF_COLUMNS; column++) {
+    WritePixel(column, row, Bit<PixelRowType>::ReadBit(pixel_row, column));
+  }
+  return utl::Status::Ok();
 }
 
-StdReturnType Display::SetPixelColumn(byte column, PixelRowType pixel_column) {
-  StdReturnType return_value{kEOk};
-  for (byte row = 0; row < DISPLAY_NUMBER_OF_ROWS; row++) {
-    if (WritePixel(column, row, Bit<PixelRowType>::ReadBit(pixel_column, row)) == kENotOk)
-      return_value = kENotOk;
+utl::Status Display::SetPixelColumn(byte column, PixelRowType pixel_column) {
+  if (column >= DISPLAY_NUMBER_OF_COLUMNS) {
+    return utl::IndexError::kOutOfRange;
   }
-  return return_value;
+  for (byte row = 0; row < DISPLAY_NUMBER_OF_ROWS; row++) {
+    WritePixel(column, row, Bit<PixelRowType>::ReadBit(pixel_column, row));
+  }
+  return utl::Status::Ok();
 }
 
 Display::Display(Pixel color) : state_(StateType::kUninit), pixel_stripe_{Pixels::GetInstance()} {

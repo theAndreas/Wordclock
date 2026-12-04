@@ -8,6 +8,7 @@
 
 #include "AnimationWipe.h"
 
+#include "AnimationError.h"
 #include "Clock.h"
 #include "Display.h"
 #include "DisplayWords.h"
@@ -17,12 +18,14 @@ void AnimationWipe::Init() {
   Reset();
 }
 
-StdReturnType AnimationWipe::SetTime(byte hour, byte minute) {
-  StdReturnType return_value{kENotOk};
+utl::Status AnimationWipe::SetTime(byte hour, byte minute) {
+  // The words first, as a running animation takes the newer time and ends on it.
+  utl::Status return_value{Clock::GetInstance().GetClockWords(hour, minute, clock_words_table_)};
+  if (return_value.IsOk() && (state_ != StateType::kIdle)) {
+    return_value = AnimationError::kBusy;
+  }
 
-  if (Clock::GetInstance().GetClockWords(hour, minute, clock_words_table_) == kEOk &&
-      state_ == StateType::kIdle) {
-    return_value = kEOk;
+  if (return_value.IsOk()) {
     state_ = StateType::kClearTime;
   }
   return return_value;
@@ -64,7 +67,7 @@ void AnimationWipe::ClearTimeTask() {
     set_pixel_state_ = SetPixelStateType::kDown;
   }
 
-  if (SetNextIndex() == kENotOk) {
+  if (!SetNextIndex()) {
     index_ = 0u;
     state_ = StateType::kSetTime;
   }
@@ -82,13 +85,13 @@ void AnimationWipe::SetTimeTask() {
     }
   } while (column-- != 0u && row++ < DISPLAY_NUMBER_OF_ROWS - 1u);
 
-  if (SetNextIndex() == kENotOk) {
+  if (!SetNextIndex()) {
     FinishWithClockWords(clock_words_table_);
   }
 }
 
-StdReturnType AnimationWipe::SetNextIndex() {
-  StdReturnType return_value = kEOk;
+bool AnimationWipe::SetNextIndex() {
+  bool return_value{true};
   byte column;
   byte row;
 
@@ -99,7 +102,7 @@ StdReturnType AnimationWipe::SetNextIndex() {
   else if (row < DISPLAY_NUMBER_OF_ROWS - 1u)
     row++;
   else
-    return_value = kENotOk;
+    return_value = false;
 
   index_ = Display::GetInstance().ColumnAndRowToIndex(column, row);
   return return_value;

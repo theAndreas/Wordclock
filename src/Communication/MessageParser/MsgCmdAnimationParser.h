@@ -14,6 +14,7 @@
 #include "MsgParameterParser.h"
 #include "Scheduler.h"
 #include "StandardTypes.h"
+#include "utl/status.h"
 
 /*! \brief The number of options in the parameter table of the animation command. */
 #define MSG_CMD_ANIMATION_PARSER_PARAMETER_TABLE_SIZE 4u
@@ -129,15 +130,15 @@ class MsgCmdAnimationParser
   }
 
   void SetAnimation() const {
-    StdReturnType return_value = Animations::GetInstance().SetAnimation(animation_id_);
-    error_.CheckReturnValueAndSend(kAnimationOptionShortName, return_value,
-                                   ErrorMessage::ErrorType::kValueOutOfBounds);
+    utl::Status const status{Animations::GetInstance().SetAnimation(animation_id_)};
+    error_.CheckStatusAndSend(kAnimationOptionShortName, status,
+                              ErrorMessage::ErrorType::kValueOutOfBounds);
   }
 
   void SetMode() const {
-    StdReturnType return_value = Animations::GetInstance().SetMode(mode_);
-    error_.CheckReturnValueAndSend(kModeOptionShortName, return_value,
-                                   ErrorMessage::ErrorType::kValueOutOfBounds);
+    utl::Status const status{Animations::GetInstance().SetMode(mode_)};
+    error_.CheckStatusAndSend(kModeOptionShortName, status,
+                              ErrorMessage::ErrorType::kValueOutOfBounds);
   }
 
   static void SendAnswerFavourite(bool append_space) {
@@ -148,16 +149,16 @@ class MsgCmdAnimationParser
   }
 
   void SetFavourite() const {
-    StdReturnType return_value = Animations::GetInstance().SetFavourite(animation_id_, favourite_);
-    error_.CheckReturnValueAndSend(kFavouriteOptionShortName, return_value,
-                                   ErrorMessage::ErrorType::kValueOutOfBounds);
+    utl::Status const status{Animations::GetInstance().SetFavourite(animation_id_, favourite_)};
+    error_.CheckStatusAndSend(kFavouriteOptionShortName, status,
+                              ErrorMessage::ErrorType::kValueOutOfBounds);
   }
 
   void SetClockTaskCycle() const {
-    StdReturnType return_value = Animations::GetInstance().SetTaskCycle(
-        animation_id_, Scheduler::ConvertSpeedToTaskCycle(speed_));
-    error_.CheckReturnValueAndSend(kSpeedOptionShortName, return_value,
-                                   ErrorMessage::ErrorType::kValueOutOfBounds);
+    utl::Status const status{Animations::GetInstance().SetTaskCycle(
+        animation_id_, Scheduler::ConvertSpeedToTaskCycle(speed_))};
+    error_.CheckStatusAndSend(kSpeedOptionShortName, status,
+                              ErrorMessage::ErrorType::kValueOutOfBounds);
   }
 
  public:

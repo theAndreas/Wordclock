@@ -44,7 +44,7 @@ void Communication::AddMessagePart() {
       state_ = StateType::kMessageComplete;
       break;
     }
-    if (incoming_message_.AddChar(in_char) == kENotOk) {
+    if (!incoming_message_.AddChar(in_char).IsOk()) {
       is_message_too_long_ = true;
     }
   }

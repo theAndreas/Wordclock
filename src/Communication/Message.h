@@ -10,7 +10,9 @@
 #define WORDCLOCK_SRC_COMMUNICATION_MESSAGE_H_
 
 #include "Arduino.h"
+#include "CommunicationError.h"
 #include "StandardTypes.h"
+#include "utl/status.h"
 
 #define MESSAGE_LENGTH 50u /*!< The size of a line's buffer, its terminator included. */
 
@@ -98,20 +100,17 @@ class Message {
    * Any character is taken. A kNullCharacter ends the line where it is, so it adds nothing.
    *
    * \param[in] character The character.
-   * \return kEOk, or kENotOk if the line already holds MESSAGE_LENGTH - 1 characters; the line is
-   *         then left as it was.
+   * \return Ok, or CommunicationError::kBufferFull if the line already holds MESSAGE_LENGTH - 1
+   *         characters; the line is then left as it was.
    */
-  StdReturnType AddChar(char character) {
+  utl::Status AddChar(char character) {
     size_t const message_length{strlen(buffer_)};
-    // check for free space in message buffer
-    if (message_length < (MESSAGE_LENGTH - 1u)) {
-      // save new char
-      buffer_[message_length] = character;
-      buffer_[message_length + 1u] = kNullCharacter;
-      return kEOk;
-    } else {
-      return kENotOk;
+    if (message_length >= (MESSAGE_LENGTH - 1u)) {
+      return CommunicationError::kBufferFull;
     }
+    buffer_[message_length] = character;
+    buffer_[message_length + 1u] = kNullCharacter;
+    return utl::Status::Ok();
   }
 };
 

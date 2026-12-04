@@ -11,6 +11,7 @@
 #include <avr/io.h>
 
 #include "Arduino.h"
+#include "SystemError.h"
 
 namespace {
 /*
@@ -35,7 +36,7 @@ constexpr uint16_t kBytesPerKibibyte{1024u};
  */
 // NOLINTBEGIN(readability-convert-member-functions-to-static)
 // NOLINTBEGIN(readability-make-member-function-const)
-StdReturnType System::GetFreeMemoryInKibibytes(uint16_t& free_memory) const {
+utl::Result<uint16_t> System::GetFreeMemoryInKibibytes() const {
   char stack_mark;
   /*
    * As addresses rather than pointers: the stack and the heap are not one array, and
@@ -47,13 +48,11 @@ StdReturnType System::GetFreeMemoryInKibibytes(uint16_t& free_memory) const {
       reinterpret_cast<uintptr_t>((__brkval == nullptr) ? &__heap_start : __brkval);
 
   if (stack_address < lower_edge) {
-    return kENotOk;
+    return SystemError::kUnsupported;
   }
 
-  free_memory =
-      static_cast<uint16_t>(static_cast<uint16_t>(stack_address - lower_edge) / kBytesPerKibibyte);
-
-  return kEOk;
+  return static_cast<uint16_t>(static_cast<uint16_t>(stack_address - lower_edge) /
+                               kBytesPerKibibyte);
 }
 
 void System::PerformPendingRestart() {

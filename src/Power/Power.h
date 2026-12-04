@@ -36,6 +36,7 @@
 #include "Arduino.h"
 #include "PowerSwitch.h"
 #include "StandardTypes.h"
+#include "utl/status.h"
 
 /*!
  * \brief Scheduler ticks between two calls of Power::Task(): every tick.
@@ -132,9 +133,9 @@ class Power {
    * An ask that is already the case, or already under way, is honoured rather than refused,
    * because a caller that says "off" twice means the same thing both times.
    *
-   * \return kEOk, or kENotOk if no switch is fitted; nothing changes then.
+   * \return Ok, or PowerError::kNoSwitch if no switch is fitted; nothing changes then.
    */
-  StdReturnType SwitchSupplyOn();
+  utl::Status SwitchSupplyOn();
 
   /*!
    * \brief Asks for the supply to go off.
@@ -146,9 +147,9 @@ class Power {
    * An ask that is already the case, or already under way, is honoured rather than refused,
    * as for SwitchSupplyOn().
    *
-   * \return kEOk, or kENotOk if no switch is fitted; nothing changes then.
+   * \return Ok, or PowerError::kNoSwitch if no switch is fitted; nothing changes then.
    */
-  StdReturnType SwitchSupplyOff();
+  utl::Status SwitchSupplyOff();
 
   /*!
    * \brief Takes the sequence of switching one step further.

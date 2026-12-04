@@ -18,9 +18,16 @@
 #include <vector>
 
 #include "Arduino.h"
+#include "I2cError.h"
+#include "OverlayError.h"
 #include "Overlays.h"
+#include "RealTimeClockError.h"
 #include "Temperature.h"
+#include "TemperatureError.h"
 #include "platform/test/check.h"
+
+/* What Wire's endTransmission() answers when no device acknowledged the address. */
+constexpr uint8_t kAddressNotAcknowledged{2u};
 
 /* One temperature reading, handed over the way the chip would. */
 static void AnswerWith(uint8_t degrees, uint8_t fraction) {
@@ -46,28 +53,32 @@ static void TestTemperature() {
   Wire.respondWith({});
   temperature.Task();
   Check(!temperature.IsTemperatureAvailable(), "a silent bus leaves no reading behind");
+  char none[Temperature::kStringLength]{'x'};
+  Check(temperature.GetTemperature().status() == TemperatureError::kNoReading &&
+            temperature.GetTemperatureString(none) == TemperatureError::kNoReading &&
+            none[0] == '\0',
+        "so there is no temperature, and no string of one");
 
   overlays.SetTemperatureIsActive(true);
-  Check(overlays.ShowTemperatureNow() == kENotOk, "without a reading the overlay stays away");
+  Check(overlays.ShowTemperatureNow() == OverlayError::kNothingToShow,
+        "without a reading the overlay stays away");
 
   /* The datasheet's own example: 25.25 degrees, which the firmware keeps in tenths. */
   AnswerWith(0x19u, 0x40u);
   Check(temperature.IsTemperatureAvailable(), "an answered read gives a reading");
 
-  Temperature::TemperatureType tenths{0};
-  Check(temperature.GetTemperature(tenths) == kEOk && tenths == 252,
-        "the register pair reads as 25.2 degrees");
+  Check(temperature.GetTemperature().ValueOr(0) == 252, "the register pair reads as 25.2 degrees");
   Check(Wire.Written.size() >= 2u && Wire.Written[1] == DS3231_REG_TEMPERATURE_MSB,
         "the read is addressed at the temperature register");
 
-  Check(overlays.ShowTemperatureNow() == kEOk, "with a reading the overlay starts");
+  Check(overlays.ShowTemperatureNow().IsOk(), "with a reading the overlay starts");
   // Split around the escape on purpose: "\xB0C" would swallow the C as a third hex digit
   // and stop compiling, which is the trap this string invites.
   Check(strcmp(overlays.GetTemperatureString(),
                "25.2\xB0"
                "C") == 0,
         "the overlay shows the reading with one decimal");
-  Check(overlays.Abort() == kEOk, "the overlay ends again");
+  Check(overlays.Abort().IsOk(), "the overlay ends again");
 
   /*
    * Below zero the whole degrees are more negative than the reading, and the quarters
@@ -75,12 +86,12 @@ static void TestTemperature() {
    * else in it.
    */
   AnswerWith(0xFEu, 0x80u);
-  Check(overlays.ShowTemperatureNow() == kEOk, "the overlay starts on a reading below zero");
+  Check(overlays.ShowTemperatureNow().IsOk(), "the overlay starts on a reading below zero");
   Check(strcmp(overlays.GetTemperatureString(),
                "-1.5\xB0"
                "C") == 0,
         "a reading below zero carries exactly one minus");
-  Check(overlays.Abort() == kEOk, "the overlay ends again");
+  Check(overlays.Abort().IsOk(), "the overlay ends again");
 
   // A dropped transfer keeps the last reading rather than taking the overlay away for a
   // whole period - the room does not change while one transfer is lost.
@@ -100,7 +111,7 @@ static void TestTimeRegisters() {
   std::vector<uint8_t> const registers{0x07u, 0x41u, 0x09u, 0x06u, 0x14u, 0x08u, 0x26u};
 
   AnswerWithTime(0x00u, registers);
-  Check(chip.GetDateTime(date_time) == kEOk, "a running chip hands its time over");
+  Check(chip.GetDateTime(date_time).IsOk(), "a running chip hands its time over");
   Check(date_time.GetDateYear() == 2026u && date_time.GetDateMonth() == 8u &&
             date_time.GetDateDay() == 14u,
         "the date registers read as the date they hold");
@@ -117,14 +128,28 @@ static void TestTimeRegisters() {
    * clock to whenever the battery gave out.
    */
   AnswerWithTime(DS3231_STATUS_OSCILLATOR_STOPPED_MASK, registers);
-  Check(chip.GetDateTime(date_time) == kENotOk, "a stopped oscillator makes the time unusable");
+  Check(chip.GetDateTime(date_time) == RealTimeClockError::kOscillatorStopped,
+        "a stopped oscillator makes the time unusable");
 
   // A chip that was never written reads zero everywhere, which is month zero and day
   // zero. ClockDate rejects both, and that is what has to reach the caller.
   AnswerWithTime(0x00u, {0x00u, 0x00u, 0x00u, 0x00u, 0x00u, 0x00u, 0x00u});
-  Check(chip.GetDateTime(date_time) == kENotOk, "an unwritten chip is not a date");
+  Check(chip.GetDateTime(date_time) == RealTimeClockError::kInvalidDate,
+        "an unwritten chip is not a date");
 
-  Check(chip.GetDateTime(date_time) == kENotOk, "a silent bus is not a date either");
+  // Hour 24, beside a date that is one: the time is checked on its own.
+  AnswerWithTime(0x00u, {0x07u, 0x41u, 0x24u, 0x06u, 0x14u, 0x08u, 0x26u});
+  Check(chip.GetDateTime(date_time) == RealTimeClockError::kInvalidTime,
+        "an hour of 24 is not a time");
+
+  Check(chip.GetDateTime(date_time) == I2cError::kShortRead, "a silent bus is not a date either");
+
+  // A chip that does not acknowledge its address is not asked for the time block at all.
+  AnswerWithTime(0x00u, registers);
+  Wire.TransmissionAnswer = kAddressNotAcknowledged;
+  Check(chip.GetDateTime(date_time) == I2cError::kNoAcknowledge,
+        "nor is a chip that does not answer its address");
+  Wire.TransmissionAnswer = 0u;
 }
 
 static void TestWritingTheTime() {
@@ -145,7 +170,7 @@ static void TestWritingTheTime() {
    */
   Wire.respondWith({0x88u});
   Wire.Written.clear();
-  Check(chip.SetDateTime(date_time) == kEOk, "the chip takes a time");
+  Check(chip.SetDateTime(date_time).IsOk(), "the chip takes a time");
 
   // Address, register number, seven values - all in BCD, and the weekday counted from
   // one where ClockDate counts from zero. Friday is 5 there, 6 here.
@@ -160,6 +185,11 @@ static void TestWritingTheTime() {
             Wire.Written[expected.size() + 1u] == DS3231_REG_STATUS &&
             Wire.Written[expected.size() + 4u] == 0x08u,
         "the stopped flag is cleared and the alarm flag beside it kept");
+
+  Wire.TransmissionAnswer = kAddressNotAcknowledged;
+  Check(chip.SetDateTime(date_time) == I2cError::kNoAcknowledge,
+        "a chip that does not answer its address does not take the time");
+  Wire.TransmissionAnswer = 0u;
 }
 
 int main() {

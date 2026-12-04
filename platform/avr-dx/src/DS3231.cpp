@@ -9,7 +9,9 @@
 #include "DS3231.h"
 
 #include "Arduino.h"
+#include "RealTimeClockError.h"
 #include "Twi.h"
+#include "utl/index_error.h"
 
 namespace {
 /* Where each field sits in the seven-register block that is read and written in one go. */
@@ -29,6 +31,34 @@ constexpr ClockDateTime::YearType kYearOfCentury{2000u};
 // first, and nothing reads the register back, so only the range has to match.
 constexpr byte kWeekdayOffset{1u};
 
+/*
+ * What the registers hold is a date only if every field lies in its range - a fresh chip reads
+ * 0x00 everywhere, which is month zero and day zero - so all of them are checked before the first
+ * is taken. The weekday register is ignored.
+ */
+utl::Status ToDateTime(byte const* registers, ClockDateTime& date_time) {
+  ClockTime::HourType const hour{
+      DS3231::FromBcd(registers[kRegisterHours] & DS3231_HOURS_VALUE_MASK)};
+  ClockTime::MinuteType const minute{DS3231::FromBcd(registers[kRegisterMinutes])};
+  ClockTime::SecondType const second{DS3231::FromBcd(registers[kRegisterSeconds])};
+  ClockDate::YearType const year{
+      static_cast<ClockDate::YearType>(kYearOfCentury + DS3231::FromBcd(registers[kRegisterYear]))};
+  ClockDate::MonthType const month{
+      DS3231::FromBcd(registers[kRegisterMonth] & DS3231_MONTH_VALUE_MASK)};
+  ClockDate::DayType const day{DS3231::FromBcd(registers[kRegisterDay])};
+
+  if (!ClockTime::IsTimeValid(hour, minute, second)) {
+    return RealTimeClockError::kInvalidTime;
+  }
+  if (!ClockDate::IsDateValid(year, month, day)) {
+    return RealTimeClockError::kInvalidDate;
+  }
+
+  date_time.SetTime(ClockTime{hour, minute, second});
+  date_time.SetDate(ClockDate{year, month, day});
+  return utl::Status::Ok();
+}
+
 }  // namespace
 
 /*
@@ -36,13 +66,9 @@ constexpr byte kWeekdayOffset{1u};
  * runs first opens it and the other finds it open. Neither owns the bus, and neither can be
  * relied on to run at all on a board where only one of the two is fitted.
  */
-StdReturnType DS3231::StartBus() {
-  Twi::GetInstance().Init();
+void DS3231::StartBus() { Twi::GetInstance().Init(); }
 
-  return kEOk;
-}
-
-StdReturnType DS3231::ReadRegisters(byte register_address, byte* values, byte length) {
+utl::Status DS3231::ReadRegisters(byte register_address, byte* values, byte length) {
   return Twi::GetInstance().ReadRegister(DS3231_I2C_ADDR, register_address, values, length);
 }
 
@@ -52,11 +78,11 @@ StdReturnType DS3231::ReadRegisters(byte register_address, byte* values, byte le
  * seven separate transfers would let the seconds roll over between two of them and leave the
  * chip holding a time assembled from two different ones.
  */
-StdReturnType DS3231::WriteRegisters(byte register_address, byte const* values, byte length) {
+utl::Status DS3231::WriteRegisters(byte register_address, byte const* values, byte length) {
   byte buffer[DS3231_DATE_TIME_NUMBER_OF_BYTES + 1u]{};
 
   if (length > DS3231_DATE_TIME_NUMBER_OF_BYTES) {
-    return kENotOk;
+    return utl::IndexError::kOutOfRange;
   }
 
   buffer[0u] = register_address;
@@ -68,51 +94,43 @@ StdReturnType DS3231::WriteRegisters(byte register_address, byte const* values, 
 }
 
 /*
- * Whether the chip admits it lost track of time. A chip that cannot be read is treated as
- * stopped: both mean there is no time to be had from it, and the caller has one case to
- * handle instead of two.
+ * Asks the chip whether it lost track of the time: RealTimeClockError::kOscillatorStopped if
+ * what it counted is not to be used, or the bus's error if it cannot be asked. The flag is set
+ * by the chip itself whenever its oscillator was not running - a first power-up, or a battery
+ * that ran out - and it stays set until somebody clears it.
  */
-bool DS3231::HasOscillatorStopped() {
+utl::Status DS3231::CheckOscillatorRunning() {
   byte status{0u};
 
-  if (ReadRegisters(DS3231_REG_STATUS, &status, 1u) == kENotOk) {
-    return true;
-  }
-
-  return (status & DS3231_STATUS_OSCILLATOR_STOPPED_MASK) != 0u;
+  return ReadRegisters(DS3231_REG_STATUS, &status, 1u).AndThen([&status]() -> utl::Status {
+    if ((status & DS3231_STATUS_OSCILLATOR_STOPPED_MASK) != 0u) {
+      return RealTimeClockError::kOscillatorStopped;
+    }
+    return utl::Status::Ok();
+  });
 }
 
-StdReturnType DS3231::ClearOscillatorStopped() {
+utl::Status DS3231::ClearOscillatorStopped() {
   byte status{0u};
 
-  if (ReadRegisters(DS3231_REG_STATUS, &status, 1u) == kENotOk) {
-    return kENotOk;
-  }
-
-  status &= static_cast<byte>(~DS3231_STATUS_OSCILLATOR_STOPPED_MASK);
-
-  return WriteRegisters(DS3231_REG_STATUS, &status, 1u);
+  return ReadRegisters(DS3231_REG_STATUS, &status, 1u).AndThen([&status] {
+    status &= static_cast<byte>(~DS3231_STATUS_OSCILLATOR_STOPPED_MASK);
+    return WriteRegisters(DS3231_REG_STATUS, &status, 1u);
+  });
 }
 
-StdReturnType DS3231::ReadTemperature() {
+void DS3231::ReadTemperature() {
   byte registers[DS3231_TEMPERATURE_NUMBER_OF_BYTES]{};
 
-  if (ReadRegisters(DS3231_REG_TEMPERATURE_MSB, registers, DS3231_TEMPERATURE_NUMBER_OF_BYTES) ==
-      kENotOk) {
-    return kENotOk;
+  if (ReadRegisters(DS3231_REG_TEMPERATURE_MSB, registers, DS3231_TEMPERATURE_NUMBER_OF_BYTES)
+          .IsOk()) {
+    temperature_ = ToTenths(static_cast<int8_t>(registers[0u]), registers[1u]);
+    temperature_valid_ = true;
   }
-
-  temperature_ = ToTenths(static_cast<int8_t>(registers[0u]), registers[1u]);
-  temperature_valid_ = true;
-
-  return kEOk;
 }
 
 void DS3231::Task() {
-  if (StartBus() == kENotOk) {
-    return;
-  }
-
+  StartBus();
   ReadTemperature();
 }
 
@@ -124,55 +142,21 @@ void DS3231::Task() {
  * that detail into the interface.
  */
 // NOLINTBEGIN(readability-convert-member-functions-to-static)
-StdReturnType DS3231::GetDateTime(ClockDateTime& date_time) {
-  if (StartBus() == kENotOk) {
-    return kENotOk;
-  }
-  if (HasOscillatorStopped()) {
-    return kENotOk;
-  }
+utl::Status DS3231::GetDateTime(ClockDateTime& date_time) {
+  StartBus();
 
   byte registers[DS3231_DATE_TIME_NUMBER_OF_BYTES]{};
-  if (ReadRegisters(DS3231_REG_SECONDS, registers, DS3231_DATE_TIME_NUMBER_OF_BYTES) == kENotOk) {
-    return kENotOk;
+  utl::Status const status{CheckOscillatorRunning().AndThen([&registers] {
+    return ReadRegisters(DS3231_REG_SECONDS, registers, DS3231_DATE_TIME_NUMBER_OF_BYTES);
+  })};
+  if (!status.IsOk()) {
+    return status;
   }
 
-  ClockDateTime value;
-  StdReturnType return_value{kEOk};
-
-  if (value.SetTimeSecond(FromBcd(registers[kRegisterSeconds])) == kENotOk) {
-    return_value = kENotOk;
-  }
-  if (value.SetTimeMinute(FromBcd(registers[kRegisterMinutes])) == kENotOk) {
-    return_value = kENotOk;
-  }
-  if (value.SetTimeHour(FromBcd(registers[kRegisterHours] & DS3231_HOURS_VALUE_MASK)) == kENotOk) {
-    return_value = kENotOk;
-  }
-  if (value.SetDateDay(FromBcd(registers[kRegisterDay])) == kENotOk) {
-    return_value = kENotOk;
-  }
-  if (value.SetDateMonth(FromBcd(registers[kRegisterMonth] & DS3231_MONTH_VALUE_MASK)) == kENotOk) {
-    return_value = kENotOk;
-  }
-  if (value.SetDateYear(static_cast<ClockDateTime::YearType>(
-          kYearOfCentury + FromBcd(registers[kRegisterYear]))) == kENotOk) {
-    return_value = kENotOk;
-  }
-
-  if (return_value == kENotOk) {
-    return kENotOk;
-  }
-
-  date_time = value;
-  return kEOk;
+  return ToDateTime(registers, date_time);
 }
 
-StdReturnType DS3231::SetDateTime(ClockDateTime const& date_time) {
-  if (StartBus() == kENotOk) {
-    return kENotOk;
-  }
-
+utl::Status DS3231::SetDateTime(ClockDateTime const& date_time) {
   byte registers[DS3231_DATE_TIME_NUMBER_OF_BYTES]{};
 
   registers[kRegisterSeconds] = ToBcd(date_time.GetTimeSecond());
@@ -184,10 +168,8 @@ StdReturnType DS3231::SetDateTime(ClockDateTime const& date_time) {
   registers[kRegisterMonth] = ToBcd(date_time.GetDateMonth());
   registers[kRegisterYear] = ToBcd(static_cast<byte>(date_time.GetDateYear() - kYearOfCentury));
 
-  if (WriteRegisters(DS3231_REG_SECONDS, registers, DS3231_DATE_TIME_NUMBER_OF_BYTES) == kENotOk) {
-    return kENotOk;
-  }
-
-  return ClearOscillatorStopped();
+  StartBus();
+  return WriteRegisters(DS3231_REG_SECONDS, registers, DS3231_DATE_TIME_NUMBER_OF_BYTES)
+      .AndThen(ClearOscillatorStopped);
 }
 // NOLINTEND(readability-convert-member-functions-to-static)

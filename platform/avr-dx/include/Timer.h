@@ -26,6 +26,8 @@
 #include <stddef.h>
 
 #include "StandardTypes.h"
+#include "utl/result.h"
+#include "utl/status.h"
 
 /*!
  * \brief STD_ON gives TCA0 an instance, `Timer<TimerA0>`, and an overflow ISR.
@@ -338,9 +340,9 @@ class Timer {
   void SetRunning(bool running);
   void SetCompareBuffer(TimerChannelType channel);
   void LoadPeriodAndCompare();
-  StdReturnType EnablePwmChannel(TimerChannelType channel, uint16_t duty);
-  StdReturnType DisablePwmChannel(TimerChannelType channel);
-  StdReturnType SetPwmDutyChannel(TimerChannelType channel, uint16_t duty);
+  utl::Status EnablePwmChannel(TimerChannelType channel, uint16_t duty);
+  void DisablePwmChannel(TimerChannelType channel);
+  utl::Status SetPwmDutyChannel(TimerChannelType channel, uint16_t duty);
 
  public:
   /*! \brief Returns the one timer that `TimerTraits` names. */
@@ -362,12 +364,13 @@ class Timer {
    * \param[in] microseconds The period of the overflow interrupt in microseconds, as SetPeriod()
    *                         takes it.
    * \param[in] timer_overflow_callback The function the overflow ISR calls, or `nullptr` for none.
-   * \return kEOk, or kENotOk in two cases. If the timer was initialised already, nothing is
-   *         changed. If SetPeriod() refused `microseconds`, the timer is initialised all the same,
-   *         with TOP at 0xFFFF and no prescaler, and the callback is attached.
+   * \return Ok, or TimerError::kAlreadyInitialised if the timer was initialised already, and then
+   *         nothing is changed. Or TimerError::kInvalidPeriod if SetPeriod() refused
+   *         `microseconds`; the timer is then initialised all the same, with TOP at 0xFFFF and no
+   *         prescaler, and the callback is attached.
    */
-  StdReturnType Init(uint32_t microseconds = 1000u,
-                     TimerIsrCallbackFVoid timer_overflow_callback = nullptr);
+  utl::Status Init(uint32_t microseconds = 1000u,
+                   TimerIsrCallbackFVoid timer_overflow_callback = nullptr);
 
   /*!
    * \brief Sets the period of the overflow interrupt.
@@ -384,14 +387,14 @@ class Timer {
    * \param[in] microseconds The period in microseconds: above 0, and below what the 16 bits reach
    *                         at the prescaler 1024, counted up and down; at 24 MHz the longest is
    *                         5591039.
-   * \return kEOk, or kENotOk if `microseconds` is out of that range; the period is then left as it
-   *         was.
+   * \return Ok, or TimerError::kInvalidPeriod if `microseconds` is out of that range; the period is
+   *         then left as it was.
    * \warning A stopped timer keeps the prescaler it ran on, and Resume() does not write a new one.
    *          After Stop(), a SetPeriod() that changes the prescaler, and Resume(), the timer counts
    *          the new TOP at the old prescaler, and Read() converts at the new one. Start() writes
    *          the new prescaler.
    */
-  StdReturnType SetPeriod(uint32_t microseconds);
+  utl::Status SetPeriod(uint32_t microseconds);
 
   /*!
    * \brief Starts the timer from zero.
@@ -400,9 +403,9 @@ class Timer {
    * writes the prescaler and restarts the counter, so the first period is a whole one of the
    * period set. A running timer starts over.
    *
-   * \return kEOk, or kENotOk before Init(); the timer is then left as it was.
+   * \return Ok, or TimerError::kNotInitialised before Init(); the timer is then left as it was.
    */
-  StdReturnType Start();
+  utl::Status Start();
 
   /*!
    * \brief Stops the timer where it is.
@@ -416,11 +419,11 @@ class Timer {
   /*!
    * \brief Continues a stopped timer where it stopped.
    *
-   * \return kEOk, or kENotOk if Stop() has not stopped a running timer; the timer is then left as
-   *         it was.
+   * \return Ok, or TimerError::kNotStopped if Stop() has not stopped a running timer; the timer is
+   *         then left as it was.
    * \warning The timer continues on the prescaler it stopped on, see SetPeriod().
    */
-  StdReturnType Resume();
+  utl::Status Resume();
 
   /*!
    * \brief Installs the callback the overflow ISR calls, and enables the overflow interrupt.
@@ -436,10 +439,10 @@ class Timer {
    * them - can run while the callback does. Keep it short.
    *
    * \param[in] timer_overflow_callback The function the overflow ISR calls.
-   * \return kEOk, or kENotOk if `timer_overflow_callback` is `nullptr`; the callback and the
-   *         interrupt are then left as they were.
+   * \return Ok, or TimerError::kNoCallback if `timer_overflow_callback` is `nullptr`; the callback
+   *         and the interrupt are then left as they were.
    */
-  StdReturnType AttachInterrupt(TimerIsrCallbackFVoid timer_overflow_callback);
+  utl::Status AttachInterrupt(TimerIsrCallbackFVoid timer_overflow_callback);
 
   /*! \brief Disables the overflow interrupt and removes the callback; the timer counts on. */
   void DetachInterrupt();
@@ -451,11 +454,10 @@ class Timer {
    * between cannot add a whole period. On the way down, the time is TOP plus what the counter
    * has come down from it. The result is rounded down to whole microseconds.
    *
-   * \param[out] microseconds The time since the last overflow, in microseconds.
-   * \return kEOk, or kENotOk if the timer is neither running nor stopped; `microseconds` is then
-   *         left as it was.
+   * \return The time since the last overflow, in microseconds, or TimerError::kNotRunning if the
+   *         timer is neither running nor stopped.
    */
-  StdReturnType Read(uint32_t& microseconds);
+  utl::Result<uint32_t> Read();
 
   /*!
    * \brief Serves the overflow interrupt: clears its flag, then calls the callback if there is one.
@@ -475,12 +477,13 @@ class Timer {
    *
    * \tparam Channel The compare channel.
    * \param[in] duty The duty, from 0 to kPwmDutyMax.
-   * \return kEOk, or kENotOk if `duty` is above kPwmDutyMax; the channel is then left as it was.
+   * \return Ok, or TimerError::kInvalidDuty if `duty` is above kPwmDutyMax; the channel is then
+   *         left as it was.
    * \pre Init() has routed the outputs away from PORTA, where PA0 and PA2 carry the strip; this
    *      does not check the state.
    */
   template <TimerChannelType Channel>
-  StdReturnType EnablePwm(uint16_t duty) {
+  utl::Status EnablePwm(uint16_t duty) {
     static_assert(ToUnderlying(Channel) < TimerTraits::kNumberOfChannels,
                   "this timer has no such compare channel");
     return EnablePwmChannel(Channel, duty);
@@ -493,13 +496,12 @@ class Timer {
    * kept, and SetPeriod() still recomputes the channel's compare value from it.
    *
    * \tparam Channel The compare channel; one the timer does not have fails to compile.
-   * \return kEOk, always.
    */
   template <TimerChannelType Channel>
-  StdReturnType DisablePwm() {
+  void DisablePwm() {
     static_assert(ToUnderlying(Channel) < TimerTraits::kNumberOfChannels,
                   "this timer has no such compare channel");
-    return DisablePwmChannel(Channel);
+    DisablePwmChannel(Channel);
   }
 
   /*!
@@ -512,10 +514,11 @@ class Timer {
    *
    * \tparam Channel The compare channel; one the timer does not have fails to compile.
    * \param[in] duty The duty, from 0 to kPwmDutyMax.
-   * \return kEOk, or kENotOk if `duty` is above kPwmDutyMax; the duty is then left as it was.
+   * \return Ok, or TimerError::kInvalidDuty if `duty` is above kPwmDutyMax; the duty is then left
+   *         as it was.
    */
   template <TimerChannelType Channel>
-  StdReturnType SetPwmDuty(uint16_t duty) {
+  utl::Status SetPwmDuty(uint16_t duty) {
     static_assert(ToUnderlying(Channel) < TimerTraits::kNumberOfChannels,
                   "this timer has no such compare channel");
     return SetPwmDutyChannel(Channel, duty);

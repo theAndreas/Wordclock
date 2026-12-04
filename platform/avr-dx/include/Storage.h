@@ -20,6 +20,7 @@
 
 #include "Arduino.h"
 #include "StandardTypes.h"
+#include "utl/status.h"
 
 /*!
  * \brief The most bytes one Storage::Write() may hold, and one Storage::Read() may ask for.
@@ -75,10 +76,11 @@ class Storage {
    *
    * \param[out] data A buffer of `size` bytes.
    * \param[in] size The length of the blob, from 1 to kCapacity.
-   * \return kEOk, or kENotOk if `data` is null, `size` is 0 or above kCapacity, or no blob of
-   *         `size` bytes could be read; `data` may then have been written in part.
+   * \return Ok, or StorageError::kInvalidBlob if `data` is null or `size` is 0 or above kCapacity,
+   *         StorageError::kUnavailable if the store could not be opened, or StorageError::kNotFound
+   *         if no blob of `size` bytes could be read; `data` may then have been written in part.
    */
-  StdReturnType Read(byte* data, size_t size) const;
+  utl::Status Read(byte* data, size_t size) const;
 
   /*!
    * \brief Replaces the stored blob with the `size` bytes at `data`.
@@ -93,11 +95,12 @@ class Storage {
    *
    * \param[in] data The blob.
    * \param[in] size The length of the blob, from 1 to kCapacity.
-   * \return kEOk, or kENotOk if `data` is null, `size` is 0 or above kCapacity, or the blob did not
-   *         reach the store whole. For a null `data` or such a `size`, the store is left as it was;
-   *         otherwise it may hold part of the blob.
+   * \return Ok, or StorageError::kInvalidBlob if `data` is null or `size` is 0 or above kCapacity,
+   *         and the store is then left as it was, StorageError::kUnavailable if the store could not
+   *         be opened, or StorageError::kNotStored if the blob did not reach the store whole, which
+   *         may then hold part of it.
    */
-  StdReturnType Write(byte const* data, size_t size);
+  utl::Status Write(byte const* data, size_t size);
 
   /*!
    * \brief Forgets the stored blob.
@@ -109,10 +112,11 @@ class Storage {
    * so the blob is unreachable either way, and erasing it would spend a write cycle on every
    * byte of it to no end. The AVR never refuses.
    *
-   * \return kEOk if nothing is stored afterwards, or kENotOk if the blob could not be removed; the
-   *         store then still holds it.
+   * \return Ok if nothing is stored afterwards, or StorageError::kUnavailable if the store could
+   *         not be opened, or StorageError::kNotRemoved if the blob could not be removed; the store
+   *         then still holds it.
    */
-  StdReturnType Clear();
+  utl::Status Clear();
 };
 
 #endif  // WORDCLOCK_PLATFORM_AVR_DX_INCLUDE_STORAGE_H_

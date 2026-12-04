@@ -18,7 +18,7 @@ constexpr uint32_t kFastClockHz{400000u};
 
 void TestOpenSetsThePinsAndTheClock() {
   Wire = TwoWire{};
-  Check(I2cBus::Open(kPinSda, kPinScl, kFastClockHz) == kEOk, "the bus counts as open");
+  Check(I2cBus::Open(kPinSda, kPinScl, kFastClockHz).IsOk(), "the bus counts as open");
   Check((Wire.Sda == kPinSda) && (Wire.Scl == kPinScl), "on the pins asked for");
   Check(Wire.Clock == kFastClockHz, "at the clock asked for, set after begin()");
 }

@@ -16,6 +16,7 @@
 
 #include "Arduino.h"
 #include "StandardTypes.h"
+#include "utl/status.h"
 
 /*! \brief The I2C bus, as far as opening it goes. */
 class I2cBus {
@@ -34,9 +35,10 @@ class I2cBus {
    * \param[in] pin_sda The pin of the data line.
    * \param[in] pin_scl The pin of the clock line.
    * \param[in] frequency_hz The clock of the bus, in Hz.
-   * \return kEOk, or kENotOk if the core says the bus did not open - which the RP2350's never does.
+   * \return Ok, or I2cError::kNotOpen if the core says the bus did not open - which the RP2350's
+   *         never does.
    */
-  static StdReturnType Open(byte pin_sda, byte pin_scl, uint32_t frequency_hz);
+  static utl::Status Open(byte pin_sda, byte pin_scl, uint32_t frequency_hz);
 };
 
 #endif  // WORDCLOCK_PLATFORM_ARDUINO_INCLUDE_I2CBUS_H_

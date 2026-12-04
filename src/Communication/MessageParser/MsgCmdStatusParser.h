@@ -28,6 +28,7 @@
 #include "Temperature.h"
 #include "Uptime.h"
 #include "Version.h"
+#include "utl/result.h"
 
 /*!
  * \brief The number of options in the parameter table of the status command: none, as the command
@@ -94,15 +95,13 @@ class MsgCmdStatusParser
    * \brief Sends a number field of the answer, or the field empty where there is no number.
    *
    * \param[in] short_name The short name of the field.
-   * \param[in] return_value What the getter of `value` returned: kEOk sends `value`, kENotOk an
-   *                         empty field.
-   * \param[in] value The number.
+   * \param[in] number What the getter returned: a number is sent, an error as an empty field.
    * \param[in] append_space True to send a space after the field.
    */
-  static void SendAnswerNumber(char short_name, StdReturnType return_value, uint16_t value,
+  static void SendAnswerNumber(char short_name, utl::Result<uint16_t> const& number,
                                bool append_space = true) {
-    if (return_value == kEOk) {
-      SendAnswerParameter(short_name, value, append_space);
+    if (number.IsOk()) {
+      SendAnswerParameter(short_name, number.value(), append_space);
     } else {
       SendAnswerParameter(short_name, "", append_space);
     }
@@ -134,22 +133,22 @@ class MsgCmdStatusParser
     char temperature_string[Temperature::kStringLength];
     char address_string[System::kAddressStringLength];
     char link_quality_string[System::kLinkQualityStringLength];
-    uint16_t free_memory{0u};
 
     /*
      * Every value is fetched before anything is sent, rather than inside the call that
-     * sends it: an out parameter and the return code that says whether it was written
-     * are two arguments of the same call, and which of them is evaluated first is not
-     * the compiler's to be trusted with - it reported a zero uptime where a fetched
-     * one was right beside it.
+     * sends it: an out parameter and the status that says whether it was written are two
+     * arguments of the same call, and which of them is evaluated first is not the
+     * compiler's to be trusted with - it reported a zero uptime where a fetched one was
+     * right beside it. A string that is not written is empty, so only the status of
+     * the temperature is not kept.
      */
-    Temperature::GetInstance().GetTemperatureString(temperature_string);
-    StdReturnType const free_memory_return = system.GetFreeMemoryInKibibytes(free_memory);
-    StdReturnType const address_return = system.GetNetworkAddress(address_string);
-    StdReturnType const link_quality_return = system.GetLinkQuality(link_quality_string);
+    (void)Temperature::GetInstance().GetTemperatureString(temperature_string);
+    utl::Result<uint16_t> const free_memory{system.GetFreeMemoryInKibibytes()};
+    bool const has_address{system.GetNetworkAddress(address_string).IsOk()};
+    bool const has_link_quality{system.GetLinkQuality(link_quality_string).IsOk()};
 
     SendAnswerParameter(kVersionShortName, WORDCLOCK_VERSION);
-    // Counted in the core rather than asked of the platform, so there is no return code
+    // Counted in the core rather than asked of the platform, so there is no status
     // to weigh: every build has an uptime, and it is always an answer.
     Uptime const& uptime = Uptime::GetInstance();
     SendAnswerParameter(kUptimeDaysShortName, uptime.GetDays());
@@ -157,12 +156,11 @@ class MsgCmdStatusParser
     SendAnswerParameter(kUptimeMinutesShortName, uptime.GetMinutes());
     SendAnswerParameter(kIlluminanceShortName, Illuminance::GetInstance().GetIlluminance());
     SendAnswerParameter(kTemperatureShortName, temperature_string);
-    SendAnswerParameter(kAddressShortName, (address_return == kEOk) ? address_string : "");
-    SendAnswerParameter(kLinkQualityShortName,
-                        (link_quality_return == kEOk) ? link_quality_string : "");
+    SendAnswerParameter(kAddressShortName, has_address ? address_string : "");
+    SendAnswerParameter(kLinkQualityShortName, has_link_quality ? link_quality_string : "");
     // Last field before the command parser's terminating println(), so no trailing
     // separator space.
-    SendAnswerNumber(kFreeMemoryShortName, free_memory_return, free_memory, false);
+    SendAnswerNumber(kFreeMemoryShortName, free_memory, false);
   }
 
   /*!

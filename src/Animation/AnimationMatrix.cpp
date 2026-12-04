@@ -8,6 +8,7 @@
 
 #include "AnimationMatrix.h"
 
+#include "AnimationError.h"
 #include "Clock.h"
 #include "Display.h"
 #include "DisplayWords.h"
@@ -18,18 +19,20 @@ void AnimationMatrix::Init() {
   Reset();
 }
 
-StdReturnType AnimationMatrix::SetTime(byte hour, byte minute) {
-  StdReturnType return_value{kENotOk};
+utl::Status AnimationMatrix::SetTime(byte hour, byte minute) {
+  // The words first, as a running animation takes the newer time and ends on it.
+  utl::Status return_value{Clock::GetInstance().GetClockWords(hour, minute, clock_words_table_)};
+  if (return_value.IsOk() && (state_ != StateType::kIdle)) {
+    return_value = AnimationError::kBusy;
+  }
 
-  if (Clock::GetInstance().GetClockWords(hour, minute, clock_words_table_) == kEOk &&
-      state_ == StateType::kIdle) {
+  if (return_value.IsOk()) {
     /* derives the start frames from the time, so word changes vary the rain pattern */
     seed_ = static_cast<byte>((hour * 60u) + minute);
     frame_counter_ = 0u;
     // no clear here: the previous time stays visible below the drops and is eaten
     // by the rain while it falls
     state_ = StateType::kSetTime;
-    return_value = kEOk;
   }
   return return_value;
 }

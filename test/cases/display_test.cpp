@@ -16,6 +16,8 @@
 #include "RealTimeClock.h"
 #include "test/cases.h"
 #include "test/check.h"
+#include "utl/index_error.h"
+#include "utl/result.h"
 
 #if (DISPLAY_COLOR_SUPPORT_DIMMING == STD_ON)
 namespace {
@@ -218,8 +220,8 @@ void TestDisplayOffAndOnAgain() {
   // until this test there was nothing that could notice.
   display.Enable();
   display.SetBrightness(120u);
-  Expect(Clock::GetInstance().SetTime(10u, 5u) == kEOk, "test clock time must be accepted");
-  Expect(display.Show() == kEOk, "the clock face must reach the strip");
+  Expect(Clock::GetInstance().SetTime(10u, 5u).IsOk(), "test clock time must be accepted");
+  Expect(display.Show().IsOk(), "the clock face must reach the strip");
   Expect(IsAnyOutputPixelLit(), "a display that is on must put something out");
 
   PixelBufferType const lit = ReadPixels();
@@ -247,7 +249,7 @@ void TestDisplayToggleFollowsTheState() {
 
   display.Enable();
   display.SetBrightness(120u);
-  Expect(Clock::GetInstance().SetTime(10u, 5u) == kEOk, "test clock time must be accepted");
+  Expect(Clock::GetInstance().SetTime(10u, 5u).IsOk(), "test clock time must be accepted");
   display.Show();
   Expect(display.IsEnabled(), "a display that was enabled must say so");
 
@@ -412,11 +414,12 @@ void TestDisplayCharacterLookup() {
   }
   Expect(all_agree, "index and column/row lookups must agree on every position");
 
-  char character{'\0'};
-  Expect(characters.GetCharacter(DISPLAY_CHARACTERS_NUMBER_OF_COLUMNS, 0u, character) == kENotOk,
-         "a column past the last one must be rejected");
-  Expect(characters.GetCharacter(DISPLAY_CHARACTERS_NUMBER_OF_CHARACTERS, character) == kENotOk,
-         "an index past the last one must be rejected");
+  Expect(characters.GetCharacterAt(DISPLAY_CHARACTERS_NUMBER_OF_COLUMNS, 0u).status() ==
+             utl::IndexError::kOutOfRange,
+         "a column past the last one must be rejected as out of range");
+  Expect(characters.GetCharacterAt(DISPLAY_CHARACTERS_NUMBER_OF_CHARACTERS).status() ==
+             utl::IndexError::kOutOfRange,
+         "an index past the last one must be rejected as out of range");
 }
 
 namespace {
@@ -477,20 +480,21 @@ void TestWordsAreClearedOneOrAll() {
   display.SetWord(DisplayWords::WordIdType::kIst);
   display.SetPixel(stray_column, stray_row);
 
-  Expect(display.ClearWord(DisplayWords::WordIdType::kEs) == kEOk, "a word must be cleared");
+  Expect(display.ClearWord(DisplayWords::WordIdType::kEs).IsOk(), "a word must be cleared");
   Expect(LitLettersOf(DisplayWords::WordIdType::kEs) == 0u, "every letter of it");
   Expect(LitLettersOf(DisplayWords::WordIdType::kIst) ==
              DisplayWords::GetDisplayWordLength(DisplayWords::WordIdType::kIst),
          "and nothing of the word beside it");
 
   PixelBufferType const before = ReadPixels();
-  Expect(display.ClearWord(DisplayWords::WordIdType::kNumberOfWords) == kENotOk,
-         "a word not in the table must be refused");
-  Expect(display.ClearWord(DisplayWords::WordIdType::kNone) == kEOk,
+  Expect(
+      display.ClearWord(DisplayWords::WordIdType::kNumberOfWords) == utl::IndexError::kOutOfRange,
+      "a word not in the table must be refused");
+  Expect(display.ClearWord(DisplayWords::WordIdType::kNone).IsOk(),
          "and no word cleared as nothing");
   Expect(ArePixelsEqual(before, ReadPixels()), "neither of them turning anything off");
 
-  Expect(display.ClearWords() == kEOk, "every word must be cleared at once");
+  display.ClearWords();
   Expect(LitLettersOf(DisplayWords::WordIdType::kIst) == 0u, "the one left among them");
   Expect(display.GetPixel(stray_column, stray_row), "while a letter of no word stays lit");
 
@@ -509,23 +513,23 @@ void TestPixelRowsAndColumnsAreWritten() {
   display.SetPixel(2u, 3u);
   display.SetPixel(2u, 2u);
 
-  Expect(display.SetPixelRow(3u, row_bits | 0xF800u) == kEOk, "a row must be written");
+  Expect(display.SetPixelRow(3u, row_bits | 0xF800u).IsOk(), "a row must be written");
   Expect(display.GetPixelRow(3u) == row_bits,
          "lit where its bits are set and dark elsewhere, the bits above the grid unread");
   Expect(display.GetPixel(2u, 2u), "and the row above must be as it was");
 
   display.Clear();
   display.SetPixel(4u, 0u);
-  Expect(display.SetPixelColumn(4u, column_bits | 0xFC00u) == kEOk, "a column must be written");
+  Expect(display.SetPixelColumn(4u, column_bits | 0xFC00u).IsOk(), "a column must be written");
   Expect(display.GetPixelColumn(4u) == column_bits,
          "lit where its bits are set and dark elsewhere");
   Expect(display.GetPixelColumn(3u) == 0u && display.GetPixelColumn(5u) == 0u,
          "and nothing beside it");
 
   PixelBufferType const before = ReadPixels();
-  Expect(display.SetPixelRow(DISPLAY_NUMBER_OF_ROWS, 0xFFFFu) == kENotOk,
+  Expect(display.SetPixelRow(DISPLAY_NUMBER_OF_ROWS, 0xFFFFu) == utl::IndexError::kOutOfRange,
          "a row off the grid must be refused");
-  Expect(display.SetPixelColumn(DISPLAY_NUMBER_OF_COLUMNS, 0xFFFFu) == kENotOk,
+  Expect(display.SetPixelColumn(DISPLAY_NUMBER_OF_COLUMNS, 0xFFFFu) == utl::IndexError::kOutOfRange,
          "and so must a column");
   Expect(ArePixelsEqual(before, ReadPixels()), "with nothing written");
 
@@ -536,20 +540,32 @@ void TestPixelByIndexTogglesAndReads() {
   Display& display = Display::GetInstance();
   // Row 2, column 1: the index counts row by row.
   constexpr Display::IndexType kIndex{2u * DISPLAY_NUMBER_OF_COLUMNS + 1u};
-  Display::PixelValueType value{false};
 
   display.Clear();
-  Expect(display.TogglePixel(kIndex) == kEOk && display.GetPixel(1u, 2u),
+  Expect(display.TogglePixel(kIndex).IsOk() && display.GetPixel(1u, 2u),
          "a dark pixel must toggle to lit");
-  Expect(display.GetPixel(kIndex, value) == kEOk && value, "and read back as lit by its index");
-  Expect(display.TogglePixel(kIndex) == kEOk && display.IsCleared(), "and toggle back to dark");
-  Expect(display.GetPixel(kIndex, value) == kEOk && !value, "reading back as dark");
+  Expect(display.GetPixelAt(kIndex).ValueOr(false), "and read back as lit by its index");
+  Expect(display.TogglePixel(kIndex).IsOk() && display.IsCleared(), "and toggle back to dark");
+  utl::Result<Display::PixelValueType> const dark{display.GetPixelAt(kIndex)};
+  Expect(dark.IsOk() && !dark.value(), "reading back as dark");
 
-  value = true;
-  Expect(display.TogglePixel(DISPLAY_NUMBER_OF_PIXELS) == kENotOk && display.IsCleared(),
-         "a pixel past the last one must be refused, nothing toggled");
-  Expect(display.GetPixel(DISPLAY_NUMBER_OF_PIXELS, value) == kENotOk && value,
-         "and refused when read, the value left as it was");
+  Expect(display.TogglePixel(DISPLAY_NUMBER_OF_PIXELS) == utl::IndexError::kOutOfRange &&
+             display.IsCleared(),
+         "a pixel past the last one must be refused as out of range, nothing toggled");
+  Expect(display.GetPixelAt(DISPLAY_NUMBER_OF_PIXELS).status() == utl::IndexError::kOutOfRange,
+         "and refused as out of range when read");
+}
+
+void TestEveryWordLiesOnTheGrid() {
+  // SetWord() and ClearWord() write the letters of a word without asking whether each lies on
+  // the grid; this is what lets them.
+  for (byte id = ToUnderlying(DisplayWords::WordIdType::kEs); id < DisplayWords::kNumberOfWords;
+       id++) {
+    DisplayWord const word{DisplayWords::GetDisplayWord(static_cast<DisplayWords::WordIdType>(id))};
+    Expect((word.GetRow() < DISPLAY_NUMBER_OF_ROWS) &&
+               (word.GetColumn() + word.GetLength() <= DISPLAY_NUMBER_OF_COLUMNS),
+           "every letter of every word must lie on the grid");
+  }
 }
 
 void TestInitTurnsEveryPixelOff() {

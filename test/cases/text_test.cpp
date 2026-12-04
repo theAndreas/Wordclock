@@ -7,6 +7,7 @@
 
 #include "Display.h"
 #include "Pixels.h"
+#include "TextError.h"
 #include "test/cases.h"
 #include "test/check.h"
 
@@ -24,28 +25,33 @@ void TestCharacterToGlyphMapping() {
   Text& text = Text::GetInstance();
 
   for (char character = ' '; character < '\x7F'; character++) {
-    if (text.SetChar(0u, 0u, character, Text::FontType::kFont5x8) != kEOk) {
+    if (!text.SetChar(0u, 0u, character, Text::FontType::kFont5x8).IsOk()) {
       Expect(false, "every printable character must have a glyph");
       break;
     }
   }
 
-  Expect(text.SetChar(0u, 0u, '\n', Text::FontType::kFont5x8) == kENotOk,
+  Expect(text.SetChar(0u, 0u, '\n', Text::FontType::kFont5x8) == TextError::kNoGlyph,
          "a control character has no glyph");
-  Expect(text.SetChar(0u, 0u, '\x1F', Text::FontType::kFont5x8) == kENotOk,
+  Expect(text.SetChar(0u, 0u, '\x1F', Text::FontType::kFont5x8) == TextError::kNoGlyph,
          "and neither has the last one below the space");
 
   /* The umlauts, which sit behind the ASCII range in every table. */
   char const umlauts[] = {'\xC4', '\xD6', '\xDC', '\xE4', '\xF6', '\xFC'};
   for (char const umlaut : umlauts) {
-    if (text.SetChar(0u, 0u, umlaut, Text::FontType::kFont5x8) != kEOk) {
+    if (!text.SetChar(0u, 0u, umlaut, Text::FontType::kFont5x8).IsOk()) {
       Expect(false, "every umlaut must have a glyph");
       break;
     }
   }
 
-  Expect(text.SetChar(0u, 0u, '\xE0', Text::FontType::kFont5x8) == kENotOk,
+  Expect(text.SetChar(0u, 0u, '\xE0', Text::FontType::kFont5x8) == TextError::kNoGlyph,
          "a Latin-1 byte that is none of the seven must be refused");
+
+  // Every font is built in here, so a font past the last is the one that is not.
+  Expect(text.SetChar(0u, 0u, 'A', static_cast<Text::FontType>(Text::kNumberOfFonts)) ==
+             TextError::kFontNotBuiltIn,
+         "and a glyph that has one, in a font that is not built in");
 
   /*
    * The degree sign, appended past the umlauts so the temperature overlay can show a
@@ -64,7 +70,7 @@ void TestCharacterToGlyphMapping() {
       Expect(length >= 0 && static_cast<size_t>(length) < sizeof(description),
              "test description must fit its buffer");
     }
-    Expect(text.SetChar(0u, 0u, '\xB0', font_type) == kEOk && IsAnyPixelLit(ReadPixels()),
+    Expect(text.SetChar(0u, 0u, '\xB0', font_type).IsOk() && IsAnyPixelLit(ReadPixels()),
            description);
   }
 
@@ -106,7 +112,7 @@ void TestCharacterToGlyphMapping() {
       Expect(length >= 0 && static_cast<size_t>(length) < sizeof(description),
              "test description must fit its buffer");
     }
-    Expect(text.SetChar(0u, 0u, 'A', font_type) == kEOk, description);
+    Expect(text.SetChar(0u, 0u, 'A', font_type).IsOk(), description);
   }
 
   Display::GetInstance().Clear();

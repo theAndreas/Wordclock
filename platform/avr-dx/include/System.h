@@ -5,7 +5,7 @@
  * \file
  * \brief The machine the clock runs on, as the status command asks about it.
  *
- * Half of this seam is about a network, and this board has none. Those calls answer kENotOk, which
+ * Half of this seam is about a network, and this board has none. Those calls answer an error, which
  * is not a stub standing in for something missing - it is the defined answer, and the status
  * command sends an empty field rather than a made-up one. The simulator answers the same way.
  *
@@ -18,6 +18,9 @@
 
 #include "Arduino.h"
 #include "StandardTypes.h"
+#include "SystemError.h"
+#include "utl/result.h"
+#include "utl/status.h"
 
 // The buffer sizes the status command hands in. Kept identical to the other backends, so
 // the command's own buffers do not have to change with the platform.
@@ -35,12 +38,12 @@
  *        memory, the network, the console's password and a restart.
  *
  * The status command, the network command, the console command and the procedures call it. Every
- * function that answers a StdReturnType may answer kENotOk, and a backend that cannot do a thing
- * has to: a clock with no network has no address, and the status command sends an empty field
- * rather than a zero.
+ * function that answers a utl::Status may answer an error of SystemError, and a backend that
+ * cannot do a thing has to: a clock with no network has no address, and the status command sends an
+ * empty field rather than a zero.
  *
  * On the AVR the free memory is real, and everything about a network and the console is refused:
- * this board has none. kENotOk is the answer the command is built to receive, not a gap. A
+ * this board has none. The error is the answer the command is built to receive, not a gap. A
  * restart is asked for, and PerformPendingRestart() carries it out at the end of the tick that
  * asked.
  */
@@ -80,10 +83,10 @@ class System {
    * Reported in kibibytes because that is the seam's unit, which on a part with sixteen of them
    * costs the last three digits - enough to see the headroom, not enough to watch it move.
    *
-   * \param[out] free_memory The free memory, in kibibytes, rounded down.
-   * \return kEOk, or kENotOk if the backend cannot tell; `free_memory` is then left as it was.
+   * \return The free memory, in kibibytes, rounded down, or SystemError::kUnsupported if the
+   *         backend cannot tell.
    */
-  StdReturnType GetFreeMemoryInKibibytes(uint16_t& free_memory) const;
+  utl::Result<uint16_t> GetFreeMemoryInKibibytes() const;
 
   /*
    * Instance methods, though none of the stubs below reads a member: they are the
@@ -97,11 +100,12 @@ class System {
    * Refused on the AVR, which has no network and so no address to report.
    *
    * \param[out] string A buffer of kAddressStringLength.
-   * \return kEOk, or kENotOk while the clock is on no network; `string` is then an empty string.
+   * \return Ok, or SystemError::kNotJoined while the clock is on no network; `string` is then an
+   *         empty string.
    */
-  StdReturnType GetNetworkAddress(char* string) const {
+  utl::Status GetNetworkAddress(char* string) const {
     string[0u] = STD_NULL_CHARACTER;
-    return kENotOk;
+    return SystemError::kNotJoined;
   }
 
   /*!
@@ -110,11 +114,12 @@ class System {
    * Refused on the AVR, which has no network and so no name to report.
    *
    * \param[out] string A buffer of kSsidStringLength.
-   * \return kEOk, or kENotOk if no network is configured; `string` is then an empty string.
+   * \return Ok, or SystemError::kNotConfigured if no network is configured; `string` is then an
+   *         empty string.
    */
-  StdReturnType GetNetworkSsid(char* string) const {
+  utl::Status GetNetworkSsid(char* string) const {
     string[0u] = STD_NULL_CHARACTER;
-    return kENotOk;
+    return SystemError::kNotConfigured;
   }
 
   /*!
@@ -123,11 +128,12 @@ class System {
    * Refused on the AVR, which has no network and so no quality to report.
    *
    * \param[out] string A buffer of kLinkQualityStringLength.
-   * \return kEOk, or kENotOk while the clock is on no network; `string` is then an empty string.
+   * \return Ok, or SystemError::kNotJoined while the clock is on no network; `string` is then an
+   *         empty string.
    */
-  StdReturnType GetLinkQuality(char* string) const {
+  utl::Status GetLinkQuality(char* string) const {
     string[0u] = STD_NULL_CHARACTER;
-    return kENotOk;
+    return SystemError::kNotJoined;
   }
 
   /*! \brief Returns whether a network is configured for the clock to join; always false here. */
@@ -140,13 +146,15 @@ class System {
    *
    * \param[in] ssid The name of the network, terminated.
    * \param[in] password The pass phrase, terminated.
-   * \return kEOk, or kENotOk if the pair was not stored; the clock then stays on the network it was
-   *         on.
+   * \return Ok, or SystemError::kUnsupported if the backend has no network,
+   *         SystemError::kInvalidString if a string is missing or too long, or
+   *         SystemError::kNotStored if the store did not take the pair; the clock then stays on the
+   *         network it was on.
    */
-  StdReturnType SetNetworkCredentials(char const* ssid, char const* password) {
+  utl::Status SetNetworkCredentials(char const* ssid, char const* password) {
     UNUSED(ssid);
     UNUSED(password);
-    return kENotOk;
+    return SystemError::kUnsupported;
   }
 
   /*!
@@ -165,12 +173,12 @@ class System {
    * Refused on the AVR, which has no web console.
    *
    * \param[in] password The password, terminated; an empty one clears it.
-   * \return kEOk, or kENotOk if it was not stored; the console then asks for what it asked for
-   *         before.
+   * \return Ok, or SystemError::kUnsupported if the backend has no console; the console then asks
+   *         for what it asked for before.
    */
-  StdReturnType SetConsolePassword(char const* password) {
+  utl::Status SetConsolePassword(char const* password) {
     UNUSED(password);
-    return kENotOk;
+    return SystemError::kUnsupported;
   }
 
   /*!
@@ -185,9 +193,10 @@ class System {
    *
    * Refused on the AVR, which has no network.
    *
-   * \return kEOk if an attempt to join was started, or kENotOk if none was.
+   * \return Ok if an attempt to join was started, or SystemError::kNotConfigured if no network is
+   *         configured or SystemError::kRefused if the framework did not start one.
    */
-  StdReturnType ReconnectNetwork() { return kENotOk; }
+  utl::Status ReconnectNetwork() { return SystemError::kNotConfigured; }
 
   /*!
    * \brief Asks the network for the time again.
@@ -195,10 +204,10 @@ class System {
    * Refused on the AVR, which has no network. The clock chip is the time source here and needs
    * no synchronising - it is asked afresh about once a second anyway.
    *
-   * \return kEOk if the time was asked for, or kENotOk if there is no network to ask over; the time
-   *         is then left as it was.
+   * \return Ok if the time was asked for, or SystemError::kNotJoined if there is no network to ask
+   *         over; the time is then left as it was.
    */
-  StdReturnType ResynchroniseTime() { return kENotOk; }
+  utl::Status ResynchroniseTime() { return SystemError::kNotJoined; }
   // NOLINTEND(readability-convert-member-functions-to-static)
 
   /*!
@@ -208,12 +217,13 @@ class System {
    * asked, through PerformPendingRestart(), once the command's answer has reached the wire - a
    * reset from here would cut the answer off mid-sentence.
    *
-   * \return kEOk if the restart was asked for, which the application carries out at the end of the
-   *         tick that asked; or kENotOk if the backend cannot restart, and then nothing happens.
+   * \return Ok if the restart was asked for, which the application carries out at the end of the
+   *         tick that asked; or SystemError::kUnsupported if the backend cannot restart, and then
+   *         nothing happens.
    */
-  StdReturnType Restart() {
+  utl::Status Restart() {
     restart_pending_ = true;
-    return kEOk;
+    return utl::Status::Ok();
   }
 
   /*!

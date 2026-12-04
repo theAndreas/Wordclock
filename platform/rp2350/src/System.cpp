@@ -14,6 +14,7 @@
 #include <WiFiNTP.h>
 
 #include "System.h"
+#include "SystemError.h"
 #include "TimeSync.h"
 #include "WordclockConfiguration.h"
 
@@ -80,16 +81,16 @@ void BuildCredentialPath(char const* key, char* path, size_t capacity) {
 
 // Reads one stored string into a buffer that has room for it, terminator included. An
 // empty answer and a missing key are the same thing here: a network nobody entered.
-StdReturnType ReadStoredString(char const* key, char* string, size_t capacity) {
+utl::Status ReadStoredString(char const* key, char* string, size_t capacity) {
   // No room even for the terminator, and capacity - 1 below would wrap.
   if (capacity == 0u) {
-    return kENotOk;
+    return SystemError::kInvalidString;
   }
 
   string[0u] = STD_NULL_CHARACTER;
 
   if (!IsCredentialStoreReady()) {
-    return kENotOk;
+    return SystemError::kNotStored;
   }
 
   char path[kCredentialPathLength]{};
@@ -97,7 +98,7 @@ StdReturnType ReadStoredString(char const* key, char* string, size_t capacity) {
 
   File stored = LittleFS.open(path, "r");
   if (!stored) {
-    return kENotOk;
+    return SystemError::kNotFound;
   }
 
   // One short of the capacity, so the terminator this writes is always inside the
@@ -108,10 +109,10 @@ StdReturnType ReadStoredString(char const* key, char* string, size_t capacity) {
   string[length] = STD_NULL_CHARACTER;
 
   if (length == 0u) {
-    return kENotOk;
+    return SystemError::kNotFound;
   }
 
-  return kEOk;
+  return utl::Status::Ok();
 }
 
 /*
@@ -119,9 +120,9 @@ StdReturnType ReadStoredString(char const* key, char* string, size_t capacity) {
  * it only once every byte is written, which LittleFS does in one step: a write that stops part way
  * used to leave the part as the value, a password nobody had chosen.
  */
-bool WriteStoredString(char const* key, char const* string) {
+utl::Status WriteStoredString(char const* key, char const* string) {
   if (!IsCredentialStoreReady()) {
-    return false;
+    return SystemError::kNotStored;
   }
 
   char path[kCredentialPathLength]{};
@@ -132,7 +133,7 @@ bool WriteStoredString(char const* key, char const* string) {
 
   File stored = LittleFS.open(staged, "w");
   if (!stored) {
-    return false;
+    return SystemError::kNotStored;
   }
 
   size_t const length = strlen(string);
@@ -141,9 +142,9 @@ bool WriteStoredString(char const* key, char const* string) {
 
   if ((written != length) || !LittleFS.rename(staged, path)) {
     LittleFS.remove(staged);
-    return false;
+    return SystemError::kNotStored;
   }
-  return true;
+  return utl::Status::Ok();
 }
 
 // What was compiled in, which is what a clock that was flashed with a WordclockSecrets.h
@@ -152,16 +153,16 @@ constexpr bool IsSsidCompiledIn() { return sizeof(WORDCLOCK_WIFI_SSID) > 1u; }
 
 // Copies into the caller's buffer only if the whole string fits, so a value that grew
 // past what the field was sized for is reported as no value rather than as half of one.
-StdReturnType CopyIfItFits(char const* value, char* string, size_t capacity) {
+utl::Status CopyIfItFits(char const* value, char* string, size_t capacity) {
   string[0u] = STD_NULL_CHARACTER;
 
   size_t const length = strlen(value);
   if (length >= capacity) {
-    return kENotOk;
+    return SystemError::kInvalidString;
   }
 
   memcpy(string, value, length + 1u);
-  return kEOk;
+  return utl::Status::Ok();
 }
 
 }  // namespace
@@ -176,39 +177,38 @@ StdReturnType CopyIfItFits(char const* value, char* string, size_t capacity) {
  */
 // NOLINTBEGIN(readability-convert-member-functions-to-static)
 // NOLINTBEGIN(readability-make-member-function-const)
-StdReturnType System::GetFreeMemoryInKibibytes(uint16_t& free_memory) const {
-  free_memory = static_cast<uint16_t>(rp2040.getFreeHeap() / kBytesPerKibibyte);
-  return kEOk;
+utl::Result<uint16_t> System::GetFreeMemoryInKibibytes() const {
+  return static_cast<uint16_t>(rp2040.getFreeHeap() / kBytesPerKibibyte);
 }
 
-StdReturnType System::GetNetworkAddress(char* string) const {
+utl::Status System::GetNetworkAddress(char* string) const {
   string[0u] = STD_NULL_CHARACTER;
 
   if (!IsNetworkJoined()) {
-    return kENotOk;
+    return SystemError::kNotJoined;
   }
 
   return CopyIfItFits(WiFi.localIP().toString().c_str(), string, kAddressStringLength);
 }
 
-StdReturnType System::GetLinkQuality(char* string) const {
+utl::Status System::GetLinkQuality(char* string) const {
   string[0u] = STD_NULL_CHARACTER;
 
   if (!IsNetworkJoined()) {
-    return kENotOk;
+    return SystemError::kNotJoined;
   }
 
   itoa(static_cast<int>(WiFi.RSSI()), string, 10);
-  return kEOk;
+  return utl::Status::Ok();
 }
 
 bool System::IsNetworkJoined() const {
   return !access_point_open_ && (WiFi.status() == WL_CONNECTED);
 }
 
-StdReturnType System::GetNetworkSsid(char* ssid) const {
-  if (ReadStoredString(kSsidKey, ssid, kSsidStringLength) == kEOk) {
-    return kEOk;
+utl::Status System::GetNetworkSsid(char* ssid) const {
+  if (ReadStoredString(kSsidKey, ssid, kSsidStringLength).IsOk()) {
+    return utl::Status::Ok();
   }
 
   if (IsSsidCompiledIn()) {
@@ -216,13 +216,13 @@ StdReturnType System::GetNetworkSsid(char* ssid) const {
   }
 
   ssid[0u] = STD_NULL_CHARACTER;
-  return kENotOk;
+  return SystemError::kNotConfigured;
 }
 
 bool System::IsNetworkConfigured() const {
   char ssid[kSsidStringLength]{};
 
-  return GetNetworkSsid(ssid) == kEOk;
+  return GetNetworkSsid(ssid).IsOk();
 }
 
 /*
@@ -230,26 +230,24 @@ bool System::IsNetworkConfigured() const {
  * not joined now. The next start reads whatever the store holds then, which can be one of
  * each; the block in System.h warns of it.
  */
-StdReturnType System::SetNetworkCredentials(char const* ssid, char const* password) {
+utl::Status System::SetNetworkCredentials(char const* ssid, char const* password) {
   if ((ssid == nullptr) || (password == nullptr)) {
-    return kENotOk;
+    return SystemError::kInvalidString;
   }
   if (strlen(ssid) >= kSsidStringLength) {
-    return kENotOk;
+    return SystemError::kInvalidString;
   }
   if (strlen(password) >= kPasswordStringLength) {
-    return kENotOk;
+    return SystemError::kInvalidString;
   }
 
-  if (!WriteStoredString(kSsidKey, ssid)) {
-    return kENotOk;
+  utl::Status const status{WriteStoredString(kSsidKey, ssid).AndThen([password] {
+    return WriteStoredString(kPasswordKey, password);
+  })};
+  if (status.IsOk()) {
+    StartNetwork();
   }
-  if (!WriteStoredString(kPasswordKey, password)) {
-    return kENotOk;
-  }
-
-  StartNetwork();
-  return kEOk;
+  return status;
 }
 
 /*
@@ -268,9 +266,9 @@ void System::StartNetwork() {
    * name the compiled-in one. Taken for none stored, an open network's empty pass phrase used
    * to be replaced by the compiled-in one.
    */
-  if (ReadStoredString(kSsidKey, ssid, kSsidStringLength) == kEOk) {
+  if (ReadStoredString(kSsidKey, ssid, kSsidStringLength).IsOk()) {
     (void)ReadStoredString(kPasswordKey, password, kPasswordStringLength);
-  } else if (GetNetworkSsid(ssid) == kEOk) {
+  } else if (GetNetworkSsid(ssid).IsOk()) {
     (void)CopyIfItFits(WORDCLOCK_WIFI_PASSWORD, password, kPasswordStringLength);
   } else {
     access_point_open_ = true;
@@ -312,25 +310,25 @@ void System::PerformPendingRestart() {
 
 // The same call the application makes once the link is up, rather than a reach into NTP:
 // starting the servers again is what restarts the query.
-StdReturnType System::ResynchroniseTime() {
+utl::Status System::ResynchroniseTime() {
   if (!IsNetworkJoined()) {
-    return kENotOk;
+    return SystemError::kNotJoined;
   }
 
   /* The rule is already in place from start-up; only the servers are asked again. */
   wordclock_time::StartTimeServers();
-  return kEOk;
+  return utl::Status::Ok();
 }
 
 /*
  * Refused where no network was ever configured, which is a clock running on its access point
- * or the serial line alone - there is nothing to reconnect to, and kEOk would say there was.
+ * or the serial line alone - there is nothing to reconnect to, and Ok would say there was.
  */
-StdReturnType System::ReconnectNetwork() {
+utl::Status System::ReconnectNetwork() {
   // Nothing configured is nothing to reconnect to. IsNetworkConfigured() rather than the
   // compiled-in name alone, because credentials entered over the console count too.
   if (!IsNetworkConfigured()) {
-    return kENotOk;
+    return SystemError::kNotConfigured;
   }
 
   /*
@@ -340,40 +338,40 @@ StdReturnType System::ReconnectNetwork() {
    */
   StartNetwork();
 
-  return kEOk;
+  return utl::Status::Ok();
 }
 
 bool System::IsConsoleProtected() const {
   char password[kPasswordStringLength]{};
 
-  return ReadStoredString(kConsolePasswordKey, password, kPasswordStringLength) == kEOk;
+  return ReadStoredString(kConsolePasswordKey, password, kPasswordStringLength).IsOk();
 }
 
-StdReturnType System::GetConsolePassword(char* password, size_t capacity) const {
+utl::Status System::GetConsolePassword(char* password, size_t capacity) const {
   if (password == nullptr) {
-    return kENotOk;
+    return SystemError::kInvalidString;
   }
 
   return ReadStoredString(kConsolePasswordKey, password, capacity);
 }
 
-StdReturnType System::SetConsolePassword(char const* password) {
+utl::Status System::SetConsolePassword(char const* password) {
   if (password == nullptr) {
-    return kENotOk;
+    return SystemError::kInvalidString;
   }
   if (strlen(password) >= kPasswordStringLength) {
-    return kENotOk;
+    return SystemError::kInvalidString;
   }
 
   /*
    * An empty password removes the file rather than writing an empty one, so that
    * IsConsoleProtected() has one state to recognise instead of two - and ReadStoredString()
-   * answers kENotOk for an empty file as well as for a missing one, which would otherwise
-   * make the two indistinguishable by accident rather than on purpose.
+   * answers SystemError::kNotFound for an empty file as well as for a missing one, which would
+   * otherwise make the two indistinguishable by accident rather than on purpose.
    */
   if (password[0u] == STD_NULL_CHARACTER) {
     if (!IsCredentialStoreReady()) {
-      return kENotOk;
+      return SystemError::kNotStored;
     }
 
     char path[kCredentialPathLength]{};
@@ -381,10 +379,10 @@ StdReturnType System::SetConsolePassword(char const* password) {
     // A file that was never there is the state being asked for, so its absence is not a
     // failure to report.
     LittleFS.remove(path);
-    return kEOk;
+    return utl::Status::Ok();
   }
 
-  return WriteStoredString(kConsolePasswordKey, password) ? kEOk : kENotOk;
+  return WriteStoredString(kConsolePasswordKey, password);
 }
 // NOLINTEND(readability-make-member-function-const)
 // NOLINTEND(readability-convert-member-functions-to-static)

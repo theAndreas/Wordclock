@@ -16,6 +16,7 @@
 #include <cstdlib>
 #include <string>
 
+#include "SystemError.h"
 #include "WebFrontend.h"
 #include "sim/WebSocket.h"
 #include "sim/WebTransport.h"
@@ -54,24 +55,24 @@ WebHost& WebHost::GetInstance() {
   return singleton_instance;
 }
 
-StdReturnType WebHost::Begin() {
+utl::Status WebHost::Begin() {
 #ifdef _WIN32
   WSADATA winsock_data;
   if (WSAStartup(MAKEWORD(2, 2), &winsock_data) != 0) {
-    return kENotOk;
+    return SystemError::kRefused;
   }
 #endif
 
   listener_ = OpenListener();
   if (listener_ == kInvalidSocket) {
-    return kENotOk;
+    return SystemError::kRefused;
   }
 
   WordclockSerial::GetInstance().SetLineSink(SendLineToClients);
 
   Serial.println("Web: http://localhost:8080/");
 
-  return kEOk;
+  return utl::Status::Ok();
 }
 
 void WebHost::Task() {
@@ -175,7 +176,7 @@ void WebHost::ReadClient(size_t slot) {
     pending_[slot].append(chunk, static_cast<size_t>(read));
   }
 
-  while (WebSocket::DecodeFrame(pending_[slot], opcode, payload) == kEOk) {
+  while (WebSocket::DecodeFrame(pending_[slot], opcode, payload)) {
     if (opcode == WebSocket::kCloseOpcode) {
       DropClient(slot);
       return;
@@ -243,12 +244,12 @@ bool WebHost::AnswerRequest(SocketType socket, std::string const& request) {
   std::string path;
   std::string answer;
 
-  if (GetPath(request, path) != kEOk) {
+  if (!GetPath(request, path)) {
     return false;
   }
 
   if (path == kWebSocketPath) {
-    if (WebSocket::GetHandshakeAnswer(request, answer) != kEOk) {
+    if (!WebSocket::GetHandshakeAnswer(request, answer)) {
       return false;
     }
     if (!SendAll(socket, answer.data(), answer.size())) {
@@ -269,7 +270,7 @@ bool WebHost::AnswerRequest(SocketType socket, std::string const& request) {
     return false;
   }
 
-  if (SendAsset(socket, path) == kEOk) {
+  if (SendAsset(socket, path)) {
     return false;
   }
 
@@ -311,19 +312,19 @@ void WebHost::AnswerUpdate(SocketType socket, size_t received) {
                false);
 }
 
-// Sends the embedded file served on `path`; kENotOk, with nothing sent, if no file is served
+// Sends the embedded file served on `path`; false, with nothing sent, if no file is served
 // there.
-StdReturnType WebHost::SendAsset(SocketType socket, std::string const& path) {
+bool WebHost::SendAsset(SocketType socket, std::string const& path) {
   for (byte index = 0u; index < WebFrontend::GetNumberOfAssets(); index++) {
     WebFrontend::AssetType const& asset = WebFrontend::GetAsset(index);
 
     if (path == asset.path) {
       SendResponse(socket, "200 OK", asset.content_type, reinterpret_cast<char const*>(asset.bytes),
                    asset.size, asset.is_gzipped);
-      return kEOk;
+      return true;
     }
   }
-  return kENotOk;
+  return false;
 }
 
 // Opens a listening socket on loopback, or returns kInvalidSocket. Loopback only, for the
@@ -386,20 +387,20 @@ std::string WebHost::ReadRequest(SocketType socket) {
 
 /*
  * Finds the path in an HTTP request: what stands between the first two spaces of the request
- * line, a query string included. kENotOk if there are no two spaces; `path` is then left as
+ * line, a query string included. False if there are no two spaces; `path` is then left as
  * it was.
  */
-StdReturnType WebHost::GetPath(std::string const& request, std::string& path) {
+bool WebHost::GetPath(std::string const& request, std::string& path) {
   size_t const start = request.find(' ');
   size_t const end =
       (start == std::string::npos) ? std::string::npos : request.find(' ', start + 1u);
 
   if (end == std::string::npos) {
-    return kENotOk;
+    return false;
   }
 
   path = request.substr(start + 1u, end - start - 1u);
-  return kEOk;
+  return true;
 }
 
 // Tells POST /update from every other request. Asked of the route and not only of the header,

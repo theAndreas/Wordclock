@@ -15,6 +15,7 @@
 #include "Arduino.h"
 
 #include "System.h"
+#include "SystemError.h"
 #include "WebFrontend.h"
 #include "WebInterface.h"
 #include "WebTransport.h"
@@ -376,7 +377,7 @@ void OnSocketClosed(httpd_handle_t, int descriptor) {
  * that detail into the interface.
  */
 // NOLINTBEGIN(readability-convert-member-functions-to-static)
-StdReturnType WebInterface::Begin() {
+utl::Status WebInterface::Begin() {
   // The C cast is FreeRTOS's tskIDLE_PRIORITY, which the IDF's defaults expand to; those
   // defaults are what the server is documented with, so they are taken whole.
   // NOLINTNEXTLINE(clang-diagnostic-old-style-cast)
@@ -400,7 +401,7 @@ StdReturnType WebInterface::Begin() {
   if (httpd_start(&http_server, &config) != ESP_OK) {
     http_server = nullptr;
     Serial.println(F("Web: server failed to start, console stays on the UART"));
-    return kENotOk;
+    return SystemError::kRefused;
   }
 
   /*
@@ -449,7 +450,7 @@ StdReturnType WebInterface::Begin() {
     Serial.println(F("Web: mDNS unavailable, reach the clock by its address"));
   }
 
-  return kEOk;
+  return utl::Status::Ok();
 }
 
 /*

@@ -12,6 +12,7 @@
 #include "Arduino.h"
 #include "ClockWords.h"
 #include "StandardTypes.h"
+#include "utl/status.h"
 
 /*!
  * \brief Whether a new clock shows ES IST at every time, STD_ON, or only at the full and the half
@@ -156,10 +157,10 @@ class Clock {
    * \param[in] hour The hour, 0 to 23.
    * \param[in] minute The minute, 0 to 59.
    * \param[out] clock_words The words of the time.
-   * \return kEOk, or kENotOk if `hour` is above 23 or `minute` above 59; `clock_words` is then left
-   *         as it was.
+   * \return Ok, or ClockError::kInvalidTime if `hour` is above 23 or `minute` above 59;
+   *         `clock_words` is then left as it was.
    */
-  StdReturnType GetClockWords(byte hour, byte minute, ClockWords& clock_words) const;
+  utl::Status GetClockWords(byte hour, byte minute, ClockWords& clock_words) const;
 
   /*!
    * \brief Returns in `clock_words_list` the words that say `hour`:`minute` in the current mode, as
@@ -170,10 +171,10 @@ class Clock {
    * \param[in] hour The hour, 0 to 23.
    * \param[in] minute The minute, 0 to 59.
    * \param[out] clock_words_list The words of the time.
-   * \return kEOk, or kENotOk if `hour` is above 23 or `minute` above 59; `clock_words_list` is then
-   *         left as it was.
+   * \return Ok, or ClockError::kInvalidTime if `hour` is above 23 or `minute` above 59;
+   *         `clock_words_list` is then left as it was.
    */
-  StdReturnType GetClockWords(byte hour, byte minute, ClockWordsListType& clock_words_list) const;
+  utl::Status GetClockWords(byte hour, byte minute, ClockWordsListType& clock_words_list) const;
 
   /*!
    * \brief Sets whether ES IST stands at every time, or only at the full and the half hour.
@@ -189,10 +190,10 @@ class Clock {
    * \brief Sets the mode.
    *
    * \param[in] mode The mode.
-   * \return kEOk, or kENotOk if `mode` is not a mode, such as `kNumberOfModes`; the mode is then
-   *         left as it was.
+   * \return Ok, or ClockError::kInvalidMode if `mode` is not a mode, such as `kNumberOfModes`; the
+   *         mode is then left as it was.
    */
-  StdReturnType SetMode(ModeType mode);
+  utl::Status SetMode(ModeType mode);
 
   /*!
    * \brief Switches to the next mode, from the last one back to the first.
@@ -224,13 +225,24 @@ class Clock {
   static bool IsModeValid(ModeType mode) { return mode < ModeType::kNumberOfModes; }
 
   /*!
+   * \brief Returns whether `hour` and `minute` are a time of the day.
+   *
+   * \param[in] hour The hour.
+   * \param[in] minute The minute.
+   * \return True if `hour` lies below 24 and `minute` below 60.
+   */
+  static constexpr bool IsTimeValid(byte hour, byte minute) {
+    return (hour < CLOCK_NUMBER_OF_HOURS_PER_DAY) && (minute < CLOCK_NUMBER_OF_MINUTES_PER_HOUR);
+  }
+
+  /*!
    * \brief Lights the words that say `time` in the current mode.
    *
    * \param[in] time The time, its hour 0 to 23 and its minute 0 to 59.
-   * \return kEOk, or kENotOk if the hour is above 23 or the minute above 59, and then nothing is
-   *         lit, or if the display did not take a word; the other words are lit all the same.
+   * \return Ok, or ClockError::kInvalidTime if the hour is above 23 or the minute above 59; nothing
+   *         is then lit.
    */
-  StdReturnType SetTime(TimeType time) const { return SetTime(time.hour, time.minute); }
+  utl::Status SetTime(TimeType time) const { return SetTime(time.hour, time.minute); }
 
   /*!
    * \brief Lights the words that say `hour`:`minute` in the current mode.
@@ -240,10 +252,10 @@ class Clock {
    *
    * \param[in] hour The hour, 0 to 23.
    * \param[in] minute The minute, 0 to 59.
-   * \return kEOk, or kENotOk if `hour` is above 23 or `minute` above 59, and then nothing is lit,
-   *         or if the display did not take a word; the other words are lit all the same.
+   * \return Ok, or ClockError::kInvalidTime if `hour` is above 23 or `minute` above 59; nothing is
+   *         then lit.
    */
-  StdReturnType SetTime(byte hour, byte minute) const;
+  utl::Status SetTime(byte hour, byte minute) const;
 
   /*!
    * \brief Lights the words of `clock_words_table`, each word whole.
@@ -270,9 +282,9 @@ class Clock {
   /*!
    * \brief Asks the display to show what is lit, through Display::Show().
    *
-   * \return What Display::Show() returns, kEOk on every backend.
+   * \return What Display::Show() returns, Ok on every backend.
    */
-  static StdReturnType Show();
+  static utl::Status Show();
 
   /*!
    * \brief Lights the words that say `hour`:`minute` in the current mode, and has the display show
@@ -280,10 +292,10 @@ class Clock {
    *
    * \param[in] hour The hour, 0 to 23.
    * \param[in] minute The minute, 0 to 59.
-   * \return kEOk, or kENotOk if SetTime(byte, byte) or Show() returns it; Show() is called either
+   * \return Ok, or the error of SetTime(byte, byte), else that of Show(); Show() is called either
    *         way.
    */
-  StdReturnType Refresh(byte hour, byte minute) const;
+  utl::Status Refresh(byte hour, byte minute) const;
 };
 
 #endif  // WORDCLOCK_SRC_CLOCK_CLOCK_H_

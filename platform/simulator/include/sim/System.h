@@ -9,7 +9,7 @@
  * host's, where a number of free kibibytes says nothing about the firmware. The uptime is not asked
  * of this class at all: the core counts it in Uptime.
  *
- * Those answer kENotOk rather than a placeholder, which is also what makes the "no answer" path of
+ * Those answer an error rather than a placeholder, which is also what makes the "no answer" path of
  * the status command reachable here - the same reasoning as the clock chip's absent reading.
  *
  * The three actions are refused for the same kind of reason. A restart would be the window closing
@@ -22,6 +22,9 @@
 
 #include "Arduino.h"
 #include "StandardTypes.h"
+#include "SystemError.h"
+#include "utl/result.h"
+#include "utl/status.h"
 
 /*! \brief The length of a buffer for the network address, its terminator included. */
 #define SYSTEM_ADDRESS_STRING_LENGTH 16u
@@ -37,11 +40,11 @@
  *        memory, the network, the console's password and a restart.
  *
  * The status command, the network command, the console command and the procedures call it. Every
- * function that answers a StdReturnType may answer kENotOk, and a backend that cannot do a thing
- * has to: a clock with no network has no address, and the status command sends an empty field
- * rather than a zero.
+ * function that answers a utl::Status may answer an error of SystemError, and a backend that
+ * cannot do a thing has to: a clock with no network has no address, and the status command sends an
+ * empty field rather than a zero.
  *
- * Nothing of it is real in the simulator: every getter answers kENotOk or false, and every
+ * Nothing of it is real in the simulator: every getter answers an error or false, and every
  * procedure is refused.
  */
 class System {
@@ -78,13 +81,10 @@ class System {
    *
    * Refused in the simulator, whose heap is the host's.
    *
-   * \param[out] free_memory The free memory, in kibibytes, rounded down.
-   * \return kEOk, or kENotOk if the backend cannot tell; `free_memory` is then left as it was.
+   * \return The free memory, in kibibytes, rounded down, or SystemError::kUnsupported if the
+   *         backend cannot tell.
    */
-  StdReturnType GetFreeMemoryInKibibytes(uint16_t& free_memory) const {
-    UNUSED(free_memory);
-    return kENotOk;
-  }
+  utl::Result<uint16_t> GetFreeMemoryInKibibytes() const { return SystemError::kUnsupported; }
 
   /*!
    * \brief Writes the address the clock answers on in its network.
@@ -92,11 +92,12 @@ class System {
    * Refused in the simulator, which has no network.
    *
    * \param[out] string A buffer of kAddressStringLength.
-   * \return kEOk, or kENotOk while the clock is on no network; `string` is then an empty string.
+   * \return Ok, or SystemError::kNotJoined while the clock is on no network; `string` is then an
+   *         empty string.
    */
-  StdReturnType GetNetworkAddress(char* string) const {
+  utl::Status GetNetworkAddress(char* string) const {
     string[0u] = STD_NULL_CHARACTER;
-    return kENotOk;
+    return SystemError::kNotJoined;
   }
 
   /*!
@@ -105,11 +106,12 @@ class System {
    * Refused in the simulator, which has no network.
    *
    * \param[out] string A buffer of kSsidStringLength.
-   * \return kEOk, or kENotOk if no network is configured; `string` is then an empty string.
+   * \return Ok, or SystemError::kNotConfigured if no network is configured; `string` is then an
+   *         empty string.
    */
-  StdReturnType GetNetworkSsid(char* string) const {
+  utl::Status GetNetworkSsid(char* string) const {
     string[0u] = STD_NULL_CHARACTER;
-    return kENotOk;
+    return SystemError::kNotConfigured;
   }
 
   /*! \brief Returns whether a network is configured for the clock to join; always false here. */
@@ -124,13 +126,15 @@ class System {
    *
    * \param[in] ssid The name of the network, terminated.
    * \param[in] password The pass phrase, terminated.
-   * \return kEOk, or kENotOk if the pair was not stored; the clock then stays on the network it was
-   *         on.
+   * \return Ok, or SystemError::kUnsupported if the backend has no network,
+   *         SystemError::kInvalidString if a string is missing or too long, or
+   *         SystemError::kNotStored if the store did not take the pair; the clock then stays on the
+   *         network it was on.
    */
-  StdReturnType SetNetworkCredentials(char const* ssid, char const* password) {
+  utl::Status SetNetworkCredentials(char const* ssid, char const* password) {
     UNUSED(ssid);
     UNUSED(password);
-    return kENotOk;
+    return SystemError::kUnsupported;
   }
 
   /*!
@@ -149,12 +153,12 @@ class System {
    * Refused in the simulator, which keeps no password.
    *
    * \param[in] password The password, terminated; an empty one clears it.
-   * \return kEOk, or kENotOk if it was not stored; the console then asks for what it asked for
-   *         before.
+   * \return Ok, or SystemError::kUnsupported if the backend has no console; the console then asks
+   *         for what it asked for before.
    */
-  StdReturnType SetConsolePassword(char const* password) {
+  utl::Status SetConsolePassword(char const* password) {
     UNUSED(password);
-    return kENotOk;
+    return SystemError::kUnsupported;
   }
 
   /*!
@@ -170,11 +174,12 @@ class System {
    * Refused in the simulator, which has no network.
    *
    * \param[out] string A buffer of kLinkQualityStringLength.
-   * \return kEOk, or kENotOk while the clock is on no network; `string` is then an empty string.
+   * \return Ok, or SystemError::kNotJoined while the clock is on no network; `string` is then an
+   *         empty string.
    */
-  StdReturnType GetLinkQuality(char* string) const {
+  utl::Status GetLinkQuality(char* string) const {
     string[0u] = STD_NULL_CHARACTER;
-    return kENotOk;
+    return SystemError::kNotJoined;
   }
 
   /*!
@@ -183,29 +188,30 @@ class System {
    * Refused in the simulator: a restart would be the window closing and coming back, which is
    * what the person running the simulator does themselves.
    *
-   * \return kEOk if the restart was asked for, which the application carries out on its next tick;
-   *         or kENotOk if the backend cannot restart, and then nothing happens.
+   * \return Ok if the restart was asked for, which the application carries out on its next tick; or
+   *         SystemError::kUnsupported if the backend cannot restart, and then nothing happens.
    */
-  StdReturnType Restart() { return kENotOk; }
+  utl::Status Restart() { return SystemError::kUnsupported; }
 
   /*!
    * \brief Asks the network for the time again.
    *
    * Refused in the simulator, which has no network.
    *
-   * \return kEOk if the time was asked for, or kENotOk if there is no network to ask over; the time
-   *         is then left as it was.
+   * \return Ok if the time was asked for, or SystemError::kNotJoined if there is no network to ask
+   *         over; the time is then left as it was.
    */
-  StdReturnType ResynchroniseTime() { return kENotOk; }
+  utl::Status ResynchroniseTime() { return SystemError::kNotJoined; }
 
   /*!
    * \brief Joins the network again.
    *
    * Refused in the simulator, which has no network.
    *
-   * \return kEOk if an attempt to join was started, or kENotOk if none was.
+   * \return Ok if an attempt to join was started, or SystemError::kNotConfigured if no network is
+   *         configured or SystemError::kRefused if the framework did not start one.
    */
-  StdReturnType ReconnectNetwork() { return kENotOk; }
+  utl::Status ReconnectNetwork() { return SystemError::kNotConfigured; }
   // NOLINTEND(readability-convert-member-functions-to-static)
 };
 
