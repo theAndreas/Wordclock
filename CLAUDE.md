@@ -158,17 +158,18 @@ a command:
 git switch -c <branch>
 # commit there, then
 git push -u origin <branch>
-gh pr create --fill
+gh pr create --title "<what it does>" --body-file <the short body below>
 ```
 
 A stale line in a document, a typo, a comment that no longer matches its code — those may
 still go straight to `main`. Anything that changes behaviour does not.
 
-What the pull request body has to carry is what the commits already argue: what moved,
-why that way rather than the obvious alternative, and what was measured. A body that
-repeats the diff is worth nothing to a reviewer; the numbers - flash on the AVR, which
-targets were built, which cases were made to fail on purpose - are the part nobody can
-reconstruct from the code.
+The pull request body is short, some fifty to a hundred and twenty words in a few short
+sections: what changes, why, and how it was checked, with what was measured in a sentence -
+flash on the AVR, the targets built. Not the code: no function, class or file names, no walk
+through the commits, no alternatives weighed, no list of the cases made to fail on purpose.
+Those belong in the commit messages, which a reviewer reads beside the diff, and that is also
+why the body is not `--fill`ed from them.
 
 ## Sizes in prose
 
