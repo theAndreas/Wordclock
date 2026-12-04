@@ -167,8 +167,11 @@ RUN /tmp/llvm-headers.sh "${LLVM_MAJOR}" "/opt/llvm-${LLVM_MAJOR}/include" && \
 
 # The package cache is a named volume, and an empty one takes its ownership from the path
 # it covers - so the path has to exist and belong to the remote user first, or PlatformIO
-# cannot write the ~1.5 GB of toolchain into it.
-RUN install -d -o vscode -g vscode -m 0755 /home/vscode/.platformio /home/vscode/.cache/uv
+# cannot write the ~1.5 GB of toolchain into it. ~/.cache is named on its own: `install -d`
+# gives only the last component to the owner and makes a missing parent as root, which left
+# ~/.cache to root, and make tidy, whose cache of passes lies there, failed in a new container.
+RUN install -d -o vscode -g vscode -m 0755 /home/vscode/.platformio /home/vscode/.cache \
+      /home/vscode/.cache/uv
 
 # The same arrangement for the Codex, Claude Code and gh logins and shell history a rebuild
 # would otherwise throw away. Mode 0700 rather than 0755, because what these hold is a

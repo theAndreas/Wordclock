@@ -115,6 +115,10 @@ cppcheck_flags() {
   done <<< "${folders}"
   echo "-I${ROOT_DIR}/platform/simulator/include/sim"
   echo "-I${ROOT_DIR}/platform/simulator/include"
+  # Utl's headers, so that cppcheck reads what the firmware takes from them; their findings are
+  # Utl's to answer, as the warnings and clang-tidy leave extern/ alone.
+  echo "-I${ROOT_DIR}/extern/Utl/src"
+  echo "--suppress=*:${ROOT_DIR}/extern/*"
   echo "--suppressions-list=${ROOT_DIR}/.cppcheck-suppressions"
   echo "--std=c++17"
 }
