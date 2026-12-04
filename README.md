@@ -96,9 +96,12 @@ and why changing the shared settings needs a container rebuild.
 
 Without a container the same works, through the presets of
 [CMakePresets.json](CMakePresets.json) - one per platform and kind of build, and what CI
-calls as well:
+calls as well. [Utl](https://github.com/theAndreas/Utl), the small standard library the
+firmware builds on, is the git submodule `extern/Utl`, so a clone takes `--recursive`, or
+fetches it afterwards:
 
 ```bash
+git submodule update --init --recursive    # once, after a clone without --recursive
 cmake --workflow --preset default      # configure, build, test - into build/host/
 ./build/host/bin/Wordclock
 cmake --list-presets=all               # avr, clang, sanitize, coverage, fuzz, ci-*
@@ -219,5 +222,7 @@ of Utl and MaxMatrix as well. The dependencies the firmware links against keep t
 own licences, and each of them may be combined with the GPL: the Arduino cores are
 LGPL-2.1, ESPAsyncWebServer is LGPL-3.0-or-later and wxWidgets carries the wxWindows
 Licence. None of them is redistributed here; PlatformIO and CMake fetch them at
-build time. A release carries the source of its tag beside the firmware, as GitHub
-attaches it to every release.
+build time. Utl is a submodule of this repository, under the same licence. A release
+carries the source of its tag beside the firmware, as GitHub attaches it to every
+release - without Utl, as GitHub's archive leaves a submodule out: its tag, which the
+submodule names, is on Utl's own release page.

@@ -126,6 +126,8 @@ endforeach()
 target_include_directories(WordclockBuildSettings INTERFACE
     # Where the rule above puts WebPage.h.
     "${CMAKE_CURRENT_BINARY_DIR}/generated")
+# Utl's headers, as a system's: see the top-level CMakeLists.txt.
+target_include_directories(WordclockBuildSettings SYSTEM INTERFACE "${UTL_DIR}")
 
 if(MSVC)
     target_compile_options(WordclockBuildSettings INTERFACE /W4)
@@ -178,7 +180,7 @@ target_link_libraries(WordclockBuildSettings INTERFACE ${wxWidgets_LIBRARIES})
 # --------------------------------------------------------------------------
 # OBJECT libraries so the firmware core and the shims are compiled once and
 # reused by both executables instead of once per executable.
-add_library(WordclockCore OBJECT ${ARDUINO_SOURCES})
+add_library(WordclockCore OBJECT ${ARDUINO_SOURCES} ${UTL_SOURCES})
 target_link_libraries(WordclockCore PUBLIC WordclockBuildSettings)
 # WebFrontend.cpp is in here and includes the generated header, so it has to exist first.
 add_dependencies(WordclockCore WordclockWebPage)

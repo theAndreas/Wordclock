@@ -41,7 +41,10 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 20
     steps:
+      # With the submodules, Utl among them, as the template's workflows check out.
       - uses: actions/checkout@v7
+        with:
+          submodules: recursive
 
       - name: Install the toolchain
         uses: ./.github/actions/apt-install
@@ -73,6 +76,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
+        with:
+          submodules: recursive
 
       # g++ is the runner's; clang for the second compiler; python3 for embed_web.py, which
       # run.sh calls for the pages the web interface serves.
@@ -102,6 +107,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
+        with:
+          submodules: recursive
 
       - uses: actions/setup-node@v7
         with:
@@ -117,6 +124,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
+        with:
+          submodules: recursive
 
       - name: Install doxygen
         uses: ./.github/actions/apt-install
@@ -132,6 +141,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
+        with:
+          submodules: recursive
 
       - name: Install the toolchain
         uses: ./.github/actions/apt-install
