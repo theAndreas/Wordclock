@@ -15,7 +15,7 @@
     {
       "name": "warnings-as-errors",
       "hidden": true,
-      "description": "What the ci- presets add: every warning of cmake/checks.cmake fails the build.",
+      "description": "What the ci- presets add: every warning of cmake/checks.cmake fails the build. Each build make check runs has its ci- twin, the instrumented ones too, as a warning may come only with the sanitizers or --coverage.",
       "cacheVariables": { "CMAKE_COMPILE_WARNING_AS_ERROR": "ON" }
     },
     {
@@ -51,7 +51,7 @@
     {
       "name": "fuzz",
       "displayName": "Fuzzers",
-      "description": "The fuzzers of test/fuzz/ by clang, which brings libFuzzer, under ASan and UBSan; optimized, as a fuzzer is worth the inputs it gets through, with debug information for what it finds. tools/fuzz.sh runs them.",
+      "description": "The fuzzers of test/fuzz/ by clang, which brings libFuzzer, under ASan and UBSan; optimized, as a fuzzer is worth the inputs it gets through, with debug information for what it finds. Only they are built, not the tests; tools/fuzz.sh runs them.",
       "inherits": "base",
       "binaryDir": "${sourceDir}/build/fuzz",
       "cacheVariables": {
@@ -82,6 +82,18 @@
       "displayName": "AVR Dx, warnings as errors",
       "description": "Nothing else compiles a line of platform/avr-dx, so a warning there is seen here or nowhere.",
       "inherits": ["warnings-as-errors", "avr"]
+    },
+    {
+      "name": "ci-sanitize",
+      "inherits": ["warnings-as-errors", "sanitize"]
+    },
+    {
+      "name": "ci-coverage",
+      "inherits": ["warnings-as-errors", "coverage"]
+    },
+    {
+      "name": "ci-fuzz",
+      "inherits": ["warnings-as-errors", "fuzz"]
     }
   ],
   "buildPresets": [
@@ -89,11 +101,14 @@
     { "name": "clang", "configurePreset": "clang" },
     { "name": "sanitize", "configurePreset": "sanitize" },
     { "name": "coverage", "configurePreset": "coverage" },
-    { "name": "fuzz", "configurePreset": "fuzz" },
+    { "name": "fuzz", "configurePreset": "fuzz", "targets": ["wordclock_fuzzers"] },
     { "name": "ci-default", "configurePreset": "ci-default" },
     { "name": "ci-clang", "configurePreset": "ci-clang" },
     { "name": "avr", "configurePreset": "avr" },
-    { "name": "ci-avr", "configurePreset": "ci-avr" }
+    { "name": "ci-avr", "configurePreset": "ci-avr" },
+    { "name": "ci-sanitize", "configurePreset": "ci-sanitize" },
+    { "name": "ci-coverage", "configurePreset": "ci-coverage" },
+    { "name": "ci-fuzz", "configurePreset": "ci-fuzz", "targets": ["wordclock_fuzzers"] }
   ],
   "testPresets": [
     {
@@ -135,6 +150,16 @@
     {
       "name": "ci-avr",
       "configurePreset": "ci-avr",
+      "output": { "outputOnFailure": true }
+    },
+    {
+      "name": "ci-sanitize",
+      "configurePreset": "ci-sanitize",
+      "output": { "outputOnFailure": true }
+    },
+    {
+      "name": "ci-coverage",
+      "configurePreset": "ci-coverage",
       "output": { "outputOnFailure": true }
     }
   ],
@@ -208,6 +233,29 @@
         { "type": "configure", "name": "ci-avr" },
         { "type": "build", "name": "ci-avr" },
         { "type": "test", "name": "ci-avr" }
+      ]
+    },
+    {
+      "name": "ci-sanitize",
+      "steps": [
+        { "type": "configure", "name": "ci-sanitize" },
+        { "type": "build", "name": "ci-sanitize" },
+        { "type": "test", "name": "ci-sanitize" }
+      ]
+    },
+    {
+      "name": "ci-coverage",
+      "steps": [
+        { "type": "configure", "name": "ci-coverage" },
+        { "type": "build", "name": "ci-coverage" },
+        { "type": "test", "name": "ci-coverage" }
+      ]
+    },
+    {
+      "name": "ci-fuzz",
+      "steps": [
+        { "type": "configure", "name": "ci-fuzz" },
+        { "type": "build", "name": "ci-fuzz" }
       ]
     }
   ]
