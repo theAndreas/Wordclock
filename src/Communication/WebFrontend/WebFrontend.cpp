@@ -53,6 +53,84 @@ byte ToUtf8(byte latin1, char* target) {
 }
 
 /*
+ * What stands in for a character Latin-1 has no byte for. A question mark rather than nothing,
+ * so a text with a euro sign in it scrolls by with a visible gap where the sign was meant to be,
+ * instead of quietly running the words on either side together.
+ */
+constexpr char kUnrepresentable{'?'};
+
+constexpr bool IsUtf8Continuation(byte value) { return (value & 0xC0u) == 0x80u; }
+
+// The bytes the sequence that `lead` starts takes. A byte that starts none - a continuation on
+// its own, or 0xF8 and above - is a sequence of one, so it is replaced rather than resynced past.
+constexpr byte ToUtf8SequenceLength(byte lead) {
+  if ((lead & 0xE0u) == 0xC0u) {
+    return 2u;
+  }
+  if ((lead & 0xF0u) == 0xE0u) {
+    return 3u;
+  }
+  if ((lead & 0xF8u) == 0xF0u) {
+    return 4u;
+  }
+  return 1u;
+}
+
+// Latin-1 ends at U+00FF, whose UTF-8 sequences are exactly the two-byte ones led by 0xC2 and
+// 0xC3. 0xC0 and 0xC1 lead two bytes too, but only as an overlong form of ASCII.
+constexpr bool IsLatin1Lead(byte lead) { return (lead == 0xC2u) || (lead == 0xC3u); }
+
+// The sequence of `taken` bytes at `sequence` as one Latin-1 byte, or kUnrepresentable.
+constexpr char ToLatin1Character(char const* sequence, size_t taken) {
+  byte const lead = static_cast<byte>(sequence[0u]);
+
+  if (lead < 0x80u) {
+    return static_cast<char>(lead);
+  }
+  if (IsLatin1Lead(lead) && (taken == 2u)) {
+    return static_cast<char>(((lead & 0x03u) << 6u) | (static_cast<byte>(sequence[1u]) & 0x3Fu));
+  }
+  return kUnrepresentable;
+}
+
+/*
+ * A web socket text frame, UTF-8, narrowed into `target` in the firmware's Latin-1, answering
+ * how many bytes that took. It never takes more than `length`, since no character gets longer.
+ *
+ * The inverse of ToUtf8(), and needed for the same reason from the other side: RFC 6455 makes a
+ * text frame UTF-8, so a u with an umlaut arrives from a browser as 0xC3 0xBC. Taken as it was, the
+ * text overlay stored those two bytes, the font has a glyph for neither, and the answer widened
+ * each of them once more on the way back - so every save from the page doubled the damage.
+ *
+ * Narrowed here and not in the port: the serial line is Latin-1 by definition, and whether a
+ * pair such as 0xC3 0xBC on it is one UTF-8 letter or two Latin-1 ones would be a guess. A
+ * frame is UTF-8 by the protocol.
+ *
+ * A malformed sequence is not refused: it takes the bytes it claims as far as they are
+ * continuations, and stands for one kUnrepresentable, so a frame never loses its terminator
+ * or the command in front of the text to a stray byte.
+ */
+size_t ToLatin1(char const* utf8, size_t length, char* target) {
+  size_t used{0u};
+  size_t index{0u};
+
+  while (index < length) {
+    byte const sequence_length = ToUtf8SequenceLength(static_cast<byte>(utf8[index]));
+    size_t taken{1u};
+
+    while ((taken < sequence_length) && ((index + taken) < length) &&
+           IsUtf8Continuation(static_cast<byte>(utf8[index + taken]))) {
+      taken++;
+    }
+
+    target[used] = ToLatin1Character(&utf8[index], taken);
+    used++;
+    index += taken;
+  }
+  return used;
+}
+
+/*
  * Collects a document in a small buffer and hands it to the body in chunks, so neither the
  * whole thing nor any allocation is needed to serve it.
  *
@@ -276,10 +354,12 @@ void WebFrontend::InjectCommand(char const* text, size_t length) {
     return;
   }
 
+  char narrowed[WEB_FRONTEND_MAX_FRAME_LENGTH];
+  size_t const narrowed_length = ToLatin1(text, length, narrowed);
   WordclockSerial& port = WordclockSerial::GetInstance();
-  port.Inject(text, length);
+  port.Inject(narrowed, narrowed_length);
 
-  if (text[length - 1u] != Communication::GetEndOfMessageChar()) {
+  if (narrowed[narrowed_length - 1u] != Communication::GetEndOfMessageChar()) {
     char const terminator = Communication::GetEndOfMessageChar();
     port.Inject(&terminator, 1u);
   }

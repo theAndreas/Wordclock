@@ -50,7 +50,7 @@
 #include "WebTransport.h"
 
 /*!
- * \brief The longest command a socket frame may carry, in characters.
+ * \brief The longest command a socket frame may carry, in bytes of UTF-8 - an umlaut is two.
  *
  * Longer frames are refused whole rather than split, by WebFrontend::InjectCommand(). Well above
  * the longest command in the reference, whose text overlay is the only one that comes close.
@@ -271,10 +271,16 @@ class WebFrontend {
    * whose library hands over whatever arrived has not, and this is where both end up equal. An
    * empty frame and a null `text` are refused as well.
    *
-   * The characters go to WordclockSerial::Inject(), and what it answers is not checked.
+   * The frame is UTF-8, as RFC 6455 has a text frame be, and the firmware's text is Latin-1, as
+   * the font tables are indexed. So the characters are narrowed to Latin-1 on the way, the
+   * inverse of what BroadcastLine() does to an answer, and one that Latin-1 has no byte for -
+   * a euro sign, an emoji - arrives as a question mark. Malformed UTF-8 is narrowed the same
+   * way rather than refused.
+   *
+   * They then go to WordclockSerial::Inject(), and what it answers is not checked.
    *
    * \param[in] text The text of the frame; it need not be terminated.
-   * \param[in] length The number of characters of `text`.
+   * \param[in] length The number of bytes of `text`.
    */
   static void InjectCommand(char const* text, size_t length);
 

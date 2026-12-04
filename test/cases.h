@@ -138,6 +138,7 @@ void TestDisplayBrightnessCommandSetsTheBrightness();
 void TestDisplayPixelCommandWritesOnePixel();
 void TestAnimationCommandSelectsAndTunes();
 void TestOverlayCommandsReachTheirOwnOverlay();
+void TestWebCommandArrivesInLatin1();
 void TestProceduresReachTheirTargets();
 
 /* persistence_test.cpp */

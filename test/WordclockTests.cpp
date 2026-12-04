@@ -118,6 +118,7 @@ int main() {
   TestDisplayPixelCommandWritesOnePixel();
   TestAnimationCommandSelectsAndTunes();
   TestOverlayCommandsReachTheirOwnOverlay();
+  TestWebCommandArrivesInLatin1();
   TestProceduresReachTheirTargets();
   TestSchedulerRunsATaskFirstThenEveryCycle();
   TestSchedulerTakesANewCycleOnTheNextRun();

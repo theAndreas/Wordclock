@@ -11,6 +11,7 @@
 #include "BH1750.h"
 #include "Clock.h"
 #include "ColorCycle.h"
+#include "Communication.h"
 #include "Display.h"
 #include "DisplayManager.h"
 #include "Illuminance.h"
@@ -25,6 +26,7 @@
 #include "RealTimeClock.h"
 #include "Scheduler.h"
 #include "Text.h"
+#include "WebFrontend.h"
 #include "test/cases.h"
 #include "test/check.h"
 
@@ -577,6 +579,39 @@ void TestOverlayCommandsReachTheirOwnOverlay() {
   overlays.SetDateEnduranceInSeconds(date_endurance_before);
   overlays.SetTextPeriodInMinutes(text_period_before);
   overlays.SetTemperaturePeriodInMinutes(temperature_period_before);
+  overlays.SetTextText(text_before.c_str(), static_cast<Overlays::LengthType>(text_before.size()));
+#endif
+}
+
+/*
+ * A text from the web socket, which is UTF-8, reaches the overlay in the firmware's Latin-1: the
+ * three letters the fonts carry beyond ASCII as their one byte each, a euro sign, which Latin-1
+ * has no byte for, as a question mark, and a stray continuation and a cut-off sequence each as one
+ * question mark too, without taking the letters after them along.
+ *
+ * Through WebFrontend::InjectCommand() and the port, the way a browser's frame goes. The port
+ * used to decode UTF-8 itself in the simulator and not on the hardware, so this passed here
+ * while an umlaut from the page arrived on a clock as two bytes without a glyph.
+ */
+void TestWebCommandArrivesInLatin1() {
+#if (WEB_FRONTEND_SUPPORT == STD_ON) && (OVERLAYS_SUPPORT_TEXT == STD_ON)
+  Overlays& overlays = Overlays::GetInstance();
+  std::string const text_before = overlays.GetTextText();
+  Communication& communication = Communication::GetInstance();
+
+  // Split around the escapes, so no letter after one is read as a further hex digit.
+  std::string const frame{
+      "7 -TGr\xC3\xBC\xC3\x9F"
+      "e 25\xC2\xB0 \xE2\x82\xAC \x80"
+      "a \xC3"};
+  WebFrontend::InjectCommand(frame.data(), frame.size());
+  communication.Task();
+  communication.Task();
+  Expect(std::string(overlays.GetTextText()) ==
+             "Gr\xFC\xDF"
+             "e 25\xB0 ? ?a ?",
+         "a text from the web socket arrives as Latin-1");
+
   overlays.SetTextText(text_before.c_str(), static_cast<Overlays::LengthType>(text_before.size()));
 #endif
 }
