@@ -49,7 +49,11 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     steps:
+      # Every checkout with the submodules, which a project may build a library it depends on
+      # from; a project without any checks out as before.
       - uses: actions/checkout@v7
+        with:
+          submodules: recursive
 
       - name: Compare
         run: |
@@ -71,6 +75,8 @@ jobs:
     steps:
       # For LICENSE and the notes below, nothing else - the binaries come from the artefacts.
       - uses: actions/checkout@v7
+        with:
+          submodules: recursive
 
       # No name filter: every artefact of this run, which is the firmware job's three, and the
       # fuzzers' findings only where a fuzzer failed, which stops the release before this. A
