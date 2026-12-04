@@ -28,6 +28,7 @@
 #include "Arduino.h"
 #include "Bit.h"
 #include "StandardTypes.h"
+#include "utl/variant.h"
 
 #define ANIMATIONS_SUPPORT_TELETYPE STD_ON       /*!< Whether Teletype is built in. */
 #define ANIMATIONS_SUPPORT_CURSOR STD_ON         /*!< Whether Cursor is built in. */
@@ -62,7 +63,7 @@
  *
  * Every animation keeps its own speed, as a task cycle: the scheduler ticks between two of its
  * steps. The animations share one memory, AnimationsType, so making another one current
- * initialises it.
+ * makes it there anew and initialises it.
  */
 class Animations {
  public:
@@ -150,100 +151,63 @@ class Animations {
   /*! \brief The number of modes. */
   static constexpr byte kNumberOfModes{static_cast<byte>(ModeType::kNumberOfModes)};
 
-  /*!
-   * \brief The memory of the animations: one at a time, as only one runs at a time.
-   *
-   * Its constructor constructs the first animation that is built in. Animations initialises
-   * each animation whenever it makes it the current one.
+ private:
+  /*
+   * The memory of the animations, one at a time, as only one runs at a time: utl::monostate
+   * while AnimationIdType::kNone is current. EmplaceAnimation() alone makes an animation in it,
+   * and sets current_animation_id_ with it, so the order of the alternatives here is free and
+   * an animation switched off by its ANIMATIONS_SUPPORT_* is simply left out.
    */
-  union AnimationsType {
+  // clang-format off: an alternative per line, each under its switch
+  using AnimationsType = utl::variant<utl::monostate
 #if (ANIMATIONS_SUPPORT_CURSOR == STD_ON)
-    AnimationCursor cursor; /*!< Cursor, AnimationIdType::kCursor. */
+      , AnimationCursor
 #endif
 #if (ANIMATIONS_SUPPORT_TELETYPE == STD_ON)
-    AnimationTeletype teletype; /*!< Teletype, AnimationIdType::kTeletype. */
+      , AnimationTeletype
 #endif
 #if (ANIMATIONS_SUPPORT_DROP == STD_ON)
-    AnimationDrop drop; /*!< Drop, AnimationIdType::kDrop. */
+      , AnimationDrop
 #endif
 #if (ANIMATIONS_SUPPORT_SHIFT == STD_ON)
-    AnimationShift shift; /*!< Shift, AnimationIdType::kShift. */
-#endif
-#if (ANIMATIONS_SUPPORT_WIPE == STD_ON)
-    AnimationWipe wipe; /*!< Wipe, AnimationIdType::kWipe. */
-#endif
-#if (ANIMATIONS_SUPPORT_SNAKE == STD_ON)
-    AnimationSnake snake; /*!< Snake, AnimationIdType::kSnake. */
+      , AnimationShift
 #endif
 #if (ANIMATIONS_SUPPORT_FADE == STD_ON)
-    AnimationFade fade; /*!< Fade, AnimationIdType::kFade. */
+      , AnimationFade
+#endif
+#if (ANIMATIONS_SUPPORT_SNAKE == STD_ON)
+      , AnimationSnake
+#endif
+#if (ANIMATIONS_SUPPORT_WIPE == STD_ON)
+      , AnimationWipe
 #endif
 #if (ANIMATIONS_SUPPORT_CUBE == STD_ON)
-    AnimationCube cube; /*!< Cube, AnimationIdType::kCube. */
+      , AnimationCube
 #endif
 #if (ANIMATIONS_SUPPORT_FLICKER == STD_ON)
-    AnimationFlicker flicker; /*!< Flicker, AnimationIdType::kFlicker. */
+      , AnimationFlicker
 #endif
 #if (ANIMATIONS_SUPPORT_SQUEEZE == STD_ON)
-    AnimationSqueeze squeeze; /*!< Squeeze, AnimationIdType::kSqueeze. */
+      , AnimationSqueeze
 #endif
 #if (ANIMATIONS_SUPPORT_EXPLODE_PIXELS == STD_ON)
-    /*! \brief Explode pixels, AnimationIdType::kExplodePixels. */
-    AnimationExplodePixels explode_pixels;
+      , AnimationExplodePixels
 #endif
 #if (ANIMATIONS_SUPPORT_EXPLODE_WORDS == STD_ON)
-    AnimationExplodeWords explode_words; /*!< Explode words, AnimationIdType::kExplodeWords. */
+      , AnimationExplodeWords
 #endif
 #if (ANIMATIONS_SUPPORT_MATRIX == STD_ON)
-    AnimationMatrix matrix; /*!< Matrix, AnimationIdType::kMatrix. */
+      , AnimationMatrix
 #endif
 #if (ANIMATIONS_SUPPORT_ROLL == STD_ON)
-    AnimationRoll roll; /*!< Roll, AnimationIdType::kRoll. */
+      , AnimationRoll
 #endif
 #if (ANIMATIONS_SUPPORT_COLLAPSE == STD_ON)
-    AnimationCollapse collapse; /*!< Collapse, AnimationIdType::kCollapse. */
+      , AnimationCollapse
 #endif
-    /*! \brief Constructs the first animation that is built in, before its `Init()`. */
-    constexpr AnimationsType()
-        :
-#if (ANIMATIONS_SUPPORT_CURSOR == STD_ON)
-          cursor()
-#elif (ANIMATIONS_SUPPORT_TELETYPE == STD_ON)
-          teletype()
-#elif (ANIMATIONS_SUPPORT_DROP == STD_ON)
-          drop()
-#elif (ANIMATIONS_SUPPORT_SHIFT == STD_ON)
-          shift()
-#elif (ANIMATIONS_SUPPORT_WIPE == STD_ON)
-          wipe()
-#elif (ANIMATIONS_SUPPORT_SNAKE == STD_ON)
-          snake()
-#elif (ANIMATIONS_SUPPORT_FADE == STD_ON)
-          fade()
-#elif (ANIMATIONS_SUPPORT_CUBE == STD_ON)
-          cube()
-#elif (ANIMATIONS_SUPPORT_FLICKER == STD_ON)
-          flicker()
-#elif (ANIMATIONS_SUPPORT_SQUEEZE == STD_ON)
-          squeeze()
-#elif (ANIMATIONS_SUPPORT_EXPLODE_PIXELS == STD_ON)
-          explode_pixels()
-#elif (ANIMATIONS_SUPPORT_EXPLODE_WORDS == STD_ON)
-          explode_words()
-#elif (ANIMATIONS_SUPPORT_MATRIX == STD_ON)
-          matrix()
-#elif (ANIMATIONS_SUPPORT_ROLL == STD_ON)
-          roll()
-#elif (ANIMATIONS_SUPPORT_COLLAPSE == STD_ON)
-          collapse()
-#endif
-    {
-    }
-    /*! \brief Destroys the memory without destroying the animation in it. */
-    ~AnimationsType() = default;
-  };
+      >;
+  // clang-format on
 
- private:
   static constexpr byte kTaskCycleInitValue{ANIMATIONS_TASK_CYCLE_INIT_VALUE};
 
   // AnimationIdType::kNone means no animation at all, so the ids a mode may pick start
@@ -275,9 +239,9 @@ class Animations {
   /* animations the selecting modes may pick, all of them until told otherwise */
   Bit<uint16_t> favourites_{kAllFavourites};
   uint16_t random_state_{0u};
-  AnimationsType animations_raw_;
+  AnimationsType animations_{};
 
-  Animations() : animations_raw_() { task_cycles_.fill(kTaskCycleInitValue); }
+  Animations() { task_cycles_.fill(kTaskCycleInitValue); }
   ~Animations() = default;
 
   Animation::StateType GetStateOfCurrentAnimation() const;
@@ -285,6 +249,7 @@ class Animations {
   StdReturnType ShowOfCurrentAnimation() const;
   void InitCurrentAnimation();
   void SwitchCurrentAnimation(AnimationIdType animation_id);
+  void EmplaceAnimation(AnimationIdType animation_id);
   void SelectAnimationOfMode();
   AnimationIdType CalcRandomAnimation();
   AnimationIdType CalcNextAnimation() const;

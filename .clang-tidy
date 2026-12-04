@@ -170,10 +170,8 @@ Checks: >
 # cppcoreguidelines-avoid-do-while: a do-while is the loop that runs at least once, as writing
 #   the digits of a number does for 0; the while it would become needs its first pass written
 #   out before it.
-# cppcoreguidelines-pro-type-union-access: the memory of the animations is a union, as only one
-#   runs at a time and the AVR has 16 KiB of RAM; the rest are the AVR's 16-bit registers, which
-#   its vendor header declares as unions of the word and its two bytes, TCB0.CCMP among them.
-#   std::variant is not in the std the AVR has, and would add a tag the animations keep already.
+# cppcoreguidelines-pro-type-union-access: the AVR's 16-bit registers, which its vendor header
+#   declares as unions of the word and its two bytes, TCB0.CCMP among them.
 # cppcoreguidelines-pro-type-reinterpret-cast: a register or a buffer read as bytes is what a
 #   firmware is made of - the settings blob to and from the store, a socket's address, F()'s
 #   strings, which the cores declare as a type of their own. Over fifty findings, none of them
@@ -305,9 +303,10 @@ ExtraArgs:
 # Wordclock's own: platform/ as well, whose headers are each backend's, and none of what PlatformIO
 # fetches. The leading slash keeps the Pico SDK's pico_platform/ out; the libraries PlatformIO
 # fetches sit inside platform/<backend>/.pio, and the frameworks in ~/.platformio, whose
-# pico/platform/ matches even with the slash.
+# pico/platform/ matches even with the slash. And none of extern/, a submodule's, as Utl's src/,
+# which PlatformIO includes as a library rather than as a system's.
 HeaderFilterRegex: '(^|/)(src|platform)/'
-ExcludeHeaderFilterRegex: '/\.pio/|/\.platformio/'
+ExcludeHeaderFilterRegex: '/\.pio/|/\.platformio/|/extern/'
 CheckOptions:
   # The size of a function, docs/CodingStyle.md FN-2 to FN-5: 40 lines of body,
   # 4 parameters, 3 levels within the body (the body itself is level 1 to the

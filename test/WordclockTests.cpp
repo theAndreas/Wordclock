@@ -71,6 +71,7 @@ int main() {
   TestFlickerLeavesADarkDisplayDark();
   TestSelectingModesAnimateWithNothingSelected();
   TestLeavingAFadeUndimsTheDisplay();
+  TestLeavingAFlickerSwitchesTheDisplayBackOn();
   TestAWordChangeRunsAFadeOrFlickerOn();
   TestExplodeWordsLightsItsFirstWordOnADarkDisplay();
   TestShiftsMoveEveryPixelByOne();
