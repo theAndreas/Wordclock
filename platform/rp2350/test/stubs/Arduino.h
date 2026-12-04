@@ -20,10 +20,8 @@
 typedef uint8_t byte;
 typedef bool boolean;
 
-#define PROGMEM
+#include "avr/pgmspace.h"  // IWYU pragma: export
 #define F(x) reinterpret_cast<const __FlashStringHelper*>(x)
-#define pgm_read_byte(x) (*(x))
-#define memcpy_P(x, y, z) memcpy((x), (y), (z))
 #define bitRead(v, b) (((v) >> (b)) & 0x01)
 
 /* The Pico's default I2C0 pins, which is what the drivers ask for by name. */
@@ -37,8 +35,29 @@ class __FlashStringHelper;
 using arduino::__FlashStringHelper;
 char* itoa(int, char*, int);
 
+/*
+ * The core's Print, the part Utl prints its errors through: its sources are compiled into the
+ * suite as into the image. In namespace arduino as the core's, and Stream derives from it.
+ */
+namespace arduino {
+class Print {
+ public:
+  virtual ~Print() = default;
+  virtual size_t write(uint8_t) = 0;
+  size_t print(__FlashStringHelper const* text) {
+    size_t count{0};
+    for (char const* c{reinterpret_cast<char const*>(text)}; c != nullptr && *c != '\0'; ++c) {
+      count += write(static_cast<uint8_t>(*c));
+    }
+    return count;
+  }
+  size_t print(char c) { return write(static_cast<uint8_t>(c)); }
+};
+}  // namespace arduino
+using arduino::Print;
+
 /* The test drives Incoming and inspects Written. */
-struct Stream {
+struct Stream : Print {
   std::string Incoming;
   std::string Written;
   void begin(unsigned long) {}  // NOLINT(runtime/int)
@@ -49,7 +68,7 @@ struct Stream {
     Incoming.erase(0, 1);
     return c;
   }
-  size_t write(uint8_t b) {
+  size_t write(uint8_t b) override {
     Written.push_back(static_cast<char>(b));
     return 1;
   }

@@ -6,12 +6,16 @@
  * \brief The Arduino flash-memory accessors, as plain memory access for the simulator.
  *
  * On the simulator everything lives in normal RAM, so the flash accessors collapse to plain memory
- * access.
+ * access. They are functions of avr-libc's signatures rather than macros: Utl reads its tables
+ * through them by address, `void const*`, as it does on the AVR, and a macro that dereferenced its
+ * argument would read the element of whatever type that address was given as.
  */
 
 #ifndef WORDCLOCK_PLATFORM_SIMULATOR_INCLUDE_ARDUINO_PROGMEM_H_
 #define WORDCLOCK_PLATFORM_SIMULATOR_INCLUDE_ARDUINO_PROGMEM_H_
 
+#include <stddef.h>
+#include <stdint.h>
 #include <string.h>
 
 /*!
@@ -20,35 +24,104 @@
  */
 #define PROGMEM
 
+/*! \brief A pointer to a text in flash, as avr-libc's PGM_P. */
+#define PGM_P const char*
+
 /*!
- * \brief Keeps a string literal in flash, as Arduino's F(); here it is the literal itself.
+ * \brief The type of a string in flash, as Arduino's.
  *
- * On Arduino the result is a `const __FlashStringHelper*`, which print() reads from flash; here it
- * is a `const char*`, which SerialShim::print() takes.
+ * Only declared, never defined: it exists so that a flash string and a RAM string are different
+ * types and pick different print() overloads, as they do on every target.
+ */
+class __FlashStringHelper;  // NOLINT(bugprone-reserved-identifier): the Arduino core's name
+
+/*!
+ * \brief Keeps a string literal in flash, as Arduino's F(); here the literal stays where it is.
+ *
+ * The result is a `const __FlashStringHelper*`, as on Arduino, which SerialShim::print() and
+ * Print::print() take.
  *
  * \param[in] x The string literal.
  */
-#define F(x) x
+#define F(x) (reinterpret_cast<const __FlashStringHelper*>(x))
+
+// NOLINTBEGIN(readability-identifier-naming): avr-libc's names, by which the firmware and Utl
+// call them on every target.
 
 /*!
- * \brief Reads the byte at `x` in flash, as Arduino's pgm_read_byte(); here it reads what `x`
- *        points to.
+ * \brief Reads the byte at `address` in flash, as avr-libc's pgm_read_byte().
  *
- * \param[in] x A pointer to the byte.
- * \warning On Arduino `x` is an address and one byte is read. Here `x` has to be a pointer, and
- *          what is read is one element of the type it points to, which is more than a byte if the
- *          type is wider.
+ * \param[in] address The address of the byte.
+ * \return The byte.
  */
-#define pgm_read_byte(x) (*(x))  // NOLINT(readability-identifier-naming)
+inline uint8_t pgm_read_byte(void const* address) { return *static_cast<uint8_t const*>(address); }
 
 /*!
- * \brief Copies `z` bytes from `y` in flash to `x` in RAM, as Arduino's memcpy_P(); here it is
- *        memcpy().
+ * \brief Reads the 16 bits at `address` in flash, as avr-libc's pgm_read_word().
  *
- * \param[out] x Where the bytes go.
- * \param[in] y Where the bytes come from.
- * \param[in] z The number of bytes.
+ * \param[in] address The address of the word.
+ * \return The word.
  */
-#define memcpy_P(x, y, z) memcpy((x), (y), (z))  // NOLINT(readability-identifier-naming)
+inline uint16_t pgm_read_word(void const* address) {
+  uint16_t value{0u};
+  memcpy(&value, address, sizeof(value));
+  return value;
+}
+
+/*!
+ * \brief Reads the 32 bits at `address` in flash, as avr-libc's pgm_read_dword().
+ *
+ * \param[in] address The address of the double word.
+ * \return The double word.
+ */
+inline uint32_t pgm_read_dword(void const* address) {
+  uint32_t value{0u};
+  memcpy(&value, address, sizeof(value));
+  return value;
+}
+
+/*!
+ * \brief Reads the pointer at `address` in flash, as avr-libc's pgm_read_ptr().
+ *
+ * \param[in] address The address of the pointer.
+ * \return The pointer.
+ */
+inline void const* pgm_read_ptr(void const* address) {
+  return *static_cast<void const* const*>(address);
+}
+
+/*!
+ * \brief Copies `count` bytes from `flash` to `ram`, as avr-libc's memcpy_P().
+ *
+ * \param[out] ram Where the bytes go.
+ * \param[in] flash Where the bytes come from.
+ * \param[in] count The number of bytes.
+ * \return `ram`.
+ */
+inline void* memcpy_P(void* ram, void const* flash, size_t count) {
+  return memcpy(ram, flash, count);
+}
+
+/*!
+ * \brief Compares `count` bytes of `ram` with those of `flash`, as avr-libc's memcmp_P().
+ *
+ * \param[in] ram The bytes in RAM.
+ * \param[in] flash The bytes in flash.
+ * \param[in] count The number of bytes.
+ * \return 0 if they are equal, else the difference of the first that differ.
+ */
+inline int memcmp_P(void const* ram, void const* flash, size_t count) {
+  return memcmp(ram, flash, count);
+}
+
+/*!
+ * \brief Returns the length of the text in flash, as avr-libc's strlen_P().
+ *
+ * \param[in] flash The text, terminated.
+ * \return The number of characters before the terminating null character.
+ */
+inline size_t strlen_P(char const* flash) { return strlen(flash); }
+
+// NOLINTEND(readability-identifier-naming)
 
 #endif  // WORDCLOCK_PLATFORM_SIMULATOR_INCLUDE_ARDUINO_PROGMEM_H_

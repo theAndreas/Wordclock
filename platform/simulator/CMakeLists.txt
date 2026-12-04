@@ -81,6 +81,7 @@ endif()
 set(SHIM_SOURCES
     src/Pixels.cpp
     src/PixelsFrame.cpp
+    src/Print.cpp
     src/Settings.cpp
     src/MessageBuilder.cpp
     src/MessageDecoder.cpp

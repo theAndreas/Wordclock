@@ -8,7 +8,7 @@ hardware.
 The simulator compiles the **shared firmware core** from
 [src/](../../src/) and only supplies the hardware layer: the Arduino
 core is emulated by a small shim in [include/Arduino.h](include/Arduino.h)
-(`Serial`, `PROGMEM`, `pgm_read_byte`, `itoa`, …), the pixel buffer lives in
+(`Serial`, `PROGMEM`, `F()`, `pgm_read_byte`, `Print`, `itoa`, …), the pixel buffer lives in
 [src/Pixels.cpp](src/Pixels.cpp) and the matrix is drawn by
 [src/PixelsFrame.cpp](src/PixelsFrame.cpp). See
 [platform/avr-dx/README.md](../avr-dx/README.md) for the platform contract.
