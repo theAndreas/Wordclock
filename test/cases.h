@@ -51,6 +51,7 @@ void TestEveryAnimationReportsItsStart();
 void TestFlickerLeavesADarkDisplayDark();
 void TestSelectingModesAnimateWithNothingSelected();
 void TestLeavingAFadeUndimsTheDisplay();
+void TestLeavingAFlickerSwitchesTheDisplayBackOn();
 void TestAWordChangeRunsAFadeOrFlickerOn();
 void TestExplodeWordsLightsItsFirstWordOnADarkDisplay();
 

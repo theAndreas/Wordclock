@@ -14,7 +14,7 @@
 
 void AnimationRoll::Init() {
   Animation::Init(StateType::kIdle);
-  /* all animations share one union, so nothing may rely on member initializers */
+  /* a run in ModeType::kFixed starts from here without the animation being made anew */
   Reset();
 }
 

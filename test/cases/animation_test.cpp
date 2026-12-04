@@ -295,6 +295,31 @@ void TestLeavingAFadeUndimsTheDisplay() {
 }
 
 /*
+ * Leaving a flicker half way switches the display back on: only the flicker's own Init() knows
+ * that it switched the display off, so it runs before the next animation is made in its place.
+ */
+void TestLeavingAFlickerSwitchesTheDisplayBackOn() {
+  Display& display{Display::GetInstance()};
+  Animations& animations{Animations::GetInstance()};
+
+  display.Enable();
+  animations.SetMode(Animations::ModeType::kFixed);
+  animations.SetAnimation(Animations::AnimationIdType::kFlicker);
+  SetTime(10u, 5u, 0u);
+  DisplayManager::GetInstance().Task();
+  byte tick{0u};
+  while (display.IsEnabled() && (tick < 64u)) {
+    animations.Task(true);
+    tick++;
+  }
+  bool const switched_off{!display.IsEnabled()};
+
+  animations.SetAnimation(Animations::AnimationIdType::kNone);
+  Expect(switched_off && display.IsEnabled(),
+         "leaving a flicker half way must switch the display back on");
+}
+
+/*
  * A word change during a fade or a flicker runs it on and ends it on the newer time, as every
  * other animation does. The two started over, a fade halfway down coming back up from full.
  */

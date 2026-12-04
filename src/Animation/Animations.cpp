@@ -10,6 +10,7 @@
 
 #include "Clock.h"
 #include "Display.h"
+#include "utl/overload.h"
 
 Animations::StateType Animations::GetState() const {
   if (GetStateOfCurrentAnimation() == Animation::StateType::kClearTime ||
@@ -76,86 +77,8 @@ StdReturnType Animations::SetMode(ModeType mode) {
 }
 
 void Animations::InitCurrentAnimation() {
-  switch (current_animation_id_) {
-#if (ANIMATIONS_SUPPORT_CURSOR == STD_ON)
-    case AnimationIdType::kCursor:
-      animations_raw_.cursor.Init();
-      break;
-#endif
-#if (ANIMATIONS_SUPPORT_TELETYPE == STD_ON)
-    case AnimationIdType::kTeletype:
-      animations_raw_.teletype.Init();
-      break;
-#endif
-#if (ANIMATIONS_SUPPORT_DROP == STD_ON)
-    case AnimationIdType::kDrop:
-      animations_raw_.drop.Init();
-      break;
-#endif
-#if (ANIMATIONS_SUPPORT_SHIFT == STD_ON)
-    case AnimationIdType::kShift:
-      animations_raw_.shift.Init();
-      break;
-#endif
-#if (ANIMATIONS_SUPPORT_FADE == STD_ON)
-    case AnimationIdType::kFade:
-      animations_raw_.fade.Init();
-      break;
-#endif
-#if (ANIMATIONS_SUPPORT_SNAKE == STD_ON)
-    case AnimationIdType::kSnake:
-      animations_raw_.snake.Init();
-      break;
-#endif
-#if (ANIMATIONS_SUPPORT_WIPE == STD_ON)
-    case AnimationIdType::kWipe:
-      animations_raw_.wipe.Init();
-      break;
-#endif
-#if (ANIMATIONS_SUPPORT_CUBE == STD_ON)
-    case AnimationIdType::kCube:
-      animations_raw_.cube.Init();
-      break;
-#endif
-#if (ANIMATIONS_SUPPORT_FLICKER == STD_ON)
-    case AnimationIdType::kFlicker:
-      animations_raw_.flicker.Init();
-      break;
-#endif
-#if (ANIMATIONS_SUPPORT_SQUEEZE == STD_ON)
-    case AnimationIdType::kSqueeze:
-      animations_raw_.squeeze.Init();
-      break;
-#endif
-#if (ANIMATIONS_SUPPORT_EXPLODE_PIXELS == STD_ON)
-    case AnimationIdType::kExplodePixels:
-      animations_raw_.explode_pixels.Init();
-      break;
-#endif
-#if (ANIMATIONS_SUPPORT_EXPLODE_WORDS == STD_ON)
-    case AnimationIdType::kExplodeWords:
-      animations_raw_.explode_words.Init();
-      break;
-#endif
-#if (ANIMATIONS_SUPPORT_MATRIX == STD_ON)
-    case AnimationIdType::kMatrix:
-      animations_raw_.matrix.Init();
-      break;
-#endif
-#if (ANIMATIONS_SUPPORT_ROLL == STD_ON)
-    case AnimationIdType::kRoll:
-      animations_raw_.roll.Init();
-      break;
-#endif
-#if (ANIMATIONS_SUPPORT_COLLAPSE == STD_ON)
-    case AnimationIdType::kCollapse:
-      animations_raw_.collapse.Init();
-      break;
-#endif
-    default:
-      current_animation_id_ = AnimationIdType::kNone;
-      break;
-  }
+  animations_.visit(
+      utl::Overload([](utl::monostate) {}, [](auto& animation) { animation.Init(); }));
 }
 
 StdReturnType Animations::SetTime(byte hour, byte minute) {
@@ -174,345 +97,26 @@ StdReturnType Animations::SetTime(byte hour, byte minute) {
     }
   }
 
-  switch (current_animation_id_) {
-    case AnimationIdType::kNone:
-      return Clock::GetInstance().SetTime(hour, minute);
-      break;
-#if (ANIMATIONS_SUPPORT_CURSOR == STD_ON)
-    case AnimationIdType::kCursor:
-      return animations_raw_.cursor.SetTime(hour, minute);
-      break;
-#endif
-#if (ANIMATIONS_SUPPORT_TELETYPE == STD_ON)
-    case AnimationIdType::kTeletype:
-      return animations_raw_.teletype.SetTime(hour, minute);
-      break;
-#endif
-#if (ANIMATIONS_SUPPORT_DROP == STD_ON)
-    case AnimationIdType::kDrop:
-      return animations_raw_.drop.SetTime(hour, minute);
-      break;
-#endif
-#if (ANIMATIONS_SUPPORT_SHIFT == STD_ON)
-    case AnimationIdType::kShift:
-      return animations_raw_.shift.SetTime(hour, minute);
-      break;
-#endif
-#if (ANIMATIONS_SUPPORT_FADE == STD_ON)
-    case AnimationIdType::kFade:
-      return animations_raw_.fade.SetTime(hour, minute);
-      break;
-#endif
-#if (ANIMATIONS_SUPPORT_SNAKE == STD_ON)
-    case AnimationIdType::kSnake:
-      return animations_raw_.snake.SetTime(hour, minute);
-      break;
-#endif
-#if (ANIMATIONS_SUPPORT_WIPE == STD_ON)
-    case AnimationIdType::kWipe:
-      return animations_raw_.wipe.SetTime(hour, minute);
-      break;
-#endif
-#if (ANIMATIONS_SUPPORT_CUBE == STD_ON)
-    case AnimationIdType::kCube:
-      return animations_raw_.cube.SetTime(hour, minute);
-      break;
-#endif
-#if (ANIMATIONS_SUPPORT_FLICKER == STD_ON)
-    case AnimationIdType::kFlicker:
-      return animations_raw_.flicker.SetTime(hour, minute);
-      break;
-#endif
-#if (ANIMATIONS_SUPPORT_SQUEEZE == STD_ON)
-    case AnimationIdType::kSqueeze:
-      return animations_raw_.squeeze.SetTime(hour, minute);
-      break;
-#endif
-#if (ANIMATIONS_SUPPORT_EXPLODE_PIXELS == STD_ON)
-    case AnimationIdType::kExplodePixels:
-      return animations_raw_.explode_pixels.SetTime(hour, minute);
-      break;
-#endif
-#if (ANIMATIONS_SUPPORT_EXPLODE_WORDS == STD_ON)
-    case AnimationIdType::kExplodeWords:
-      return animations_raw_.explode_words.SetTime(hour, minute);
-      break;
-#endif
-#if (ANIMATIONS_SUPPORT_MATRIX == STD_ON)
-    case AnimationIdType::kMatrix:
-      return animations_raw_.matrix.SetTime(hour, minute);
-      break;
-#endif
-#if (ANIMATIONS_SUPPORT_ROLL == STD_ON)
-    case AnimationIdType::kRoll:
-      return animations_raw_.roll.SetTime(hour, minute);
-      break;
-#endif
-#if (ANIMATIONS_SUPPORT_COLLAPSE == STD_ON)
-    case AnimationIdType::kCollapse:
-      return animations_raw_.collapse.SetTime(hour, minute);
-      break;
-#endif
-    default:
-      return kENotOk;
-      break;
-  }
+  return animations_.visit(utl::Overload(
+      [hour, minute](utl::monostate) { return Clock::GetInstance().SetTime(hour, minute); },
+      [hour, minute](auto& animation) { return animation.SetTime(hour, minute); }));
 }
 
 Animation::StateType Animations::GetStateOfCurrentAnimation() const {
-  switch (current_animation_id_) {
-    case AnimationIdType::kNone:
-      return Animation::StateType::kIdle;
-      break;
-#if (ANIMATIONS_SUPPORT_CURSOR == STD_ON)
-    case AnimationIdType::kCursor:
-      return animations_raw_.cursor.GetState();
-      break;
-#endif
-#if (ANIMATIONS_SUPPORT_TELETYPE == STD_ON)
-    case AnimationIdType::kTeletype:
-      return animations_raw_.teletype.GetState();
-      break;
-#endif
-#if (ANIMATIONS_SUPPORT_DROP == STD_ON)
-    case AnimationIdType::kDrop:
-      return animations_raw_.drop.GetState();
-      break;
-#endif
-#if (ANIMATIONS_SUPPORT_SHIFT == STD_ON)
-    case AnimationIdType::kShift:
-      return animations_raw_.shift.GetState();
-      break;
-#endif
-#if (ANIMATIONS_SUPPORT_FADE == STD_ON)
-    case AnimationIdType::kFade:
-      return animations_raw_.fade.GetState();
-      break;
-#endif
-#if (ANIMATIONS_SUPPORT_SNAKE == STD_ON)
-    case AnimationIdType::kSnake:
-      return animations_raw_.snake.GetState();
-      break;
-#endif
-#if (ANIMATIONS_SUPPORT_WIPE == STD_ON)
-    case AnimationIdType::kWipe:
-      return animations_raw_.wipe.GetState();
-      break;
-#endif
-#if (ANIMATIONS_SUPPORT_CUBE == STD_ON)
-    case AnimationIdType::kCube:
-      return animations_raw_.cube.GetState();
-      break;
-#endif
-#if (ANIMATIONS_SUPPORT_FLICKER == STD_ON)
-    case AnimationIdType::kFlicker:
-      return animations_raw_.flicker.GetState();
-      break;
-#endif
-#if (ANIMATIONS_SUPPORT_SQUEEZE == STD_ON)
-    case AnimationIdType::kSqueeze:
-      return animations_raw_.squeeze.GetState();
-      break;
-#endif
-#if (ANIMATIONS_SUPPORT_EXPLODE_PIXELS == STD_ON)
-    case AnimationIdType::kExplodePixels:
-      return animations_raw_.explode_pixels.GetState();
-      break;
-#endif
-#if (ANIMATIONS_SUPPORT_EXPLODE_WORDS == STD_ON)
-    case AnimationIdType::kExplodeWords:
-      return animations_raw_.explode_words.GetState();
-      break;
-#endif
-#if (ANIMATIONS_SUPPORT_MATRIX == STD_ON)
-    case AnimationIdType::kMatrix:
-      return animations_raw_.matrix.GetState();
-      break;
-#endif
-#if (ANIMATIONS_SUPPORT_ROLL == STD_ON)
-    case AnimationIdType::kRoll:
-      return animations_raw_.roll.GetState();
-      break;
-#endif
-#if (ANIMATIONS_SUPPORT_COLLAPSE == STD_ON)
-    case AnimationIdType::kCollapse:
-      return animations_raw_.collapse.GetState();
-      break;
-#endif
-    default:
-      return Animation::StateType::kNone;
-      break;
-  }
+  return animations_.visit(
+      utl::Overload([](utl::monostate) { return Animation::StateType::kIdle; },
+                    [](auto const& animation) { return animation.GetState(); }));
 }
 
 void Animations::TaskOfCurrentAnimation() {
-  switch (current_animation_id_) {
-    case AnimationIdType::kNone:
-      break;
-#if (ANIMATIONS_SUPPORT_CURSOR == STD_ON)
-    case AnimationIdType::kCursor:
-      animations_raw_.cursor.Task();
-      break;
-#endif
-#if (ANIMATIONS_SUPPORT_TELETYPE == STD_ON)
-    case AnimationIdType::kTeletype:
-      animations_raw_.teletype.Task();
-      break;
-#endif
-#if (ANIMATIONS_SUPPORT_DROP == STD_ON)
-    case AnimationIdType::kDrop:
-      animations_raw_.drop.Task();
-      break;
-#endif
-#if (ANIMATIONS_SUPPORT_SHIFT == STD_ON)
-    case AnimationIdType::kShift:
-      animations_raw_.shift.Task();
-      break;
-#endif
-#if (ANIMATIONS_SUPPORT_FADE == STD_ON)
-    case AnimationIdType::kFade:
-      animations_raw_.fade.Task();
-      break;
-#endif
-#if (ANIMATIONS_SUPPORT_SNAKE == STD_ON)
-    case AnimationIdType::kSnake:
-      animations_raw_.snake.Task();
-      break;
-#endif
-#if (ANIMATIONS_SUPPORT_WIPE == STD_ON)
-    case AnimationIdType::kWipe:
-      animations_raw_.wipe.Task();
-      break;
-#endif
-#if (ANIMATIONS_SUPPORT_CUBE == STD_ON)
-    case AnimationIdType::kCube:
-      animations_raw_.cube.Task();
-      break;
-#endif
-#if (ANIMATIONS_SUPPORT_FLICKER == STD_ON)
-    case AnimationIdType::kFlicker:
-      animations_raw_.flicker.Task();
-      break;
-#endif
-#if (ANIMATIONS_SUPPORT_SQUEEZE == STD_ON)
-    case AnimationIdType::kSqueeze:
-      animations_raw_.squeeze.Task();
-      break;
-#endif
-#if (ANIMATIONS_SUPPORT_EXPLODE_PIXELS == STD_ON)
-    case AnimationIdType::kExplodePixels:
-      animations_raw_.explode_pixels.Task();
-      break;
-#endif
-#if (ANIMATIONS_SUPPORT_EXPLODE_WORDS == STD_ON)
-    case AnimationIdType::kExplodeWords:
-      animations_raw_.explode_words.Task();
-      break;
-#endif
-#if (ANIMATIONS_SUPPORT_MATRIX == STD_ON)
-    case AnimationIdType::kMatrix:
-      animations_raw_.matrix.Task();
-      break;
-#endif
-#if (ANIMATIONS_SUPPORT_ROLL == STD_ON)
-    case AnimationIdType::kRoll:
-      animations_raw_.roll.Task();
-      break;
-#endif
-#if (ANIMATIONS_SUPPORT_COLLAPSE == STD_ON)
-    case AnimationIdType::kCollapse:
-      animations_raw_.collapse.Task();
-      break;
-#endif
-    default:
-      break;
-  }
+  animations_.visit(
+      utl::Overload([](utl::monostate) {}, [](auto& animation) { animation.Task(); }));
 }
 
 StdReturnType Animations::ShowOfCurrentAnimation() const {
-  switch (current_animation_id_) {
-    case AnimationIdType::kNone:
-      return Display::GetInstance().Show();
-      break;
-#if (ANIMATIONS_SUPPORT_CURSOR == STD_ON)
-    case AnimationIdType::kCursor:
-      return animations_raw_.cursor.Show();
-      break;
-#endif
-#if (ANIMATIONS_SUPPORT_TELETYPE == STD_ON)
-    case AnimationIdType::kTeletype:
-      return animations_raw_.teletype.Show();
-      break;
-#endif
-#if (ANIMATIONS_SUPPORT_DROP == STD_ON)
-    case AnimationIdType::kDrop:
-      return animations_raw_.drop.Show();
-      break;
-#endif
-#if (ANIMATIONS_SUPPORT_SHIFT == STD_ON)
-    case AnimationIdType::kShift:
-      return animations_raw_.shift.Show();
-      break;
-#endif
-#if (ANIMATIONS_SUPPORT_FADE == STD_ON)
-    case AnimationIdType::kFade:
-      return animations_raw_.fade.Show();
-      break;
-#endif
-#if (ANIMATIONS_SUPPORT_SNAKE == STD_ON)
-    case AnimationIdType::kSnake:
-      return animations_raw_.snake.Show();
-      break;
-#endif
-#if (ANIMATIONS_SUPPORT_WIPE == STD_ON)
-    case AnimationIdType::kWipe:
-      return animations_raw_.wipe.Show();
-      break;
-#endif
-#if (ANIMATIONS_SUPPORT_CUBE == STD_ON)
-    case AnimationIdType::kCube:
-      return animations_raw_.cube.Show();
-      break;
-#endif
-#if (ANIMATIONS_SUPPORT_FLICKER == STD_ON)
-    case AnimationIdType::kFlicker:
-      return animations_raw_.flicker.Show();
-      break;
-#endif
-#if (ANIMATIONS_SUPPORT_SQUEEZE == STD_ON)
-    case AnimationIdType::kSqueeze:
-      return animations_raw_.squeeze.Show();
-      break;
-#endif
-#if (ANIMATIONS_SUPPORT_EXPLODE_PIXELS == STD_ON)
-    case AnimationIdType::kExplodePixels:
-      return animations_raw_.explode_pixels.Show();
-      break;
-#endif
-#if (ANIMATIONS_SUPPORT_EXPLODE_WORDS == STD_ON)
-    case AnimationIdType::kExplodeWords:
-      return animations_raw_.explode_words.Show();
-      break;
-#endif
-#if (ANIMATIONS_SUPPORT_MATRIX == STD_ON)
-    case AnimationIdType::kMatrix:
-      return animations_raw_.matrix.Show();
-      break;
-#endif
-#if (ANIMATIONS_SUPPORT_ROLL == STD_ON)
-    case AnimationIdType::kRoll:
-      return animations_raw_.roll.Show();
-      break;
-#endif
-#if (ANIMATIONS_SUPPORT_COLLAPSE == STD_ON)
-    case AnimationIdType::kCollapse:
-      return animations_raw_.collapse.Show();
-      break;
-#endif
-    default:
-      return kENotOk;
-      break;
-  }
+  return animations_.visit(
+      utl::Overload([](utl::monostate) { return Display::GetInstance().Show(); },
+                    [](auto const& animation) { return animation.Show(); }));
 }
 
 void Animations::SelectAnimationOfMode() {
@@ -532,13 +136,107 @@ void Animations::SelectAnimationOfMode() {
  * The current animation is initialised before it is left rather than overwritten: Fade has
  * set the display's fade level and Flicker may have switched the display off, and only their
  * own Init() puts that back - an animation left half way through SetAnimation() kept
- * the display dimmed. The new one shares its memory with the previous one, so it is
+ * the display dimmed. The new one is made anew in the memory the previous one leaves, and
  * initialised before it is used.
  */
 void Animations::SwitchCurrentAnimation(AnimationIdType animation_id) {
   InitCurrentAnimation();
-  current_animation_id_ = animation_id;
+  EmplaceAnimation(animation_id);
   InitCurrentAnimation();
+}
+
+/*
+ * The one place that names an animation's type by its id, and sets the id with it, so that the
+ * two cannot disagree and the order of the alternatives of AnimationsType need not follow the
+ * ids. No default: -Wswitch names an id added without its case.
+ */
+void Animations::EmplaceAnimation(AnimationIdType animation_id) {
+  current_animation_id_ = animation_id;
+  switch (animation_id) {
+    case AnimationIdType::kNone:
+      animations_.emplace<utl::monostate>();
+      break;
+#if (ANIMATIONS_SUPPORT_CURSOR == STD_ON)
+    case AnimationIdType::kCursor:
+      animations_.emplace<AnimationCursor>();
+      break;
+#endif
+#if (ANIMATIONS_SUPPORT_TELETYPE == STD_ON)
+    case AnimationIdType::kTeletype:
+      animations_.emplace<AnimationTeletype>();
+      break;
+#endif
+#if (ANIMATIONS_SUPPORT_DROP == STD_ON)
+    case AnimationIdType::kDrop:
+      animations_.emplace<AnimationDrop>();
+      break;
+#endif
+#if (ANIMATIONS_SUPPORT_SHIFT == STD_ON)
+    case AnimationIdType::kShift:
+      animations_.emplace<AnimationShift>();
+      break;
+#endif
+#if (ANIMATIONS_SUPPORT_FADE == STD_ON)
+    case AnimationIdType::kFade:
+      animations_.emplace<AnimationFade>();
+      break;
+#endif
+#if (ANIMATIONS_SUPPORT_SNAKE == STD_ON)
+    case AnimationIdType::kSnake:
+      animations_.emplace<AnimationSnake>();
+      break;
+#endif
+#if (ANIMATIONS_SUPPORT_WIPE == STD_ON)
+    case AnimationIdType::kWipe:
+      animations_.emplace<AnimationWipe>();
+      break;
+#endif
+#if (ANIMATIONS_SUPPORT_CUBE == STD_ON)
+    case AnimationIdType::kCube:
+      animations_.emplace<AnimationCube>();
+      break;
+#endif
+#if (ANIMATIONS_SUPPORT_FLICKER == STD_ON)
+    case AnimationIdType::kFlicker:
+      animations_.emplace<AnimationFlicker>();
+      break;
+#endif
+#if (ANIMATIONS_SUPPORT_SQUEEZE == STD_ON)
+    case AnimationIdType::kSqueeze:
+      animations_.emplace<AnimationSqueeze>();
+      break;
+#endif
+#if (ANIMATIONS_SUPPORT_EXPLODE_PIXELS == STD_ON)
+    case AnimationIdType::kExplodePixels:
+      animations_.emplace<AnimationExplodePixels>();
+      break;
+#endif
+#if (ANIMATIONS_SUPPORT_EXPLODE_WORDS == STD_ON)
+    case AnimationIdType::kExplodeWords:
+      animations_.emplace<AnimationExplodeWords>();
+      break;
+#endif
+#if (ANIMATIONS_SUPPORT_MATRIX == STD_ON)
+    case AnimationIdType::kMatrix:
+      animations_.emplace<AnimationMatrix>();
+      break;
+#endif
+#if (ANIMATIONS_SUPPORT_ROLL == STD_ON)
+    case AnimationIdType::kRoll:
+      animations_.emplace<AnimationRoll>();
+      break;
+#endif
+#if (ANIMATIONS_SUPPORT_COLLAPSE == STD_ON)
+    case AnimationIdType::kCollapse:
+      animations_.emplace<AnimationCollapse>();
+      break;
+#endif
+    case AnimationIdType::kNumberOfAnimations:
+      // not an animation, which the callers check for; none rather than an id without its type
+      current_animation_id_ = AnimationIdType::kNone;
+      animations_.emplace<utl::monostate>();
+      break;
+  }
 }
 
 Animations::AnimationIdType Animations::CalcRandomAnimation() {

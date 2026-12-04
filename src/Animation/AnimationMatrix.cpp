@@ -14,7 +14,7 @@
 
 void AnimationMatrix::Init() {
   Animation::Init(StateType::kIdle);
-  /* all animations share one union, so nothing may rely on member initializers */
+  /* a run in ModeType::kFixed starts from here without the animation being made anew */
   Reset();
 }
 
@@ -96,7 +96,7 @@ void AnimationMatrix::DrawColumn(byte column, byte head) {
 byte AnimationMatrix::StartFrame(byte column) const {
   /*
    * Calculated instead of stored: an array of start frames would be the largest
-   * member of this class and would grow the animation union, while the rain does
+   * member of this class and would grow the animations' variant, while the rain does
    * not need real randomness.
    * A plain linear formula would not do, because modulo arithmetic turns it into a
    * constant step between neighbouring columns, which shows up as a marching
