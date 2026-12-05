@@ -35,7 +35,6 @@
 
 #include "Arduino.h"
 #include "PowerSwitch.h"
-#include "StandardTypes.h"
 #include "utl/status.h"
 
 /*!

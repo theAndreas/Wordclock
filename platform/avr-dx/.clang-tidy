@@ -6,6 +6,6 @@
 #   memory-mapped register is; there is no other way to write to one.
 #
 # Header findings take the configuration of the source that includes them, so this also
-# covers writeBitGroup() in StandardTypes.h when the AVR backend hands it a register.
+# covers WriteBitGroup() in Bit.h when the AVR backend hands it a register.
 InheritParentConfig: true
 Checks: '-clang-analyzer-core.FixedAddressDereference'

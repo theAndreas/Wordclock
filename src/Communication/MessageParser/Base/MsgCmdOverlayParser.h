@@ -9,13 +9,15 @@
 #ifndef WORDCLOCK_SRC_COMMUNICATION_MESSAGEPARSER_BASE_MSGCMDOVERLAYPARSER_H_
 #define WORDCLOCK_SRC_COMMUNICATION_MESSAGEPARSER_BASE_MSGCMDOVERLAYPARSER_H_
 
+#include <type_traits>
+
 #include "Arduino.h"
 #include "ClockDateTime.h"
 #include "MsgCmdBaseOverlayParser.h"
 #include "MsgParameterParser.h"
-#include "StandardTypes.h"
 #include "Text.h"
 #include "utl/status.h"
+#include "utl/utility.h"
 
 /*!
  * \brief The parser the date, temperature and text overlay commands share: applies their options to
@@ -194,8 +196,8 @@ class MsgCmdOverlayParser
                                                 append_space);
   }
   void SendAnswerFont(bool append_space) const {
-    MsgParameterParserType::SendAnswerParameter(kFontOptionShortName,
-                                                ToUnderlying(Underlying().GetFont()), append_space);
+    MsgParameterParserType::SendAnswerParameter(
+        kFontOptionShortName, utl::to_underlying(Underlying().GetFont()), append_space);
   }
   void SendAnswerActive(bool append_space) const {
     MsgParameterParserType::SendAnswerParameter(kActiveOptionShortName, Underlying().GetIsActive(),

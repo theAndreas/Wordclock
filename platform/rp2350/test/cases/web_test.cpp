@@ -32,6 +32,7 @@
 #include "WebInterface.h"
 #include "WordclockSerial.h"
 #include "platform/test/check.h"
+#include "utl/charconv_error.h"
 #include "utl/status.h"
 
 /*
@@ -610,6 +611,17 @@ int main() {
     Check(system.SetNetworkCredentials("Home", "homepass").IsOk() && WiFi.Mode == WIFI_STA &&
               system.IsNetworkJoined(),
           "a network entered then is joined");
+
+    // The signal strength fills its buffer at -128 dBm; a number longer than that is refused.
+    char quality[System::kLinkQualityStringLength]{'x'};
+    WiFi.Rssi = -128;
+    Check(system.GetLinkQuality(quality).IsOk() && strcmp(quality, "-128") == 0,
+          "the signal strength is written whole");
+    WiFi.Rssi = -10000;
+    Check(
+        system.GetLinkQuality(quality) == utl::CharconvError::kValueTooLarge && quality[0] == '\0',
+        "and one too long for the buffer is refused, leaving it empty");
+    WiFi.Rssi = 0;
 
     // A stored open network keeps its empty pass phrase; the compiled-in one replaced it.
     Check(system.SetNetworkCredentials("Cafe", "").IsOk() && WiFi.Joined == "Cafe" &&

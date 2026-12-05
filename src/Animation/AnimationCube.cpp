@@ -12,7 +12,6 @@
 #include "Clock.h"
 #include "Display.h"
 #include "DisplayWords.h"
-#include "StandardTypes.h"
 
 void AnimationCube::Init() {
   Animation::Init(StateType::kIdle);

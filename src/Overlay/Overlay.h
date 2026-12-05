@@ -16,7 +16,6 @@
 #include "OverlayError.h"
 #include "RealTimeClock.h"
 #include "Scheduler.h"
-#include "StandardTypes.h"
 #include "Text.h"
 #include "utl/status.h"
 

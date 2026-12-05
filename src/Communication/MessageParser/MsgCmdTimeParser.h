@@ -12,7 +12,6 @@
 #include "Arduino.h"
 #include "MsgParameterParser.h"
 #include "RealTimeClock.h"
-#include "StandardTypes.h"
 #include "utl/status.h"
 
 /*! \brief The number of options in the parameter table of the time command. */
@@ -35,7 +34,7 @@
  * the line before the fields of the answer.
  *
  * The number holds while every overlay is built in; one whose `OVERLAYS_SUPPORT_*` switch is
- * STD_OFF moves the commands behind it down by one.
+ * 0 moves the commands behind it down by one.
  */
 class MsgCmdTimeParser
     : public MsgParameterParser<MsgCmdTimeParser, MSG_CMD_TIME_PARSER_PARAMETER_TABLE_SIZE> {
@@ -60,12 +59,8 @@ class MsgCmdTimeParser
       ParameterTableElementType(kMinuteOptionShortName, MsgParameter::ArgumentTypeType::kUint8),
       ParameterTableElementType(kSecondOptionShortName, MsgParameter::ArgumentTypeType::kUint8)};
 
-  static void HandleParameter(char parameter_short_name, char const* argument,
-                              PositionType length) {
-    UNUSED(parameter_short_name);
-    UNUSED(argument);
-    UNUSED(length);
-  }
+  static void HandleParameter(char /*parameter_short_name*/, char const* /*argument*/,
+                              PositionType /*length*/) {}
   void HandleParameter(char parameter_short_name, byte argument) {
     if (parameter_short_name == kHourOptionShortName) {
       SetHour(argument);

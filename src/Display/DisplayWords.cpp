@@ -8,6 +8,8 @@
 
 #include "DisplayWords.h"
 
+#include "utl/utility.h"
+
 /*
  * One entry per WordIdType, in its order: the column of the word's first letter, its row and its
  * length, as DisplayWord takes them. It has to stay in step with WordIdType and with the letters
@@ -47,26 +49,26 @@ utl::Result<DisplayWord> DisplayWords::GetDisplayWordAt(WordIdType word_id) {
   if (!IsWordIdValid(word_id)) {
     return utl::IndexError::kOutOfRange;
   }
-  return GetDisplayWordsTableElement(ToUnderlying(word_id));
+  return GetDisplayWordsTableElement(utl::to_underlying(word_id));
 }
 
 utl::Result<byte> DisplayWords::GetDisplayWordLengthAt(WordIdType word_id) {
   if (!IsWordIdValid(word_id)) {
     return utl::IndexError::kOutOfRange;
   }
-  return GetDisplayWordsTableElement(ToUnderlying(word_id)).GetLength();
+  return GetDisplayWordsTableElement(utl::to_underlying(word_id)).GetLength();
 }
 
 utl::Result<byte> DisplayWords::GetDisplayWordColumnAt(WordIdType word_id) {
   if (!IsWordIdValid(word_id)) {
     return utl::IndexError::kOutOfRange;
   }
-  return GetDisplayWordsTableElement(ToUnderlying(word_id)).GetColumn();
+  return GetDisplayWordsTableElement(utl::to_underlying(word_id)).GetColumn();
 }
 
 utl::Result<byte> DisplayWords::GetDisplayWordRowAt(WordIdType word_id) {
   if (!IsWordIdValid(word_id)) {
     return utl::IndexError::kOutOfRange;
   }
-  return GetDisplayWordsTableElement(ToUnderlying(word_id)).GetRow();
+  return GetDisplayWordsTableElement(utl::to_underlying(word_id)).GetRow();
 }

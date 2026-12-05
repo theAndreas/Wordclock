@@ -37,6 +37,7 @@ void TestInitTurnsEveryPixelOff();
 /* overlay_test.cpp */
 void TestShowNowProcedures();
 void TestTemperatureOverlayWithoutSensor();
+void TestDateOverlayWritesTheDate();
 void TestOverlayPeriodAndEndurance();
 void TestOverlaySwitchedOffWhileItShows();
 void TestStartingOverlayEndsTheAnimation();

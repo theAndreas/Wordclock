@@ -11,8 +11,8 @@
 
 #include "Arduino.h"
 #include "MsgParameter.h"
-#include "StandardTypes.h"
 #include "utl/status.h"
+#include "utl/utility.h"
 
 /*!
  * \brief The error answer: writes `Error=` and an error code to Serial, alone, with the short name
@@ -83,7 +83,7 @@ class ErrorMessage {
   static void Send(ApiType api) {
     Serial.print(F("Api"));
     SendEqual();
-    Serial.print(ToUnderlying(api));
+    Serial.print(utl::to_underlying(api));
   }
 
  public:
@@ -101,7 +101,7 @@ class ErrorMessage {
   static void Send(ErrorType error, bool append_space = true) {
     Serial.print(F("Error"));
     SendEqual();
-    Serial.print(ToUnderlying(error));
+    Serial.print(utl::to_underlying(error));
     if (append_space) {
       SendSpace();
     }

@@ -11,7 +11,6 @@
 
 #include "Animation.h"
 #include "Arduino.h"
-#include "StandardTypes.h"
 #include "utl/status.h"
 
 /*!

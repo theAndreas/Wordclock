@@ -3,6 +3,9 @@
 
 // The three overlays - when they may start, what they show, and how long they hold the display.
 
+#include <stdint.h>
+#include <string.h>
+
 #include "Animations.h"
 #include "Clock.h"
 #include "Display.h"
@@ -18,6 +21,8 @@
 #include "sim/DS3231.h"
 #include "test/cases.h"
 #include "test/check.h"
+#include "utl/index_error.h"
+#include "utl/span.h"
 
 /*
  * The procedures that act now rather than at the next word change. What makes them worth
@@ -91,10 +96,11 @@ void TestShowNowProcedures() {
 }
 
 /*
- * The temperature overlay's one rule that is not about text: it shows nothing at all
- * until a reading exists. A clock built without the chip stays in that state for good, so
- * what is checked here is the state and not the string - the string is checked against a
- * real register pair in the ESP32 host tests, where there is a driver to read it with.
+ * The temperature overlay shows nothing at all until a reading exists, which a clock built
+ * without the chip never has. Then the string, in both forms: from the simulated reading down
+ * to the lowest one the type holds, and a buffer one char short of each. How a real register
+ * pair becomes a reading is checked in the ESP32 host tests, where there is a driver to read
+ * it with.
  */
 void TestTemperatureOverlayWithoutSensor() {
   Overlays& overlays = Overlays::GetInstance();
@@ -132,6 +138,43 @@ void TestTemperatureOverlayWithoutSensor() {
   Expect(Temperature::GetInstance().GetTemperatureString(reported).IsOk() &&
              strcmp(reported, "21.5C") == 0,
          "the reported reading must carry no degree sign");
+
+  // Below zero and below one degree: the sign and each part of the number are written apart,
+  // and each part has to end where its digits do.
+  DS3231::SetSimulatedTemperature(-5);
+  Temperature::GetInstance().Task();
+  Expect(Temperature::GetInstance().GetTemperatureString(reported).IsOk() &&
+             strcmp(reported, "-0.5C") == 0,
+         "a reading below zero must keep its sign and its leading zero");
+
+  // The lowest reading the type holds, which the buffers are sized for, and whose magnitude
+  // has no twin in its own type.
+  DS3231::SetSimulatedTemperature(INT16_MIN);
+  Temperature::GetInstance().Task();
+  Expect(Temperature::GetInstance().GetTemperatureString(reported).IsOk() &&
+             strcmp(reported, "-3276.8C") == 0,
+         "the lowest reading must be written whole");
+  char shown[Temperature::kStringToShowLength]{0};
+  // \260 is the degree sign, 0xB0: an octal escape ends after three digits, a hex one would take
+  // the C as a digit too.
+  Expect(Temperature::GetInstance().GetTemperatureStringToShow(shown).IsOk() &&
+             strcmp(shown, "-3276.8\260C") == 0,
+         "and so must its shown form");
+
+  // One char short of what each form needs: refused, and left an empty string.
+  char short_by_one[Temperature::kStringLength - 1u]{'x'};
+  Expect(Temperature::GetInstance().GetTemperatureString(short_by_one) ==
+                 utl::IndexError::kOutOfRange &&
+             short_by_one[0] == '\0',
+         "a buffer too short for the reading must be refused and emptied");
+  Expect(Temperature::GetInstance().GetTemperatureString(utl::span<char>{}) ==
+             utl::IndexError::kOutOfRange,
+         "a buffer with no room at all must be refused without a write");
+  char shown_short_by_one[Temperature::kStringToShowLength - 1u]{'x'};
+  Expect(Temperature::GetInstance().GetTemperatureStringToShow(shown_short_by_one) ==
+                 utl::IndexError::kOutOfRange &&
+             shown_short_by_one[0] == '\0',
+         "the shown form needs its degree sign's byte as well");
   Expect(overlays.Abort().IsOk(), "the overlay must end again");
 
   // Left as it was found: an active temperature overlay would take the display away
@@ -139,6 +182,35 @@ void TestTemperatureOverlayWithoutSensor() {
   overlays.SetTemperatureIsActive(false);
   DS3231::ClearSimulatedTemperature();
   Temperature::GetInstance().Task();
+}
+
+/*
+ * The date as the overlay writes it, read back rather than off the display: a scrolling text
+ * shows a few letters at a time. Its two ends are the shortest date and the longest, which
+ * fills the buffer up to its terminator.
+ */
+void TestDateOverlayWritesTheDate() {
+  Overlays& overlays{Overlays::GetInstance()};
+  RealTimeClock& clock{RealTimeClock::GetInstance()};
+  ClockDate const before{clock.GetDate()};
+  overlays.SetDateIsActive(true);
+
+  // A day and a month of one digit each, with no leading zero.
+  clock.SetDate(ClockDate{2026u, 3u, 1u});
+  Expect(overlays.ShowDateNow().IsOk(), "the date overlay must start");
+  Expect(strcmp(overlays.GetDateString(), "1.3.2026") == 0,
+         "the date must be written without leading zeros");
+  Expect(overlays.Abort().IsOk(), "the overlay must end again");
+
+  // The longest date there is, which fills the buffer to its terminator.
+  clock.SetDate(ClockDate{2099u, 12u, 31u});
+  Expect(overlays.ShowDateNow().IsOk(), "the date overlay must start");
+  Expect(strcmp(overlays.GetDateString(), "31.12.2099") == 0,
+         "the longest date must be written whole");
+  Expect(overlays.Abort().IsOk(), "the overlay must end again");
+
+  overlays.SetDateIsActive(false);
+  clock.SetDate(before);
 }
 
 /*

@@ -32,6 +32,7 @@
 #include "WebFrontend.h"
 #include "test/cases.h"
 #include "test/check.h"
+#include "utl/utility.h"
 
 /*
  * What is checked is what a command changes, not what it answers. The simulator's port collects
@@ -49,34 +50,39 @@ using RpcIdType = MsgCmdRemoteProcedureCallParser::RpcIdType;
  * moves is what somebody has written down. The last of each list is pinned too, which is what
  * catches an insertion anywhere before it; appending stays free.
  */
-#if (OVERLAYS_SUPPORT_DATE == STD_ON) && (OVERLAYS_SUPPORT_TEMPERATURE == STD_ON) && \
-    (OVERLAYS_SUPPORT_TEXT == STD_ON)
-static_assert(ToUnderlying(CommandType::kRemoteProcedureCall) == 1u,
+#if OVERLAYS_SUPPORT_DATE && OVERLAYS_SUPPORT_TEMPERATURE && OVERLAYS_SUPPORT_TEXT
+static_assert(utl::to_underlying(CommandType::kRemoteProcedureCall) == 1u,
               "command 1 is the procedure call");
-static_assert(ToUnderlying(CommandType::kDisplayColor) == 2u, "command 2 is the display colour");
-static_assert(ToUnderlying(CommandType::kDisplayBrightness) == 3u,
+static_assert(utl::to_underlying(CommandType::kDisplayColor) == 2u,
+              "command 2 is the display colour");
+static_assert(utl::to_underlying(CommandType::kDisplayBrightness) == 3u,
               "command 3 is the display brightness");
-static_assert(ToUnderlying(CommandType::kDisplayPixel) == 4u, "command 4 is the display pixel");
-static_assert(ToUnderlying(CommandType::kOverlayDate) == 5u, "command 5 is the date overlay");
-static_assert(ToUnderlying(CommandType::kOverlayTemperature) == 6u,
+static_assert(utl::to_underlying(CommandType::kDisplayPixel) == 4u,
+              "command 4 is the display pixel");
+static_assert(utl::to_underlying(CommandType::kOverlayDate) == 5u, "command 5 is the date overlay");
+static_assert(utl::to_underlying(CommandType::kOverlayTemperature) == 6u,
               "command 6 is the temperature overlay");
-static_assert(ToUnderlying(CommandType::kOverlayText) == 7u, "command 7 is the text overlay");
-static_assert(ToUnderlying(CommandType::kClockMode) == 8u, "command 8 is the clock mode");
-static_assert(ToUnderlying(CommandType::kAnimation) == 9u, "command 9 is the animation");
-static_assert(ToUnderlying(CommandType::kTime) == 10u, "command 10 is the time");
-static_assert(ToUnderlying(CommandType::kDate) == 11u, "command 11 is the date");
-static_assert(ToUnderlying(CommandType::kStatus) == 12u, "command 12 is the status");
-static_assert(ToUnderlying(CommandType::kNetwork) == 13u, "command 13 is the network");
-static_assert(ToUnderlying(CommandType::kNightSwitch) == 14u, "command 14 is the night switch");
-static_assert(ToUnderlying(CommandType::kColorCycle) == 15u, "command 15 is the colour cycle");
-static_assert(ToUnderlying(CommandType::kConsole) == 16u, "command 16 is the console, the last");
+static_assert(utl::to_underlying(CommandType::kOverlayText) == 7u, "command 7 is the text overlay");
+static_assert(utl::to_underlying(CommandType::kClockMode) == 8u, "command 8 is the clock mode");
+static_assert(utl::to_underlying(CommandType::kAnimation) == 9u, "command 9 is the animation");
+static_assert(utl::to_underlying(CommandType::kTime) == 10u, "command 10 is the time");
+static_assert(utl::to_underlying(CommandType::kDate) == 11u, "command 11 is the date");
+static_assert(utl::to_underlying(CommandType::kStatus) == 12u, "command 12 is the status");
+static_assert(utl::to_underlying(CommandType::kNetwork) == 13u, "command 13 is the network");
+static_assert(utl::to_underlying(CommandType::kNightSwitch) == 14u,
+              "command 14 is the night switch");
+static_assert(utl::to_underlying(CommandType::kColorCycle) == 15u,
+              "command 15 is the colour cycle");
+static_assert(utl::to_underlying(CommandType::kConsole) == 16u,
+              "command 16 is the console, the last");
 #endif
-static_assert(ToUnderlying(RpcIdType::kDisplayEnable) == 3u, "procedure 3 switches the display on");
-static_assert(ToUnderlying(RpcIdType::kPowerOn) == 20u, "procedure 20 asks for the supply");
-static_assert(ToUnderlying(RpcIdType::kClockRefresh) == 22u, "procedure 22 redraws the time");
-static_assert(ToUnderlying(RpcIdType::kNetworkReconnect) == 33u,
+static_assert(utl::to_underlying(RpcIdType::kDisplayEnable) == 3u,
+              "procedure 3 switches the display on");
+static_assert(utl::to_underlying(RpcIdType::kPowerOn) == 20u, "procedure 20 asks for the supply");
+static_assert(utl::to_underlying(RpcIdType::kClockRefresh) == 22u, "procedure 22 redraws the time");
+static_assert(utl::to_underlying(RpcIdType::kNetworkReconnect) == 33u,
               "procedure 33 joins the network again");
-static_assert(ToUnderlying(RpcIdType::kDisplayColorReset) == 40u,
+static_assert(utl::to_underlying(RpcIdType::kDisplayColorReset) == 40u,
               "procedure 40 resets the colour, the last");
 
 std::string Option(char name, unsigned value) {
@@ -86,7 +92,7 @@ std::string Option(char name, unsigned value) {
 // The whole way a received line takes: into a Message as the port fills one, then MsgCmdParser,
 // which reads the number and hands the rest to the command's parser.
 void Send(CommandType command, std::string const& options) {
-  std::string const line = std::to_string(ToUnderlying(command)) + " " + options;
+  std::string const line = std::to_string(utl::to_underlying(command)) + " " + options;
   Message message;
 
   for (char const character : line) {
@@ -97,7 +103,7 @@ void Send(CommandType command, std::string const& options) {
 
 void Call(unsigned procedure) { Send(CommandType::kRemoteProcedureCall, Option('P', procedure)); }
 
-void Call(RpcIdType procedure) { Call(static_cast<unsigned>(ToUnderlying(procedure))); }
+void Call(RpcIdType procedure) { Call(static_cast<unsigned>(utl::to_underlying(procedure))); }
 
 bool IsTime(byte hour, byte minute, byte second) {
   ClockTime const time = RealTimeClock::GetInstance().GetTime();
@@ -167,7 +173,7 @@ void TestClockModeCommandSetsTheWording() {
   bool const it_is_before = clock.GetShowItIsPermanently();
 
   clock.SetMode(Clock::ModeType::kWessi);
-  Send(CommandType::kClockMode, Option('M', ToUnderlying(Clock::ModeType::kOssi)));
+  Send(CommandType::kClockMode, Option('M', utl::to_underlying(Clock::ModeType::kOssi)));
   Expect(clock.GetMode() == Clock::ModeType::kOssi, "-M selects the regional mode");
 
   Send(CommandType::kClockMode, Option('M', Clock::kNumberOfModes));
@@ -274,7 +280,7 @@ void TestNightSwitchCommandSetsTheWindow() {
 
 // Without the overlay its command does not exist, and the case has nothing to send.
 void TestOverlayCommandSetsTheTemperatureOverlay() {
-#if (OVERLAYS_SUPPORT_TEMPERATURE == STD_ON)
+#if OVERLAYS_SUPPORT_TEMPERATURE
   Overlays& overlays = Overlays::GetInstance();
   auto const period_before = overlays.GetTemperaturePeriodInMinutes();
   auto const endurance_before = overlays.GetTemperatureEnduranceInSeconds();
@@ -285,7 +291,7 @@ void TestOverlayCommandSetsTheTemperatureOverlay() {
   Text::FontType const font_before = overlays.GetTemperatureFont();
   bool const active_before = overlays.GetTemperatureIsActive();
   unsigned const font =
-      (static_cast<unsigned>(ToUnderlying(font_before)) + 1u) % Text::kNumberOfFonts;
+      (static_cast<unsigned>(utl::to_underlying(font_before)) + 1u) % Text::kNumberOfFonts;
 
   Send(CommandType::kOverlayTemperature, "-P15 -E8 -M3 -D4 -V5 -S100 " + Option('F', font));
   Expect(overlays.GetTemperaturePeriodInMinutes() == 15u, "-P sets the period");
@@ -294,13 +300,13 @@ void TestOverlayCommandSetsTheTemperatureOverlay() {
          "-M and -D set the date it is limited to");
   Expect(overlays.GetTemperatureValidInDays() == 5u, "-V sets the days it goes on for");
   Expect(overlays.GetTemperatureSpeed() == 100u, "-S sets the speed of the text");
-  Expect(static_cast<unsigned>(ToUnderlying(overlays.GetTemperatureFont())) == font,
+  Expect(static_cast<unsigned>(utl::to_underlying(overlays.GetTemperatureFont())) == font,
          "-F sets the font");
 
   Send(CommandType::kOverlayTemperature, "-P0 -E0 " + Option('F', Text::kNumberOfFonts));
   Expect(overlays.GetTemperaturePeriodInMinutes() == 15u, "a period of 0 is refused");
   Expect(overlays.GetTemperatureEnduranceInSeconds() == 8u, "an endurance of 0 is refused");
-  Expect(static_cast<unsigned>(ToUnderlying(overlays.GetTemperatureFont())) == font,
+  Expect(static_cast<unsigned>(utl::to_underlying(overlays.GetTemperatureFont())) == font,
          "a font past the last is refused");
 
   Send(CommandType::kOverlayTemperature, "-A1");
@@ -418,7 +424,7 @@ void TestUnknownProcedureRunsNothing() {
 
   // 0 is no procedure, the count is one past the last, and 300 does not fit the option's uint8.
   Call(0u);
-  Call(ToUnderlying(RpcIdType::kNumberOfProcedures));
+  Call(utl::to_underlying(RpcIdType::kNumberOfProcedures));
   Call(300u);
   Send(CommandType::kRemoteProcedureCall, "");
 
@@ -490,15 +496,15 @@ void TestAnimationCommandSelectsAndTunes() {
 
   Animations::AnimationIdType const first = FirstAnimation();
   auto const last = static_cast<Animations::AnimationIdType>(Animations::kNumberOfAnimations - 1u);
-  unsigned const first_id = ToUnderlying(first);
-  unsigned const last_id = ToUnderlying(last);
+  unsigned const first_id = utl::to_underlying(first);
+  unsigned const last_id = utl::to_underlying(last);
 
   Send(CommandType::kAnimation, Option('A', first_id));
   Expect(animations.GetAnimation() == first, "-A selects the animation");
   Send(CommandType::kAnimation, Option('A', Animations::kNumberOfAnimations));
   Expect(animations.GetAnimation() == first, "an id past the last is refused");
 
-  Send(CommandType::kAnimation, Option('M', ToUnderlying(Animations::ModeType::kSequence)));
+  Send(CommandType::kAnimation, Option('M', utl::to_underlying(Animations::ModeType::kSequence)));
   Expect(animations.GetMode() == Animations::ModeType::kSequence, "-M sets the mode");
   Send(CommandType::kAnimation, Option('M', Animations::kNumberOfModes));
   Expect(animations.GetMode() == Animations::ModeType::kSequence,
@@ -551,8 +557,7 @@ void TestAnimationCommandSelectsAndTunes() {
  * share all of their code but the accessors, which is where a copy would go wrong.
  */
 void TestOverlayCommandsReachTheirOwnOverlay() {
-#if (OVERLAYS_SUPPORT_DATE == STD_ON) && (OVERLAYS_SUPPORT_TEMPERATURE == STD_ON) && \
-    (OVERLAYS_SUPPORT_TEXT == STD_ON)
+#if OVERLAYS_SUPPORT_DATE && OVERLAYS_SUPPORT_TEMPERATURE && OVERLAYS_SUPPORT_TEXT
   Overlays& overlays = Overlays::GetInstance();
   auto const date_period_before = overlays.GetDatePeriodInMinutes();
   auto const text_period_before = overlays.GetTextPeriodInMinutes();
@@ -597,7 +602,7 @@ void TestOverlayCommandsReachTheirOwnOverlay() {
  * while an umlaut from the page arrived on a clock as two bytes without a glyph.
  */
 void TestWebCommandArrivesInLatin1() {
-#if (WEB_FRONTEND_SUPPORT == STD_ON) && (OVERLAYS_SUPPORT_TEXT == STD_ON)
+#if WEB_FRONTEND_SUPPORT && OVERLAYS_SUPPORT_TEXT
   Overlays& overlays = Overlays::GetInstance();
   std::string const text_before = overlays.GetTextText();
   Communication& communication = Communication::GetInstance();
@@ -663,7 +668,7 @@ void TestProceduresReachTheirTargets() {
          "and the abort ends it on the clock face");
   animations.SetAnimation(Animations::AnimationIdType::kNone);
 
-#if (OVERLAYS_SUPPORT_DATE == STD_ON)
+#if OVERLAYS_SUPPORT_DATE
   bool const date_active_before = overlays.GetDateIsActive();
   overlays.SetDateIsActive(true);
   Call(RpcIdType::kOverlayDateShow);
@@ -672,7 +677,7 @@ void TestProceduresReachTheirTargets() {
   Call(RpcIdType::kOverlayAbort);
   overlays.SetDateIsActive(date_active_before);
 #endif
-#if (OVERLAYS_SUPPORT_TEXT == STD_ON)
+#if OVERLAYS_SUPPORT_TEXT
   bool const text_active_before = overlays.GetTextIsActive();
   overlays.SetTextIsActive(true);
   Call(RpcIdType::kOverlayTextShow);

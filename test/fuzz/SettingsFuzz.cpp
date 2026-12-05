@@ -120,17 +120,17 @@ BlobType ToAcceptedBlob(uint8_t const* data, size_t size) {
 
 void ShowEveryOverlay() {
   Overlays& overlays = Overlays::GetInstance();
-#if (OVERLAYS_SUPPORT_DATE == STD_ON)
+#if OVERLAYS_SUPPORT_DATE
   (void)overlays.ShowDateNow();
   RunTicks(kTicksPerOverlay);
   (void)overlays.Abort();
 #endif
-#if (OVERLAYS_SUPPORT_TEMPERATURE == STD_ON)
+#if OVERLAYS_SUPPORT_TEMPERATURE
   (void)overlays.ShowTemperatureNow();
   RunTicks(kTicksPerOverlay);
   (void)overlays.Abort();
 #endif
-#if (OVERLAYS_SUPPORT_TEXT == STD_ON)
+#if OVERLAYS_SUPPORT_TEXT
   (void)overlays.ShowTextNow();
   RunTicks(kTicksPerOverlay);
   (void)overlays.Abort();

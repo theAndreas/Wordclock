@@ -17,10 +17,10 @@
 #include "Overlays.h"
 #include "Persistence.h"
 #include "Power.h"
-#include "StandardTypes.h"
 #include "Temperature.h"
 #include "Text.h"
 #include "Uptime.h"
+#include "utl/utility.h"
 
 void Scheduler::Task() { TriggerTasks(); }
 
@@ -32,17 +32,17 @@ void Scheduler::Task() { TriggerTasks(); }
  */
 bool Scheduler::IsDue(TaskIdType task_id, byte cycle) {
   if (cycle == 0u) {
-    remaining_ticks_[ToUnderlying(task_id)] = 0u;
+    remaining_ticks_[utl::to_underlying(task_id)] = 0u;
     return false;
   }
-  if (remaining_ticks_[ToUnderlying(task_id)] > 1u) {
-    remaining_ticks_[ToUnderlying(task_id)]--;
+  if (remaining_ticks_[utl::to_underlying(task_id)] > 1u) {
+    remaining_ticks_[utl::to_underlying(task_id)]--;
     return false;
   }
 
   // Reloading here rather than on the previous run is what makes a cycle that changed
   // in between take effect. Starting from zero, every task is due on the first tick.
-  remaining_ticks_[ToUnderlying(task_id)] = cycle;
+  remaining_ticks_[utl::to_underlying(task_id)] = cycle;
   return true;
 }
 

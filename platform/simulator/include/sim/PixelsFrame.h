@@ -23,7 +23,6 @@
 #include <cmath>
 
 #include "Pixels.h"
-#include "StandardTypes.h"
 
 /*!
  * \brief The window of the simulator: the letter grid, drawn from Pixels, and the serial port's

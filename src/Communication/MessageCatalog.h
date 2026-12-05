@@ -40,7 +40,7 @@
  *        options.
  *
  * The tables are constant and live in the source; the functions look entries up in them. A
- * command whose `OVERLAYS_SUPPORT_*` switch is STD_OFF is not in them.
+ * command whose `OVERLAYS_SUPPORT_*` switch is 0 is not in them.
  */
 class MessageCatalog {
  public:

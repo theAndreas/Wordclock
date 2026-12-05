@@ -25,6 +25,7 @@
 #include "WebInterface.h"
 #include "WordclockSerial.h"
 #include "platform/test/check.h"
+#include "utl/charconv_error.h"
 
 /*
  * A registered route as the server keeps it: the handler and the context handed back with
@@ -578,6 +579,27 @@ int main() {
   }
   Check(sent_status == "400 Bad Request", "a request with no image is refused");
   Check(!Update.Begun, "and does not claim the partition to find that out");
+
+  /*
+   * The signal strength, read only on a joined network. -128 dBm fills its buffer; a number
+   * longer than that is refused, and the digits that fitted are not left behind.
+   */
+  {
+    System const& system = System::GetInstance();
+    char quality[System::kLinkQualityStringLength]{'x'};
+    Check(system.GetLinkQuality(quality) == SystemError::kNotJoined && quality[0] == '\0',
+          "no signal strength off a network");
+    WiFi.Status = WL_CONNECTED;
+    WiFi.Rssi = -128;
+    Check(system.GetLinkQuality(quality).IsOk() && strcmp(quality, "-128") == 0,
+          "the signal strength is written whole");
+    WiFi.Rssi = -10000;
+    Check(
+        system.GetLinkQuality(quality) == utl::CharconvError::kValueTooLarge && quality[0] == '\0',
+        "and one too long for the buffer is refused, leaving it empty");
+    WiFi.Rssi = 0;
+    WiFi.Status = WL_IDLE_STATUS;
+  }
 
   /*
    * ---- the console password --------------------------------------------------------

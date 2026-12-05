@@ -11,9 +11,9 @@
 
 #include "Arduino.h"
 #include "DisplayWord.h"
-#include "StandardTypes.h"
 #include "utl/index_error.h"
 #include "utl/result.h"
+#include "utl/utility.h"
 
 /*!
  * \brief The words of the clock: where each word stands on the letter grid, by id.
@@ -131,7 +131,7 @@ class DisplayWords {
     if (!IsWordIdValid(word_id)) {
       return DisplayWord{};
     }
-    return GetDisplayWordsTableElement(ToUnderlying(word_id));
+    return GetDisplayWordsTableElement(utl::to_underlying(word_id));
   }
 
   /*!

@@ -12,6 +12,7 @@
 #include "Clock.h"
 #include "Display.h"
 #include "utl/overload.h"
+#include "utl/utility.h"
 
 Animations::StateType Animations::GetState() const {
   if (GetStateOfCurrentAnimation() == Animation::StateType::kClearTime ||
@@ -45,7 +46,7 @@ utl::Status Animations::SetTaskCycle(AnimationIdType animation_id, byte cycle) {
   if (!IsAnimationValid(animation_id)) {
     return AnimationError::kInvalidAnimation;
   }
-  task_cycles_[ToUnderlying(animation_id)] = cycle;
+  task_cycles_[utl::to_underlying(animation_id)] = cycle;
   return utl::Status::Ok();
 }
 
@@ -78,7 +79,7 @@ utl::Status Animations::SetMode(ModeType mode) {
 
 utl::Status Animations::SetFavourite(AnimationIdType animation_id, bool favourite) {
   /* AnimationIdType::kNone is no animation and cannot be a favourite */
-  if (ToUnderlying(animation_id) < kFirstAnimation || !IsAnimationValid(animation_id)) {
+  if (utl::to_underlying(animation_id) < kFirstAnimation || !IsAnimationValid(animation_id)) {
     return AnimationError::kInvalidAnimation;
   }
   // the last favourite may not be dropped, the selecting modes would be left
@@ -87,7 +88,7 @@ utl::Status Animations::SetFavourite(AnimationIdType animation_id, bool favourit
     return AnimationError::kLastFavourite;
   }
 
-  favourites_[ToUnderlying(animation_id)] = favourite;
+  favourites_[utl::to_underlying(animation_id)] = favourite;
   return utl::Status::Ok();
 }
 
@@ -171,77 +172,77 @@ void Animations::EmplaceAnimation(AnimationIdType animation_id) {
     case AnimationIdType::kNone:
       animations_.emplace<utl::monostate>();
       break;
-#if (ANIMATIONS_SUPPORT_CURSOR == STD_ON)
+#if ANIMATIONS_SUPPORT_CURSOR
     case AnimationIdType::kCursor:
       animations_.emplace<AnimationCursor>();
       break;
 #endif
-#if (ANIMATIONS_SUPPORT_TELETYPE == STD_ON)
+#if ANIMATIONS_SUPPORT_TELETYPE
     case AnimationIdType::kTeletype:
       animations_.emplace<AnimationTeletype>();
       break;
 #endif
-#if (ANIMATIONS_SUPPORT_DROP == STD_ON)
+#if ANIMATIONS_SUPPORT_DROP
     case AnimationIdType::kDrop:
       animations_.emplace<AnimationDrop>();
       break;
 #endif
-#if (ANIMATIONS_SUPPORT_SHIFT == STD_ON)
+#if ANIMATIONS_SUPPORT_SHIFT
     case AnimationIdType::kShift:
       animations_.emplace<AnimationShift>();
       break;
 #endif
-#if (ANIMATIONS_SUPPORT_FADE == STD_ON)
+#if ANIMATIONS_SUPPORT_FADE
     case AnimationIdType::kFade:
       animations_.emplace<AnimationFade>();
       break;
 #endif
-#if (ANIMATIONS_SUPPORT_SNAKE == STD_ON)
+#if ANIMATIONS_SUPPORT_SNAKE
     case AnimationIdType::kSnake:
       animations_.emplace<AnimationSnake>();
       break;
 #endif
-#if (ANIMATIONS_SUPPORT_WIPE == STD_ON)
+#if ANIMATIONS_SUPPORT_WIPE
     case AnimationIdType::kWipe:
       animations_.emplace<AnimationWipe>();
       break;
 #endif
-#if (ANIMATIONS_SUPPORT_CUBE == STD_ON)
+#if ANIMATIONS_SUPPORT_CUBE
     case AnimationIdType::kCube:
       animations_.emplace<AnimationCube>();
       break;
 #endif
-#if (ANIMATIONS_SUPPORT_FLICKER == STD_ON)
+#if ANIMATIONS_SUPPORT_FLICKER
     case AnimationIdType::kFlicker:
       animations_.emplace<AnimationFlicker>();
       break;
 #endif
-#if (ANIMATIONS_SUPPORT_SQUEEZE == STD_ON)
+#if ANIMATIONS_SUPPORT_SQUEEZE
     case AnimationIdType::kSqueeze:
       animations_.emplace<AnimationSqueeze>();
       break;
 #endif
-#if (ANIMATIONS_SUPPORT_EXPLODE_PIXELS == STD_ON)
+#if ANIMATIONS_SUPPORT_EXPLODE_PIXELS
     case AnimationIdType::kExplodePixels:
       animations_.emplace<AnimationExplodePixels>();
       break;
 #endif
-#if (ANIMATIONS_SUPPORT_EXPLODE_WORDS == STD_ON)
+#if ANIMATIONS_SUPPORT_EXPLODE_WORDS
     case AnimationIdType::kExplodeWords:
       animations_.emplace<AnimationExplodeWords>();
       break;
 #endif
-#if (ANIMATIONS_SUPPORT_MATRIX == STD_ON)
+#if ANIMATIONS_SUPPORT_MATRIX
     case AnimationIdType::kMatrix:
       animations_.emplace<AnimationMatrix>();
       break;
 #endif
-#if (ANIMATIONS_SUPPORT_ROLL == STD_ON)
+#if ANIMATIONS_SUPPORT_ROLL
     case AnimationIdType::kRoll:
       animations_.emplace<AnimationRoll>();
       break;
 #endif
-#if (ANIMATIONS_SUPPORT_COLLAPSE == STD_ON)
+#if ANIMATIONS_SUPPORT_COLLAPSE
     case AnimationIdType::kCollapse:
       animations_.emplace<AnimationCollapse>();
       break;
@@ -288,13 +289,13 @@ Animations::AnimationIdType Animations::CalcRandomAnimation() {
 }
 
 Animations::AnimationIdType Animations::CalcNextAnimation() const {
-  byte next = ToUnderlying(current_animation_id_);
+  byte next = utl::to_underlying(current_animation_id_);
 
   // Walks on until it finds a favourite. It cannot loop forever, because at least
   // one favourite is always set and there are only that many animations to try.
   for (byte tries = 0u; tries < kNumberOfSelectableAnimations; tries++) {
     /* none as the running animation means nothing ran yet, so start at the first */
-    if (next == ToUnderlying(AnimationIdType::kNone) || next + 1u >= kNumberOfAnimations) {
+    if (next == utl::to_underlying(AnimationIdType::kNone) || next + 1u >= kNumberOfAnimations) {
       next = kFirstAnimation;
     } else {
       next++;

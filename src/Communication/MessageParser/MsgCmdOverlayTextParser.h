@@ -12,7 +12,6 @@
 #include "Arduino.h"
 #include "MsgCmdOverlayParser.h"
 #include "Overlays.h"
-#include "StandardTypes.h"
 #include "utl/status.h"
 
 /*!
@@ -22,8 +21,8 @@
  * It takes the options of MsgCmdOverlayParser and applies them to the text overlay of Overlays.
  * `-T` sets the text, and the answer has a `T` field with it.
  *
- * MsgCmdParser takes the command only while OVERLAYS_SUPPORT_TEXT is STD_ON. The number holds
- * while every overlay is built in; one whose `OVERLAYS_SUPPORT_*` switch is STD_OFF moves the
+ * MsgCmdParser takes the command only while OVERLAYS_SUPPORT_TEXT is 1. The number holds
+ * while every overlay is built in; one whose `OVERLAYS_SUPPORT_*` switch is 0 moves the
  * commands behind it down by one.
  */
 class MsgCmdOverlayTextParser : public MsgCmdOverlayParser<MsgCmdOverlayTextParser> {

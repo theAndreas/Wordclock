@@ -32,7 +32,6 @@
 
 #include "Arduino.h"
 #include "Pixel.h"
-#include "StandardTypes.h"
 
 /*!
  * \brief Scheduler ticks per step of hue, so 100 * 10 ms is a step a second and 256 of those are a

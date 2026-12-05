@@ -212,7 +212,7 @@ void TestShiftsMoveEveryPixelByOne() {
   Display::GetInstance().Clear();
 }
 
-#if (ANIMATIONS_SUPPORT_ROLL == STD_ON)
+#if ANIMATIONS_SUPPORT_ROLL
 namespace {
 
 // One frame per task, the last of them the one that finishes: a roll of n steps takes n + 1
@@ -256,7 +256,7 @@ bool ShowsRoll(FramesType const& frames, std::size_t number_of_frames, GridType 
  * rolling, and it should not break when the choice of direction is made differently.
  */
 void TestRollAnimationRollsEveryWay() {
-#if (ANIMATIONS_SUPPORT_ROLL == STD_ON)
+#if ANIMATIONS_SUPPORT_ROLL
   Animations& animations = Animations::GetInstance();
   Clock::ModeType const clock_mode_before = Clock::GetInstance().GetMode();
   std::array<bool, kNumberOfRolls> seen{};

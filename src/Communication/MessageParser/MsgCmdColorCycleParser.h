@@ -21,7 +21,6 @@
 #include "Arduino.h"
 #include "ColorCycle.h"
 #include "MsgParameterParser.h"
-#include "StandardTypes.h"
 
 /*! \brief The number of options in the parameter table of the colour cycle command. */
 #define MSG_CMD_COLOR_CYCLE_PARSER_PARAMETER_TABLE_SIZE 2u
@@ -46,7 +45,7 @@
  * an option stands in the line before the fields of the answer.
  *
  * The number holds while every overlay is built in; one whose `OVERLAYS_SUPPORT_*` switch is
- * STD_OFF moves the commands behind it down by one.
+ * 0 moves the commands behind it down by one.
  */
 class MsgCmdColorCycleParser
     : public MsgParameterParser<MsgCmdColorCycleParser,
@@ -70,12 +69,8 @@ class MsgCmdColorCycleParser
   bool active_{false};
   bool active_given_{false};
 
-  static void HandleParameter(char parameter_short_name, char const* argument,
-                              PositionType length) {
-    UNUSED(parameter_short_name);
-    UNUSED(argument);
-    UNUSED(length);
-  }
+  static void HandleParameter(char /*parameter_short_name*/, char const* /*argument*/,
+                              PositionType /*length*/) {}
   void HandleParameter(char parameter_short_name, byte argument) {
     if (parameter_short_name == kActiveShortName) {
       active_ = (argument != 0u);

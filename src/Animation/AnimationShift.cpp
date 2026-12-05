@@ -40,18 +40,18 @@ void AnimationShift::Task() {
 }
 
 void AnimationShift::Reset() {
-#if (ANIMATION_SHIFT_HORIZONTAL == STD_ON)
+#if ANIMATION_SHIFT_HORIZONTAL
   current_column_ = 0u;
 #endif
 
-#if (ANIMATION_SHIFT_VERTICAL == STD_ON)
+#if ANIMATION_SHIFT_VERTICAL
   current_row_ = 0u;
 #endif
   clock_words_table_.fill(DisplayWords::WordIdType::kNone);
 }
 
 void AnimationShift::ClearTimeTask() {
-#if (ANIMATION_SHIFT_HORIZONTAL == STD_ON)
+#if ANIMATION_SHIFT_HORIZONTAL
   if (current_column_ < DISPLAY_NUMBER_OF_COLUMNS) {
     wc_transformation_.ShiftRight();
     current_column_++;
@@ -61,7 +61,7 @@ void AnimationShift::ClearTimeTask() {
   }
 #endif
 
-#if (ANIMATION_SHIFT_VERTICAL == STD_ON)
+#if ANIMATION_SHIFT_VERTICAL
   if (current_row_ < DISPLAY_NUMBER_OF_ROWS) {
     wc_transformation_.ShiftDown();
     current_row_++;
@@ -73,7 +73,7 @@ void AnimationShift::ClearTimeTask() {
 }
 
 void AnimationShift::SetTimeTask() {
-#if (ANIMATION_SHIFT_HORIZONTAL == STD_ON)
+#if ANIMATION_SHIFT_HORIZONTAL
   if (current_column_ < DISPLAY_NUMBER_OF_COLUMNS) {
     wc_transformation_.ShiftRight();
     for (byte row = 0u; row < DISPLAY_NUMBER_OF_ROWS; row++) {
@@ -88,7 +88,7 @@ void AnimationShift::SetTimeTask() {
   }
 #endif
 
-#if (ANIMATION_SHIFT_VERTICAL == STD_ON)
+#if ANIMATION_SHIFT_VERTICAL
   if (current_row_ < DISPLAY_NUMBER_OF_ROWS) {
     wc_transformation_.ShiftDown();
     for (byte column = 0u; column < DISPLAY_NUMBER_OF_COLUMNS; column++) {

@@ -92,17 +92,16 @@ wxBoxSizer* Settings::CreateSizerTemperature(wxWindow* parent) {
   return sizer_temperature;
 }
 
-void Settings::OnClose(wxCloseEvent& event) {
+void Settings::OnClose(wxCloseEvent& /*event*/) {
   /*
    * Hide rather than destroy: GetInstance() keeps handing out this very dialog, so a
    * destroyed one would leave the singleton pointing at freed memory. The parent
    * window destroys it when the application exits.
    */
   Hide();
-  UNUSED(event);
 }
 
-void Settings::OnIlluminance(wxCommandEvent& event) {
+void Settings::OnIlluminance(wxCommandEvent& /*event*/) {
   /*
    * The slider is a percentage of the calibration maximum, which is the top of what the
    * brightness automatic spreads between. The sensor's own range would put every useful
@@ -111,18 +110,11 @@ void Settings::OnIlluminance(wxCommandEvent& event) {
   BH1750::IlluminanceType const maximum = BH1750_CALIBRATION_MAX_DEFAULT_LX_VALUE;
   BH1750::SetSimulatedIlluminance(static_cast<BH1750::IlluminanceType>(
       (maximum / kIlluminancePercentMax) * illuminance_slider_->GetValue()));
-  UNUSED(event);
 }
 
-void Settings::OnTemperature(wxCommandEvent& event) {
-  ApplyTemperature();
-  UNUSED(event);
-}
+void Settings::OnTemperature(wxCommandEvent& /*event*/) { ApplyTemperature(); }
 
-void Settings::OnTemperatureConnected(wxCommandEvent& event) {
-  ApplyTemperature();
-  UNUSED(event);
-}
+void Settings::OnTemperatureConnected(wxCommandEvent& /*event*/) { ApplyTemperature(); }
 
 /*
  * Hands the dialled-in reading to the simulated clock chip. Both controls end here, because

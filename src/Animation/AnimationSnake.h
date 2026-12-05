@@ -12,7 +12,6 @@
 #include "Animation.h"
 #include "Arduino.h"
 #include "ClockWords.h"
-#include "StandardTypes.h"
 #include "utl/status.h"
 
 #define ANIMATION_SNAKE_LENGTH 8u /*!< The length of the snake in pixels. */

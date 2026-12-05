@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 /*
- * The hardware port itself, plus the one C function the core would provide.
+ * The hardware port itself, and the SDK's calls of the supply switch.
  *
  * Deliberately kept out of any file that includes the platform's Arduino.h: there the name
  * Serial is the multiplexer, so an object of that name could not be defined. This file
@@ -11,7 +11,6 @@
 #include WORDCLOCK_CORE_ARDUINO_H
 
 #include <hardware/gpio.h>
-#include <stdio.h>
 
 Stream Serial;
 
@@ -24,9 +23,3 @@ Stream Serial;
 void gpio_init(uint) {}
 void gpio_set_dir(uint, bool) {}
 void gpio_put(uint, bool) {}
-
-char* itoa(int value, char* buffer, int) {
-  // The caller's buffer, whose size itoa() is not told: 12 holds every int with its sign.
-  snprintf(buffer, 12, "%d", value);  // NOLINT(runtime/printf)
-  return buffer;
-}

@@ -19,18 +19,19 @@
 #ifndef WORDCLOCK_PLATFORM_SIMULATOR_INCLUDE_SIM_PIXELS_H_
 #define WORDCLOCK_PLATFORM_SIMULATOR_INCLUDE_SIM_PIXELS_H_
 
+#include <stdint.h>
+
 #include "Pixel.h"
-#include "StandardTypes.h"
 #include "utl/index_error.h"
 #include "utl/result.h"
 #include "utl/status.h"
 
 /*! \brief The number of LEDs of the strip. */
 #define PIXELS_NUMBER_OF_LEDS 110
-/*! \brief STD_ON: the strip has a master brightness, which Display can dim the display with. */
-#define PIXELS_SUPPORT_DIMMING STD_ON
-/*! \brief STD_ON: Display holds a reference to the one Pixels, Pixels::GetInstance(). */
-#define PIXELS_IS_SINGLETON STD_ON
+/*! \brief 1: the strip has a master brightness, which Display can dim the display with. */
+#define PIXELS_SUPPORT_DIMMING 1
+/*! \brief 1: Display holds a reference to the one Pixels, Pixels::GetInstance(). */
+#define PIXELS_IS_SINGLETON 1
 
 /*! \brief The number of rows of the buffer. */
 #define PIXELS_DISPLAY_NUMBER_OF_ROWS 10u

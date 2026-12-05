@@ -12,6 +12,7 @@
 #include "Font.h"
 #include "FontChar.h"
 #include "TextError.h"
+#include "utl/null_character.h"
 #include "utl/result.h"
 #include "utl/status.h"
 
@@ -24,7 +25,7 @@ utl::Status Text::SetChar(byte column, byte row, char character, FontType font) 
 }
 
 utl::Status Text::SetFontIndex(byte column, byte row, byte font_index, FontType font) {
-#if (TEXT_SUPPORT_FONT_5X8 == STD_ON)
+#if TEXT_SUPPORT_FONT_5X8
   if (font == FontType::kFont5x8) {
     FontSprite5x8::FontCharType font_char;
     utl::Status const status{FontSprite5x8::GetChar(font_index, font_char)};
@@ -34,7 +35,7 @@ utl::Status Text::SetFontIndex(byte column, byte row, byte font_index, FontType 
     return SetCharFontVertical(column, row, font_char, FontSprite5x8::kHeight);
   }
 #endif
-#if (TEXT_SUPPORT_FONT_7X9 == STD_ON)
+#if TEXT_SUPPORT_FONT_7X9
   if (font == FontType::kFont7x9) {
     FontCourierNew7x9::FontCharType font_char;
     utl::Status const status{FontCourierNew7x9::GetChar(font_index, font_char)};
@@ -44,7 +45,7 @@ utl::Status Text::SetFontIndex(byte column, byte row, byte font_index, FontType 
     return SetCharFontHorizontal(column, row, font_char, FontCourierNew7x9::kHeight);
   }
 #endif
-#if (TEXT_SUPPORT_FONT_7X10 == STD_ON)
+#if TEXT_SUPPORT_FONT_7X10
   if (font == FontType::kFont7x10) {
     FontCourierNew7x10::FontCharType font_char;
     utl::Status const status{FontCourierNew7x10::GetChar(font_index, font_char)};
@@ -54,7 +55,7 @@ utl::Status Text::SetFontIndex(byte column, byte row, byte font_index, FontType 
     return SetCharFontHorizontal(column, row, font_char, FontCourierNew7x10::kHeight);
   }
 #endif
-#if (TEXT_SUPPORT_FONT_9X10 == STD_ON)
+#if TEXT_SUPPORT_FONT_9X10
   if (font == FontType::kFont9x10) {
     FontLucidaSans9x10::FontCharType font_char;
     utl::Status const status{FontLucidaSans9x10::GetChar(font_index, font_char)};
@@ -64,7 +65,7 @@ utl::Status Text::SetFontIndex(byte column, byte row, byte font_index, FontType 
     return SetCharFontVertical(column, row, font_char, FontLucidaSans9x10::kHeight);
   }
 #endif
-#if (TEXT_SUPPORT_FONT_10X10 == STD_ON)
+#if TEXT_SUPPORT_FONT_10X10
   if (font == FontType::kFont10x10) {
     FontTahoma10x10::FontCharType font_char;
     utl::Status const status{FontTahoma10x10::GetChar(font_index, font_char)};
@@ -114,38 +115,38 @@ void Text::Stop() {
 }
 
 byte Text::GetFontHeight(FontType font) {
-#if (TEXT_SUPPORT_FONT_5X8 == STD_ON)
+#if TEXT_SUPPORT_FONT_5X8
   if (font == FontType::kFont5x8) return FontSprite5x8::kHeight;
 #endif
-#if (TEXT_SUPPORT_FONT_7X9 == STD_ON)
+#if TEXT_SUPPORT_FONT_7X9
   if (font == FontType::kFont7x9) return FontCourierNew7x9::kHeight;
 #endif
-#if (TEXT_SUPPORT_FONT_7X10 == STD_ON)
+#if TEXT_SUPPORT_FONT_7X10
   if (font == FontType::kFont7x10) return FontCourierNew7x10::kHeight;
 #endif
-#if (TEXT_SUPPORT_FONT_9X10 == STD_ON)
+#if TEXT_SUPPORT_FONT_9X10
   if (font == FontType::kFont9x10) return FontLucidaSans9x10::kHeight;
 #endif
-#if (TEXT_SUPPORT_FONT_10X10 == STD_ON)
+#if TEXT_SUPPORT_FONT_10X10
   if (font == FontType::kFont10x10) return FontTahoma10x10::kHeight;
 #endif
   return 0;
 }
 
 byte Text::GetFontWidth(FontType font) {
-#if (TEXT_SUPPORT_FONT_5X8 == STD_ON)
+#if TEXT_SUPPORT_FONT_5X8
   if (font == FontType::kFont5x8) return FontSprite5x8::kWidth;
 #endif
-#if (TEXT_SUPPORT_FONT_7X9 == STD_ON)
+#if TEXT_SUPPORT_FONT_7X9
   if (font == FontType::kFont7x9) return FontCourierNew7x9::kWidth;
 #endif
-#if (TEXT_SUPPORT_FONT_7X10 == STD_ON)
+#if TEXT_SUPPORT_FONT_7X10
   if (font == FontType::kFont7x10) return FontCourierNew7x10::kWidth;
 #endif
-#if (TEXT_SUPPORT_FONT_9X10 == STD_ON)
+#if TEXT_SUPPORT_FONT_9X10
   if (font == FontType::kFont9x10) return FontLucidaSans9x10::kWidth;
 #endif
-#if (TEXT_SUPPORT_FONT_10X10 == STD_ON)
+#if TEXT_SUPPORT_FONT_10X10
   if (font == FontType::kFont10x10) return FontTahoma10x10::kWidth;
 #endif
   return 0;
@@ -164,38 +165,38 @@ byte Text::GetFontCharWidth(FontType font, char character) {
   // A character without a glyph is shifted through as the space, so it is as wide as one.
   byte const font_index{ConvertCharToFontIndex(character).ValueOr(kSpaceFontIndex)};
 
-#if (TEXT_SUPPORT_FONT_5X8 == STD_ON)
+#if TEXT_SUPPORT_FONT_5X8
   if (font == FontType::kFont5x8) return GetCharWidth<FontSprite5x8>(font_index);
 #endif
-#if (TEXT_SUPPORT_FONT_7X9 == STD_ON)
+#if TEXT_SUPPORT_FONT_7X9
   if (font == FontType::kFont7x9) return GetCharWidth<FontCourierNew7x9>(font_index);
 #endif
-#if (TEXT_SUPPORT_FONT_7X10 == STD_ON)
+#if TEXT_SUPPORT_FONT_7X10
   if (font == FontType::kFont7x10) return GetCharWidth<FontCourierNew7x10>(font_index);
 #endif
-#if (TEXT_SUPPORT_FONT_9X10 == STD_ON)
+#if TEXT_SUPPORT_FONT_9X10
   if (font == FontType::kFont9x10) return GetCharWidth<FontLucidaSans9x10>(font_index);
 #endif
-#if (TEXT_SUPPORT_FONT_10X10 == STD_ON)
+#if TEXT_SUPPORT_FONT_10X10
   if (font == FontType::kFont10x10) return GetCharWidth<FontTahoma10x10>(font_index);
 #endif
   return 0;
 }
 
 Orientation Text::GetFontOrientation(FontType font) {
-#if (TEXT_SUPPORT_FONT_5X8 == STD_ON)
+#if TEXT_SUPPORT_FONT_5X8
   if (font == FontType::kFont5x8) return FontSprite5x8::kOrientation;
 #endif
-#if (TEXT_SUPPORT_FONT_7X9 == STD_ON)
+#if TEXT_SUPPORT_FONT_7X9
   if (font == FontType::kFont7x9) return FontCourierNew7x9::kOrientation;
 #endif
-#if (TEXT_SUPPORT_FONT_7X10 == STD_ON)
+#if TEXT_SUPPORT_FONT_7X10
   if (font == FontType::kFont7x10) return FontCourierNew7x10::kOrientation;
 #endif
-#if (TEXT_SUPPORT_FONT_9X10 == STD_ON)
+#if TEXT_SUPPORT_FONT_9X10
   if (font == FontType::kFont9x10) return FontLucidaSans9x10::kOrientation;
 #endif
-#if (TEXT_SUPPORT_FONT_10X10 == STD_ON)
+#if TEXT_SUPPORT_FONT_10X10
   if (font == FontType::kFont10x10) return FontTahoma10x10::kOrientation;
 #endif
   return Orientation::kOrientationNone;
@@ -204,7 +205,7 @@ Orientation Text::GetFontOrientation(FontType font) {
 void Text::StringShiftTask() {
   if (shift_.state == ShiftStateType::kIdle) {
     /* If end of string is not reached, load next char */
-    if (*shift_.text != STD_NULL_CHARACTER) {
+    if (*shift_.text != utl::kNullCharacter) {
       shift_.character = *shift_.text;
       shift_.state = ShiftStateType::kBusy;
       shift_.char_width = GetFontCharWidth(shift_.font, shift_.character);

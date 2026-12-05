@@ -10,7 +10,11 @@
 
 #include "MessageCatalog.h"
 
-#include "StandardTypes.h"
+#include <stdint.h>
+
+#include <limits>
+
+#include "utl/utility.h"
 // The command numbers are taken from here rather than copied, so they cannot fall behind
 // the firmware. Its OVERLAYS_SUPPORT_* switches reach the entries below through it too.
 #include "MsgCmdParser.h"
@@ -29,8 +33,6 @@
  * that test them are public and constexpr, so the range can be measured rather than
  * copied.
  */
-#include <limits>
-
 #include "ClockDate.h"
 #include "ClockTime.h"
 #include "Display.h"
@@ -158,49 +160,49 @@ constexpr char const* const kClockModeValueNames[]{"Wessi", "Ossi", "Rhein-Ruhr"
 // Animations::AnimationIdType, under the same switches as the enum. Its values shift as
 // soon as one animation is switched off, so a fixed list would name the wrong ones.
 constexpr char const* const kAnimationValueNames[]{"None",
-#if (ANIMATIONS_SUPPORT_CURSOR == STD_ON)
+#if ANIMATIONS_SUPPORT_CURSOR
                                                    "Cursor",
 #endif
-#if (ANIMATIONS_SUPPORT_TELETYPE == STD_ON)
+#if ANIMATIONS_SUPPORT_TELETYPE
                                                    "Teletype",
 #endif
-#if (ANIMATIONS_SUPPORT_DROP == STD_ON)
+#if ANIMATIONS_SUPPORT_DROP
                                                    "Drop",
 #endif
-#if (ANIMATIONS_SUPPORT_SHIFT == STD_ON)
+#if ANIMATIONS_SUPPORT_SHIFT
                                                    "Shift",
 #endif
-#if (ANIMATIONS_SUPPORT_FADE == STD_ON)
+#if ANIMATIONS_SUPPORT_FADE
                                                    "Fade",
 #endif
-#if (ANIMATIONS_SUPPORT_SNAKE == STD_ON)
+#if ANIMATIONS_SUPPORT_SNAKE
                                                    "Snake",
 #endif
-#if (ANIMATIONS_SUPPORT_WIPE == STD_ON)
+#if ANIMATIONS_SUPPORT_WIPE
                                                    "Wipe",
 #endif
-#if (ANIMATIONS_SUPPORT_CUBE == STD_ON)
+#if ANIMATIONS_SUPPORT_CUBE
                                                    "Cube",
 #endif
-#if (ANIMATIONS_SUPPORT_FLICKER == STD_ON)
+#if ANIMATIONS_SUPPORT_FLICKER
                                                    "Flicker",
 #endif
-#if (ANIMATIONS_SUPPORT_SQUEEZE == STD_ON)
+#if ANIMATIONS_SUPPORT_SQUEEZE
                                                    "Squeeze",
 #endif
-#if (ANIMATIONS_SUPPORT_EXPLODE_PIXELS == STD_ON)
+#if ANIMATIONS_SUPPORT_EXPLODE_PIXELS
                                                    "Explode pixels",
 #endif
-#if (ANIMATIONS_SUPPORT_EXPLODE_WORDS == STD_ON)
+#if ANIMATIONS_SUPPORT_EXPLODE_WORDS
                                                    "Explode words",
 #endif
-#if (ANIMATIONS_SUPPORT_MATRIX == STD_ON)
+#if ANIMATIONS_SUPPORT_MATRIX
                                                    "Matrix",
 #endif
-#if (ANIMATIONS_SUPPORT_ROLL == STD_ON)
+#if ANIMATIONS_SUPPORT_ROLL
                                                    "Roll",
 #endif
-#if (ANIMATIONS_SUPPORT_COLLAPSE == STD_ON)
+#if ANIMATIONS_SUPPORT_COLLAPSE
                                                    "Collapse"
 #endif
 };
@@ -210,19 +212,19 @@ constexpr char const* const kAnimationModeValueNames[]{"Fixed", "Random", "Seque
 
 // The names of Text::FontType, under the same switches as the enum.
 constexpr char const* const kFontValueNames[]{
-#if (TEXT_SUPPORT_FONT_5X8 == STD_ON)
+#if TEXT_SUPPORT_FONT_5X8
     "5x8",
 #endif
-#if (TEXT_SUPPORT_FONT_7X9 == STD_ON)
+#if TEXT_SUPPORT_FONT_7X9
     "7x9",
 #endif
-#if (TEXT_SUPPORT_FONT_7X10 == STD_ON)
+#if TEXT_SUPPORT_FONT_7X10
     "7x10",
 #endif
-#if (TEXT_SUPPORT_FONT_9X10 == STD_ON)
+#if TEXT_SUPPORT_FONT_9X10
     "9x10",
 #endif
-#if (TEXT_SUPPORT_FONT_10X10 == STD_ON)
+#if TEXT_SUPPORT_FONT_10X10
     "10x10"
 #endif
 };
@@ -382,41 +384,43 @@ constexpr MessageCatalog::OptionType kDateOptions[]{
  * firmware for its current settings, which is why every entry is useful on its own.
  */
 constexpr MessageCatalog::CommandType kCommands[]{
-    {ToUnderlying(MsgCmdParser::CommandType::kRemoteProcedureCall), "Remote procedure call",
+    {utl::to_underlying(MsgCmdParser::CommandType::kRemoteProcedureCall), "Remote procedure call",
      kRemoteProcedureCallOptions, NUMBER_OF(kRemoteProcedureCallOptions)},
-    {ToUnderlying(MsgCmdParser::CommandType::kDisplayColor), "Display colour", kDisplayColorOptions,
-     NUMBER_OF(kDisplayColorOptions)},
-    {ToUnderlying(MsgCmdParser::CommandType::kDisplayBrightness), "Display brightness",
+    {utl::to_underlying(MsgCmdParser::CommandType::kDisplayColor), "Display colour",
+     kDisplayColorOptions, NUMBER_OF(kDisplayColorOptions)},
+    {utl::to_underlying(MsgCmdParser::CommandType::kDisplayBrightness), "Display brightness",
      kDisplayBrightnessOptions, NUMBER_OF(kDisplayBrightnessOptions)},
-    {ToUnderlying(MsgCmdParser::CommandType::kDisplayPixel), "Display pixel", kDisplayPixelOptions,
-     NUMBER_OF(kDisplayPixelOptions)},
-#if (OVERLAYS_SUPPORT_DATE == STD_ON)
-    {ToUnderlying(MsgCmdParser::CommandType::kOverlayDate), "Overlay date", kOverlayOptions,
+    {utl::to_underlying(MsgCmdParser::CommandType::kDisplayPixel), "Display pixel",
+     kDisplayPixelOptions, NUMBER_OF(kDisplayPixelOptions)},
+#if OVERLAYS_SUPPORT_DATE
+    {utl::to_underlying(MsgCmdParser::CommandType::kOverlayDate), "Overlay date", kOverlayOptions,
      kNumberOfOverlayOptionsWithoutText},
 #endif
-#if (OVERLAYS_SUPPORT_TEMPERATURE == STD_ON)
-    {ToUnderlying(MsgCmdParser::CommandType::kOverlayTemperature), "Overlay temperature",
+#if OVERLAYS_SUPPORT_TEMPERATURE
+    {utl::to_underlying(MsgCmdParser::CommandType::kOverlayTemperature), "Overlay temperature",
      kOverlayOptions, kNumberOfOverlayOptionsWithoutText},
 #endif
-#if (OVERLAYS_SUPPORT_TEXT == STD_ON)
-    {ToUnderlying(MsgCmdParser::CommandType::kOverlayText), "Overlay text", kOverlayOptions,
+#if OVERLAYS_SUPPORT_TEXT
+    {utl::to_underlying(MsgCmdParser::CommandType::kOverlayText), "Overlay text", kOverlayOptions,
      NUMBER_OF(kOverlayOptions)},
 #endif
-    {ToUnderlying(MsgCmdParser::CommandType::kClockMode), "Clock mode", kClockModeOptions,
+    {utl::to_underlying(MsgCmdParser::CommandType::kClockMode), "Clock mode", kClockModeOptions,
      NUMBER_OF(kClockModeOptions)},
-    {ToUnderlying(MsgCmdParser::CommandType::kAnimation), "Animation", kAnimationOptions,
+    {utl::to_underlying(MsgCmdParser::CommandType::kAnimation), "Animation", kAnimationOptions,
      NUMBER_OF(kAnimationOptions)},
-    {ToUnderlying(MsgCmdParser::CommandType::kTime), "Time", kTimeOptions, NUMBER_OF(kTimeOptions)},
-    {ToUnderlying(MsgCmdParser::CommandType::kDate), "Date", kDateOptions, NUMBER_OF(kDateOptions)},
-    {ToUnderlying(MsgCmdParser::CommandType::kStatus), "Status", kStatusOptions,
+    {utl::to_underlying(MsgCmdParser::CommandType::kTime), "Time", kTimeOptions,
+     NUMBER_OF(kTimeOptions)},
+    {utl::to_underlying(MsgCmdParser::CommandType::kDate), "Date", kDateOptions,
+     NUMBER_OF(kDateOptions)},
+    {utl::to_underlying(MsgCmdParser::CommandType::kStatus), "Status", kStatusOptions,
      NUMBER_OF(kStatusOptions)},
-    {ToUnderlying(MsgCmdParser::CommandType::kNetwork), "Network", kNetworkOptions,
+    {utl::to_underlying(MsgCmdParser::CommandType::kNetwork), "Network", kNetworkOptions,
      NUMBER_OF(kNetworkOptions)},
-    {ToUnderlying(MsgCmdParser::CommandType::kNightSwitch), "Night switch", kNightSwitchOptions,
-     NUMBER_OF(kNightSwitchOptions)},
-    {ToUnderlying(MsgCmdParser::CommandType::kColorCycle), "Colour cycle", kColorCycleOptions,
+    {utl::to_underlying(MsgCmdParser::CommandType::kNightSwitch), "Night switch",
+     kNightSwitchOptions, NUMBER_OF(kNightSwitchOptions)},
+    {utl::to_underlying(MsgCmdParser::CommandType::kColorCycle), "Colour cycle", kColorCycleOptions,
      NUMBER_OF(kColorCycleOptions)},
-    {ToUnderlying(MsgCmdParser::CommandType::kConsole), "Console access", kConsoleOptions,
+    {utl::to_underlying(MsgCmdParser::CommandType::kConsole), "Console access", kConsoleOptions,
      NUMBER_OF(kConsoleOptions)}};
 
 constexpr byte kNumberOfCommands{NUMBER_OF(kCommands)};
@@ -489,7 +493,7 @@ MessageCatalog::CommandType const* MessageCatalog::FindCommandByNumber(byte numb
 }
 
 MessageCatalog::CommandType const* MessageCatalog::FindRemoteProcedureCallCommand() {
-  return FindCommandByNumber(ToUnderlying(MsgCmdParser::CommandType::kRemoteProcedureCall));
+  return FindCommandByNumber(utl::to_underlying(MsgCmdParser::CommandType::kRemoteProcedureCall));
 }
 
 MessageCatalog::OptionType const* MessageCatalog::FindOption(CommandType const& command,

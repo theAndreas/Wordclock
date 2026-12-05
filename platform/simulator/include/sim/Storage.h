@@ -21,8 +21,9 @@
 #ifndef WORDCLOCK_PLATFORM_SIMULATOR_INCLUDE_SIM_STORAGE_H_
 #define WORDCLOCK_PLATFORM_SIMULATOR_INCLUDE_SIM_STORAGE_H_
 
+#include <stddef.h>
+
 #include "Arduino.h"
-#include "StandardTypes.h"
 #include "utl/status.h"
 
 /*! \brief The file the blob is kept in, in the working directory. */

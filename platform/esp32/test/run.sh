@@ -74,7 +74,7 @@ if "$COMPILER" --version | grep -q clang; then FLAGS+=(-Wno-unknown-warning-opti
 # The firmware's web front end is compiled into every target that asks for it and out of the
 # ones that do not - the AVR-Dx has no radio to serve anything over, and src is
 # compiled whole. This backend asks, the same way platformio.ini does for the real build.
-FLAGS+=(-DWEB_FRONTEND_SUPPORT=STD_ON)
+FLAGS+=(-DWEB_FRONTEND_SUPPORT=1)
 
 # Whatever HOST_TESTS_CXXFLAGS holds is added as well. It is how coverage_suites() of
 # tools/project.sh builds these tests with --coverage; tools/coverage.sh reads what the run leaves

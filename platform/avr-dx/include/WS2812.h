@@ -33,8 +33,9 @@
 #ifndef WORDCLOCK_PLATFORM_AVR_DX_INCLUDE_WS2812_H_
 #define WORDCLOCK_PLATFORM_AVR_DX_INCLUDE_WS2812_H_
 
+#include <stdint.h>
+
 #include "Arduino.h"
-#include "StandardTypes.h"
 #include "utl/status.h"
 
 /*!

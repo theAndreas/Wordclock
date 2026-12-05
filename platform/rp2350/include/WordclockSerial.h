@@ -30,8 +30,6 @@
 
 #include <atomic>
 
-#include "StandardTypes.h"
-
 /*
  * Only ever used as a pointer, so the declaration is enough - and it has to be made here
  * rather than taken from a header, see the note about the include circle above. In the

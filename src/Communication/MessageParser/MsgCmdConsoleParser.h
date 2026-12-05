@@ -22,10 +22,12 @@
 #ifndef WORDCLOCK_SRC_COMMUNICATION_MESSAGEPARSER_MSGCMDCONSOLEPARSER_H_
 #define WORDCLOCK_SRC_COMMUNICATION_MESSAGEPARSER_MSGCMDCONSOLEPARSER_H_
 
+#include <stddef.h>
+
 #include "Arduino.h"
 #include "MsgParameterParser.h"
-#include "StandardTypes.h"
 #include "System.h"
+#include "utl/null_character.h"
 
 /*! \brief The number of options in the parameter table of the console command. */
 #define MSG_CMD_CONSOLE_PARSER_PARAMETER_TABLE_SIZE 1u
@@ -49,7 +51,7 @@
  * the line before the fields of the answer.
  *
  * The number holds while every overlay is built in; one whose `OVERLAYS_SUPPORT_*` switch is
- * STD_OFF moves the commands behind it down by one.
+ * 0 moves the commands behind it down by one.
  */
 class MsgCmdConsoleParser
     : public MsgParameterParser<MsgCmdConsoleParser, MSG_CMD_CONSOLE_PARSER_PARAMETER_TABLE_SIZE> {
@@ -70,10 +72,7 @@ class MsgCmdConsoleParser
    */
   bool password_given_{false};
 
-  static void HandleParameter(char parameter_short_name, byte argument) {
-    UNUSED(parameter_short_name);
-    UNUSED(argument);
-  }
+  static void HandleParameter(char /*parameter_short_name*/, byte /*argument*/) {}
   /*
    * Copied with its length rather than read to the end of the line, as it was: the argument is
    * not terminated in the parameter string, and 16 -Psecret -A1 stored "secret -A1".
@@ -92,7 +91,7 @@ class MsgCmdConsoleParser
 
   static void TrimTrailingBlanks(char* string) {
     for (size_t index = strlen(string); (index > 0u) && (string[index - 1u] == ' '); index--) {
-      string[index - 1u] = STD_NULL_CHARACTER;
+      string[index - 1u] = utl::kNullCharacter;
     }
   }
 

@@ -23,7 +23,6 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#include "StandardTypes.h"
 #include "utl/status.h"
 
 /*!

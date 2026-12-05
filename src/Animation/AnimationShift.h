@@ -12,22 +12,21 @@
 #include "Animation.h"
 #include "Arduino.h"
 #include "ClockWords.h"
-#include "StandardTypes.h"
 #include "Transformation.h"
 #include "utl/status.h"
 
-/*! \brief STD_ON to shift by columns, to the right; exactly one of the two switches is STD_ON. */
-#define ANIMATION_SHIFT_HORIZONTAL STD_ON
-/*! \brief STD_ON to shift by rows, downwards; exactly one of the two switches is STD_ON. */
-#define ANIMATION_SHIFT_VERTICAL STD_OFF
+/*! \brief 1 to shift by columns, to the right; exactly one of the two switches is 1. */
+#define ANIMATION_SHIFT_HORIZONTAL 1
+/*! \brief 1 to shift by rows, downwards; exactly one of the two switches is 1. */
+#define ANIMATION_SHIFT_VERTICAL 0
 
-#if (ANIMATION_SHIFT_HORIZONTAL == STD_OFF && ANIMATION_SHIFT_VERTICAL == STD_OFF)
-#error "AnimationShift: Exactly one switch must be set to STD_ON"
+#if !ANIMATION_SHIFT_HORIZONTAL && !ANIMATION_SHIFT_VERTICAL
+#error "AnimationShift: Exactly one switch must be set to 1"
 #endif
 
-#if (ANIMATION_SHIFT_HORIZONTAL == STD_ON && ANIMATION_SHIFT_VERTICAL == STD_ON)
+#if ANIMATION_SHIFT_HORIZONTAL && ANIMATION_SHIFT_VERTICAL
 #error \
-    "AnimationShift: ANIMATION_SHIFT_HORIZONTAL or ANIMATION_SHIFT_VERTICAL has to be STD_ON, but not both"  // NOLINT(whitespace/line_length)
+    "AnimationShift: ANIMATION_SHIFT_HORIZONTAL or ANIMATION_SHIFT_VERTICAL has to be 1, but not both"  // NOLINT(whitespace/line_length)
 #endif
 
 /*!
@@ -49,11 +48,11 @@ class AnimationShift : public Animation {
   Transformation wc_transformation_;
   ClockWords::WordsListType clock_words_table_{{DisplayWords::WordIdType::kNone}};
 
-#if (ANIMATION_SHIFT_HORIZONTAL == STD_ON)
+#if ANIMATION_SHIFT_HORIZONTAL
   byte current_column_{0u};
 #endif
 
-#if (ANIMATION_SHIFT_VERTICAL == STD_ON)
+#if ANIMATION_SHIFT_VERTICAL
   byte current_row_{0u};
 #endif
 

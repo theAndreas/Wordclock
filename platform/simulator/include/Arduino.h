@@ -29,7 +29,6 @@
 #include "arduino/Progmem.h"    // PROGMEM, F, pgm_read_*, memcpy_P and kin
 #include "arduino/Print.h"      // Print, which Utl prints through
 #include "arduino/Bits.h"       // bitRead
-#include "arduino/Itoa.h"       // itoa()
 // clang-format on
 // IWYU pragma: end_exports
 

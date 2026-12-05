@@ -275,8 +275,8 @@ template <typename TimerTraits>
 void Timer<TimerTraits>::SetCompareBuffer(TimerChannelType channel) {
   // CMP0BUF..CMP2BUF are consecutive, which Timer.h asserts; the channel was range checked at
   // compile time
-  (&GetTimer().CMP0BUF)[ToUnderlying(channel)] =
-      ToCompareValue(top_, pwm_duty_[ToUnderlying(channel)]);
+  (&GetTimer().CMP0BUF)[utl::to_underlying(channel)] =
+      ToCompareValue(top_, pwm_duty_[utl::to_underlying(channel)]);
 }
 
 /*
@@ -327,7 +327,7 @@ utl::Status Timer<TimerTraits>::SetPwmDutyChannel(TimerChannelType channel, uint
   if (duty <= kPwmDutyMax) {
     return_value = utl::Status::Ok();
     ATOMIC_BLOCK(ATOMIC_RESTORESTATE) {
-      pwm_duty_[ToUnderlying(channel)] = duty;
+      pwm_duty_[utl::to_underlying(channel)] = duty;
       SetCompareBuffer(channel);
     }
   }
@@ -336,12 +336,12 @@ utl::Status Timer<TimerTraits>::SetPwmDutyChannel(TimerChannelType channel, uint
 
 // The overflow ISRs are local to this file, so Doxygen leaves them out.
 /*! \cond */
-#if (TIMER_USE_TCA0 == STD_ON)
+#if TIMER_USE_TCA0
 template class Timer<TimerA0>;
 ISR(TCA0_OVF_vect) { Timer<TimerA0>::GetInstance().HandleOverflowInterrupt(); }
 #endif
 
-#if (TIMER_USE_TCA1 == STD_ON)
+#if TIMER_USE_TCA1
 template class Timer<TimerA1>;
 ISR(TCA1_OVF_vect) { Timer<TimerA1>::GetInstance().HandleOverflowInterrupt(); }
 #endif

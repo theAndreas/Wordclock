@@ -54,17 +54,17 @@ utl::Status Overlays::Abort() {
   ClockDate date = RealTimeClock::GetInstance().GetDate();
   ClockTime time = RealTimeClock::GetInstance().GetTime();
 
-#if (OVERLAYS_SUPPORT_DATE == STD_ON)
+#if OVERLAYS_SUPPORT_DATE
   if (date_.GetState() == OverlayDate::StateType::kShow) {
     date_.StopShow(date, time);
   }
 #endif
-#if (OVERLAYS_SUPPORT_TEMPERATURE == STD_ON)
+#if OVERLAYS_SUPPORT_TEMPERATURE
   if (temperature_.GetState() == OverlayTemperature::StateType::kShow) {
     temperature_.StopShow(date, time);
   }
 #endif
-#if (OVERLAYS_SUPPORT_TEXT == STD_ON)
+#if OVERLAYS_SUPPORT_TEXT
   if (text_.GetState() == OverlayText::StateType::kShow) {
     text_.StopShow(date, time);
   }
@@ -82,17 +82,17 @@ utl::Status Overlays::Abort() {
 // In the order date, temperature, text: the first overlay that starts sets the timer, and
 // a timer that is not 0 keeps the ones behind it from starting in the same second.
 void Overlays::TaskIdle(ClockDate date, ClockTime time) {
-#if (OVERLAYS_SUPPORT_DATE == STD_ON)
+#if OVERLAYS_SUPPORT_DATE
   if (date_.GetIsActive() && (show_timer_in_seconds_ == 0u)) {
     show_timer_in_seconds_ = date_.Task(show_timer_in_seconds_, date, time);
   }
 #endif
-#if (OVERLAYS_SUPPORT_TEMPERATURE == STD_ON)
+#if OVERLAYS_SUPPORT_TEMPERATURE
   if (temperature_.GetIsActive() && (show_timer_in_seconds_ == 0u)) {
     show_timer_in_seconds_ = temperature_.Task(show_timer_in_seconds_, date, time);
   }
 #endif
-#if (OVERLAYS_SUPPORT_TEXT == STD_ON)
+#if OVERLAYS_SUPPORT_TEXT
   if (text_.GetIsActive() && (show_timer_in_seconds_ == 0u)) {
     show_timer_in_seconds_ = text_.Task(show_timer_in_seconds_, date, time);
   }
@@ -100,17 +100,17 @@ void Overlays::TaskIdle(ClockDate date, ClockTime time) {
 }
 
 void Overlays::TaskShow(ClockDate date, ClockTime time) {
-#if (OVERLAYS_SUPPORT_DATE == STD_ON)
+#if OVERLAYS_SUPPORT_DATE
   if (date_.GetState() == OverlayDate::StateType::kShow) {
     show_timer_in_seconds_ = date_.Task(show_timer_in_seconds_, date, time);
   }
 #endif
-#if (OVERLAYS_SUPPORT_TEMPERATURE == STD_ON)
+#if OVERLAYS_SUPPORT_TEMPERATURE
   if (temperature_.GetState() == OverlayTemperature::StateType::kShow) {
     show_timer_in_seconds_ = temperature_.Task(show_timer_in_seconds_, date, time);
   }
 #endif
-#if (OVERLAYS_SUPPORT_TEXT == STD_ON)
+#if OVERLAYS_SUPPORT_TEXT
   if (text_.GetState() == OverlayText::StateType::kShow) {
     show_timer_in_seconds_ = text_.Task(show_timer_in_seconds_, date, time);
   }
@@ -127,13 +127,13 @@ void Overlays::AbortAnimation() { Animations::GetInstance().Abort(); }
 
 bool Overlays::IsShow() const {
   bool show{false};
-#if (OVERLAYS_SUPPORT_DATE == STD_ON)
+#if OVERLAYS_SUPPORT_DATE
   show = show || (date_.GetState() == OverlayDate::StateType::kShow);
 #endif
-#if (OVERLAYS_SUPPORT_TEMPERATURE == STD_ON)
+#if OVERLAYS_SUPPORT_TEMPERATURE
   show = show || (temperature_.GetState() == OverlayTemperature::StateType::kShow);
 #endif
-#if (OVERLAYS_SUPPORT_TEXT == STD_ON)
+#if OVERLAYS_SUPPORT_TEXT
   show = show || (text_.GetState() == OverlayText::StateType::kShow);
 #endif
   return show;
@@ -141,26 +141,26 @@ bool Overlays::IsShow() const {
 
 bool Overlays::IsIdle() const {
   bool idle{false};
-#if (OVERLAYS_SUPPORT_DATE == STD_ON)
+#if OVERLAYS_SUPPORT_DATE
   idle = idle || (date_.GetState() == OverlayDate::StateType::kIdle);
 #endif
-#if (OVERLAYS_SUPPORT_TEMPERATURE == STD_ON)
+#if OVERLAYS_SUPPORT_TEMPERATURE
   idle = idle || (temperature_.GetState() == OverlayTemperature::StateType::kIdle);
 #endif
-#if (OVERLAYS_SUPPORT_TEXT == STD_ON)
+#if OVERLAYS_SUPPORT_TEXT
   idle = idle || (text_.GetState() == OverlayText::StateType::kIdle);
 #endif
   return idle;
 }
 
 void Overlays::ResetToDefaults() {
-#if (OVERLAYS_SUPPORT_DATE == STD_ON)
+#if OVERLAYS_SUPPORT_DATE
   date_.ResetToDefaults();
 #endif
-#if (OVERLAYS_SUPPORT_TEMPERATURE == STD_ON)
+#if OVERLAYS_SUPPORT_TEMPERATURE
   temperature_.ResetToDefaults();
 #endif
-#if (OVERLAYS_SUPPORT_TEXT == STD_ON)
+#if OVERLAYS_SUPPORT_TEXT
   text_.ResetToDefaults();
 #endif
 }
@@ -193,15 +193,15 @@ utl::Status Overlays::ShowNow(OverlayClassType& overlay) {
   return utl::Status::Ok();
 }
 
-#if (OVERLAYS_SUPPORT_DATE == STD_ON)
+#if OVERLAYS_SUPPORT_DATE
 utl::Status Overlays::ShowDateNow() { return ShowNow(date_); }
 #endif
 
-#if (OVERLAYS_SUPPORT_TEMPERATURE == STD_ON)
+#if OVERLAYS_SUPPORT_TEMPERATURE
 utl::Status Overlays::ShowTemperatureNow() { return ShowNow(temperature_); }
 #endif
 
-#if (OVERLAYS_SUPPORT_TEXT == STD_ON)
+#if OVERLAYS_SUPPORT_TEXT
 utl::Status Overlays::ShowTextNow() { return ShowNow(text_); }
 
 #endif

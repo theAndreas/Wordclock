@@ -28,16 +28,14 @@
 #ifndef WORDCLOCK_PLATFORM_ESP32_INCLUDE_POWERSWITCH_H_
 #define WORDCLOCK_PLATFORM_ESP32_INCLUDE_POWERSWITCH_H_
 
-#include "StandardTypes.h"
-
 /*!
- * \brief STD_ON where the board has the switch, STD_OFF where it has none.
+ * \brief 1 where the board has the switch, 0 where it has none.
  *
  * Whether the switch is built at all. It is optional hardware - the board this is read off bridges
  * the high side MOSFET when it is left unbuilt - so the firmware has to answer for a clock that has
- * none. STD_OFF here until the pin is confirmed against the board, see the note on this file.
+ * none. 0 here until the pin is confirmed against the board, see the note on this file.
  */
-#define POWER_SWITCH_IS_FITTED STD_OFF
+#define POWER_SWITCH_IS_FITTED 0
 /*!
  * \brief The GPIO the switch is on; a placeholder, see the note on this file.
  *
@@ -78,7 +76,7 @@ class PowerSwitch {
   }
 
   /*! \brief Returns whether the board has the switch, as POWER_SWITCH_IS_FITTED says. */
-  static constexpr bool IsFitted() { return POWER_SWITCH_IS_FITTED == STD_ON; }
+  static constexpr bool IsFitted() { return POWER_SWITCH_IS_FITTED != 0; }
 
   /*!
    * \brief Returns whether the strip's supply is on; always true where no switch is fitted.

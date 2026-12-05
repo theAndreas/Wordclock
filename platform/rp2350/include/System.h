@@ -19,8 +19,10 @@
 #ifndef WORDCLOCK_PLATFORM_RP2350_INCLUDE_SYSTEM_H_
 #define WORDCLOCK_PLATFORM_RP2350_INCLUDE_SYSTEM_H_
 
+#include <stddef.h>
+#include <stdint.h>
+
 #include "Arduino.h"
-#include "StandardTypes.h"
 #include "utl/result.h"
 #include "utl/status.h"
 
@@ -148,9 +150,10 @@ class System {
    * carries unsigned values.
    *
    * \param[out] string A buffer of kLinkQualityStringLength.
-   * \return Ok, or SystemError::kNotJoined while the clock is on no network; `string` is then an
-   *         empty string. Refused while the access point is open, as IsNetworkJoined() is false
-   *         then.
+   * \return Ok, or SystemError::kNotJoined while the clock is on no network, or
+   *         utl::CharconvError::kValueTooLarge if the strength has more digits than the buffer
+   *         holds; `string` is then an empty string. Refused while the access point is open, as
+   *         IsNetworkJoined() is false then.
    */
   utl::Status GetLinkQuality(char* string) const;
 

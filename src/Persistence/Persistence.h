@@ -29,7 +29,6 @@
 #define WORDCLOCK_SRC_PERSISTENCE_PERSISTENCE_H_
 
 #include "Arduino.h"
-#include "StandardTypes.h"
 #include "utl/status.h"
 
 /*!

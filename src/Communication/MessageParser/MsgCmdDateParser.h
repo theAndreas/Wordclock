@@ -9,10 +9,11 @@
 #ifndef WORDCLOCK_SRC_COMMUNICATION_MESSAGEPARSER_MSGCMDDATEPARSER_H_
 #define WORDCLOCK_SRC_COMMUNICATION_MESSAGEPARSER_MSGCMDDATEPARSER_H_
 
+#include <stdint.h>
+
 #include "Arduino.h"
 #include "MsgParameterParser.h"
 #include "RealTimeClock.h"
-#include "StandardTypes.h"
 #include "utl/status.h"
 
 /*! \brief The number of options in the parameter table of the date command. */
@@ -36,7 +37,7 @@
  * the line before the fields of the answer.
  *
  * The number holds while every overlay is built in; one whose `OVERLAYS_SUPPORT_*` switch is
- * STD_OFF moves the commands behind it down by one.
+ * 0 moves the commands behind it down by one.
  */
 class MsgCmdDateParser
     : public MsgParameterParser<MsgCmdDateParser, MSG_CMD_DATE_PARSER_PARAMETER_TABLE_SIZE> {
@@ -61,12 +62,8 @@ class MsgCmdDateParser
       ParameterTableElementType(kMonthOptionShortName, MsgParameter::ArgumentTypeType::kUint8),
       ParameterTableElementType(kDayOptionShortName, MsgParameter::ArgumentTypeType::kUint8)};
 
-  static void HandleParameter(char parameter_short_name, char const* argument,
-                              PositionType length) {
-    UNUSED(parameter_short_name);
-    UNUSED(argument);
-    UNUSED(length);
-  }
+  static void HandleParameter(char /*parameter_short_name*/, char const* /*argument*/,
+                              PositionType /*length*/) {}
   void HandleParameter(char parameter_short_name, byte argument) {
     if (parameter_short_name == kMonthOptionShortName) {
       SetMonth(static_cast<MonthType>(argument));

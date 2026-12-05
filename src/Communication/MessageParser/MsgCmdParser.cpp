@@ -22,13 +22,13 @@
 #include "MsgCmdStatusParser.h"
 #include "MsgCmdTimeParser.h"
 #include "Overlays.h"
-#if (OVERLAYS_SUPPORT_DATE == STD_ON)
+#if OVERLAYS_SUPPORT_DATE
 #include "MsgCmdOverlayDateParser.h"
 #endif
-#if (OVERLAYS_SUPPORT_TEMPERATURE == STD_ON)
+#if OVERLAYS_SUPPORT_TEMPERATURE
 #include "MsgCmdOverlayTemperatureParser.h"
 #endif
-#if (OVERLAYS_SUPPORT_TEXT == STD_ON)
+#if OVERLAYS_SUPPORT_TEXT
 #include "MsgCmdOverlayTextParser.h"
 #endif
 
@@ -93,17 +93,17 @@ void MsgCmdParser::Parse() {
     case CommandType::kConsole:
       DispatchCommand<MsgCmdConsoleParser>(parameter);
       break;
-#if (OVERLAYS_SUPPORT_DATE == STD_ON)
+#if OVERLAYS_SUPPORT_DATE
     case CommandType::kOverlayDate:
       DispatchCommand<MsgCmdOverlayDateParser>(parameter);
       break;
 #endif
-#if (OVERLAYS_SUPPORT_TEMPERATURE == STD_ON)
+#if OVERLAYS_SUPPORT_TEMPERATURE
     case CommandType::kOverlayTemperature:
       DispatchCommand<MsgCmdOverlayTemperatureParser>(parameter);
       break;
 #endif
-#if (OVERLAYS_SUPPORT_TEXT == STD_ON)
+#if OVERLAYS_SUPPORT_TEXT
     case CommandType::kOverlayText:
       DispatchCommand<MsgCmdOverlayTextParser>(parameter);
       break;

@@ -343,7 +343,7 @@ reason to keep it optional in the firmware rather than a reason to skip it.
 
 The firmware side is built and `POWER_SWITCH_IS_FITTED` in
 [`include/PowerSwitch.h`](include/PowerSwitch.h) is what turns it on, together with the pin
-beside it — `STD_OFF` and GPIO 11 until somebody confirms both against a board. Until then ids
+beside it — `0` and GPIO 11 until somebody confirms both against a board. Until then ids
 20 and 21 answer `Error=9` rather than pretending, and the port is never driven, which is the
 one thing a wrong pin here could do damage with. What the sequence behind those ids has to do,
 and why it takes two ticks, is in [`Power.h`](../../src/Power/Power.h).

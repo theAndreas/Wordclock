@@ -19,8 +19,9 @@
 #ifndef WORDCLOCK_PLATFORM_AVR_DX_INCLUDE_TWI_H_
 #define WORDCLOCK_PLATFORM_AVR_DX_INCLUDE_TWI_H_
 
+#include <stdint.h>
+
 #include "Arduino.h"
-#include "StandardTypes.h"
 #include "utl/status.h"
 
 /*! \brief The clock of the bus, in hertz. */

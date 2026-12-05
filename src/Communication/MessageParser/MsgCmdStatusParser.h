@@ -20,10 +20,11 @@
 #ifndef WORDCLOCK_SRC_COMMUNICATION_MESSAGEPARSER_MSGCMDSTATUSPARSER_H_
 #define WORDCLOCK_SRC_COMMUNICATION_MESSAGEPARSER_MSGCMDSTATUSPARSER_H_
 
+#include <stdint.h>
+
 #include "Arduino.h"
 #include "Illuminance.h"
 #include "MsgParameterParser.h"
-#include "StandardTypes.h"
 #include "System.h"
 #include "Temperature.h"
 #include "Uptime.h"
@@ -46,7 +47,7 @@
  * stands in the line before the fields of the answer.
  *
  * The number holds while every overlay is built in; one whose `OVERLAYS_SUPPORT_*` switch is
- * STD_OFF moves the commands behind it down by one.
+ * 0 moves the commands behind it down by one.
  */
 class MsgCmdStatusParser
     : public MsgParameterParser<MsgCmdStatusParser, MSG_CMD_STATUS_PARSER_PARAMETER_TABLE_SIZE> {
@@ -67,16 +68,9 @@ class MsgCmdStatusParser
 
   // Never called - the table above has nothing to match an option against - but the base
   // parser instantiates both, so both have to exist.
-  static void HandleParameter(char parameter_short_name, char const* argument,
-                              PositionType length) {
-    UNUSED(parameter_short_name);
-    UNUSED(argument);
-    UNUSED(length);
-  }
-  static void HandleParameter(char parameter_short_name, byte argument) {
-    UNUSED(parameter_short_name);
-    UNUSED(argument);
-  }
+  static void HandleParameter(char /*parameter_short_name*/, char const* /*argument*/,
+                              PositionType /*length*/) {}
+  static void HandleParameter(char /*parameter_short_name*/, byte /*argument*/) {}
 
  public:
   /*!

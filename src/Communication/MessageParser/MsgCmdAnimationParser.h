@@ -13,8 +13,8 @@
 #include "Arduino.h"
 #include "MsgParameterParser.h"
 #include "Scheduler.h"
-#include "StandardTypes.h"
 #include "utl/status.h"
+#include "utl/utility.h"
 
 /*! \brief The number of options in the parameter table of the animation command. */
 #define MSG_CMD_ANIMATION_PARSER_PARAMETER_TABLE_SIZE 4u
@@ -46,7 +46,7 @@
  * the line before the fields of the answer.
  *
  * The number holds while every overlay is built in; one whose `OVERLAYS_SUPPORT_*` switch is
- * STD_OFF moves the commands behind it down by one.
+ * 0 moves the commands behind it down by one.
  */
 class MsgCmdAnimationParser
     : public MsgParameterParser<MsgCmdAnimationParser,
@@ -87,12 +87,8 @@ class MsgCmdAnimationParser
       ParameterTableElementType(kSpeedOptionShortName, MsgParameter::ArgumentTypeType::kUint8),
       ParameterTableElementType(kFavouriteOptionShortName, MsgParameter::ArgumentTypeType::kUint8)};
 
-  static void HandleParameter(char parameter_short_name, char const* argument,
-                              PositionType length) {
-    UNUSED(parameter_short_name);
-    UNUSED(argument);
-    UNUSED(length);
-  }
+  static void HandleParameter(char /*parameter_short_name*/, char const* /*argument*/,
+                              PositionType /*length*/) {}
   void HandleParameter(char parameter_short_name, byte argument) {
     if (parameter_short_name == kAnimationOptionShortName) {
       animation_id_ = static_cast<Animations::AnimationIdType>(argument);
@@ -114,12 +110,12 @@ class MsgCmdAnimationParser
 
   static void SendAnswerAnimation(bool append_space) {
     SendAnswerParameter(kAnimationOptionShortName,
-                        ToUnderlying(Animations::GetInstance().GetAnimation()), append_space);
+                        utl::to_underlying(Animations::GetInstance().GetAnimation()), append_space);
   }
 
   static void SendAnswerMode(bool append_space) {
-    SendAnswerParameter(kModeOptionShortName, ToUnderlying(Animations::GetInstance().GetMode()),
-                        append_space);
+    SendAnswerParameter(kModeOptionShortName,
+                        utl::to_underlying(Animations::GetInstance().GetMode()), append_space);
   }
 
   static void SendAnswerSpeed(bool append_space) {

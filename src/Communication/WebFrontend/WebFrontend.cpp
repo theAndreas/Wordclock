@@ -8,7 +8,7 @@
 
 #include "WebFrontend.h"
 
-#if (WEB_FRONTEND_SUPPORT == STD_ON)
+#if WEB_FRONTEND_SUPPORT
 
 #include "Communication.h"
 #include "DisplayCharacters.h"
@@ -439,4 +439,4 @@ void WebFrontend::BroadcastFrame() {
   transport.SendBinary(frame, kFrameSize);
 }
 
-#endif  // (WEB_FRONTEND_SUPPORT == STD_ON)
+#endif  // WEB_FRONTEND_SUPPORT

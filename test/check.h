@@ -23,6 +23,7 @@
 #include "Display.h"
 #include "Pixels.h"
 #include "RealTimeClock.h"
+#include "utl/utility.h"
 
 inline int failures{0};
 
@@ -106,8 +107,8 @@ inline bool IsAnyOutputPixelLit() {
  * cursor switched off the test suite stopped compiling.
  */
 inline Animations::AnimationIdType FirstAnimation() {
-  return static_cast<Animations::AnimationIdType>(ToUnderlying(Animations::AnimationIdType::kNone) +
-                                                  1u);
+  return static_cast<Animations::AnimationIdType>(
+      utl::to_underlying(Animations::AnimationIdType::kNone) + 1u);
 }
 
 inline void SetTime(byte hour, byte minute, byte second) {

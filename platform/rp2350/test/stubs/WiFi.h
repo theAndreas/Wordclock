@@ -27,7 +27,9 @@ struct WiFiStub {
   int Status = WL_IDLE_STATUS;
   int status() { return Status; }
   IPAddressStub localIP() { return {}; }
-  int RSSI() { return 0; }
+  // Set by the test, in dBm.
+  int Rssi = 0;
+  int RSSI() { return Rssi; }
 
   /* What the test looks at to tell the two ways of coming up apart. */
   std::string AccessPoint;

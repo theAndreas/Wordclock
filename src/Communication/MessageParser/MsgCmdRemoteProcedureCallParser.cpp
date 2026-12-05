@@ -18,12 +18,13 @@
 #include "Persistence.h"
 #include "Power.h"
 #include "System.h"
+#include "utl/utility.h"
 
 void MsgCmdRemoteProcedureCallParser::SendAnswer() const {
   // Keep the whole response on one line, like every other command answer;
   // the command parser adds the terminating println() afterwards.
   Serial.print(F("RpcId="));
-  Serial.print(ToUnderlying(rpc_id_));
+  Serial.print(utl::to_underlying(rpc_id_));
   Serial.print(' ');
   // Last field before that terminating println(); no trailing separator space.
   // An unknown RPC id reports its own code; otherwise the execution result.

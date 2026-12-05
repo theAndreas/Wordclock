@@ -11,7 +11,6 @@
 
 #include "Arduino.h"
 #include "Overlay.h"
-#include "StandardTypes.h"
 
 /*!
  * \brief The date overlay: scrolls the current date over the clock.
@@ -29,15 +28,12 @@ class OverlayDate : public Overlay<OverlayDate> {
   static constexpr byte kDateStringLength{10u + 1u};
   char date_string_[kDateStringLength]{0u};
 
-  void SetStateToShow(ClockDate current_date, ClockTime current_time) {
+  void SetStateToShow(ClockDate current_date, ClockTime /*current_time*/) {
     SetDateString(current_date);
     SetText();
-    UNUSED(current_time);
   }
-  static void SetStateToIdle(ClockDate current_date, ClockTime current_time) {
+  static void SetStateToIdle(ClockDate /*current_date*/, ClockTime /*current_time*/) {
     Text::GetInstance().Stop();
-    UNUSED(current_date);
-    UNUSED(current_time);
   }
 
   /*
@@ -53,22 +49,7 @@ class OverlayDate : public Overlay<OverlayDate> {
 
   void SetText() { Text::GetInstance().SetTextWithShift(date_string_, GetFont()); }
 
-  void SetDateString(ClockDate current_date) {
-    char* tmp = date_string_;
-    itoa(current_date.GetDay(), tmp, 10u);
-    tmp = CheckDigitsAndAppendDot(current_date.GetDay(), tmp);
-    itoa(current_date.GetMonth(), tmp, 10u);
-    tmp = CheckDigitsAndAppendDot(current_date.GetMonth(), tmp);
-    itoa(static_cast<int>(current_date.GetYear()), tmp, 10u);
-  }
-
-  static char* AppendDot(char* string) {
-    string[0u] = '.';
-    return &string[1u];
-  }
-  static char* CheckDigitsAndAppendDot(uint16_t value, char* string) {
-    return AppendDot(&string[DigitsOfNumber(value)]);
-  }
+  void SetDateString(ClockDate current_date);
 
  public:
   /*! \brief Makes the date overlay, switched off. */
@@ -76,6 +57,14 @@ class OverlayDate : public Overlay<OverlayDate> {
 
   /*! \brief Destroys the date overlay. */
   ~OverlayDate() = default;
+
+  /*!
+   * \brief Returns the date the overlay wrote at its last start.
+   *
+   * \return The date, as "4.11.2026", ended by a null character; an empty string before the first
+   *         start.
+   */
+  char const* GetDateString() const { return date_string_; }
 };
 
 #endif  // WORDCLOCK_SRC_OVERLAY_OVERLAYDATE_H_

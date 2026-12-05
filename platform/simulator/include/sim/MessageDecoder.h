@@ -22,10 +22,10 @@
 #ifndef WORDCLOCK_PLATFORM_SIMULATOR_INCLUDE_SIM_MESSAGEDECODER_H_
 #define WORDCLOCK_PLATFORM_SIMULATOR_INCLUDE_SIM_MESSAGEDECODER_H_
 
+#include <stdint.h>
 #include <wx/wx.h>
 
 #include "MessageCatalog.h"
-#include "StandardTypes.h"
 
 /*!
  * \brief Reads a line the firmware printed back into the names behind it, through MessageCatalog

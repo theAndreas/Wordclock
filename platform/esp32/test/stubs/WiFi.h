@@ -18,9 +18,13 @@ struct WiFiStub {
     Joined = Ssid;
     JoinedWith = Password;
   }
-  int status() { return WL_IDLE_STATUS; }
+  // Set by the test.
+  int Status = WL_IDLE_STATUS;
+  int status() { return Status; }
   IPAddressStub localIP() { return {}; }
-  int RSSI() { return 0; }
+  // Set by the test, in dBm.
+  int Rssi = 0;
+  int RSSI() { return Rssi; }
   bool reconnect() {
     Reconnects++;
     return ReconnectAnswer;

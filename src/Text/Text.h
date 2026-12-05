@@ -9,6 +9,8 @@
 #ifndef WORDCLOCK_SRC_TEXT_TEXT_H_
 #define WORDCLOCK_SRC_TEXT_TEXT_H_
 
+#include <stdint.h>
+
 #include "Arduino.h"
 #include "Display.h"
 #include "FontCourierNew7x10.h"
@@ -16,18 +18,18 @@
 #include "FontLucidaSans9x10.h"
 #include "FontSprite5x8.h"
 #include "FontTahoma10x10.h"
-#include "StandardTypes.h"
 #include "Transformation.h"
+#include "utl/null_character.h"
 #include "utl/result.h"
 #include "utl/status.h"
 
 /*! \brief The scheduler ticks between two calls of Text::Task() to start with: 1, every tick. */
 #define TEXT_TASK_CYCLE_INIT_VALUE 1u
-#define TEXT_SUPPORT_FONT_5X8 STD_ON   /*!< STD_ON builds in FontSprite5x8. */
-#define TEXT_SUPPORT_FONT_7X9 STD_ON   /*!< STD_ON builds in FontCourierNew7x9. */
-#define TEXT_SUPPORT_FONT_7X10 STD_ON  /*!< STD_ON builds in FontCourierNew7x10. */
-#define TEXT_SUPPORT_FONT_9X10 STD_ON  /*!< STD_ON builds in FontLucidaSans9x10. */
-#define TEXT_SUPPORT_FONT_10X10 STD_ON /*!< STD_ON builds in FontTahoma10x10. */
+#define TEXT_SUPPORT_FONT_5X8 1   /*!< 1 builds in FontSprite5x8. */
+#define TEXT_SUPPORT_FONT_7X9 1   /*!< 1 builds in FontCourierNew7x9. */
+#define TEXT_SUPPORT_FONT_7X10 1  /*!< 1 builds in FontCourierNew7x10. */
+#define TEXT_SUPPORT_FONT_9X10 1  /*!< 1 builds in FontLucidaSans9x10. */
+#define TEXT_SUPPORT_FONT_10X10 1 /*!< 1 builds in FontTahoma10x10. */
 
 /*!
  * \brief The text output: draws a character in a font at a place of the display, or shifts a
@@ -98,7 +100,7 @@ class Text {
 
   constexpr Text()
       : wc_transformation_(),
-        shift_{nullptr, FontType::kFont10x10, STD_NULL_CHARACTER, 0, 0, ShiftStateType::kIdle} {}
+        shift_{nullptr, FontType::kFont10x10, utl::kNullCharacter, 0, 0, ShiftStateType::kIdle} {}
   ~Text() = default;
 
   /*

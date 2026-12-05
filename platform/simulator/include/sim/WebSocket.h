@@ -17,8 +17,6 @@
 
 #include <string>
 
-#include "StandardTypes.h"
-
 /*!
  * \brief The web socket protocol of RFC 6455, as far as the two pages need it: the handshake, and
  *        the frames in both directions.

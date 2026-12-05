@@ -9,17 +9,18 @@
 #ifndef WORDCLOCK_SRC_DISPLAY_DISPLAYCOLOR_H_
 #define WORDCLOCK_SRC_DISPLAY_DISPLAYCOLOR_H_
 
+#include <stdint.h>
+
 #include "Arduino.h"
 #include "Pixel.h"
-#include "StandardTypes.h"
 
 /*!
- * \brief Whether DisplayColor keeps a dimmed copy of the colour, STD_ON, or not, STD_OFF.
+ * \brief Whether DisplayColor keeps a dimmed copy of the colour, 1, or not, 0.
  *
- * With STD_ON the display dims by writing its pixels in that copy. With STD_OFF the strip's own
+ * With 1 the display dims by writing its pixels in that copy. With 0 the strip's own
  * master brightness dims them instead, as DISPLAY_USE_PIXELS_DIMMING in Display.h then selects.
  */
-#define DISPLAY_COLOR_SUPPORT_DIMMING STD_ON
+#define DISPLAY_COLOR_SUPPORT_DIMMING 1
 
 /*!
  * \brief The colour of the display: the colour set, the colour cycle's colour above it, and, with
@@ -49,11 +50,11 @@ class DisplayColor {
   bool cycle_active_{false};
   Pixel cycle_color_{color_};
 
-#if (DISPLAY_COLOR_SUPPORT_DIMMING == STD_ON)
+#if DISPLAY_COLOR_SUPPORT_DIMMING
   Pixel color_dimmed_{color_};
 #endif
 
-#if (DISPLAY_COLOR_SUPPORT_DIMMING == STD_ON)
+#if DISPLAY_COLOR_SUPPORT_DIMMING
   /*
    * Never rounds a channel the colour has down to nothing: a lit word whose channels all
    * reached 0 would read as unlit at a low brightness. A channel the colour does not have
@@ -105,7 +106,7 @@ class DisplayColor {
   /*! \brief Returns the blue channel of the colour set. */
   byte GetColorBlue() const { return color_.GetBlue(); }
 
-#if (DISPLAY_COLOR_SUPPORT_DIMMING == STD_ON)
+#if DISPLAY_COLOR_SUPPORT_DIMMING
   /*! \brief Returns the dimmed copy, as it was last dimmed. */
   Pixel GetColorDimmed() const { return color_dimmed_; }
 
@@ -198,7 +199,7 @@ class DisplayColor {
   /*! \brief Lowers the blue channel of the colour set by one, unless it is 0 already. */
   void DecrementColorBlue() { color_.DecrementBlue(); }
 
-#if (DISPLAY_COLOR_SUPPORT_DIMMING == STD_ON)
+#if DISPLAY_COLOR_SUPPORT_DIMMING
   /*!
    * \brief Writes the red channel of the colour to show, dimmed by `brightness`, into the dimmed
    *        copy.

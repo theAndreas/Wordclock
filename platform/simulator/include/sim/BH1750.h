@@ -13,9 +13,11 @@
 #ifndef WORDCLOCK_PLATFORM_SIMULATOR_INCLUDE_SIM_BH1750_H_
 #define WORDCLOCK_PLATFORM_SIMULATOR_INCLUDE_SIM_BH1750_H_
 
+#include <stdint.h>
+
 #include "Arduino.h"
-#include "StandardTypes.h"
 #include "utl/status.h"
+#include "utl/utility.h"
 
 /*! \brief The bus address of the sensor; not used, as the simulator opens no bus. */
 #define BH1750_I2C_ADDR 0x76u
@@ -139,7 +141,7 @@ class BH1750 {
   void SendModeForOneTimeMode();
   utl::Status SendCommand(byte command);
 
-  utl::Status SendMode() { return SendCommand(ToUnderlying(mode_)); }
+  utl::Status SendMode() { return SendCommand(utl::to_underlying(mode_)); }
   /*
    * Not static, though nothing in it reads a member: it stands in for the backends the
    * clock really runs on, and there the same call reaches a peripheral through instance

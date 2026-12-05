@@ -12,7 +12,6 @@
 #include "Arduino.h"
 #include "MsgCmdOverlayParser.h"
 #include "Overlays.h"
-#include "StandardTypes.h"
 #include "utl/status.h"
 
 /*!
@@ -23,7 +22,7 @@
  * `-T` is in the parameter table, but the overlay shows the date and drops it, and the answer has
  * no `T` field.
  *
- * MsgCmdParser takes the command only while OVERLAYS_SUPPORT_DATE is STD_ON.
+ * MsgCmdParser takes the command only while OVERLAYS_SUPPORT_DATE is 1.
  */
 class MsgCmdOverlayDateParser : public MsgCmdOverlayParser<MsgCmdOverlayDateParser> {
  private:
@@ -144,24 +143,21 @@ class MsgCmdOverlayDateParser : public MsgCmdOverlayParser<MsgCmdOverlayDatePars
    * \param[in] text The text; it is not read.
    * \param[in] length The number of its characters, plus one; it is not read.
    */
-  static void SetText(char const* text, LengthType length) {
-    UNUSED(text);
-    UNUSED(length);
-  }
+  static void SetText([[maybe_unused]] char const* text, [[maybe_unused]] LengthType length) {}
 
   /*!
    * \brief Sends nothing: the answer of the date overlay command has no `T` field.
    *
    * \param[in] append_space Not used.
    */
-  static void SendAnswerText(bool append_space) { UNUSED(append_space); }
+  static void SendAnswerText([[maybe_unused]] bool append_space) {}
 
   /*!
    * \brief Sends nothing, and is not called: MsgCmdOverlayParser sends the `S` field itself.
    *
    * \param[in] append_space Not used.
    */
-  static void SendAnswerSpeedText(bool append_space) { UNUSED(append_space); }
+  static void SendAnswerSpeedText([[maybe_unused]] bool append_space) {}
 };
 
 #endif  // WORDCLOCK_SRC_COMMUNICATION_MESSAGEPARSER_MSGCMDOVERLAYDATEPARSER_H_

@@ -18,10 +18,12 @@
 #ifndef WORDCLOCK_PLATFORM_ARDUINO_INCLUDE_BH1750_H_
 #define WORDCLOCK_PLATFORM_ARDUINO_INCLUDE_BH1750_H_
 
+#include <stdint.h>
+
 #include "Arduino.h"
 #include "IlluminanceError.h"
-#include "StandardTypes.h"
 #include "utl/status.h"
+#include "utl/utility.h"
 
 /*!
  * \brief The bus address of the sensor with its ADDR pin low, the one the driver talks to.
@@ -213,7 +215,7 @@ class BH1750 {
   void SendModeForOneTimeMode();
   static utl::Status SendCommand(byte command);
 
-  utl::Status SendMode() { return SendCommand(ToUnderlying(mode_)); }
+  utl::Status SendMode() { return SendCommand(utl::to_underlying(mode_)); }
   // Both halves of what Task() checks before it reads: a bus that was opened, and a mode
   // the sensor acknowledged. Clearing either one puts the set-up back on the next run.
   bool IsReady() const { return bus_started_ && (mode_ != ModeType::kNone); }

@@ -11,16 +11,16 @@
 
 #include "Arduino.h"
 #include "ClockWords.h"
-#include "StandardTypes.h"
 #include "utl/status.h"
+#include "utl/utility.h"
 
 /*!
- * \brief Whether a new clock shows ES IST at every time, STD_ON, or only at the full and the half
- *        hour, STD_OFF.
+ * \brief Whether a new clock shows ES IST at every time, 1, or only at the full and the half hour,
+ *        0.
  *
  * It is the default of Clock::SetShowItIsPermanently(), which changes it while the clock runs.
  */
-#define CLOCK_SHOW_IT_IS_PERMANENTLY STD_ON
+#define CLOCK_SHOW_IT_IS_PERMANENTLY 1
 #define CLOCK_INITIAL_MODE ModeType::kWessi /*!< The mode of a new clock. */
 
 #define CLOCK_NUMBER_OF_HOUR_MODES 2u /*!< The number of hour modes, HourModeType. */
@@ -90,7 +90,7 @@ class Clock {
   using HourTableElementType = HourType;
   using MinuteTableElementType = MinuteType;
 
-  static constexpr bool kShowItIsPermanentlyInitValue{CLOCK_SHOW_IT_IS_PERMANENTLY == STD_ON};
+  static constexpr bool kShowItIsPermanentlyInitValue{CLOCK_SHOW_IT_IS_PERMANENTLY != 0};
 
   ModeType mode_{CLOCK_INITIAL_MODE};
   /*
@@ -109,14 +109,14 @@ class Clock {
   MinuteTableElementType GetMinutesTableElement(byte minute) const {
     MinuteTableElementType minutes_table_element;
     memcpy_P(&minutes_table_element,
-             &kMinutesTable[ToUnderlying(mode_)][minute / CLOCK_MINUTE_STEP_IN_MINUTES],
+             &kMinutesTable[utl::to_underlying(mode_)][minute / CLOCK_MINUTE_STEP_IN_MINUTES],
              sizeof(MinuteTableElementType));
     return minutes_table_element;
   }
 
   static HourTableElementType GetHoursTableElement(HourModeType hour_mode, byte hour) {
     HourTableElementType hours_table_element;
-    memcpy_P(&hours_table_element, &kHoursTable[ToUnderlying(hour_mode)][hour],
+    memcpy_P(&hours_table_element, &kHoursTable[utl::to_underlying(hour_mode)][hour],
              sizeof(HourTableElementType));
     return hours_table_element;
   }
@@ -126,9 +126,9 @@ class Clock {
   static byte Transform24hTo12hFormat(byte hour) { return hour % CLOCK_NUMBER_OF_HOURS; }
 
   static constexpr ModeType ToNextMode(ModeType mode) {
-    return (ToUnderlying(mode) + 1u >= kNumberOfModes)
+    return (utl::to_underlying(mode) + 1u >= kNumberOfModes)
                ? ModeType::kWessi
-               : static_cast<ModeType>(ToUnderlying(mode) + 1u);
+               : static_cast<ModeType>(utl::to_underlying(mode) + 1u);
   }
 
  public:

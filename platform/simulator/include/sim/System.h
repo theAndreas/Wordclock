@@ -20,9 +20,11 @@
 #ifndef WORDCLOCK_PLATFORM_SIMULATOR_INCLUDE_SIM_SYSTEM_H_
 #define WORDCLOCK_PLATFORM_SIMULATOR_INCLUDE_SIM_SYSTEM_H_
 
+#include <stdint.h>
+
 #include "Arduino.h"
-#include "StandardTypes.h"
 #include "SystemError.h"
+#include "utl/null_character.h"
 #include "utl/result.h"
 #include "utl/status.h"
 
@@ -96,7 +98,7 @@ class System {
    *         empty string.
    */
   utl::Status GetNetworkAddress(char* string) const {
-    string[0u] = STD_NULL_CHARACTER;
+    string[0u] = utl::kNullCharacter;
     return SystemError::kNotJoined;
   }
 
@@ -110,7 +112,7 @@ class System {
    *         empty string.
    */
   utl::Status GetNetworkSsid(char* string) const {
-    string[0u] = STD_NULL_CHARACTER;
+    string[0u] = utl::kNullCharacter;
     return SystemError::kNotConfigured;
   }
 
@@ -131,9 +133,8 @@ class System {
    *         SystemError::kNotStored if the store did not take the pair; the clock then stays on the
    *         network it was on.
    */
-  utl::Status SetNetworkCredentials(char const* ssid, char const* password) {
-    UNUSED(ssid);
-    UNUSED(password);
+  utl::Status SetNetworkCredentials([[maybe_unused]] char const* ssid,
+                                    [[maybe_unused]] char const* password) {
     return SystemError::kUnsupported;
   }
 
@@ -156,8 +157,7 @@ class System {
    * \return Ok, or SystemError::kUnsupported if the backend has no console; the console then asks
    *         for what it asked for before.
    */
-  utl::Status SetConsolePassword(char const* password) {
-    UNUSED(password);
+  utl::Status SetConsolePassword([[maybe_unused]] char const* password) {
     return SystemError::kUnsupported;
   }
 
@@ -178,7 +178,7 @@ class System {
    *         empty string.
    */
   utl::Status GetLinkQuality(char* string) const {
-    string[0u] = STD_NULL_CHARACTER;
+    string[0u] = utl::kNullCharacter;
     return SystemError::kNotJoined;
   }
 

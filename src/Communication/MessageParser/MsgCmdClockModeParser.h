@@ -12,8 +12,8 @@
 #include "Arduino.h"
 #include "Clock.h"
 #include "MsgParameterParser.h"
-#include "StandardTypes.h"
 #include "utl/status.h"
+#include "utl/utility.h"
 
 /*! \brief The number of options in the parameter table of the clock mode command. */
 #define MSG_CMD_CLOCK_MODE_PARSER_PARAMETER_TABLE_SIZE 2u
@@ -37,7 +37,7 @@
  * before the fields of the answer.
  *
  * The number holds while every overlay is built in; one whose `OVERLAYS_SUPPORT_*` switch is
- * STD_OFF moves the commands behind it down by one.
+ * 0 moves the commands behind it down by one.
  */
 class MsgCmdClockModeParser
     : public MsgParameterParser<MsgCmdClockModeParser,
@@ -56,12 +56,8 @@ class MsgCmdClockModeParser
       ParameterTableElementType(kModeOptionShortName, MsgParameter::ArgumentTypeType::kUint8),
       ParameterTableElementType(kShowItIsOptionShortName, MsgParameter::ArgumentTypeType::kUint8)};
 
-  static void HandleParameter(char parameter_short_name, char const* argument,
-                              PositionType length) {
-    UNUSED(parameter_short_name);
-    UNUSED(argument);
-    UNUSED(length);
-  }
+  static void HandleParameter(char /*parameter_short_name*/, char const* /*argument*/,
+                              PositionType /*length*/) {}
   void HandleParameter(char parameter_short_name, byte argument) {
     if (parameter_short_name == kModeOptionShortName) {
       SetMode(static_cast<ModeType>(argument));
@@ -103,7 +99,7 @@ class MsgCmdClockModeParser
    * space follows each field but the last; MsgCmdParser ends the line.
    */
   static void SendAnswer() {
-    SendAnswerParameter(kModeOptionShortName, ToUnderlying(Clock::GetInstance().GetMode()));
+    SendAnswerParameter(kModeOptionShortName, utl::to_underlying(Clock::GetInstance().GetMode()));
     // Last field before the command parser's terminating println(), so no trailing
     // separator space.
     SendAnswerParameter(kShowItIsOptionShortName,

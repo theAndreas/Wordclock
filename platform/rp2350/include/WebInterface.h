@@ -20,8 +20,6 @@
 #ifndef WORDCLOCK_PLATFORM_RP2350_INCLUDE_WEBINTERFACE_H_
 #define WORDCLOCK_PLATFORM_RP2350_INCLUDE_WEBINTERFACE_H_
 
-#include "StandardTypes.h"
-
 // What a browser is *sent* lives there, together with the frame rate limit and the longest
 // command a socket frame may carry - shared with the ESP32 backend rather than kept twice.
 #include <stddef.h>

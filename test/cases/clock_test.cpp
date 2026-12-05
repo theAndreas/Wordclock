@@ -12,6 +12,7 @@
 #include "RealTimeClock.h"
 #include "test/cases.h"
 #include "test/check.h"
+#include "utl/utility.h"
 
 namespace {
 
@@ -174,7 +175,7 @@ void TestClockModeStepsThroughEveryWording() {
 
   bool seen[Clock::kNumberOfModes]{};
   for (byte step = 0u; step < Clock::kNumberOfModes; step++) {
-    seen[ToUnderlying(clock.GetMode())] = true;
+    seen[utl::to_underlying(clock.GetMode())] = true;
     clock.NextMode();
   }
 

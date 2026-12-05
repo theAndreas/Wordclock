@@ -11,13 +11,12 @@
 
 #include "Arduino.h"
 #include "Overlay.h"
-#include "StandardTypes.h"
 #include "utl/status.h"
 
-#define OVERLAYS_SUPPORT_DATE STD_ON /*!< Whether the date overlay is built in. */
+#define OVERLAYS_SUPPORT_DATE 1 /*!< Whether the date overlay is built in. */
 /*! \brief Whether the temperature overlay is built in. */
-#define OVERLAYS_SUPPORT_TEMPERATURE STD_ON
-#define OVERLAYS_SUPPORT_TEXT STD_ON /*!< Whether the text overlay is built in. */
+#define OVERLAYS_SUPPORT_TEMPERATURE 1
+#define OVERLAYS_SUPPORT_TEXT 1 /*!< Whether the text overlay is built in. */
 
 /*!
  * \brief The scheduler ticks between two calls of Overlays::Task().
@@ -27,13 +26,13 @@
  */
 #define OVERLAYS_TASK_CYCLE 1u
 
-#if (OVERLAYS_SUPPORT_DATE == STD_ON)
+#if OVERLAYS_SUPPORT_DATE
 #include "OverlayDate.h"
 #endif
-#if (OVERLAYS_SUPPORT_TEMPERATURE == STD_ON)
+#if OVERLAYS_SUPPORT_TEMPERATURE
 #include "OverlayTemperature.h"
 #endif
-#if (OVERLAYS_SUPPORT_TEXT == STD_ON)
+#if OVERLAYS_SUPPORT_TEXT
 #include "OverlayText.h"
 #endif
 
@@ -62,7 +61,7 @@
  * While an overlay shows, DisplayManager leaves the display to it and starts no animation; once
  * the overlay has ended, DisplayManager draws the current time at once, without an animation.
  *
- * An overlay whose `OVERLAYS_SUPPORT_*` switch is STD_OFF is not built in, and neither are its
+ * An overlay whose `OVERLAYS_SUPPORT_*` switch is 0 is not built in, and neither are its
  * accessors and its "show now" procedure.
  *
  * An overlay that starts, by its period or now, ends a running animation through
@@ -86,7 +85,7 @@ class Overlays {
   using StateType = OverlayType::StateType;
   using FontType = OverlayType::FontType; /*!< A font of Text. */
 
-#if (OVERLAYS_SUPPORT_TEXT == STD_ON)
+#if OVERLAYS_SUPPORT_TEXT
   /*! \brief The size of the buffer SetTextText() copies into, its terminator included. */
   using LengthType = OverlayText::LengthType;
 #endif
@@ -94,17 +93,17 @@ class Overlays {
   /*!
    * \brief The overlays, one value for each overlay that is built in.
    *
-   * An overlay whose `OVERLAYS_SUPPORT_*` switch is STD_OFF has no value here, and the values
+   * An overlay whose `OVERLAYS_SUPPORT_*` switch is 0 has no value here, and the values
    * behind it move down by one.
    */
   enum class OverlayIdType {
-#if (OVERLAYS_SUPPORT_DATE == STD_ON)
+#if OVERLAYS_SUPPORT_DATE
     kDate, /*!< The date overlay. */
 #endif
-#if (OVERLAYS_SUPPORT_TEMPERATURE == STD_ON)
+#if OVERLAYS_SUPPORT_TEMPERATURE
     kTemperature, /*!< The temperature overlay. */
 #endif
-#if (OVERLAYS_SUPPORT_TEXT == STD_ON)
+#if OVERLAYS_SUPPORT_TEXT
     kText /*!< The text overlay. */
 #endif
   };
@@ -116,13 +115,13 @@ class Overlays {
   SecondType show_timer_in_seconds_{0u};
   // The second Task() last acted on, so that it acts once per second of the clock.
   SecondType last_second_{0u};
-#if (OVERLAYS_SUPPORT_DATE == STD_ON)
+#if OVERLAYS_SUPPORT_DATE
   OverlayDate date_;
 #endif
-#if (OVERLAYS_SUPPORT_TEMPERATURE == STD_ON)
+#if OVERLAYS_SUPPORT_TEMPERATURE
   OverlayTemperature temperature_;
 #endif
-#if (OVERLAYS_SUPPORT_TEXT == STD_ON)
+#if OVERLAYS_SUPPORT_TEXT
   OverlayText text_;
 #endif
 
@@ -160,7 +159,7 @@ class Overlays {
    */
   StateType GetState() const;
 
-#if (OVERLAYS_SUPPORT_DATE == STD_ON)
+#if OVERLAYS_SUPPORT_DATE
   /*! \brief Returns the period of the date overlay, in minutes. */
   MinuteType GetDatePeriodInMinutes() const { return date_.GetPeriodInMinutes(); }
 
@@ -172,6 +171,13 @@ class Overlays {
 
   /*! \brief Returns the day of the month the date overlay starts on, 0 for every day. */
   DayType GetDateDay() const { return date_.GetDay(); }
+
+  /*!
+   * \brief Returns the text of the date overlay: the date as it wrote it at its last start.
+   *
+   * It is empty until the overlay has started once.
+   */
+  char const* GetDateString() const { return date_.GetDateString(); }
 
   /*! \brief Returns the valid-in-days of the date overlay, 0 for none. */
   DayType GetDateValidInDays() const { return date_.GetValidInDays(); }
@@ -185,7 +191,7 @@ class Overlays {
   /*! \brief Returns whether the date overlay is switched on. */
   bool GetDateIsActive() const { return date_.GetIsActive(); }
 #endif
-#if (OVERLAYS_SUPPORT_TEMPERATURE == STD_ON)
+#if OVERLAYS_SUPPORT_TEMPERATURE
   /*! \brief Returns the period of the temperature overlay, in minutes. */
   MinuteType GetTemperaturePeriodInMinutes() const { return temperature_.GetPeriodInMinutes(); }
 
@@ -221,7 +227,7 @@ class Overlays {
   /*! \brief Returns whether the temperature overlay is switched on. */
   bool GetTemperatureIsActive() const { return temperature_.GetIsActive(); }
 #endif
-#if (OVERLAYS_SUPPORT_TEXT == STD_ON)
+#if OVERLAYS_SUPPORT_TEXT
   /*! \brief Returns the period of the text overlay, in minutes. */
   MinuteType GetTextPeriodInMinutes() const { return text_.GetPeriodInMinutes(); }
 
@@ -250,7 +256,7 @@ class Overlays {
   char const* GetTextText() const { return text_.GetText(); }
 #endif
 
-#if (OVERLAYS_SUPPORT_DATE == STD_ON)
+#if OVERLAYS_SUPPORT_DATE
   /*!
    * \brief Sets the period of the date overlay: it starts in every minute of the hour that is a
    *        multiple of `period_in_minutes`.
@@ -330,7 +336,7 @@ class Overlays {
    */
   void SetDateIsActive(bool is_active) { date_.SetIsActive(is_active); }
 #endif
-#if (OVERLAYS_SUPPORT_TEMPERATURE == STD_ON)
+#if OVERLAYS_SUPPORT_TEMPERATURE
   /*!
    * \brief Sets the period of the temperature overlay: it starts in every minute of the hour that
    *        is a multiple of `period_in_minutes`.
@@ -412,7 +418,7 @@ class Overlays {
    */
   void SetTemperatureIsActive(bool is_active) { temperature_.SetIsActive(is_active); }
 #endif
-#if (OVERLAYS_SUPPORT_TEXT == STD_ON)
+#if OVERLAYS_SUPPORT_TEXT
   /*!
    * \brief Sets the period of the text overlay: it starts in every minute of the hour that is a
    *        multiple of `period_in_minutes`.
@@ -531,7 +537,7 @@ class Overlays {
    */
   void Task();
 
-#if (OVERLAYS_SUPPORT_DATE == STD_ON)
+#if OVERLAYS_SUPPORT_DATE
   /*!
    * \brief Starts the date overlay now instead of at its next period.
    *
@@ -546,7 +552,7 @@ class Overlays {
    */
   utl::Status ShowDateNow();
 #endif
-#if (OVERLAYS_SUPPORT_TEMPERATURE == STD_ON)
+#if OVERLAYS_SUPPORT_TEMPERATURE
   /*!
    * \brief Starts the temperature overlay now instead of at its next period.
    *
@@ -559,7 +565,7 @@ class Overlays {
    */
   utl::Status ShowTemperatureNow();
 #endif
-#if (OVERLAYS_SUPPORT_TEXT == STD_ON)
+#if OVERLAYS_SUPPORT_TEXT
   /*!
    * \brief Starts the text overlay now instead of at its next period.
    *

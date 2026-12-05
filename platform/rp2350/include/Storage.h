@@ -19,8 +19,9 @@
 #ifndef WORDCLOCK_PLATFORM_RP2350_INCLUDE_STORAGE_H_
 #define WORDCLOCK_PLATFORM_RP2350_INCLUDE_STORAGE_H_
 
+#include <stddef.h>
+
 #include "Arduino.h"
-#include "StandardTypes.h"
 #include "utl/status.h"
 
 /*! \brief The directory of LittleFS the blob is kept in, below the root. */

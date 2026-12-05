@@ -18,7 +18,6 @@
 #define WORDCLOCK_PLATFORM_SIMULATOR_INCLUDE_SIM_WEBTRANSPORT_H_
 
 // clang-format off
-#include "StandardTypes.h"
 // Where this backend's `byte` comes from - the two on hardware get it from the Arduino core,
 // and this header is reached before that one on the way in from WebHost.cpp.
 #include "arduino/Types.h"

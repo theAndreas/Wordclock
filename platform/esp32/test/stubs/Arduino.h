@@ -34,7 +34,6 @@ typedef bool boolean;
 void pinMode(uint8_t, uint8_t);
 void digitalWrite(uint8_t, uint8_t);
 class __FlashStringHelper;
-char* itoa(int, char*, int);
 void configTzTime(char const*, char const*, char const* = nullptr);
 
 /*

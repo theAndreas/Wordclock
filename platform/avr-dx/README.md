@@ -49,7 +49,7 @@ through three backends with only its unchecked half.
 
 | Header / unit | Contract | Here |
 |---------------|----------|------|
-| `Arduino.h` | `byte`, `boolean`, `F()`, `PROGMEM`, `pgm_read_byte`, `memcpy_P`, `bitRead`, `itoa`, a `Serial` object exposing `print` / `println` / `available` / `read`, and `Print` with `write` / `print`, which Utl prints its errors through | avr-libc directly, plus a non-virtual `SerialPort` on USART1 and a `Print` that nothing makes |
+| `Arduino.h` | `byte`, `boolean`, `F()`, `PROGMEM`, `pgm_read_byte`, `memcpy_P`, `bitRead`, a `Serial` object exposing `print` / `println` / `available` / `read`, and `Print` with `write` / `print`, which Utl prints its errors through | avr-libc directly, plus a non-virtual `SerialPort` on USART1 and a `Print` that nothing makes |
 | `Pixels.h` | `Pixels` singleton: `GetInstance`, `SetPixel` / `ClearPixel` / `GetPixel` / `GetPixelAt` / `GetOutputPixel` / `GetOutputPixelAt`, `SetBrightness`, `Show`, `ClearPixels`, `Init(pin)`. Plus the output gate the supply switch needs: `IsDirty`, `IsFrameOnTheWire`, `SuspendOutput` / `ResumeOutput` / `IsOutputSuspended`, where a suspended output must make the render a no-op **without** clearing the dirty mark, and resuming must set it — the LEDs lose their registers with their supply, so coming back is a redraw | Buffer and brightness; `Render()` hands the frame to `WS2812`, and `IsFrameOnTheWire()` is that driver's `IsBusy()` |
 | `RealTimeClock.h` | `RealTimeClock` singleton holding a `ClockDateTime`; the core only *reads* it via `GetDateTime()` | Read from the DS3231 about once a second, every 101 ticks, written through on a command |
 | `BH1750.h` | Ambient-light driver exposing the illuminance reading the core consumes | BH1750 over TWI1 |

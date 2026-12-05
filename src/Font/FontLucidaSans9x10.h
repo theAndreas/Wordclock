@@ -9,10 +9,11 @@
 #ifndef WORDCLOCK_SRC_FONT_FONTLUCIDASANS9X10_H_
 #define WORDCLOCK_SRC_FONT_FONTLUCIDASANS9X10_H_
 
+#include <stdint.h>
+
 #include "Arduino.h"
 #include "Font.h"
 #include "FontChar.h"
-#include "StandardTypes.h"
 
 /*!
  * \brief The Lucida Sans font, 9 columns by 10 rows, packed by columns into a `uint16_t` each.

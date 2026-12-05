@@ -21,14 +21,15 @@
 #ifndef WORDCLOCK_SRC_COMMUNICATION_MESSAGEPARSER_MSGCMDNETWORKPARSER_H_
 #define WORDCLOCK_SRC_COMMUNICATION_MESSAGEPARSER_MSGCMDNETWORKPARSER_H_
 
+#include <stddef.h>
 #include <string.h>
 
 #include "Arduino.h"
 #include "CommunicationError.h"
 #include "MsgParameterParser.h"
-#include "StandardTypes.h"
 #include "StringTools.h"
 #include "System.h"
+#include "utl/null_character.h"
 #include "utl/status.h"
 
 /*! \brief The number of options in the parameter table of the network command. */
@@ -56,7 +57,7 @@
  * the line before the fields of the answer.
  *
  * The number holds while every overlay is built in; one whose `OVERLAYS_SUPPORT_*` switch is
- * STD_OFF moves the commands behind it down by one.
+ * 0 moves the commands behind it down by one.
  *
  * An empty pass phrase is a pass phrase all the same, at the end of the line too: `13 -SOpenNet -P`
  * joins an open network, and `13 -S -P` forgets the network.
@@ -79,10 +80,7 @@ class MsgCmdNetworkParser
   bool password_given_{false};
   utl::Status status_{};
 
-  static void HandleParameter(char parameter_short_name, byte argument) {
-    UNUSED(parameter_short_name);
-    UNUSED(argument);
-  }
+  static void HandleParameter(char /*parameter_short_name*/, byte /*argument*/) {}
   void HandleParameter(char parameter_short_name, char const* argument, PositionType length) {
     if (parameter_short_name == kSsidShortName) {
       StringTools::StringCopy(ssid_, argument, Minimum(length, sizeof(ssid_)));
@@ -109,7 +107,7 @@ class MsgCmdNetworkParser
    */
   static void TrimTrailingBlanks(char* string) {
     for (size_t index = strlen(string); (index > 0u) && (string[index - 1u] == ' '); index--) {
-      string[index - 1u] = STD_NULL_CHARACTER;
+      string[index - 1u] = utl::kNullCharacter;
     }
   }
 

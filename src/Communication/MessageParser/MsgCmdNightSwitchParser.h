@@ -19,7 +19,6 @@
 #include "Arduino.h"
 #include "MsgParameterParser.h"
 #include "NightSwitch.h"
-#include "StandardTypes.h"
 
 /*! \brief The number of options in the parameter table of the night switch command. */
 #define MSG_CMD_NIGHT_SWITCH_PARSER_PARAMETER_TABLE_SIZE 6u
@@ -45,7 +44,7 @@
  * order, so an error answered for an option stands in the line before the fields of the answer.
  *
  * The number holds while every overlay is built in; one whose `OVERLAYS_SUPPORT_*` switch is
- * STD_OFF moves the commands behind it down by one.
+ * 0 moves the commands behind it down by one.
  */
 class MsgCmdNightSwitchParser
     : public MsgParameterParser<MsgCmdNightSwitchParser,
@@ -76,12 +75,8 @@ class MsgCmdNightSwitchParser
   bool active_{false};
   bool active_given_{false};
 
-  static void HandleParameter(char parameter_short_name, char const* argument,
-                              PositionType length) {
-    UNUSED(parameter_short_name);
-    UNUSED(argument);
-    UNUSED(length);
-  }
+  static void HandleParameter(char /*parameter_short_name*/, char const* /*argument*/,
+                              PositionType /*length*/) {}
   void HandleParameter(char parameter_short_name, byte argument) {
     NightSwitch& night_switch = NightSwitch::GetInstance();
 

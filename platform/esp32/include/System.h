@@ -19,8 +19,9 @@
 #ifndef WORDCLOCK_PLATFORM_ESP32_INCLUDE_SYSTEM_H_
 #define WORDCLOCK_PLATFORM_ESP32_INCLUDE_SYSTEM_H_
 
+#include <stdint.h>
+
 #include "Arduino.h"
-#include "StandardTypes.h"
 #include "utl/result.h"
 #include "utl/status.h"
 
@@ -144,8 +145,9 @@ class System {
    * unsigned values.
    *
    * \param[out] string A buffer of kLinkQualityStringLength.
-   * \return Ok, or SystemError::kNotJoined while the clock is on no network; `string` is then an
-   *         empty string.
+   * \return Ok, or SystemError::kNotJoined while the clock is on no network, or
+   *         utl::CharconvError::kValueTooLarge if the strength has more digits than the buffer
+   *         holds; `string` is then an empty string.
    */
   utl::Status GetLinkQuality(char* string) const;
 

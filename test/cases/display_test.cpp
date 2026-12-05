@@ -18,8 +18,9 @@
 #include "test/check.h"
 #include "utl/index_error.h"
 #include "utl/result.h"
+#include "utl/utility.h"
 
-#if (DISPLAY_COLOR_SUPPORT_DIMMING == STD_ON)
+#if DISPLAY_COLOR_SUPPORT_DIMMING
 namespace {
 
 // What dimming makes of a channel at a brightness: the scaled value, but never 0 for a channel
@@ -38,7 +39,7 @@ byte ExpectedDimmed(unsigned channel, unsigned brightness) {
 // Only where the colour does the dimming: where the strip does it, DisplayColor keeps no
 // dimmed copy, and what this would check is the strip's master.
 void TestColourDimmingAcrossByteRange() {
-#if (DISPLAY_COLOR_SUPPORT_DIMMING == STD_ON)
+#if DISPLAY_COLOR_SUPPORT_DIMMING
   DisplayColor color;
   bool all_match = true;
   for (unsigned channel = 0u; channel <= 255u; ++channel) {
@@ -429,8 +430,8 @@ namespace {
 bool IsPixelOfAWord(byte column, byte row) {
   DisplayWords const words;
 
-  for (byte id = ToUnderlying(DisplayWords::WordIdType::kEs); id < DisplayWords::kNumberOfWords;
-       id++) {
+  for (byte id = utl::to_underlying(DisplayWords::WordIdType::kEs);
+       id < DisplayWords::kNumberOfWords; id++) {
     DisplayWord const word = words.GetDisplayWord(static_cast<DisplayWords::WordIdType>(id));
     if (word.GetRow() == row && column >= word.GetColumn() &&
         column < word.GetColumn() + word.GetLength()) {
@@ -559,8 +560,8 @@ void TestPixelByIndexTogglesAndReads() {
 void TestEveryWordLiesOnTheGrid() {
   // SetWord() and ClearWord() write the letters of a word without asking whether each lies on
   // the grid; this is what lets them.
-  for (byte id = ToUnderlying(DisplayWords::WordIdType::kEs); id < DisplayWords::kNumberOfWords;
-       id++) {
+  for (byte id = utl::to_underlying(DisplayWords::WordIdType::kEs);
+       id < DisplayWords::kNumberOfWords; id++) {
     DisplayWord const word{DisplayWords::GetDisplayWord(static_cast<DisplayWords::WordIdType>(id))};
     Expect((word.GetRow() < DISPLAY_NUMBER_OF_ROWS) &&
                (word.GetColumn() + word.GetLength() <= DISPLAY_NUMBER_OF_COLUMNS),

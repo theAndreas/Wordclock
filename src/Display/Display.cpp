@@ -11,6 +11,7 @@
 #include "Bit.h"
 #include "DisplayWord.h"
 #include "Pixel.h"
+#include "utl/utility.h"
 
 void Display::Init() {
   Clear();
@@ -44,7 +45,7 @@ void Display::ApplyBrightness() {
   }
   applied_brightness_ = brightness;
 
-#if (DISPLAY_USE_PIXELS_DIMMING == STD_ON)
+#if DISPLAY_USE_PIXELS_DIMMING
   /*
    * Where the strip does all of the dimming, the master carries the setting and the cap at
    * once, so the two are combined here rather than kept apart as ApplyCurrentLimit() does
@@ -70,7 +71,7 @@ void Display::ApplyBrightness() {
  * so a color change, and every step of the color cycle, waited for the time to move.
  */
 void Display::ApplyColor() {
-#if (DISPLAY_USE_PIXELS_DIMMING == STD_OFF)
+#if !DISPLAY_USE_PIXELS_DIMMING
   color_.DimmColors(applied_brightness_);
 #endif
 
@@ -201,7 +202,7 @@ utl::Status Display::ClearWord(WordIdType word_id) {
 }
 
 void Display::ClearWords() {
-  for (byte i = ToUnderlying(WordIdType::kEs); i < DisplayWords::kNumberOfWords; i++) {
+  for (byte i = utl::to_underlying(WordIdType::kEs); i < DisplayWords::kNumberOfWords; i++) {
     ClearWord(static_cast<WordIdType>(i));
   }
 }
@@ -367,7 +368,7 @@ utl::Status Display::SetPixelColumn(byte column, PixelRowType pixel_column) {
 Display::Display(Pixel color) : state_(StateType::kUninit), pixel_stripe_{Pixels::GetInstance()} {
   color_.SetColor(color);
 
-#if (DISPLAY_USE_PIXELS_DIMMING == STD_OFF)
+#if !DISPLAY_USE_PIXELS_DIMMING
   brightness_.SetBrightness(255u);
 #endif
 }
@@ -378,7 +379,7 @@ Display::Display(ColorType red, ColorType green, ColorType blue)
   color_.SetColorGreen(green);
   color_.SetColorBlue(blue);
 
-#if (DISPLAY_USE_PIXELS_DIMMING == STD_OFF)
+#if !DISPLAY_USE_PIXELS_DIMMING
   brightness_.SetBrightness(255u);
 #endif
 }

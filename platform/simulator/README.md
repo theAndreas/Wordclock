@@ -8,7 +8,7 @@ hardware.
 The simulator compiles the **shared firmware core** from
 [src/](../../src/) and only supplies the hardware layer: the Arduino
 core is emulated by a small shim in [include/Arduino.h](include/Arduino.h)
-(`Serial`, `PROGMEM`, `F()`, `pgm_read_byte`, `Print`, `itoa`, …), the pixel buffer lives in
+(`Serial`, `PROGMEM`, `F()`, `pgm_read_byte`, `Print`, …), the pixel buffer lives in
 [src/Pixels.cpp](src/Pixels.cpp) and the matrix is drawn by
 [src/PixelsFrame.cpp](src/PixelsFrame.cpp). See
 [platform/avr-dx/README.md](../avr-dx/README.md) for the platform contract.
@@ -176,8 +176,8 @@ platform/simulator/
 │   │   ├── Storage.h     settings store, backed by a file
 │   │   ├── MessageBuilder.h  puts a command together, from the command catalog
 │   │   └── MessageDecoder.h  reads an answer back into names
-│   ├── Arduino.h         Arduino-core shim (Serial, PROGMEM, itoa, …)
-│   └── arduino/          split Arduino helper shims (types, bits, progmem, itoa)
+│   ├── Arduino.h         Arduino-core shim (Serial, PROGMEM, Print, …)
+│   └── arduino/          split Arduino helper shims (types, bits, progmem, print)
 ├── src/                  their implementations
 ├── WordclockApp.*        wxApp entry point + 10 ms task timer
 ├── WordclockMain.*       wires the scheduler to the simulated real-time clock

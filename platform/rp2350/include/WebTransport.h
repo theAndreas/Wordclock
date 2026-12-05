@@ -25,7 +25,6 @@
 #include <stddef.h>
 
 #include "Arduino.h"
-#include "StandardTypes.h"
 
 class AsyncWebServerRequest;
 class AsyncResponseStream;

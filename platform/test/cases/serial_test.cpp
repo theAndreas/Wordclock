@@ -20,6 +20,7 @@
 #include "Version.h"
 #include "platform/test/check.h"
 #include "utl/status.h"
+#include "utl/utility.h"
 
 static std::vector<std::string> lines;
 static void CollectLine(char const* line) { lines.emplace_back(line); }
@@ -31,7 +32,7 @@ int main() {
   // Exercise the parser directly as well: it must be safe for an empty buffer, which
   // Communication hands it for an empty line, and for out-of-range numbers.
   std::string const wrong_command =
-      "Error=" + std::to_string(ToUnderlying(ErrorMessage::ErrorType::kWrongCommand));
+      "Error=" + std::to_string(utl::to_underlying(ErrorMessage::ErrorType::kWrongCommand));
   char const* invalid_commands[]{"",
                                  " ",
                                  "abc",

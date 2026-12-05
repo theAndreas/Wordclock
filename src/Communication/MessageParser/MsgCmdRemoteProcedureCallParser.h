@@ -11,7 +11,6 @@
 
 #include "Arduino.h"
 #include "MsgParameterParser.h"
-#include "StandardTypes.h"
 #include "utl/status.h"
 
 /*! \brief The number of options in the parameter table of the remote procedure call command. */
@@ -184,12 +183,8 @@ class MsgCmdRemoteProcedureCallParser
   static constexpr ParameterTableType kParameterTable PROGMEM{
       ParameterTableElementType(kRemoteProcedureShortName, MsgParameter::ArgumentTypeType::kUint8)};
 
-  static void HandleParameter(char parameter_short_name, char const* argument,
-                              PositionType length) {
-    UNUSED(parameter_short_name);
-    UNUSED(argument);
-    UNUSED(length);
-  }
+  static void HandleParameter(char /*parameter_short_name*/, char const* /*argument*/,
+                              PositionType /*length*/) {}
   void HandleParameter(char parameter_short_name, byte argument) {
     if (parameter_short_name == kRemoteProcedureShortName) {
       rpc_id_ = static_cast<RpcIdType>(argument);

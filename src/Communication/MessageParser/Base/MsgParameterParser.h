@@ -9,6 +9,9 @@
 #ifndef WORDCLOCK_SRC_COMMUNICATION_MESSAGEPARSER_BASE_MSGPARAMETERPARSER_H_
 #define WORDCLOCK_SRC_COMMUNICATION_MESSAGEPARSER_BASE_MSGPARAMETERPARSER_H_
 
+#include <stddef.h>
+#include <stdint.h>
+
 #include <array>
 #include <type_traits>
 
@@ -16,33 +19,33 @@
 #include "Communication.h"
 #include "ErrorMessage.h"
 #include "MsgParameter.h"
-#include "StandardTypes.h"
 #include "StringTools.h"
+#include "utl/null_character.h"
 
-/*! \brief STD_ON reads the arguments of type MsgParameter::ArgumentTypeType::kChar. */
-#define MSG_PARAMETER_PARSER_ARGUMENT_TYPE_CHAR STD_OFF
-/*! \brief STD_ON reads the arguments of type MsgParameter::ArgumentTypeType::kUint8. */
-#define MSG_PARAMETER_PARSER_ARGUMENT_TYPE_UINT8 STD_ON
-/*! \brief STD_ON reads the arguments of type MsgParameter::ArgumentTypeType::kUint16. */
-#define MSG_PARAMETER_PARSER_ARGUMENT_TYPE_UINT16 STD_ON
-/*! \brief STD_ON reads the arguments of type MsgParameter::ArgumentTypeType::kUint32. */
-#define MSG_PARAMETER_PARSER_ARGUMENT_TYPE_UINT32 STD_OFF
-/*! \brief STD_ON reads the arguments of type MsgParameter::ArgumentTypeType::kUint64. */
-#define MSG_PARAMETER_PARSER_ARGUMENT_TYPE_UINT64 STD_OFF
-/*! \brief STD_ON reads the arguments of type MsgParameter::ArgumentTypeType::kInt8. */
-#define MSG_PARAMETER_PARSER_ARGUMENT_TYPE_INT8 STD_OFF
-/*! \brief STD_ON reads the arguments of type MsgParameter::ArgumentTypeType::kInt16. */
-#define MSG_PARAMETER_PARSER_ARGUMENT_TYPE_INT16 STD_OFF
-/*! \brief STD_ON reads the arguments of type MsgParameter::ArgumentTypeType::kInt32. */
-#define MSG_PARAMETER_PARSER_ARGUMENT_TYPE_INT32 STD_OFF
-/*! \brief STD_ON reads the arguments of type MsgParameter::ArgumentTypeType::kInt64. */
-#define MSG_PARAMETER_PARSER_ARGUMENT_TYPE_INT64 STD_OFF
-/*! \brief STD_ON reads the arguments of type MsgParameter::ArgumentTypeType::kFloat. */
-#define MSG_PARAMETER_PARSER_ARGUMENT_TYPE_FLOAT STD_OFF
-/*! \brief STD_ON reads the arguments of type MsgParameter::ArgumentTypeType::kDouble. */
-#define MSG_PARAMETER_PARSER_ARGUMENT_TYPE_DOUBLE STD_OFF
-/*! \brief STD_ON reads the arguments of type MsgParameter::ArgumentTypeType::kString. */
-#define MSG_PARAMETER_PARSER_ARGUMENT_TYPE_STRING STD_ON
+/*! \brief 1 reads the arguments of type MsgParameter::ArgumentTypeType::kChar. */
+#define MSG_PARAMETER_PARSER_ARGUMENT_TYPE_CHAR 0
+/*! \brief 1 reads the arguments of type MsgParameter::ArgumentTypeType::kUint8. */
+#define MSG_PARAMETER_PARSER_ARGUMENT_TYPE_UINT8 1
+/*! \brief 1 reads the arguments of type MsgParameter::ArgumentTypeType::kUint16. */
+#define MSG_PARAMETER_PARSER_ARGUMENT_TYPE_UINT16 1
+/*! \brief 1 reads the arguments of type MsgParameter::ArgumentTypeType::kUint32. */
+#define MSG_PARAMETER_PARSER_ARGUMENT_TYPE_UINT32 0
+/*! \brief 1 reads the arguments of type MsgParameter::ArgumentTypeType::kUint64. */
+#define MSG_PARAMETER_PARSER_ARGUMENT_TYPE_UINT64 0
+/*! \brief 1 reads the arguments of type MsgParameter::ArgumentTypeType::kInt8. */
+#define MSG_PARAMETER_PARSER_ARGUMENT_TYPE_INT8 0
+/*! \brief 1 reads the arguments of type MsgParameter::ArgumentTypeType::kInt16. */
+#define MSG_PARAMETER_PARSER_ARGUMENT_TYPE_INT16 0
+/*! \brief 1 reads the arguments of type MsgParameter::ArgumentTypeType::kInt32. */
+#define MSG_PARAMETER_PARSER_ARGUMENT_TYPE_INT32 0
+/*! \brief 1 reads the arguments of type MsgParameter::ArgumentTypeType::kInt64. */
+#define MSG_PARAMETER_PARSER_ARGUMENT_TYPE_INT64 0
+/*! \brief 1 reads the arguments of type MsgParameter::ArgumentTypeType::kFloat. */
+#define MSG_PARAMETER_PARSER_ARGUMENT_TYPE_FLOAT 0
+/*! \brief 1 reads the arguments of type MsgParameter::ArgumentTypeType::kDouble. */
+#define MSG_PARAMETER_PARSER_ARGUMENT_TYPE_DOUBLE 0
+/*! \brief 1 reads the arguments of type MsgParameter::ArgumentTypeType::kString. */
+#define MSG_PARAMETER_PARSER_ARGUMENT_TYPE_STRING 1
 
 /*!
  * \brief The base of the command parsers: reads the options of a command by its parameter table and
@@ -157,7 +160,7 @@ class MsgParameterParser {
   Derived const& Underlying() const { return static_cast<Derived const&>(*this); }
 
   static bool IsEndOfStringReached(char character) {
-    return (character == STD_NULL_CHARACTER) ||
+    return (character == utl::kNullCharacter) ||
            (character == Communication::GetEndOfMessageChar() || (character == kOptionStartChar));
   }
 
@@ -197,65 +200,65 @@ class MsgParameterParser {
   }
 
   PositionType ParseArgument(MsgParameter parameter, char const* argument) {
-#if (MSG_PARAMETER_PARSER_ARGUMENT_TYPE_CHAR == STD_ON)
+#if MSG_PARAMETER_PARSER_ARGUMENT_TYPE_CHAR
     if (parameter.GetArgumentType() == MsgParameter::ArgumentTypeType::kChar) {
       return ConvertArgument<char, MsgParameter::ArgumentTypeType::kChar>(parameter, argument);
     }
 #endif
-#if (MSG_PARAMETER_PARSER_ARGUMENT_TYPE_UINT8 == STD_ON)
+#if MSG_PARAMETER_PARSER_ARGUMENT_TYPE_UINT8
     if (parameter.GetArgumentType() == MsgParameter::ArgumentTypeType::kUint8) {
       return ConvertArgument<uint8_t, MsgParameter::ArgumentTypeType::kUint8>(parameter, argument);
     }
 #endif
-#if (MSG_PARAMETER_PARSER_ARGUMENT_TYPE_UINT16 == STD_ON)
+#if MSG_PARAMETER_PARSER_ARGUMENT_TYPE_UINT16
     if (parameter.GetArgumentType() == MsgParameter::ArgumentTypeType::kUint16) {
       return ConvertArgument<uint16_t, MsgParameter::ArgumentTypeType::kUint16>(parameter,
                                                                                 argument);
     }
 #endif
-#if (MSG_PARAMETER_PARSER_ARGUMENT_TYPE_UINT32 == STD_ON)
+#if MSG_PARAMETER_PARSER_ARGUMENT_TYPE_UINT32
     if (parameter.GetArgumentType() == MsgParameter::ArgumentTypeType::kUint32) {
       return ConvertArgument<uint32_t, MsgParameter::ArgumentTypeType::kUint32>(parameter,
                                                                                 argument);
     }
 #endif
-#if (MSG_PARAMETER_PARSER_ARGUMENT_TYPE_UINT64 == STD_ON)
+#if MSG_PARAMETER_PARSER_ARGUMENT_TYPE_UINT64
     if (parameter.GetArgumentType() == MsgParameter::ArgumentTypeType::kUint64) {
       return ConvertArgument<uint64_t, MsgParameter::ArgumentTypeType::kUint64>(parameter,
                                                                                 argument);
     }
 #endif
-#if (MSG_PARAMETER_PARSER_ARGUMENT_TYPE_INT8 == STD_ON)
+#if MSG_PARAMETER_PARSER_ARGUMENT_TYPE_INT8
     if (parameter.GetArgumentType() == MsgParameter::ArgumentTypeType::kInt8) {
       return ConvertArgument<int8_t, MsgParameter::ArgumentTypeType::kInt8>(parameter, argument);
     }
 #endif
-#if (MSG_PARAMETER_PARSER_ARGUMENT_TYPE_INT16 == STD_ON)
+#if MSG_PARAMETER_PARSER_ARGUMENT_TYPE_INT16
     if (parameter.GetArgumentType() == MsgParameter::ArgumentTypeType::kInt16) {
       return ConvertArgument<int16_t, MsgParameter::ArgumentTypeType::kInt16>(parameter, argument);
     }
 #endif
-#if (MSG_PARAMETER_PARSER_ARGUMENT_TYPE_INT32 == STD_ON)
+#if MSG_PARAMETER_PARSER_ARGUMENT_TYPE_INT32
     if (parameter.GetArgumentType() == MsgParameter::ArgumentTypeType::kInt32) {
       return ConvertArgument<int32_t, MsgParameter::ArgumentTypeType::kInt32>(parameter, argument);
     }
 #endif
-#if (MSG_PARAMETER_PARSER_ARGUMENT_TYPE_INT64 == STD_ON)
+#if MSG_PARAMETER_PARSER_ARGUMENT_TYPE_INT64
     if (parameter.GetArgumentType() == MsgParameter::ArgumentTypeType::kInt64) {
       return ConvertArgument<int64_t, MsgParameter::ArgumentTypeType::kInt64>(parameter, argument);
     }
 #endif
-#if (MSG_PARAMETER_PARSER_ARGUMENT_TYPE_FLOAT == STD_ON)
+#if MSG_PARAMETER_PARSER_ARGUMENT_TYPE_FLOAT
     if (parameter.GetArgumentType() == MsgParameter::ArgumentTypeType::kFloat) {
       return ConvertArgument<float, MsgParameter::ArgumentTypeType::kFloat>(parameter, argument);
     }
 #endif
-#if (MSG_PARAMETER_PARSER_ARGUMENT_TYPE_DOUBLE == STD_ON)
+#if MSG_PARAMETER_PARSER_ARGUMENT_TYPE_DOUBLE
     if (parameter.GetArgumentType() == MsgParameter::ArgumentTypeType::kDouble) {
       return ConvertArgument<double, MsgParameter::ArgumentTypeType::kDouble>(parameter, argument);
     }
 #endif
-#if (MSG_PARAMETER_PARSER_ARGUMENT_TYPE_STRING == STD_ON)
+#if MSG_PARAMETER_PARSER_ARGUMENT_TYPE_STRING
     if (parameter.GetArgumentType() == MsgParameter::ArgumentTypeType::kString) {
       return ConvertArgumentToString(parameter, argument);
     }
@@ -344,7 +347,7 @@ class MsgParameterParser {
    */
   void Parse() {
     StateType state = StateType::kParse;
-    char option_short_name{STD_NULL_CHARACTER};
+    char option_short_name{utl::kNullCharacter};
     PositionType position = 0u;
 
     while (true) {
@@ -361,7 +364,7 @@ class MsgParameterParser {
         state = StateType::kParse;
         continue;
       }
-      if (current_char == STD_NULL_CHARACTER) {
+      if (current_char == utl::kNullCharacter) {
         break;
       }
 

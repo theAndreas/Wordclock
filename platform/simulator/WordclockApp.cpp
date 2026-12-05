@@ -47,7 +47,7 @@ void WordclockApp::OnClose(wxCloseEvent& event) {
   event.Skip();
 }
 
-void WordclockApp::OnTimer(wxTimerEvent& event) {
+void WordclockApp::OnTimer(wxTimerEvent& /*event*/) {
   // Before the firmware, so a command that arrived since the last tick is in the port by
   // the time the parser reads it - one tick earlier than taking it afterwards would be.
   WebHost::GetInstance().Task();
@@ -59,5 +59,4 @@ void WordclockApp::OnTimer(wxTimerEvent& event) {
   // And after the window, on the same buffer it just drew, so both front ends show the
   // frame the tick produced rather than one of them showing the previous one.
   WebFrontend::GetInstance().BroadcastFrame();
-  UNUSED(event);
 }

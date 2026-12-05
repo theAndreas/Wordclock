@@ -12,7 +12,6 @@
 #include "Arduino.h"
 #include "Font.h"
 #include "FontChar.h"
-#include "StandardTypes.h"
 
 /*!
  * \brief The Courier New font, 7 columns by 10 rows, packed by rows into a `byte` each.

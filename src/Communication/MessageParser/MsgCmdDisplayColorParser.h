@@ -12,7 +12,6 @@
 #include "Arduino.h"
 #include "Display.h"
 #include "MsgParameterParser.h"
-#include "StandardTypes.h"
 #include "utl/status.h"
 
 /*! \brief The number of options in the parameter table of the display colour command. */
@@ -54,12 +53,8 @@ class MsgCmdDisplayColorParser
       ParameterTableElementType(kGreenOptionShortName, MsgParameter::ArgumentTypeType::kUint8),
       ParameterTableElementType(kBlueOptionShortName, MsgParameter::ArgumentTypeType::kUint8)};
 
-  static void HandleParameter(char parameter_short_name, char const* argument,
-                              PositionType length) {
-    UNUSED(parameter_short_name);
-    UNUSED(argument);
-    UNUSED(length);
-  }
+  static void HandleParameter(char /*parameter_short_name*/, char const* /*argument*/,
+                              PositionType /*length*/) {}
   static void HandleParameter(char parameter_short_name, byte argument) {
     if (parameter_short_name == kRedOptionShortName) {
       Display::GetInstance().SetColorRed(argument);

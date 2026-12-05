@@ -5,3 +5,8 @@
 #   INPUT                  += docs/Wiring.md
 #   IMAGE_PATH             = docs
 #   PREDEFINED             += PREFIX_CHECK_ACCESS=1
+
+# The web frontend is off by default in its header and on in three of the four targets, so the
+# reference documents it as on: off, its classes vanish and the backends' \copydoc of them
+# points at nothing.
+PREDEFINED             += WEB_FRONTEND_SUPPORT=1

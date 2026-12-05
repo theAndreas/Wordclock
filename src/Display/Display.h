@@ -9,6 +9,8 @@
 #ifndef WORDCLOCK_SRC_DISPLAY_DISPLAY_H_
 #define WORDCLOCK_SRC_DISPLAY_DISPLAY_H_
 
+#include <stdint.h>
+
 #include "Arduino.h"
 #include "DisplayBrightness.h"
 #include "DisplayCharacters.h"
@@ -16,10 +18,10 @@
 #include "DisplayCurrentLimit.h"
 #include "DisplayWords.h"
 #include "Pixels.h"
-#include "StandardTypes.h"
 #include "utl/index_error.h"
 #include "utl/result.h"
 #include "utl/status.h"
+#include "utl/utility.h"
 
 #ifndef DISPLAY_DATA_PIN
 /*!
@@ -37,31 +39,31 @@
 #define DISPLAY_DATA_PIN 10u
 #endif
 /*!
- * \brief STD_ON for a strip wired as a serpentine, which runs through its odd rows from right to
- *        left; STD_OFF for one that runs through every row from left to right.
+ * \brief 1 for a strip wired as a serpentine, which runs through its odd rows from right to left; 0
+ *        for one that runs through every row from left to right.
  */
-#define DISPLAY_LED_STRIPE_SERPENTINE STD_OFF
+#define DISPLAY_LED_STRIPE_SERPENTINE 0
 /*!
- * \brief STD_ON where the strip's master brightness dims the display, STD_OFF where DisplayColor
- *        dims the colour the pixels are written in.
+ * \brief 1 where the strip's master brightness dims the display, 0 where DisplayColor dims the
+ *        colour the pixels are written in.
  *
- * It follows DISPLAY_COLOR_SUPPORT_DIMMING rather than being set here: it is STD_OFF while
- * DisplayColor supports dimming, as it does by default. STD_ON needs PIXELS_SUPPORT_DIMMING.
+ * It follows DISPLAY_COLOR_SUPPORT_DIMMING rather than being set here: it is 0 while
+ * DisplayColor supports dimming, as it does by default. 1 needs PIXELS_SUPPORT_DIMMING.
  *
- * \warning Under STD_ON the master is meant to carry the brightness and the current limit at once,
- *          but only ApplyBrightness() writes the lower of the two, and only when the brightness
- *          moved. Enable(), and a move of the limit on its own - in ApplyBrightness(), a colour
- *          setter or Test() - write the limit alone, which drops the brightness until it next
- *          moves. A brightness that moves while the display is disabled writes the master and
- *          lights the display again.
+ * \warning Under 1 the master is meant to carry the brightness and the current limit at once, but
+ *          only ApplyBrightness() writes the lower of the two, and only when the brightness moved.
+ *          Enable(), and a move of the limit on its own - in ApplyBrightness(), a colour setter or
+ *          Test() - write the limit alone, which drops the brightness until it next moves. A
+ *          brightness that moves while the display is disabled writes the master and lights the
+ *          display again.
  */
-#if (DISPLAY_COLOR_SUPPORT_DIMMING == STD_ON)
-#define DISPLAY_USE_PIXELS_DIMMING STD_OFF
+#if DISPLAY_COLOR_SUPPORT_DIMMING
+#define DISPLAY_USE_PIXELS_DIMMING 0
 #else
-#define DISPLAY_USE_PIXELS_DIMMING STD_ON
+#define DISPLAY_USE_PIXELS_DIMMING 1
 #endif
 
-#if (DISPLAY_USE_PIXELS_DIMMING == STD_ON) && (PIXELS_SUPPORT_DIMMING == STD_OFF)
+#if DISPLAY_USE_PIXELS_DIMMING && !PIXELS_SUPPORT_DIMMING
 #error "Display: Please activate Pixels dimming support"
 #endif
 
@@ -165,7 +167,7 @@ class Display {
    * has actually moved rather than on every task run.
    */
   byte applied_current_limit_{DisplayCurrentLimit::kNoLimit};
-#if (PIXELS_IS_SINGLETON == STD_OFF)
+#if !PIXELS_IS_SINGLETON
   Pixels pixel_stripe_;
 #else
   Pixels& pixel_stripe_;
@@ -183,7 +185,7 @@ class Display {
   // The one place a column and a row become an index on the strip, so the wiring is
   // written once instead of as a #if in every entry point that takes a column.
   static byte ToIndex(byte column, byte row) {
-#if (DISPLAY_LED_STRIPE_SERPENTINE == STD_ON)
+#if DISPLAY_LED_STRIPE_SERPENTINE
     /* if led stripe is snake or serpentine the odd row: count from right to left */
     return TransformToSerpentine(column, row);
 #else
@@ -215,7 +217,7 @@ class Display {
    * shown, which the strip's master then scales on the way out.
    */
   Pixel GetColorToWrite() const {
-#if (DISPLAY_USE_PIXELS_DIMMING == STD_ON)
+#if DISPLAY_USE_PIXELS_DIMMING
     return color_.GetColorToShow();
 #else
     return color_.GetColorDimmed();
@@ -363,7 +365,7 @@ class Display {
    *         as `kNumberOfCharacters`; the pixels are then left as they were.
    */
   utl::Status SetCharacter(CharacterIdType character_id) {
-    return SetPixel(ToUnderlying(character_id));
+    return SetPixel(utl::to_underlying(character_id));
   }
 
   /*!
@@ -374,7 +376,7 @@ class Display {
    *         pixels are then left as they were.
    */
   utl::Status ClearCharacter(CharacterIdType character_id) {
-    return ClearPixel(ToUnderlying(character_id));
+    return ClearPixel(utl::to_underlying(character_id));
   }
 
   /*!
@@ -385,7 +387,7 @@ class Display {
    *         letter of the grid.
    */
   utl::Result<PixelValueType> GetCharacterAt(CharacterIdType character_id) const {
-    return GetPixelAt(ToUnderlying(character_id));
+    return GetPixelAt(utl::to_underlying(character_id));
   }
 
   /*!
@@ -395,7 +397,7 @@ class Display {
    * \return True if the letter is lit; false if `character_id` is not a letter of the grid.
    */
   PixelValueType GetCharacter(CharacterIdType character_id) const {
-    return GetPixel(ToUnderlying(character_id));
+    return GetPixel(utl::to_underlying(character_id));
   }
 
   /*!
