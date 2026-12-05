@@ -97,7 +97,9 @@ beside the checked one, named as the rule names such a pair; the horizontal path
 nothing. It is a change to the font's interface, which is why it did not ride along.
 
 **Wordclock still writes some of what Utl offers.** `Bit` has its counterpart in Utl's
-`Bit`. The integer readers of `StringTools` do what `utl::from_chars()` does; the
+`Bit`, and `std::array`, which the AVR has only through the shim in
+`platform/avr-dx/include/stl/`, has `utl::array`; the shims of `<limits>` and `<type_traits>`
+have no public counterpart there and stay. The integer readers of `StringTools` do what `utl::from_chars()` does; the
 floating-point reader has no counterpart there and stays. And seven readers of tables in
 `PROGMEM` - the words, the letters, the clock's hours and minutes, the gamma table, the
 parameter table and the fonts - copy their element out with `memcpy_P()` and a `sizeof` each,
