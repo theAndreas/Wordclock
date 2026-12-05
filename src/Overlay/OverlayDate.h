@@ -9,6 +9,8 @@
 #ifndef WORDCLOCK_SRC_OVERLAY_OVERLAYDATE_H_
 #define WORDCLOCK_SRC_OVERLAY_OVERLAYDATE_H_
 
+#include <string.h>
+
 #include "Arduino.h"
 #include "Overlay.h"
 #include "StandardTypes.h"
@@ -53,9 +55,9 @@ class OverlayDate : public Overlay<OverlayDate> {
   void SetDateString(ClockDate current_date) {
     char* tmp = date_string_;
     itoa(current_date.GetDay(), tmp, 10u);
-    tmp = CheckDigitsAndAppendDot(current_date.GetDay(), tmp);
+    tmp = AppendDotAfterNumber(tmp);
     itoa(current_date.GetMonth(), tmp, 10u);
-    tmp = CheckDigitsAndAppendDot(current_date.GetMonth(), tmp);
+    tmp = AppendDotAfterNumber(tmp);
     itoa(static_cast<int>(current_date.GetYear()), tmp, 10u);
   }
 
@@ -63,9 +65,8 @@ class OverlayDate : public Overlay<OverlayDate> {
     string[0u] = '.';
     return &string[1u];
   }
-  static char* CheckDigitsAndAppendDot(uint16_t value, char* string) {
-    return AppendDot(&string[DigitsOfNumber(value)]);
-  }
+  // After the number itoa() just wrote at `string`, which ends where its terminator is.
+  static char* AppendDotAfterNumber(char* string) { return AppendDot(&string[strlen(string)]); }
 
  public:
   /*! \brief Makes the date overlay, switched off. */

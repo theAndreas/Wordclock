@@ -132,6 +132,14 @@ void TestTemperatureOverlayWithoutSensor() {
   Expect(Temperature::GetInstance().GetTemperatureString(reported).IsOk() &&
              strcmp(reported, "21.5C") == 0,
          "the reported reading must carry no degree sign");
+
+  // Below zero and below one degree: the sign and each part of the number are written apart,
+  // and each part has to end where its digits do.
+  DS3231::SetSimulatedTemperature(-5);
+  Temperature::GetInstance().Task();
+  Expect(Temperature::GetInstance().GetTemperatureString(reported).IsOk() &&
+             strcmp(reported, "-0.5C") == 0,
+         "a reading below zero must keep its sign and its leading zero");
   Expect(overlays.Abort().IsOk(), "the overlay must end again");
 
   // Left as it was found: an active temperature overlay would take the display away

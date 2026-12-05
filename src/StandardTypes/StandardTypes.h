@@ -63,18 +63,6 @@
 */
 
 /*!
- * \brief Counts the digits of `number` in `base`.
- *
- * \param[in] number The number.
- * \param[in] base The base the digits are counted in.
- * \return The number of digits; 0 has one.
- * \pre `number` is not negative. A minus sign is not a digit, so it is not counted - where itoa()
- *      wrote one, the string is a character longer than this says.
- */
-template <typename T>
-uint8_t DigitsOfNumber(T number, unsigned base = 10);
-
-/*!
  * \brief Returns an enumerator as the number it is stored as - to index an array with, count with
  *        or print.
  *
@@ -87,20 +75,6 @@ uint8_t DigitsOfNumber(T number, unsigned base = 10);
 template <typename EnumType>
 constexpr std::underlying_type_t<EnumType> ToUnderlying(EnumType value) {
   return static_cast<std::underlying_type_t<EnumType>>(value);
-}
-
-template <typename T>
-uint8_t DigitsOfNumber(T number, unsigned base) {
-  uint8_t number_of_digits{0u};
-
-  // Divided in T, not in the unsigned of `base`: a signed T would otherwise be converted to
-  // unsigned first.
-  do {
-    number = static_cast<T>(number / static_cast<T>(base));
-    ++number_of_digits;
-  } while (number != T{0});
-
-  return number_of_digits;
 }
 
 #endif  // WORDCLOCK_SRC_STANDARDTYPES_STANDARDTYPES_H_

@@ -17,6 +17,8 @@
 #ifndef WORDCLOCK_SRC_TEMPERATURE_TEMPERATURE_H_
 #define WORDCLOCK_SRC_TEMPERATURE_TEMPERATURE_H_
 
+#include <string.h>
+
 #include "Arduino.h"
 #include "DS3231.h"
 #include "StandardTypes.h"
@@ -106,7 +108,7 @@ class Temperature {
   utl::Status AppendReading(char* string, bool with_degree_sign) const;
   static char* AppendNumber(TemperatureType value, char* string) {
     itoa(value, string, 10u);
-    return &string[DigitsOfNumber(value)];
+    return &string[strlen(string)];
   }
 
  public:
