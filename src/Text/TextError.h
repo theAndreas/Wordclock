@@ -18,6 +18,7 @@
 enum class TextError : uint8_t {
   kNoGlyph,        /*!< The character has no glyph in the fonts. */
   kFontNotBuiltIn, /*!< The font is not built in, by its TEXT_SUPPORT_FONT_*. */
+  kCount,          /*!< No code: the number of codes, which sizes the table. */
 };
 
 /*!
@@ -26,11 +27,14 @@ enum class TextError : uint8_t {
 // NOLINTNEXTLINE(modernize-avoid-c-arrays): the name of a group is a C array, as Utl's are
 extern char const kTextErrorGroup[] PROGMEM;
 
+/*! \brief The entries of the codes of a TextError, one per code, in flash. */
+extern utl::ErrorTable<TextError> const kTextErrors PROGMEM;
+
 /*!
- * \brief Returns the group of a TextError, for argument-dependent lookup.
+ * \brief Returns the table of a TextError, for argument-dependent lookup.
  *
- * \return The group.
+ * \return The table.
  */
-constexpr utl::ErrorGroup GetErrorGroup(TextError) { return utl::ErrorGroup{kTextErrorGroup}; }
+constexpr utl::ErrorTable<TextError> const& GetErrorTable(TextError) { return kTextErrors; }
 
 #endif  // WORDCLOCK_SRC_TEXT_TEXTERROR_H_

@@ -19,6 +19,7 @@ enum class CommunicationError : uint8_t {
   kNoCharacters, /*!< Nothing was given to take. */
   kBufferFull,   /*!< The line or the buffer is full. */
   kIncomplete,   /*!< An option came without the one it belongs with. */
+  kCount,        /*!< No code: the number of codes, which sizes the table. */
 };
 
 /*!
@@ -27,13 +28,16 @@ enum class CommunicationError : uint8_t {
 // NOLINTNEXTLINE(modernize-avoid-c-arrays): the name of a group is a C array, as Utl's are
 extern char const kCommunicationErrorGroup[] PROGMEM;
 
+/*! \brief The entries of the codes of a CommunicationError, one per code, in flash. */
+extern utl::ErrorTable<CommunicationError> const kCommunicationErrors PROGMEM;
+
 /*!
- * \brief Returns the group of a CommunicationError, for argument-dependent lookup.
+ * \brief Returns the table of a CommunicationError, for argument-dependent lookup.
  *
- * \return The group.
+ * \return The table.
  */
-constexpr utl::ErrorGroup GetErrorGroup(CommunicationError) {
-  return utl::ErrorGroup{kCommunicationErrorGroup};
+constexpr utl::ErrorTable<CommunicationError> const& GetErrorTable(CommunicationError) {
+  return kCommunicationErrors;
 }
 
 #endif  // WORDCLOCK_SRC_COMMUNICATION_COMMUNICATIONERROR_H_

@@ -19,6 +19,7 @@ enum class PixelsError : uint8_t {
   kNotInitialised, /*!< Init() has not set up the driver, or could not. */
   kBusy,           /*!< The previous frame was still going out. */
   kNotSent,        /*!< The driver refused the frame. */
+  kCount,          /*!< No code: the number of codes, which sizes the table. */
 };
 
 /*!
@@ -27,11 +28,14 @@ enum class PixelsError : uint8_t {
 // NOLINTNEXTLINE(modernize-avoid-c-arrays): the name of a group is a C array, as Utl's are
 extern char const kPixelsErrorGroup[] PROGMEM;
 
+/*! \brief The entries of the codes of a PixelsError, one per code, in flash. */
+extern utl::ErrorTable<PixelsError> const kPixelsErrors PROGMEM;
+
 /*!
- * \brief Returns the group of a PixelsError, for argument-dependent lookup.
+ * \brief Returns the table of a PixelsError, for argument-dependent lookup.
  *
- * \return The group.
+ * \return The table.
  */
-constexpr utl::ErrorGroup GetErrorGroup(PixelsError) { return utl::ErrorGroup{kPixelsErrorGroup}; }
+constexpr utl::ErrorTable<PixelsError> const& GetErrorTable(PixelsError) { return kPixelsErrors; }
 
 #endif  // WORDCLOCK_SRC_PIXELS_PIXELSERROR_H_

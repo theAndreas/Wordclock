@@ -17,6 +17,7 @@
 /*! \brief Why the stored configuration was not applied. */
 enum class PersistenceError : uint8_t {
   kInvalidFormat, /*!< The blob is not of this format: its magic, version or checksum is wrong. */
+  kCount,         /*!< No code: the number of codes, which sizes the table. */
 };
 
 /*!
@@ -25,13 +26,16 @@ enum class PersistenceError : uint8_t {
 // NOLINTNEXTLINE(modernize-avoid-c-arrays): the name of a group is a C array, as Utl's are
 extern char const kPersistenceErrorGroup[] PROGMEM;
 
+/*! \brief The entries of the codes of a PersistenceError, one per code, in flash. */
+extern utl::ErrorTable<PersistenceError> const kPersistenceErrors PROGMEM;
+
 /*!
- * \brief Returns the group of a PersistenceError, for argument-dependent lookup.
+ * \brief Returns the table of a PersistenceError, for argument-dependent lookup.
  *
- * \return The group.
+ * \return The table.
  */
-constexpr utl::ErrorGroup GetErrorGroup(PersistenceError) {
-  return utl::ErrorGroup{kPersistenceErrorGroup};
+constexpr utl::ErrorTable<PersistenceError> const& GetErrorTable(PersistenceError) {
+  return kPersistenceErrors;
 }
 
 #endif  // WORDCLOCK_SRC_PERSISTENCE_PERSISTENCEERROR_H_

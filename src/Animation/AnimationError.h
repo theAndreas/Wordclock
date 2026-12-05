@@ -21,6 +21,7 @@ enum class AnimationError : uint8_t {
   kLastFavourite,    /*!< The animation is the last favourite, which cannot be taken away. */
   kBusy,             /*!< The animation is running; a new run starts once it is idle. */
   kNoneRunning,      /*!< No animation runs, so there is nothing to show. */
+  kCount,            /*!< No code: the number of codes, which sizes the table. */
 };
 
 /*!
@@ -29,13 +30,16 @@ enum class AnimationError : uint8_t {
 // NOLINTNEXTLINE(modernize-avoid-c-arrays): the name of a group is a C array, as Utl's are
 extern char const kAnimationErrorGroup[] PROGMEM;
 
+/*! \brief The entries of the codes of an AnimationError, one per code, in flash. */
+extern utl::ErrorTable<AnimationError> const kAnimationErrors PROGMEM;
+
 /*!
- * \brief Returns the group of an AnimationError, for argument-dependent lookup.
+ * \brief Returns the table of an AnimationError, for argument-dependent lookup.
  *
- * \return The group.
+ * \return The table.
  */
-constexpr utl::ErrorGroup GetErrorGroup(AnimationError) {
-  return utl::ErrorGroup{kAnimationErrorGroup};
+constexpr utl::ErrorTable<AnimationError> const& GetErrorTable(AnimationError) {
+  return kAnimationErrors;
 }
 
 #endif  // WORDCLOCK_SRC_ANIMATION_ANIMATIONERROR_H_

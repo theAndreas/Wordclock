@@ -23,6 +23,7 @@ enum class TimerError : uint8_t {
   kNoCallback,         /*!< The callback is null. */
   kNotRunning,         /*!< The timer is neither running nor stopped. */
   kInvalidDuty,        /*!< The duty lies above kPwmDutyMax. */
+  kCount,              /*!< No code: the number of codes, which sizes the table. */
 };
 
 /*!
@@ -31,11 +32,14 @@ enum class TimerError : uint8_t {
 // NOLINTNEXTLINE(modernize-avoid-c-arrays): the name of a group is a C array, as Utl's are
 extern char const kTimerErrorGroup[] PROGMEM;
 
+/*! \brief The entries of the codes of a TimerError, one per code, in flash. */
+extern utl::ErrorTable<TimerError> const kTimerErrors PROGMEM;
+
 /*!
- * \brief Returns the group of a TimerError, for argument-dependent lookup.
+ * \brief Returns the table of a TimerError, for argument-dependent lookup.
  *
- * \return The group.
+ * \return The table.
  */
-constexpr utl::ErrorGroup GetErrorGroup(TimerError) { return utl::ErrorGroup{kTimerErrorGroup}; }
+constexpr utl::ErrorTable<TimerError> const& GetErrorTable(TimerError) { return kTimerErrors; }
 
 #endif  // WORDCLOCK_PLATFORM_AVR_DX_INCLUDE_TIMERERROR_H_

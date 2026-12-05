@@ -17,6 +17,7 @@
 /*! \brief Why the display manager did not draw. */
 enum class DisplayManagerError : uint8_t {
   kOverlayShowing, /*!< An overlay shows, which the clock does not draw over. */
+  kCount,          /*!< No code: the number of codes, which sizes the table. */
 };
 
 /*!
@@ -25,13 +26,16 @@ enum class DisplayManagerError : uint8_t {
 // NOLINTNEXTLINE(modernize-avoid-c-arrays): the name of a group is a C array, as Utl's are
 extern char const kDisplayManagerErrorGroup[] PROGMEM;
 
+/*! \brief The entries of the codes of a DisplayManagerError, one per code, in flash. */
+extern utl::ErrorTable<DisplayManagerError> const kDisplayManagerErrors PROGMEM;
+
 /*!
- * \brief Returns the group of a DisplayManagerError, for argument-dependent lookup.
+ * \brief Returns the table of a DisplayManagerError, for argument-dependent lookup.
  *
- * \return The group.
+ * \return The table.
  */
-constexpr utl::ErrorGroup GetErrorGroup(DisplayManagerError) {
-  return utl::ErrorGroup{kDisplayManagerErrorGroup};
+constexpr utl::ErrorTable<DisplayManagerError> const& GetErrorTable(DisplayManagerError) {
+  return kDisplayManagerErrors;
 }
 
 #endif  // WORDCLOCK_SRC_DISPLAYMANAGER_DISPLAYMANAGERERROR_H_

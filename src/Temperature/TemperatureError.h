@@ -17,6 +17,7 @@
 /*! \brief Why there is no temperature to give. */
 enum class TemperatureError : uint8_t {
   kNoReading, /*!< The chip has not answered once since the start, or none is fitted. */
+  kCount,     /*!< No code: the number of codes, which sizes the table. */
 };
 
 /*!
@@ -25,13 +26,16 @@ enum class TemperatureError : uint8_t {
 // NOLINTNEXTLINE(modernize-avoid-c-arrays): the name of a group is a C array, as Utl's are
 extern char const kTemperatureErrorGroup[] PROGMEM;
 
+/*! \brief The entries of the codes of a TemperatureError, one per code, in flash. */
+extern utl::ErrorTable<TemperatureError> const kTemperatureErrors PROGMEM;
+
 /*!
- * \brief Returns the group of a TemperatureError, for argument-dependent lookup.
+ * \brief Returns the table of a TemperatureError, for argument-dependent lookup.
  *
- * \return The group.
+ * \return The table.
  */
-constexpr utl::ErrorGroup GetErrorGroup(TemperatureError) {
-  return utl::ErrorGroup{kTemperatureErrorGroup};
+constexpr utl::ErrorTable<TemperatureError> const& GetErrorTable(TemperatureError) {
+  return kTemperatureErrors;
 }
 
 #endif  // WORDCLOCK_SRC_TEMPERATURE_TEMPERATUREERROR_H_

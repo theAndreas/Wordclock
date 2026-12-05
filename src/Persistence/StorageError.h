@@ -21,6 +21,7 @@ enum class StorageError : uint8_t {
   kNotFound,    /*!< No blob of the size asked for is stored. */
   kNotStored,   /*!< The blob did not reach the store whole. */
   kNotRemoved,  /*!< The blob could not be removed. */
+  kCount,       /*!< No code: the number of codes, which sizes the table. */
 };
 
 /*!
@@ -29,13 +30,16 @@ enum class StorageError : uint8_t {
 // NOLINTNEXTLINE(modernize-avoid-c-arrays): the name of a group is a C array, as Utl's are
 extern char const kStorageErrorGroup[] PROGMEM;
 
+/*! \brief The entries of the codes of a StorageError, one per code, in flash. */
+extern utl::ErrorTable<StorageError> const kStorageErrors PROGMEM;
+
 /*!
- * \brief Returns the group of a StorageError, for argument-dependent lookup.
+ * \brief Returns the table of a StorageError, for argument-dependent lookup.
  *
- * \return The group.
+ * \return The table.
  */
-constexpr utl::ErrorGroup GetErrorGroup(StorageError) {
-  return utl::ErrorGroup{kStorageErrorGroup};
+constexpr utl::ErrorTable<StorageError> const& GetErrorTable(StorageError) {
+  return kStorageErrors;
 }
 
 #endif  // WORDCLOCK_SRC_PERSISTENCE_STORAGEERROR_H_
