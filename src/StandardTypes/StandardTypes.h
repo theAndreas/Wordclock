@@ -31,36 +31,12 @@
 
 #define STD_NULL_CHARACTER '\0' /*!< The char that ends a string. */
 
-/*! \brief Inline assembler for the AVR that waits one cycle: `nop`. */
-#define STD_NOP_1 "nop      \n\t"
-/*! \brief Inline assembler for the AVR that waits two cycles: a jump to the next instruction. */
-#define STD_NOP_2 "rjmp .+0 \n\t"
-/*! \brief Inline assembler for the AVR that waits 4 cycles. */
-#define STD_NOP_4 STD_NOP_2 STD_NOP_2
-/*! \brief Inline assembler for the AVR that waits 8 cycles. */
-#define STD_NOP_8 STD_NOP_4 STD_NOP_4
-/*! \brief Inline assembler for the AVR that waits 16 cycles. */
-#define STD_NOP_16 STD_NOP_8 STD_NOP_8
-
 /*!
  * \brief Uses `x` without effect, so that the compiler does not warn about an unused parameter.
  *
  * \param[in] x The parameter that is not used.
  */
 #define UNUSED(x) (void)(x)
-
-/* binary to decimal */
-/*
-#define B(x) ( \
-(0##x >>  0 & 0001) | \
-(0##x >>  2 & 0002) | \
-(0##x >>  4 & 0004) | \
-(0##x >>  6 & 0010) | \
-(0##x >>  8 & 0020) | \
-(0##x >> 10 & 0040) | \
-(0##x >> 12 & 0100) | \
-(0##x >> 14 & 0200) )
-*/
 
 /*!
  * \brief Returns an enumerator as the number it is stored as - to index an array with, count with
