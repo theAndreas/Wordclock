@@ -1,191 +1,194 @@
-# Wordclock 11 × 10 — Lichtgitter
+# Light grid for the 11 × 10 word clock
 
-Lichttrennendes Kammergitter für eine Wordclock mit WS2812B-Streifen (60 LEDs/m)
-in einem IKEA-Rahmen mit 230 × 230 mm Innenmaß.
+The chamber grid that keeps the light of one letter from the next, for a word
+clock on a WS2812B strip (60 LEDs/m) in an IKEA frame with a 230 × 230 mm
+inside measurement.
 
-| Datei | Inhalt |
+| File | What it is |
 |---|---|
-| `light-grid.scad` | parametrisches Modell (OpenSCAD), Quelle |
-| `light-grid.stl` | gerendert, bereits in Druckorientierung |
-| `images/light-grid-top-view.svg` | bemaßte Draufsicht |
+| `light-grid.scad` | the parametric model (OpenSCAD), the source |
+| `light-grid.stl` | rendered from it, already in print orientation |
+| `images/light-grid-top-view.svg` | the dimensioned top view |
+
+![The light grid from the front: the letter field, the four closed edge chambers and the four corner chambers with their minute LEDs](images/light-grid-top-view.svg)
 
 ---
 
-## 1. Raster
+## 1. Pitch
 
-Horizontal ist die Teilung durch den Streifen festgelegt, vertikal frei wählbar —
-der Streifen wird ohnehin in 10 Stücke à 11 LEDs geschnitten.
+Horizontally the strip fixes the pitch; vertically it is free, as the strip is
+cut into 10 pieces of 11 LEDs anyway.
 
-| LED-Dichte | Pitch |
+| LED density | Pitch |
 |---|---|
-| 30 LEDs/m | 33,333 mm |
-| **60 LEDs/m** | **16,667 mm** |
+| 30 LEDs/m | 33.333 mm |
+| **60 LEDs/m** | **16.667 mm** |
 
-Die vertikale Teilung ist so gewählt, dass das Buchstabenfeld quadratisch wird:
+The vertical pitch is chosen so that the letter field comes out square:
 
 ```
-horizontal : 11 × 16,6667 = 183,333 mm
-vertikal   : 10 × 18,3333 = 183,333 mm
+horizontal : 11 × 16.6667 = 183.333 mm
+vertical   : 10 × 18.3333 = 183.333 mm
 ```
 
-Mit 16,6 statt 16,6667 summiert sich der Fehler über 10 Teilungen auf 0,7 mm —
-die äußerste LED säße dann sichtbar außerhalb ihrer Kammer. Im CAD daher
-`500/30` bzw. `550/30` rechnen, nicht gerundet.
+With 16.6 instead of 16.6667 the error adds up to 0.7 mm over 10 pitches, and
+the outermost LED would sit visibly outside its chamber. So the CAD computes
+`500/30` and `550/30` rather than taking a rounded value.
 
-## 2. Maße
+## 2. Dimensions
 
-| | Wert |
+| | Value |
 |---|---|
-| Außenmaß Platte | 229,4 × 229,4 mm (230 − 0,6 Fügespiel) |
-| Bauhöhe | 16,5 mm |
-| Buchstabenfeld | 183,333 × 183,333 mm |
-| Achsmaß LEDs | 166,667 × 165,000 mm |
-| Zellenlichte | 15,467 × 17,133 mm |
-| Eckkammer lichte | 20,633 × 20,633 mm |
-| Rand (Platte → Buchstabenfeld) | 23,033 mm allseitig |
-| Wand innen / außen | 1,2 / 1,8 mm |
-| Deckplatte | 1,5 mm |
-| Volumen / Material | 131,7 cm³ ≈ 163 g PLA |
+| Plate, outside | 229.4 × 229.4 mm (230 − 0.6 fitting clearance) |
+| Height | 16.5 mm |
+| Letter field | 183.333 × 183.333 mm |
+| LED centres, outermost to outermost | 166.667 × 165.000 mm |
+| Cell, clear | 15.467 × 17.133 mm |
+| Corner chamber, clear | 20.633 × 20.633 mm |
+| Margin (plate edge to letter field) | 23.033 mm on every side |
+| Wall, inner / outer | 1.2 / 1.8 mm |
+| Face plate | 1.5 mm |
+| Volume / material | 131.7 cm³ ≈ 163 g PLA |
 
-Höhenaufbau:
+The height, layer by layer:
 
-| Lage | mm |
+| Layer | mm |
 |---|---|
-| Freistich für den Streifen | 1,2 |
-| Lichtkanal | 13,8 |
-| Deckplatte vorne | 1,5 |
-| **gesamt** | **16,5** |
+| Relief for the strip | 1.2 |
+| Light channel | 13.8 |
+| Face plate, front | 1.5 |
+| **total** | **16.5** |
 
-## 3. Aufbau
+## 3. Structure
 
-Die äußeren Gitterlinien laufen bis zur Plattenkante durch. Daraus ergibt sich
-eine 3 × 3-Teilung:
+The outer grid lines run through to the plate's edge, which divides the plate
+3 × 3:
 
-- **Buchstabenfeld** — 110 Kammern, vorne und hinten offen
-- **4 Randkammern** — vorne geschlossen (`close_edges`), kein Lichtaustritt
-- **4 Eckkammern** — je eine Minuten-LED, vorne offen, nach hinten offen
+- **The letter field** — 110 chambers, open at the front and at the back
+- **4 edge chambers** — closed at the front (`close_edges`), no light gets out
+- **4 corner chambers** — one minute LED each, open at the front and at the back
 
-Die Minuten-LEDs sitzen frei in den Eckkammern; es kreuzt dort keine Wand,
-also ist kein Freistich nötig. Ihre Zuleitung geht nach hinten heraus.
+The minute LEDs sit free in their corner chambers; no wall crosses them there,
+so they need no relief. Their leads leave at the back.
 
-## 4. Lichtdichtheit
+## 4. Light tightness
 
-Per Voxel-Flood-Fill geprüft: **7 getrennte Hohlräume**, Buchstabenfeld ohne
-Verbindung zu den Eckkammern.
+Checked by a voxel flood fill: **7 separate cavities**, the letter field with no
+connection to the corner chambers.
 
-Zwei Punkte, die dabei herauskamen:
+Two things came out of that:
 
-**Kabeldurchlässe zu den Eckkammern sind nicht möglich.** Die Freistiche
-verbinden je Zeile alle 11 Zellen mit den beiden Randkammern — das ist bei
-Streifenaufbau unvermeidbar. Jeder Durchlass Randkammer → Eckkammer schließt
-damit die Kette, und die Eckkammern sind vorne offen:
+**Cable notches to the corner chambers are not possible.** The reliefs connect
+all 11 cells of a row with the two edge chambers, which a strip cannot avoid.
+Every passage from an edge chamber to a corner chamber then closes the chain,
+and the corner chambers are open at the front:
 
 ```
-Buchstabenzelle → Randkammer (Freistich) → Eckkammer (Durchlass) → vorne offen
+letter cell → edge chamber (relief) → corner chamber (notch) → open at the front
 ```
 
-Die Position des Durchlasses ändert daran nichts. `cable_notches` steht deshalb
-auf `false`; die Verdrahtung läuft hinten herum.
+Where the notch sits changes nothing about that. `cable_notches` is therefore
+`false`; the wiring goes round the back.
 
-**Der Freistich darf flach sein.** Die senkrechten Wände kreuzen den Streifen
-*zwischen* den LEDs — bei 16,67 mm Teilung und ca. 5 mm LED-Körper liegen dort
-rund 11,7 mm frei. Maßgeblich ist also nur Platinendicke plus höchstes Bauteil
-dazwischen (meist ein Kondensator, 0,4–0,6 mm), nicht die LED-Höhe. Daher 1,2 mm
-statt der ursprünglich angesetzten 3,0 mm. Der flachere Freistich senkt zugleich
-das Übersprechen zwischen benachbarten Buchstaben und verlängert den Lichtkanal.
+**The relief may be shallow.** The vertical walls cross the strip *between* the
+LEDs: at a 16.67 mm pitch and an LED body of about 5 mm there are some 11.7 mm
+free there. What counts is the board thickness plus the tallest part between two
+LEDs, usually a capacitor at 0.4 to 0.6 mm, not the height of the LED. Hence
+1.2 mm instead of the 3.0 mm first assumed. The shallower relief also lowers the
+crosstalk between neighbouring letters and lengthens the light channel.
 
-## 5. Parameter
+## 5. Parameters
 
-Alles in `light-grid.scad` oben:
+All at the top of `light-grid.scad`:
 
-| Parameter | Wert | Bemerkung |
+| Parameter | Value | Note |
 |---|---|---|
 | `cols` / `rows` | 11 / 10 | |
-| `px` / `py` | 500/30 / 550/30 | horizontal fix, vertikal frei |
-| `wall` / `wall_out` | 1,2 / 1,8 | auf 0,6er Düse abgestimmt |
-| `face_t` | 1,5 | 5 Schichten à 0,3 |
-| `h_total` | 16,5 | Gesamtdicke, Vorgabe |
-| `strip_relief` | 1,2 | **nachmessen** |
-| `strip_w` | 10,0 | **nachmessen** |
-| `fit_clear` | 0,6 | 0 = exakt 230 |
-| `cable_notches` | false | siehe Abschnitt 4 |
+| `px` / `py` | 500/30 / 550/30 | horizontal fixed, vertical free |
+| `wall` / `wall_out` | 1.2 / 1.8 | matched to a 0.6 mm nozzle |
+| `face_t` | 1.5 | 5 layers of 0.3 |
+| `h_total` | 16.5 | the overall thickness, given |
+| `strip_relief` | 1.2 | **measure it** |
+| `strip_w` | 10.0 | **measure it** |
+| `fit_clear` | 0.6 | 0 = exactly 230 |
+| `cable_notches` | false | see section 4 |
 
-`h_cell` wird aus `h_total − strip_relief − face_t` berechnet, ist also kein
-Eingabewert.
+`h_cell` is computed as `h_total − strip_relief − face_t` and is not an input.
 
-## 6. Druck
+## 6. Printing
 
-Ausgelegt für **0,6 mm Düse, 0,3 mm Schicht**. Alle Maße gehen glatt auf:
+Designed for a **0.6 mm nozzle at 0.3 mm layers**. Every dimension comes out
+even:
 
-| | Rechnung |
+| | Arithmetic |
 |---|---|
-| `wall` 1,2 | 2 × 0,6 |
-| `wall_out` 1,8 | 3 × 0,6 |
-| `face_t` 1,5 | 5 × 0,3 |
-| `strip_relief` 1,2 | 4 × 0,3 |
-| `h_cell` 13,8 | 46 × 0,3 |
-| `h_total` 16,5 | 55 × 0,3 |
+| `wall` 1.2 | 2 × 0.6 |
+| `wall_out` 1.8 | 3 × 0.6 |
+| `face_t` 1.5 | 5 × 0.3 |
+| `strip_relief` 1.2 | 4 × 0.3 |
+| `h_cell` 13.8 | 46 × 0.3 |
+| `h_total` 16.5 | 55 × 0.3 |
 
-Kein Gap-Fill, keine angeschnittene Restschicht.
+No gap fill, no partial last layer.
 
-Für 0,4 mm Düse / 0,2 mm Schicht: `wall_out = 1.6`, `face_t = 1.6`,
-`h_total = 16.6`. Eine 0,8er Düse ist ungeeignet — 1,2 / 0,8 = 1,5 Bahnen,
-die Kammerwände müssten mit Gap-Fill zusammengestückelt werden.
+For a 0.4 mm nozzle at 0.2 mm layers: `wall_out = 1.6`, `face_t = 1.6`,
+`h_total = 16.6`. A 0.8 mm nozzle does not suit: 1.2 / 0.8 = 1.5 lines, so the
+slicer would have to piece the chamber walls together with gap fill.
 
-**Einstellungen**
+**Settings**
 
-- Orientierung: Deckplatte aufs Bett. Das STL ist bereits so gedreht;
-  aus der `.scad` heraus mit `rotate([180,0,0]) lichtgitter();`
-- Keine Stützen — alle Wände stehen senkrecht, Freistiche zeigen nach oben
-- Wandlinien ≥ 2 (bei 0,4er Düse 3), sonst füllt der Slicer die Wände
-  teilweise mit Infill statt mit vollen Bahnen
-- Infill praktisch irrelevant, das Teil ist reine Wand
-- Brim 5 mm; erste Schicht ist mit ca. 21.700 mm² nahezu vollflächig
-- Weißes oder naturelles Filament, damit die Kammerwände reflektieren
-- PLA oder PETG; ABS wegen Verzug bei dem Format eher nicht
+- Orientation: face plate on the bed. The STL is already turned that way; from
+  the `.scad`, `rotate([180,0,0]) light_grid();`
+- No supports: every wall stands vertical, the reliefs face up
+- Wall lines ≥ 2 (3 with a 0.4 mm nozzle), or the slicer fills part of the walls
+  with infill instead of full lines
+- Infill hardly matters, the part is all wall
+- Brim 5 mm; the first layer is nearly solid at about 21 700 mm²
+- White or natural filament, so the chamber walls reflect
+- PLA or PETG; ABS warps at this size
 
-**Druckzeit** (Schätzung aus Extrusionsweg, Slicer rechnet genauer):
+**Print time** (estimated from the extrusion path; the slicer knows better):
 
-| Düse / Schicht | Schichten | Weg | Zeit |
+| Nozzle / layer | Layers | Path | Time |
 |---|---|---|---|
-| 0,6 / 0,30 | 55 | ~693 m | ~2–2,5 h |
-| 0,4 / 0,28 | 60 | ~1154 m | ~3–4 h |
-| 0,4 / 0,20 | 83 | ~1586 m | ~4–5 h |
+| 0.6 / 0.30 | 55 | ~693 m | ~2–2.5 h |
+| 0.4 / 0.28 | 60 | ~1154 m | ~3–4 h |
+| 0.4 / 0.20 | 83 | ~1586 m | ~4–5 h |
 
-Die Spanne ist breit, weil rund 74 % des Wegs in der Gitterzone liegen —
-kurze Segmente von 15–17 mm zwischen Richtungswechseln, bei denen der Drucker
-nie auf Nenngeschwindigkeit kommt.
+The range is wide because some 74 % of the path lies in the grid: short
+segments of 15 to 17 mm between changes of direction, on which the printer
+never reaches its nominal speed.
 
-**Bauraum**: 229,4 mm passen in ein 256 × 256-Bett (Bambu Lab A1) mit 13,3 mm
-je Seite, mit Brim 239,4 mm.
+**Build volume**: 229.4 mm fits a 256 × 256 mm bed (Bambu Lab A1) with 13.3 mm
+to spare on each side, 239.4 mm with the brim.
 
-Bei Bambu Lab A1 ist Düse + Heatsink eine Einheit ("Hotend"), magnetisch
-gewechselt. Die Düsengröße wird nicht automatisch erkannt — im Drucker unter
-Kalibrierung und im Slicer im Druckerprofil hinterlegen.
+On the Bambu Lab A1 the nozzle and the heatsink are one unit, the "hotend",
+swapped magnetically. The nozzle size is not detected: enter it on the printer
+under calibration and in the slicer's printer profile.
 
-## 7. Offene Punkte
+## 7. Open points
 
-Zwei Werte stammen aus Annahmen und sollten vor dem Druck geprüft werden:
+Two values are assumptions and should be checked before printing:
 
-- **`strip_w = 10.0`** — tatsächliche Streifenbreite. Nackte 60/m-WS2812B sind
-  meist 10 mm, mit Silikonschlauch 11–12 mm. Zu klein gewählt klemmen die
-  waagrechten Wände den Streifen.
-- **`strip_relief = 1.2`** — von der Seite flach auf den Streifen schauen, den
-  höchsten Punkt *zwischen* zwei LEDs messen, 0,3 mm Luft addieren. Zu klein
-  gewählt sitzt das Gitter auf den Bauteilen auf und liegt schief; dann drückt
-  die Deckplatte nicht mehr plan gegen den Diffusor.
+- **`strip_w = 10.0`**, the actual width of the strip. Bare 60/m WS2812B strips
+  are mostly 10 mm, 11 to 12 mm in a silicone sleeve. Too small, and the
+  horizontal walls pinch the strip.
+- **`strip_relief = 1.2`**: look at the strip flat from the side, measure the
+  highest point *between* two LEDs, add 0.3 mm of air. Too small, and the grid
+  stands on the parts and sits askew; then the face plate no longer presses flat
+  against the diffuser.
 
-Nicht enthalten: Diffusor, Frontplatte mit Buchstaben, Rückplatte,
-Controller-Halterung.
+Not included: the diffuser, the front plate with the letters, the back plate,
+the mount for the controller.
 
-## 8. Änderungshistorie
+## 8. History of changes
 
-| Änderung | Grund |
+| Change | Reason |
 |---|---|
-| Pitch 16,6 → 16,667 | Rundungsfehler 0,7 mm über 10 Teilungen |
-| 11 × 11 → 11 × 10 Positionen | Layout hat 10 Zeilen, nicht 11 |
-| Eck-LEDs: runde Tuben → Eckkammern | äußere Gitterlinien laufen durch |
-| Eckkammer-Innenkante `+wall/2` → `−wall/2` | Non-Manifold: Kammer und erste Zelle berührten sich in einem Punkt |
-| `cable_notches` → `false` | Lichtleck über Randkammer, unabhängig von der Position |
-| `strip_relief` 3,0 → 1,2 | Wände kreuzen den Streifen zwischen den LEDs |
-| `wall_out` 1,6 → 1,8, `face_t` 1,6 → 1,5, `h_total` 16,6 → 16,5 | Vielfache von 0,6 bzw. 0,3 für die 0,6er Düse |
+| Pitch 16.6 → 16.667 | rounding error of 0.7 mm over 10 pitches |
+| 11 × 11 → 11 × 10 positions | the layout has 10 rows, not 11 |
+| Corner LEDs: round tubes → corner chambers | the outer grid lines run through |
+| Corner chamber's inner edge `+wall/2` → `−wall/2` | non-manifold: the chamber and the first cell touched in a point |
+| `cable_notches` → `false` | light leak through the edge chamber, wherever the notch sits |
+| `strip_relief` 3.0 → 1.2 | the walls cross the strip between the LEDs |
+| `wall_out` 1.6 → 1.8, `face_t` 1.6 → 1.5, `h_total` 16.6 → 16.5 | multiples of 0.6 and of 0.3 for the 0.6 mm nozzle |

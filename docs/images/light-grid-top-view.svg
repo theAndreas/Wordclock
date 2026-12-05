@@ -135,23 +135,23 @@
 <line class="d" x1="79.367" y1="42.00" x2="96.033" y2="42.00"/>
 <line class="d" x1="79.367" y1="40.00" x2="79.367" y2="44.00"/>
 <line class="d" x1="96.033" y1="40.00" x2="96.033" y2="44.00"/>
-<text class="dt" x="87.700" y="40.50">16,667</text>
+<text class="dt" x="87.700" y="40.50">16.667</text>
 <line class="d" x1="71.033" y1="34.00" x2="254.367" y2="34.00"/>
 <line class="d" x1="71.033" y1="32.00" x2="71.033" y2="36.00"/>
 <line class="d" x1="254.367" y1="32.00" x2="254.367" y2="36.00"/>
-<text class="dt" x="162.700" y="32.50">183,33  Buchstabenfeld</text>
+<text class="dt" x="162.700" y="32.50">183.33  letter field</text>
 <line class="d" x1="48.000" y1="25.00" x2="277.400" y2="25.00"/>
 <line class="d" x1="48.000" y1="23.00" x2="48.000" y2="27.00"/>
 <line class="d" x1="277.400" y1="23.00" x2="277.400" y2="27.00"/>
-<text class="dt" x="162.700" y="23.50">229.4  (230 - 0.6 Fuegespiel)</text>
+<text class="dt" x="162.700" y="23.50">229.4  (230 - 0.6 fitting clearance)</text>
 <line class="d" x1="42.00" y1="80.200" x2="42.00" y2="98.533"/>
 <line class="d" x1="40.00" y1="80.200" x2="44.00" y2="80.200"/>
 <line class="d" x1="40.00" y1="98.533" x2="44.00" y2="98.533"/>
-<text class="dt" x="42.00" y="89.367" transform="rotate(-90 42.00 89.367)">18,333</text>
+<text class="dt" x="42.00" y="89.367" transform="rotate(-90 42.00 89.367)">18.333</text>
 <line class="d" x1="34.00" y1="71.033" x2="34.00" y2="254.367"/>
 <line class="d" x1="32.00" y1="71.033" x2="36.00" y2="71.033"/>
 <line class="d" x1="32.00" y1="254.367" x2="36.00" y2="254.367"/>
-<text class="dt" x="34.00" y="162.700" transform="rotate(-90 34.00 162.700)">183,33  Buchstabenfeld</text>
+<text class="dt" x="34.00" y="162.700" transform="rotate(-90 34.00 162.700)">183.33  letter field</text>
 <line class="d" x1="25.00" y1="48.000" x2="25.00" y2="277.400"/>
 <line class="d" x1="23.00" y1="48.000" x2="27.00" y2="48.000"/>
 <line class="d" x1="23.00" y1="277.400" x2="27.00" y2="277.400"/>
@@ -164,9 +164,9 @@
 <line class="d" x1="283.40" y1="48.000" x2="287.40" y2="48.000"/>
 <line class="d" x1="283.40" y1="71.033" x2="287.40" y2="71.033"/>
 <text class="dt" x="285.40" y="59.517" transform="rotate(-90 285.40 59.517)">23.03</text>
-<text class="ttl" x="48" y="16.0">Wordclock 11 x 10 - Lichtgitter, Draufsicht (mm)</text>
-<text class="lbl" x="48" y="296.4">Zellenlichte 15,47 x 17,13   -   Eckkammer 20.63 x 20.63 lichte</text>
-<text class="lbl" x="48" y="301.4">Wand innen 1.2 / aussen 1.8 / Deckplatte 1.5   -   Bauhoehe 16,5 (1,2 Freistich + 13,8 Kanal + 1,5 Deckplatte)</text>
-<text class="lbl" x="48" y="306.4">hellorange = Eckkammern, vorne offen (4 Minuten-LEDs)</text>
-<text class="lbl" x="48" y="311.4">grau = Randkammern, vorne geschlossen und ohne Durchlass zur Eckkammer</text>
+<text class="ttl" x="48" y="16.0">Word clock 11 x 10 - light grid, top view (mm)</text>
+<text class="lbl" x="48" y="296.4">cell 15.47 x 17.13 clear   -   corner chamber 20.63 x 20.63 clear</text>
+<text class="lbl" x="48" y="301.4">wall inner 1.2 / outer 1.8 / face plate 1.5   -   height 16.5 (1.2 relief + 13.8 channel + 1.5 face plate)</text>
+<text class="lbl" x="48" y="306.4">light orange = corner chambers, open at the front (4 minute LEDs)</text>
+<text class="lbl" x="48" y="311.4">grey = edge chambers, closed at the front, no passage to the corner chamber</text>
 </svg>
