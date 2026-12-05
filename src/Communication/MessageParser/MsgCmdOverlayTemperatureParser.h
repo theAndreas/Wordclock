@@ -23,8 +23,8 @@
  * Overlays. `-T` is in the parameter table, but the overlay shows the temperature and drops it,
  * and the answer has no `T` field.
  *
- * MsgCmdParser takes the command only while OVERLAYS_SUPPORT_TEMPERATURE is STD_ON. The number
- * holds while every overlay is built in; one whose `OVERLAYS_SUPPORT_*` switch is STD_OFF moves
+ * MsgCmdParser takes the command only while OVERLAYS_SUPPORT_TEMPERATURE is 1. The number
+ * holds while every overlay is built in; one whose `OVERLAYS_SUPPORT_*` switch is 0 moves
  * the commands behind it down by one.
  */
 class MsgCmdOverlayTemperatureParser : public MsgCmdOverlayParser<MsgCmdOverlayTemperatureParser> {

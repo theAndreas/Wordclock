@@ -56,7 +56,7 @@
  * the line before the fields of the answer.
  *
  * The number holds while every overlay is built in; one whose `OVERLAYS_SUPPORT_*` switch is
- * STD_OFF moves the commands behind it down by one.
+ * 0 moves the commands behind it down by one.
  *
  * An empty pass phrase is a pass phrase all the same, at the end of the line too: `13 -SOpenNet -P`
  * joins an open network, and `13 -S -P` forgets the network.

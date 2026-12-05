@@ -31,21 +31,21 @@
 #include "utl/status.h"
 #include "utl/variant.h"
 
-#define ANIMATIONS_SUPPORT_TELETYPE STD_ON       /*!< Whether Teletype is built in. */
-#define ANIMATIONS_SUPPORT_CURSOR STD_ON         /*!< Whether Cursor is built in. */
-#define ANIMATIONS_SUPPORT_DROP STD_ON           /*!< Whether Drop is built in. */
-#define ANIMATIONS_SUPPORT_WIPE STD_ON           /*!< Whether Wipe is built in. */
-#define ANIMATIONS_SUPPORT_SNAKE STD_ON          /*!< Whether Snake is built in. */
-#define ANIMATIONS_SUPPORT_SHIFT STD_ON          /*!< Whether Shift is built in. */
-#define ANIMATIONS_SUPPORT_FADE STD_ON           /*!< Whether Fade is built in. */
-#define ANIMATIONS_SUPPORT_CUBE STD_ON           /*!< Whether Cube is built in. */
-#define ANIMATIONS_SUPPORT_FLICKER STD_ON        /*!< Whether Flicker is built in. */
-#define ANIMATIONS_SUPPORT_SQUEEZE STD_ON        /*!< Whether Squeeze is built in. */
-#define ANIMATIONS_SUPPORT_EXPLODE_PIXELS STD_ON /*!< Whether Explode pixels is built in. */
-#define ANIMATIONS_SUPPORT_EXPLODE_WORDS STD_ON  /*!< Whether Explode words is built in. */
-#define ANIMATIONS_SUPPORT_MATRIX STD_ON         /*!< Whether Matrix is built in. */
-#define ANIMATIONS_SUPPORT_ROLL STD_ON           /*!< Whether Roll is built in. */
-#define ANIMATIONS_SUPPORT_COLLAPSE STD_ON       /*!< Whether Collapse is built in. */
+#define ANIMATIONS_SUPPORT_TELETYPE 1       /*!< Whether Teletype is built in. */
+#define ANIMATIONS_SUPPORT_CURSOR 1         /*!< Whether Cursor is built in. */
+#define ANIMATIONS_SUPPORT_DROP 1           /*!< Whether Drop is built in. */
+#define ANIMATIONS_SUPPORT_WIPE 1           /*!< Whether Wipe is built in. */
+#define ANIMATIONS_SUPPORT_SNAKE 1          /*!< Whether Snake is built in. */
+#define ANIMATIONS_SUPPORT_SHIFT 1          /*!< Whether Shift is built in. */
+#define ANIMATIONS_SUPPORT_FADE 1           /*!< Whether Fade is built in. */
+#define ANIMATIONS_SUPPORT_CUBE 1           /*!< Whether Cube is built in. */
+#define ANIMATIONS_SUPPORT_FLICKER 1        /*!< Whether Flicker is built in. */
+#define ANIMATIONS_SUPPORT_SQUEEZE 1        /*!< Whether Squeeze is built in. */
+#define ANIMATIONS_SUPPORT_EXPLODE_PIXELS 1 /*!< Whether Explode pixels is built in. */
+#define ANIMATIONS_SUPPORT_EXPLODE_WORDS 1  /*!< Whether Explode words is built in. */
+#define ANIMATIONS_SUPPORT_MATRIX 1         /*!< Whether Matrix is built in. */
+#define ANIMATIONS_SUPPORT_ROLL 1           /*!< Whether Roll is built in. */
+#define ANIMATIONS_SUPPORT_COLLAPSE 1       /*!< Whether Collapse is built in. */
 
 /*!
  * \brief The task cycle every animation starts with, in scheduler ticks: the speed 246 of the
@@ -78,54 +78,54 @@ class Animations {
   /*!
    * \brief The animations, by the id the animation command takes.
    *
-   * An animation whose `ANIMATIONS_SUPPORT_*` switch is STD_OFF has no value here, and the ids
+   * An animation whose `ANIMATIONS_SUPPORT_*` switch is 0 has no value here, and the ids
    * behind it move down by one.
    */
   enum class AnimationIdType : byte {
     kNone, /*!< No animation: the time is drawn without a transition. */
-#if (ANIMATIONS_SUPPORT_CURSOR == STD_ON)
+#if ANIMATIONS_SUPPORT_CURSOR
     kCursor, /*!< Cursor, AnimationCursor. */
 #endif
-#if (ANIMATIONS_SUPPORT_TELETYPE == STD_ON)
+#if ANIMATIONS_SUPPORT_TELETYPE
     kTeletype, /*!< Teletype, AnimationTeletype. */
 #endif
-#if (ANIMATIONS_SUPPORT_DROP == STD_ON)
+#if ANIMATIONS_SUPPORT_DROP
     kDrop, /*!< Drop, AnimationDrop. */
 #endif
-#if (ANIMATIONS_SUPPORT_SHIFT == STD_ON)
+#if ANIMATIONS_SUPPORT_SHIFT
     kShift, /*!< Shift, AnimationShift. */
 #endif
-#if (ANIMATIONS_SUPPORT_FADE == STD_ON)
+#if ANIMATIONS_SUPPORT_FADE
     kFade, /*!< Fade, AnimationFade. */
 #endif
-#if (ANIMATIONS_SUPPORT_SNAKE == STD_ON)
+#if ANIMATIONS_SUPPORT_SNAKE
     kSnake, /*!< Snake, AnimationSnake. */
 #endif
-#if (ANIMATIONS_SUPPORT_WIPE == STD_ON)
+#if ANIMATIONS_SUPPORT_WIPE
     kWipe, /*!< Wipe, AnimationWipe. */
 #endif
-#if (ANIMATIONS_SUPPORT_CUBE == STD_ON)
+#if ANIMATIONS_SUPPORT_CUBE
     kCube, /*!< Cube, AnimationCube. */
 #endif
-#if (ANIMATIONS_SUPPORT_FLICKER == STD_ON)
+#if ANIMATIONS_SUPPORT_FLICKER
     kFlicker, /*!< Flicker, AnimationFlicker. */
 #endif
-#if (ANIMATIONS_SUPPORT_SQUEEZE == STD_ON)
+#if ANIMATIONS_SUPPORT_SQUEEZE
     kSqueeze, /*!< Squeeze, AnimationSqueeze. */
 #endif
-#if (ANIMATIONS_SUPPORT_EXPLODE_PIXELS == STD_ON)
+#if ANIMATIONS_SUPPORT_EXPLODE_PIXELS
     kExplodePixels, /*!< Explode pixels, AnimationExplodePixels. */
 #endif
-#if (ANIMATIONS_SUPPORT_EXPLODE_WORDS == STD_ON)
+#if ANIMATIONS_SUPPORT_EXPLODE_WORDS
     kExplodeWords, /*!< Explode words, AnimationExplodeWords. */
 #endif
-#if (ANIMATIONS_SUPPORT_MATRIX == STD_ON)
+#if ANIMATIONS_SUPPORT_MATRIX
     kMatrix, /*!< Matrix, AnimationMatrix. */
 #endif
-#if (ANIMATIONS_SUPPORT_ROLL == STD_ON)
+#if ANIMATIONS_SUPPORT_ROLL
     kRoll, /*!< Roll, AnimationRoll. */
 #endif
-#if (ANIMATIONS_SUPPORT_COLLAPSE == STD_ON)
+#if ANIMATIONS_SUPPORT_COLLAPSE
     kCollapse, /*!< Collapse, AnimationCollapse. */
 #endif
     kNumberOfAnimations /*!< The number of ids, kNone included; not an animation. */
@@ -161,49 +161,49 @@ class Animations {
    */
   // clang-format off: an alternative per line, each under its switch
   using AnimationsType = utl::variant<utl::monostate
-#if (ANIMATIONS_SUPPORT_CURSOR == STD_ON)
+#if ANIMATIONS_SUPPORT_CURSOR
       , AnimationCursor
 #endif
-#if (ANIMATIONS_SUPPORT_TELETYPE == STD_ON)
+#if ANIMATIONS_SUPPORT_TELETYPE
       , AnimationTeletype
 #endif
-#if (ANIMATIONS_SUPPORT_DROP == STD_ON)
+#if ANIMATIONS_SUPPORT_DROP
       , AnimationDrop
 #endif
-#if (ANIMATIONS_SUPPORT_SHIFT == STD_ON)
+#if ANIMATIONS_SUPPORT_SHIFT
       , AnimationShift
 #endif
-#if (ANIMATIONS_SUPPORT_FADE == STD_ON)
+#if ANIMATIONS_SUPPORT_FADE
       , AnimationFade
 #endif
-#if (ANIMATIONS_SUPPORT_SNAKE == STD_ON)
+#if ANIMATIONS_SUPPORT_SNAKE
       , AnimationSnake
 #endif
-#if (ANIMATIONS_SUPPORT_WIPE == STD_ON)
+#if ANIMATIONS_SUPPORT_WIPE
       , AnimationWipe
 #endif
-#if (ANIMATIONS_SUPPORT_CUBE == STD_ON)
+#if ANIMATIONS_SUPPORT_CUBE
       , AnimationCube
 #endif
-#if (ANIMATIONS_SUPPORT_FLICKER == STD_ON)
+#if ANIMATIONS_SUPPORT_FLICKER
       , AnimationFlicker
 #endif
-#if (ANIMATIONS_SUPPORT_SQUEEZE == STD_ON)
+#if ANIMATIONS_SUPPORT_SQUEEZE
       , AnimationSqueeze
 #endif
-#if (ANIMATIONS_SUPPORT_EXPLODE_PIXELS == STD_ON)
+#if ANIMATIONS_SUPPORT_EXPLODE_PIXELS
       , AnimationExplodePixels
 #endif
-#if (ANIMATIONS_SUPPORT_EXPLODE_WORDS == STD_ON)
+#if ANIMATIONS_SUPPORT_EXPLODE_WORDS
       , AnimationExplodeWords
 #endif
-#if (ANIMATIONS_SUPPORT_MATRIX == STD_ON)
+#if ANIMATIONS_SUPPORT_MATRIX
       , AnimationMatrix
 #endif
-#if (ANIMATIONS_SUPPORT_ROLL == STD_ON)
+#if ANIMATIONS_SUPPORT_ROLL
       , AnimationRoll
 #endif
-#if (ANIMATIONS_SUPPORT_COLLAPSE == STD_ON)
+#if ANIMATIONS_SUPPORT_COLLAPSE
       , AnimationCollapse
 #endif
       >;

@@ -30,17 +30,17 @@
 #include "utl/status.h"
 
 /*!
- * \brief STD_ON gives TCA0 an instance, `Timer<TimerA0>`, and an overflow ISR.
+ * \brief 1 gives TCA0 an instance, `Timer<TimerA0>`, and an overflow ISR.
  *
  * Which timers get an instance and an overflow ISR. Both are free here - unlike on the xmega, where
  * the core owned TCD5 for millis() and drove analogWrite() from TCC4 - so the choice is only about
  * the flash an unused ISR costs. TCA1 is fitted to the 48- and 64-pin derivatives alone.
  */
-#define TIMER_USE_TCA0 STD_ON
-/*! \brief STD_ON gives TCA1 an instance and an overflow ISR, as TIMER_USE_TCA0 does for TCA0. */
-#define TIMER_USE_TCA1 STD_OFF
+#define TIMER_USE_TCA0 1
+/*! \brief 1 gives TCA1 an instance and an overflow ISR, as TIMER_USE_TCA0 does for TCA0. */
+#define TIMER_USE_TCA1 0
 
-#if (TIMER_USE_TCA0 == STD_ON) && !defined(TIMER_TCA0_ROUTE_PORT)
+#if TIMER_USE_TCA0 && !defined(TIMER_TCA0_ROUTE_PORT)
 #ifdef PORTB
 /*!
  * \brief The letter of the port that carries TCA0's waveform outputs: B, unless the build defines
@@ -67,14 +67,14 @@
 #define TIMER_TCA0_ROUTE_PORT B
 #else
 #error \
-    "Timer.h: this derivative has no PORTB for TCA0 to drive. Define TIMER_TCA0_ROUTE_PORT as the letter of a port this board keeps free, or set TIMER_USE_TCA0 to STD_OFF."  // NOLINT(whitespace/line_length)
+    "Timer.h: this derivative has no PORTB for TCA0 to drive. Define TIMER_TCA0_ROUTE_PORT as the letter of a port this board keeps free, or set TIMER_USE_TCA0 to 0."  // NOLINT(whitespace/line_length)
 #endif
 #endif
 
-#if (TIMER_USE_TCA1 == STD_ON)
+#if TIMER_USE_TCA1
 #if !defined(TCA1)
 #error \
-    "Timer.h: this derivative has no TCA1 - it is fitted to the 48- and 64-pin parts only. Set TIMER_USE_TCA1 to STD_OFF."  // NOLINT(whitespace/line_length)
+    "Timer.h: this derivative has no TCA1 - it is fitted to the 48- and 64-pin parts only. Set TIMER_USE_TCA1 to 0."  // NOLINT(whitespace/line_length)
 #endif
 #if !defined(TIMER_TCA1_ROUTE_PORT)
 /*!
@@ -135,7 +135,7 @@
  */
 #define TIMER_ROUTE_TCA1_PASTED(Letter) PORTMUX_TCA1_PORT##Letter##_gc
 
-#if (TIMER_USE_TCA0 == STD_ON)
+#if TIMER_USE_TCA0
 /*!
  * \brief The traits of TCA0 for `Timer`: its registers, and the port and pins its waveform outputs
  *        are routed to.
@@ -164,7 +164,7 @@ struct TimerA0 {
  * free route, the very one TCA0 is given above. Having both therefore means moving one of the two,
  * which is what the letters are for; that is why this is off rather than the pair being on.
  */
-#if (TIMER_USE_TCA1 == STD_ON)
+#if TIMER_USE_TCA1
 /*!
  * \brief The traits of TCA1 for `Timer`: its registers, and the port and pins its waveform outputs
  *        are routed to.

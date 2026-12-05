@@ -34,6 +34,11 @@
 # computes in single precision only. Where the double is wanted, the cast says so.
 -Wdouble-promotion
 
+# A name in #if that no header defined reads as 0, so a configuration switch whose header was
+# not included, or whose name is misspelt, is silently off - and before the switches were 1 and 0,
+# `(X == STD_ON)` read `0 == 0` and was silently on.
+-Wundef
+
 -Wformat=2
 -Wnon-virtual-dtor
 -Woverloaded-virtual

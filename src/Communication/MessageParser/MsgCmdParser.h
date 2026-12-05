@@ -41,13 +41,13 @@ class MsgCmdParser {
     kDisplayColor,        /*!< The colour of the display, MsgCmdDisplayColorParser. */
     kDisplayBrightness,   /*!< The brightness of the display, MsgCmdDisplayBrightnessParser. */
     kDisplayPixel,        /*!< One pixel of the display, MsgCmdDisplayPixelParser. */
-#if (OVERLAYS_SUPPORT_DATE == STD_ON)
+#if OVERLAYS_SUPPORT_DATE
     kOverlayDate, /*!< The date overlay, MsgCmdOverlayDateParser. */
 #endif
-#if (OVERLAYS_SUPPORT_TEMPERATURE == STD_ON)
+#if OVERLAYS_SUPPORT_TEMPERATURE
     kOverlayTemperature, /*!< The temperature overlay, MsgCmdOverlayTemperatureParser. */
 #endif
-#if (OVERLAYS_SUPPORT_TEXT == STD_ON)
+#if OVERLAYS_SUPPORT_TEXT
     kOverlayText, /*!< The text overlay, MsgCmdOverlayTextParser. */
 #endif
     kClockMode,   /*!< The wording of the time, MsgCmdClockModeParser. */

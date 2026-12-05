@@ -180,7 +180,7 @@ bool IsValid(SettingsType const& settings) {
 void GatherOverlays(SettingsType& settings) {
   Overlays const& overlays = Overlays::GetInstance();
 
-#if (OVERLAYS_SUPPORT_DATE == STD_ON)
+#if OVERLAYS_SUPPORT_DATE
   OverlaySettingsType& date = settings.overlays[kOverlaySlotDate];
   date.period_in_minutes = overlays.GetDatePeriodInMinutes();
   date.endurance_in_seconds = overlays.GetDateEnduranceInSeconds();
@@ -191,7 +191,7 @@ void GatherOverlays(SettingsType& settings) {
   date.font = static_cast<byte>(overlays.GetDateFont());
   date.is_active = overlays.GetDateIsActive() ? 1u : 0u;
 #endif
-#if (OVERLAYS_SUPPORT_TEMPERATURE == STD_ON)
+#if OVERLAYS_SUPPORT_TEMPERATURE
   OverlaySettingsType& temperature = settings.overlays[kOverlaySlotTemperature];
   temperature.period_in_minutes = overlays.GetTemperaturePeriodInMinutes();
   temperature.endurance_in_seconds = overlays.GetTemperatureEnduranceInSeconds();
@@ -202,7 +202,7 @@ void GatherOverlays(SettingsType& settings) {
   temperature.font = static_cast<byte>(overlays.GetTemperatureFont());
   temperature.is_active = overlays.GetTemperatureIsActive() ? 1u : 0u;
 #endif
-#if (OVERLAYS_SUPPORT_TEXT == STD_ON)
+#if OVERLAYS_SUPPORT_TEXT
   OverlaySettingsType& text = settings.overlays[kOverlaySlotText];
   text.period_in_minutes = overlays.GetTextPeriodInMinutes();
   text.endurance_in_seconds = overlays.GetTextEnduranceInSeconds();
@@ -220,7 +220,7 @@ void GatherOverlays(SettingsType& settings) {
 void ApplyOverlays(SettingsType const& settings) {
   Overlays& overlays = Overlays::GetInstance();
 
-#if (OVERLAYS_SUPPORT_DATE == STD_ON)
+#if OVERLAYS_SUPPORT_DATE
   OverlaySettingsType const& date = settings.overlays[kOverlaySlotDate];
   overlays.SetDateMonth(date.month);
   overlays.SetDateDay(date.day);
@@ -236,7 +236,7 @@ void ApplyOverlays(SettingsType const& settings) {
   (void)overlays.SetDateFont(static_cast<Text::FontType>(date.font));
   overlays.SetDateIsActive(date.is_active != 0u);
 #endif
-#if (OVERLAYS_SUPPORT_TEMPERATURE == STD_ON)
+#if OVERLAYS_SUPPORT_TEMPERATURE
   OverlaySettingsType const& temperature = settings.overlays[kOverlaySlotTemperature];
   overlays.SetTemperatureMonth(temperature.month);
   overlays.SetTemperatureDay(temperature.day);
@@ -247,7 +247,7 @@ void ApplyOverlays(SettingsType const& settings) {
   (void)overlays.SetTemperatureFont(static_cast<Text::FontType>(temperature.font));
   overlays.SetTemperatureIsActive(temperature.is_active != 0u);
 #endif
-#if (OVERLAYS_SUPPORT_TEXT == STD_ON)
+#if OVERLAYS_SUPPORT_TEXT
   OverlaySettingsType const& text = settings.overlays[kOverlaySlotText];
   overlays.SetTextMonth(text.month);
   overlays.SetTextDay(text.day);

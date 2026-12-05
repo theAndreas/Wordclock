@@ -19,7 +19,7 @@
 #include "utl/index_error.h"
 #include "utl/result.h"
 
-#if (DISPLAY_COLOR_SUPPORT_DIMMING == STD_ON)
+#if DISPLAY_COLOR_SUPPORT_DIMMING
 namespace {
 
 // What dimming makes of a channel at a brightness: the scaled value, but never 0 for a channel
@@ -38,7 +38,7 @@ byte ExpectedDimmed(unsigned channel, unsigned brightness) {
 // Only where the colour does the dimming: where the strip does it, DisplayColor keeps no
 // dimmed copy, and what this would check is the strip's master.
 void TestColourDimmingAcrossByteRange() {
-#if (DISPLAY_COLOR_SUPPORT_DIMMING == STD_ON)
+#if DISPLAY_COLOR_SUPPORT_DIMMING
   DisplayColor color;
   bool all_match = true;
   for (unsigned channel = 0u; channel <= 255u; ++channel) {

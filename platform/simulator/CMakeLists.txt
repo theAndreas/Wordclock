@@ -162,7 +162,7 @@ target_link_options(WordclockBuildSettings INTERFACE ${CHECK_INSTRUMENT})
 # does - which is the whole point of it being here rather than only on the boards: the pages
 # can be opened from the binary that already draws the window, with no board and no separate
 # host process behind them.
-target_compile_definitions(WordclockBuildSettings INTERFACE WEB_FRONTEND_SUPPORT=STD_ON)
+target_compile_definitions(WordclockBuildSettings INTERFACE WEB_FRONTEND_SUPPORT=1)
 
 # Winsock, which is not linked by default the way the POSIX sockets are. And the lean
 # windows.h, because the full one brings the RPC headers, whose `boolean` is an unsigned char

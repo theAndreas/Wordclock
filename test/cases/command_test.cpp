@@ -49,8 +49,7 @@ using RpcIdType = MsgCmdRemoteProcedureCallParser::RpcIdType;
  * moves is what somebody has written down. The last of each list is pinned too, which is what
  * catches an insertion anywhere before it; appending stays free.
  */
-#if (OVERLAYS_SUPPORT_DATE == STD_ON) && (OVERLAYS_SUPPORT_TEMPERATURE == STD_ON) && \
-    (OVERLAYS_SUPPORT_TEXT == STD_ON)
+#if OVERLAYS_SUPPORT_DATE && OVERLAYS_SUPPORT_TEMPERATURE && OVERLAYS_SUPPORT_TEXT
 static_assert(ToUnderlying(CommandType::kRemoteProcedureCall) == 1u,
               "command 1 is the procedure call");
 static_assert(ToUnderlying(CommandType::kDisplayColor) == 2u, "command 2 is the display colour");
@@ -274,7 +273,7 @@ void TestNightSwitchCommandSetsTheWindow() {
 
 // Without the overlay its command does not exist, and the case has nothing to send.
 void TestOverlayCommandSetsTheTemperatureOverlay() {
-#if (OVERLAYS_SUPPORT_TEMPERATURE == STD_ON)
+#if OVERLAYS_SUPPORT_TEMPERATURE
   Overlays& overlays = Overlays::GetInstance();
   auto const period_before = overlays.GetTemperaturePeriodInMinutes();
   auto const endurance_before = overlays.GetTemperatureEnduranceInSeconds();
@@ -551,8 +550,7 @@ void TestAnimationCommandSelectsAndTunes() {
  * share all of their code but the accessors, which is where a copy would go wrong.
  */
 void TestOverlayCommandsReachTheirOwnOverlay() {
-#if (OVERLAYS_SUPPORT_DATE == STD_ON) && (OVERLAYS_SUPPORT_TEMPERATURE == STD_ON) && \
-    (OVERLAYS_SUPPORT_TEXT == STD_ON)
+#if OVERLAYS_SUPPORT_DATE && OVERLAYS_SUPPORT_TEMPERATURE && OVERLAYS_SUPPORT_TEXT
   Overlays& overlays = Overlays::GetInstance();
   auto const date_period_before = overlays.GetDatePeriodInMinutes();
   auto const text_period_before = overlays.GetTextPeriodInMinutes();
@@ -597,7 +595,7 @@ void TestOverlayCommandsReachTheirOwnOverlay() {
  * while an umlaut from the page arrived on a clock as two bytes without a glyph.
  */
 void TestWebCommandArrivesInLatin1() {
-#if (WEB_FRONTEND_SUPPORT == STD_ON) && (OVERLAYS_SUPPORT_TEXT == STD_ON)
+#if WEB_FRONTEND_SUPPORT && OVERLAYS_SUPPORT_TEXT
   Overlays& overlays = Overlays::GetInstance();
   std::string const text_before = overlays.GetTextText();
   Communication& communication = Communication::GetInstance();
@@ -663,7 +661,7 @@ void TestProceduresReachTheirTargets() {
          "and the abort ends it on the clock face");
   animations.SetAnimation(Animations::AnimationIdType::kNone);
 
-#if (OVERLAYS_SUPPORT_DATE == STD_ON)
+#if OVERLAYS_SUPPORT_DATE
   bool const date_active_before = overlays.GetDateIsActive();
   overlays.SetDateIsActive(true);
   Call(RpcIdType::kOverlayDateShow);
@@ -672,7 +670,7 @@ void TestProceduresReachTheirTargets() {
   Call(RpcIdType::kOverlayAbort);
   overlays.SetDateIsActive(date_active_before);
 #endif
-#if (OVERLAYS_SUPPORT_TEXT == STD_ON)
+#if OVERLAYS_SUPPORT_TEXT
   bool const text_active_before = overlays.GetTextIsActive();
   overlays.SetTextIsActive(true);
   Call(RpcIdType::kOverlayTextShow);

@@ -336,12 +336,12 @@ utl::Status Timer<TimerTraits>::SetPwmDutyChannel(TimerChannelType channel, uint
 
 // The overflow ISRs are local to this file, so Doxygen leaves them out.
 /*! \cond */
-#if (TIMER_USE_TCA0 == STD_ON)
+#if TIMER_USE_TCA0
 template class Timer<TimerA0>;
 ISR(TCA0_OVF_vect) { Timer<TimerA0>::GetInstance().HandleOverflowInterrupt(); }
 #endif
 
-#if (TIMER_USE_TCA1 == STD_ON)
+#if TIMER_USE_TCA1
 template class Timer<TimerA1>;
 ISR(TCA1_OVF_vect) { Timer<TimerA1>::GetInstance().HandleOverflowInterrupt(); }
 #endif

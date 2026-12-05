@@ -158,49 +158,49 @@ constexpr char const* const kClockModeValueNames[]{"Wessi", "Ossi", "Rhein-Ruhr"
 // Animations::AnimationIdType, under the same switches as the enum. Its values shift as
 // soon as one animation is switched off, so a fixed list would name the wrong ones.
 constexpr char const* const kAnimationValueNames[]{"None",
-#if (ANIMATIONS_SUPPORT_CURSOR == STD_ON)
+#if ANIMATIONS_SUPPORT_CURSOR
                                                    "Cursor",
 #endif
-#if (ANIMATIONS_SUPPORT_TELETYPE == STD_ON)
+#if ANIMATIONS_SUPPORT_TELETYPE
                                                    "Teletype",
 #endif
-#if (ANIMATIONS_SUPPORT_DROP == STD_ON)
+#if ANIMATIONS_SUPPORT_DROP
                                                    "Drop",
 #endif
-#if (ANIMATIONS_SUPPORT_SHIFT == STD_ON)
+#if ANIMATIONS_SUPPORT_SHIFT
                                                    "Shift",
 #endif
-#if (ANIMATIONS_SUPPORT_FADE == STD_ON)
+#if ANIMATIONS_SUPPORT_FADE
                                                    "Fade",
 #endif
-#if (ANIMATIONS_SUPPORT_SNAKE == STD_ON)
+#if ANIMATIONS_SUPPORT_SNAKE
                                                    "Snake",
 #endif
-#if (ANIMATIONS_SUPPORT_WIPE == STD_ON)
+#if ANIMATIONS_SUPPORT_WIPE
                                                    "Wipe",
 #endif
-#if (ANIMATIONS_SUPPORT_CUBE == STD_ON)
+#if ANIMATIONS_SUPPORT_CUBE
                                                    "Cube",
 #endif
-#if (ANIMATIONS_SUPPORT_FLICKER == STD_ON)
+#if ANIMATIONS_SUPPORT_FLICKER
                                                    "Flicker",
 #endif
-#if (ANIMATIONS_SUPPORT_SQUEEZE == STD_ON)
+#if ANIMATIONS_SUPPORT_SQUEEZE
                                                    "Squeeze",
 #endif
-#if (ANIMATIONS_SUPPORT_EXPLODE_PIXELS == STD_ON)
+#if ANIMATIONS_SUPPORT_EXPLODE_PIXELS
                                                    "Explode pixels",
 #endif
-#if (ANIMATIONS_SUPPORT_EXPLODE_WORDS == STD_ON)
+#if ANIMATIONS_SUPPORT_EXPLODE_WORDS
                                                    "Explode words",
 #endif
-#if (ANIMATIONS_SUPPORT_MATRIX == STD_ON)
+#if ANIMATIONS_SUPPORT_MATRIX
                                                    "Matrix",
 #endif
-#if (ANIMATIONS_SUPPORT_ROLL == STD_ON)
+#if ANIMATIONS_SUPPORT_ROLL
                                                    "Roll",
 #endif
-#if (ANIMATIONS_SUPPORT_COLLAPSE == STD_ON)
+#if ANIMATIONS_SUPPORT_COLLAPSE
                                                    "Collapse"
 #endif
 };
@@ -210,19 +210,19 @@ constexpr char const* const kAnimationModeValueNames[]{"Fixed", "Random", "Seque
 
 // The names of Text::FontType, under the same switches as the enum.
 constexpr char const* const kFontValueNames[]{
-#if (TEXT_SUPPORT_FONT_5X8 == STD_ON)
+#if TEXT_SUPPORT_FONT_5X8
     "5x8",
 #endif
-#if (TEXT_SUPPORT_FONT_7X9 == STD_ON)
+#if TEXT_SUPPORT_FONT_7X9
     "7x9",
 #endif
-#if (TEXT_SUPPORT_FONT_7X10 == STD_ON)
+#if TEXT_SUPPORT_FONT_7X10
     "7x10",
 #endif
-#if (TEXT_SUPPORT_FONT_9X10 == STD_ON)
+#if TEXT_SUPPORT_FONT_9X10
     "9x10",
 #endif
-#if (TEXT_SUPPORT_FONT_10X10 == STD_ON)
+#if TEXT_SUPPORT_FONT_10X10
     "10x10"
 #endif
 };
@@ -390,15 +390,15 @@ constexpr MessageCatalog::CommandType kCommands[]{
      kDisplayBrightnessOptions, NUMBER_OF(kDisplayBrightnessOptions)},
     {ToUnderlying(MsgCmdParser::CommandType::kDisplayPixel), "Display pixel", kDisplayPixelOptions,
      NUMBER_OF(kDisplayPixelOptions)},
-#if (OVERLAYS_SUPPORT_DATE == STD_ON)
+#if OVERLAYS_SUPPORT_DATE
     {ToUnderlying(MsgCmdParser::CommandType::kOverlayDate), "Overlay date", kOverlayOptions,
      kNumberOfOverlayOptionsWithoutText},
 #endif
-#if (OVERLAYS_SUPPORT_TEMPERATURE == STD_ON)
+#if OVERLAYS_SUPPORT_TEMPERATURE
     {ToUnderlying(MsgCmdParser::CommandType::kOverlayTemperature), "Overlay temperature",
      kOverlayOptions, kNumberOfOverlayOptionsWithoutText},
 #endif
-#if (OVERLAYS_SUPPORT_TEXT == STD_ON)
+#if OVERLAYS_SUPPORT_TEXT
     {ToUnderlying(MsgCmdParser::CommandType::kOverlayText), "Overlay text", kOverlayOptions,
      NUMBER_OF(kOverlayOptions)},
 #endif

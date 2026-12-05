@@ -171,77 +171,77 @@ void Animations::EmplaceAnimation(AnimationIdType animation_id) {
     case AnimationIdType::kNone:
       animations_.emplace<utl::monostate>();
       break;
-#if (ANIMATIONS_SUPPORT_CURSOR == STD_ON)
+#if ANIMATIONS_SUPPORT_CURSOR
     case AnimationIdType::kCursor:
       animations_.emplace<AnimationCursor>();
       break;
 #endif
-#if (ANIMATIONS_SUPPORT_TELETYPE == STD_ON)
+#if ANIMATIONS_SUPPORT_TELETYPE
     case AnimationIdType::kTeletype:
       animations_.emplace<AnimationTeletype>();
       break;
 #endif
-#if (ANIMATIONS_SUPPORT_DROP == STD_ON)
+#if ANIMATIONS_SUPPORT_DROP
     case AnimationIdType::kDrop:
       animations_.emplace<AnimationDrop>();
       break;
 #endif
-#if (ANIMATIONS_SUPPORT_SHIFT == STD_ON)
+#if ANIMATIONS_SUPPORT_SHIFT
     case AnimationIdType::kShift:
       animations_.emplace<AnimationShift>();
       break;
 #endif
-#if (ANIMATIONS_SUPPORT_FADE == STD_ON)
+#if ANIMATIONS_SUPPORT_FADE
     case AnimationIdType::kFade:
       animations_.emplace<AnimationFade>();
       break;
 #endif
-#if (ANIMATIONS_SUPPORT_SNAKE == STD_ON)
+#if ANIMATIONS_SUPPORT_SNAKE
     case AnimationIdType::kSnake:
       animations_.emplace<AnimationSnake>();
       break;
 #endif
-#if (ANIMATIONS_SUPPORT_WIPE == STD_ON)
+#if ANIMATIONS_SUPPORT_WIPE
     case AnimationIdType::kWipe:
       animations_.emplace<AnimationWipe>();
       break;
 #endif
-#if (ANIMATIONS_SUPPORT_CUBE == STD_ON)
+#if ANIMATIONS_SUPPORT_CUBE
     case AnimationIdType::kCube:
       animations_.emplace<AnimationCube>();
       break;
 #endif
-#if (ANIMATIONS_SUPPORT_FLICKER == STD_ON)
+#if ANIMATIONS_SUPPORT_FLICKER
     case AnimationIdType::kFlicker:
       animations_.emplace<AnimationFlicker>();
       break;
 #endif
-#if (ANIMATIONS_SUPPORT_SQUEEZE == STD_ON)
+#if ANIMATIONS_SUPPORT_SQUEEZE
     case AnimationIdType::kSqueeze:
       animations_.emplace<AnimationSqueeze>();
       break;
 #endif
-#if (ANIMATIONS_SUPPORT_EXPLODE_PIXELS == STD_ON)
+#if ANIMATIONS_SUPPORT_EXPLODE_PIXELS
     case AnimationIdType::kExplodePixels:
       animations_.emplace<AnimationExplodePixels>();
       break;
 #endif
-#if (ANIMATIONS_SUPPORT_EXPLODE_WORDS == STD_ON)
+#if ANIMATIONS_SUPPORT_EXPLODE_WORDS
     case AnimationIdType::kExplodeWords:
       animations_.emplace<AnimationExplodeWords>();
       break;
 #endif
-#if (ANIMATIONS_SUPPORT_MATRIX == STD_ON)
+#if ANIMATIONS_SUPPORT_MATRIX
     case AnimationIdType::kMatrix:
       animations_.emplace<AnimationMatrix>();
       break;
 #endif
-#if (ANIMATIONS_SUPPORT_ROLL == STD_ON)
+#if ANIMATIONS_SUPPORT_ROLL
     case AnimationIdType::kRoll:
       animations_.emplace<AnimationRoll>();
       break;
 #endif
-#if (ANIMATIONS_SUPPORT_COLLAPSE == STD_ON)
+#if ANIMATIONS_SUPPORT_COLLAPSE
     case AnimationIdType::kCollapse:
       animations_.emplace<AnimationCollapse>();
       break;

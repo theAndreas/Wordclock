@@ -15,12 +15,12 @@
 #include "utl/status.h"
 
 /*!
- * \brief Whether a new clock shows ES IST at every time, STD_ON, or only at the full and the half
- *        hour, STD_OFF.
+ * \brief Whether a new clock shows ES IST at every time, 1, or only at the full and the half hour,
+ *        0.
  *
  * It is the default of Clock::SetShowItIsPermanently(), which changes it while the clock runs.
  */
-#define CLOCK_SHOW_IT_IS_PERMANENTLY STD_ON
+#define CLOCK_SHOW_IT_IS_PERMANENTLY 1
 #define CLOCK_INITIAL_MODE ModeType::kWessi /*!< The mode of a new clock. */
 
 #define CLOCK_NUMBER_OF_HOUR_MODES 2u /*!< The number of hour modes, HourModeType. */
@@ -90,7 +90,7 @@ class Clock {
   using HourTableElementType = HourType;
   using MinuteTableElementType = MinuteType;
 
-  static constexpr bool kShowItIsPermanentlyInitValue{CLOCK_SHOW_IT_IS_PERMANENTLY == STD_ON};
+  static constexpr bool kShowItIsPermanentlyInitValue{CLOCK_SHOW_IT_IS_PERMANENTLY != 0};
 
   ModeType mode_{CLOCK_INITIAL_MODE};
   /*

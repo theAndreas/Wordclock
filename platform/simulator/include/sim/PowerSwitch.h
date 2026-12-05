@@ -23,13 +23,13 @@
 #include "StandardTypes.h"
 
 /*!
- * \brief STD_ON where the board has the switch, STD_OFF where it has none.
+ * \brief 1 where the board has the switch, 0 where it has none.
  *
  * Whether the switch is built at all. It is optional hardware - the board it is read from says so
  * and bridges the high side MOSFET when it is left off - so the firmware has to answer for a clock
  * that has none.
  */
-#define POWER_SWITCH_IS_FITTED STD_ON
+#define POWER_SWITCH_IS_FITTED 1
 
 /*!
  * \brief The switch in the strip's 5 V supply.
@@ -56,7 +56,7 @@ class PowerSwitch {
   }
 
   /*! \brief Returns whether the board has the switch, as POWER_SWITCH_IS_FITTED says. */
-  static constexpr bool IsFitted() { return POWER_SWITCH_IS_FITTED == STD_ON; }
+  static constexpr bool IsFitted() { return POWER_SWITCH_IS_FITTED != 0; }
 
   /*!
    * \brief Returns whether the strip's supply is on; always true where no switch is fitted.

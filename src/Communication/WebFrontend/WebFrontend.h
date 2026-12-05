@@ -27,20 +27,20 @@
 #include "StandardTypes.h"
 
 /*!
- * \brief STD_ON builds in the web front end, WebFrontend.
+ * \brief 1 builds in the web front end, WebFrontend.
  *
  * Off unless a backend turns it on from its own build, because every target compiles
  * src whole and only two of them have a radio to serve anything over. Off is
  * therefore the answer that keeps the AVR-Dx image exactly the size it was. Overridden with
- * -DWEB_FRONTEND_SUPPORT=STD_ON, the way DISPLAY_DATA_PIN is overridden, rather than by
+ * -DWEB_FRONTEND_SUPPORT=1, the way DISPLAY_DATA_PIN is overridden, rather than by
  * editing here - all four targets share this header. The ESP32, the RP2350 and the simulator
  * turn it on.
  */
 #ifndef WEB_FRONTEND_SUPPORT
-#define WEB_FRONTEND_SUPPORT STD_OFF
+#define WEB_FRONTEND_SUPPORT 0
 #endif
 
-#if (WEB_FRONTEND_SUPPORT == STD_ON)
+#if WEB_FRONTEND_SUPPORT
 
 #include <stddef.h>
 
@@ -293,6 +293,6 @@ class WebFrontend {
   void OnClientOpened() { force_frame_.store(true, std::memory_order_release); }
 };
 
-#endif  // (WEB_FRONTEND_SUPPORT == STD_ON)
+#endif  // WEB_FRONTEND_SUPPORT
 
 #endif  // WORDCLOCK_SRC_COMMUNICATION_WEBFRONTEND_WEBFRONTEND_H_

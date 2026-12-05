@@ -23,7 +23,7 @@
  * `-T` is in the parameter table, but the overlay shows the date and drops it, and the answer has
  * no `T` field.
  *
- * MsgCmdParser takes the command only while OVERLAYS_SUPPORT_DATE is STD_ON.
+ * MsgCmdParser takes the command only while OVERLAYS_SUPPORT_DATE is 1.
  */
 class MsgCmdOverlayDateParser : public MsgCmdOverlayParser<MsgCmdOverlayDateParser> {
  private:

@@ -26,7 +26,7 @@ generated from the parser sources under
 
 ## Top-level commands
 
-Command numbers below are for the default build (all overlays `STD_ON` in
+Command numbers below are for the default build (every overlay switched on in
 [`Overlays.h`](../src/Overlay/Overlays.h)). The enum values shift if an
 overlay is disabled at compile time.
 

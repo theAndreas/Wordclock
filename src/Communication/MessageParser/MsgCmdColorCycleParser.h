@@ -46,7 +46,7 @@
  * an option stands in the line before the fields of the answer.
  *
  * The number holds while every overlay is built in; one whose `OVERLAYS_SUPPORT_*` switch is
- * STD_OFF moves the commands behind it down by one.
+ * 0 moves the commands behind it down by one.
  */
 class MsgCmdColorCycleParser
     : public MsgParameterParser<MsgCmdColorCycleParser,
