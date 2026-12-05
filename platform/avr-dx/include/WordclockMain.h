@@ -15,7 +15,6 @@
 
 #include "Arduino.h"
 #include "Scheduler.h"
-#include "StandardTypes.h"
 
 /*!
  * \brief The firmware as the AVR runs it: brought up once by Init(), then ticked by Task().

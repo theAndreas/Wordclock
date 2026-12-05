@@ -19,7 +19,6 @@
 #include "Arduino.h"
 #include "MsgParameterParser.h"
 #include "NightSwitch.h"
-#include "StandardTypes.h"
 
 /*! \brief The number of options in the parameter table of the night switch command. */
 #define MSG_CMD_NIGHT_SWITCH_PARSER_PARAMETER_TABLE_SIZE 6u

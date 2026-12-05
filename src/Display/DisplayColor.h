@@ -9,9 +9,10 @@
 #ifndef WORDCLOCK_SRC_DISPLAY_DISPLAYCOLOR_H_
 #define WORDCLOCK_SRC_DISPLAY_DISPLAYCOLOR_H_
 
+#include <stdint.h>
+
 #include "Arduino.h"
 #include "Pixel.h"
-#include "StandardTypes.h"
 
 /*!
  * \brief Whether DisplayColor keeps a dimmed copy of the colour, 1, or not, 0.

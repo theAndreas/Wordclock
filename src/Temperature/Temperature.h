@@ -21,7 +21,6 @@
 
 #include "Arduino.h"
 #include "DS3231.h"
-#include "StandardTypes.h"
 #include "utl/result.h"
 #include "utl/status.h"
 

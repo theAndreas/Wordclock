@@ -36,7 +36,7 @@ utl::Status BH1750::SetMode(ModeType mode) {
     return IlluminanceError::kInvalidMode;
   }
 
-  utl::Status const status{SendCommand(ToUnderlying(mode))};
+  utl::Status const status{SendCommand(utl::to_underlying(mode))};
   if (status.IsOk()) {
     mode_ = mode;
   }

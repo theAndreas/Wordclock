@@ -16,9 +16,11 @@
 #ifndef WORDCLOCK_PLATFORM_AVR_DX_INCLUDE_SYSTEM_H_
 #define WORDCLOCK_PLATFORM_AVR_DX_INCLUDE_SYSTEM_H_
 
+#include <stdint.h>
+
 #include "Arduino.h"
-#include "StandardTypes.h"
 #include "SystemError.h"
+#include "utl/null_character.h"
 #include "utl/result.h"
 #include "utl/status.h"
 
@@ -104,7 +106,7 @@ class System {
    *         empty string.
    */
   utl::Status GetNetworkAddress(char* string) const {
-    string[0u] = STD_NULL_CHARACTER;
+    string[0u] = utl::kNullCharacter;
     return SystemError::kNotJoined;
   }
 
@@ -118,7 +120,7 @@ class System {
    *         empty string.
    */
   utl::Status GetNetworkSsid(char* string) const {
-    string[0u] = STD_NULL_CHARACTER;
+    string[0u] = utl::kNullCharacter;
     return SystemError::kNotConfigured;
   }
 
@@ -132,7 +134,7 @@ class System {
    *         empty string.
    */
   utl::Status GetLinkQuality(char* string) const {
-    string[0u] = STD_NULL_CHARACTER;
+    string[0u] = utl::kNullCharacter;
     return SystemError::kNotJoined;
   }
 

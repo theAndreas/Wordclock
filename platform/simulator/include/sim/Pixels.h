@@ -19,8 +19,9 @@
 #ifndef WORDCLOCK_PLATFORM_SIMULATOR_INCLUDE_SIM_PIXELS_H_
 #define WORDCLOCK_PLATFORM_SIMULATOR_INCLUDE_SIM_PIXELS_H_
 
+#include <stdint.h>
+
 #include "Pixel.h"
-#include "StandardTypes.h"
 #include "utl/index_error.h"
 #include "utl/result.h"
 #include "utl/status.h"

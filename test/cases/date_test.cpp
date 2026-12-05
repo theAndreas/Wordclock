@@ -8,6 +8,7 @@
 #include "RealTimeClockError.h"
 #include "test/cases.h"
 #include "test/check.h"
+#include "utl/utility.h"
 
 /*
  * Every date from 1 January 2000 to 31 December 2099, against a count that knows nothing of the
@@ -20,7 +21,7 @@
  */
 void TestWeekdayOfEveryDate() {
   constexpr byte kDaysOfMonth[]{31u, 28u, 31u, 30u, 31u, 30u, 31u, 31u, 30u, 31u, 30u, 31u};
-  byte weekday{static_cast<byte>(ToUnderlying(ClockDate::WeekdayType::kSaturday))};
+  byte weekday{static_cast<byte>(utl::to_underlying(ClockDate::WeekdayType::kSaturday))};
   uint16_t wrong{0u};
 
   for (uint16_t year = 2000u; year <= 2099u; year++) {
@@ -30,7 +31,7 @@ void TestWeekdayOfEveryDate() {
 
       for (byte day = 1u; day <= days; day++) {
         ClockDate const date(year, month, day);
-        if (ToUnderlying(date.GetWeekday()) != weekday) {
+        if (utl::to_underlying(date.GetWeekday()) != weekday) {
           wrong++;
         }
         weekday = static_cast<byte>((weekday + 1u) % 7u);

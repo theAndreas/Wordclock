@@ -18,6 +18,7 @@
 #include "test/check.h"
 #include "utl/index_error.h"
 #include "utl/result.h"
+#include "utl/utility.h"
 
 #if DISPLAY_COLOR_SUPPORT_DIMMING
 namespace {
@@ -429,8 +430,8 @@ namespace {
 bool IsPixelOfAWord(byte column, byte row) {
   DisplayWords const words;
 
-  for (byte id = ToUnderlying(DisplayWords::WordIdType::kEs); id < DisplayWords::kNumberOfWords;
-       id++) {
+  for (byte id = utl::to_underlying(DisplayWords::WordIdType::kEs);
+       id < DisplayWords::kNumberOfWords; id++) {
     DisplayWord const word = words.GetDisplayWord(static_cast<DisplayWords::WordIdType>(id));
     if (word.GetRow() == row && column >= word.GetColumn() &&
         column < word.GetColumn() + word.GetLength()) {
@@ -559,8 +560,8 @@ void TestPixelByIndexTogglesAndReads() {
 void TestEveryWordLiesOnTheGrid() {
   // SetWord() and ClearWord() write the letters of a word without asking whether each lies on
   // the grid; this is what lets them.
-  for (byte id = ToUnderlying(DisplayWords::WordIdType::kEs); id < DisplayWords::kNumberOfWords;
-       id++) {
+  for (byte id = utl::to_underlying(DisplayWords::WordIdType::kEs);
+       id < DisplayWords::kNumberOfWords; id++) {
     DisplayWord const word{DisplayWords::GetDisplayWord(static_cast<DisplayWords::WordIdType>(id))};
     Expect((word.GetRow() < DISPLAY_NUMBER_OF_ROWS) &&
                (word.GetColumn() + word.GetLength() <= DISPLAY_NUMBER_OF_COLUMNS),

@@ -21,7 +21,6 @@
 #include "Animation.h"
 #include "Arduino.h"
 #include "ClockWords.h"
-#include "StandardTypes.h"
 #include "Transformation.h"
 #include "utl/status.h"
 

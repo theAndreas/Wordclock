@@ -19,8 +19,9 @@
 #ifndef WORDCLOCK_PLATFORM_ESP32_INCLUDE_SYSTEM_H_
 #define WORDCLOCK_PLATFORM_ESP32_INCLUDE_SYSTEM_H_
 
+#include <stdint.h>
+
 #include "Arduino.h"
-#include "StandardTypes.h"
 #include "utl/result.h"
 #include "utl/status.h"
 

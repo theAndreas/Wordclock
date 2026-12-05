@@ -23,7 +23,6 @@
 
 #include "MessageCatalog.h"
 #include "PixelsFrame.h"
-#include "StandardTypes.h"
 
 /*!
  * \brief The message builder: a window that puts a command together from MessageCatalog and writes

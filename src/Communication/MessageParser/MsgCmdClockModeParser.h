@@ -12,8 +12,8 @@
 #include "Arduino.h"
 #include "Clock.h"
 #include "MsgParameterParser.h"
-#include "StandardTypes.h"
 #include "utl/status.h"
+#include "utl/utility.h"
 
 /*! \brief The number of options in the parameter table of the clock mode command. */
 #define MSG_CMD_CLOCK_MODE_PARSER_PARAMETER_TABLE_SIZE 2u
@@ -99,7 +99,7 @@ class MsgCmdClockModeParser
    * space follows each field but the last; MsgCmdParser ends the line.
    */
   static void SendAnswer() {
-    SendAnswerParameter(kModeOptionShortName, ToUnderlying(Clock::GetInstance().GetMode()));
+    SendAnswerParameter(kModeOptionShortName, utl::to_underlying(Clock::GetInstance().GetMode()));
     // Last field before the command parser's terminating println(), so no trailing
     // separator space.
     SendAnswerParameter(kShowItIsOptionShortName,

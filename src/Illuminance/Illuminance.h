@@ -18,7 +18,6 @@
 
 #include "Arduino.h"
 #include "BH1750.h"
-#include "StandardTypes.h"
 #include "utl/status.h"
 
 /*!

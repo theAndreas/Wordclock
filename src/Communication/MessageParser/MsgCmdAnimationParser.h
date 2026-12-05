@@ -13,8 +13,8 @@
 #include "Arduino.h"
 #include "MsgParameterParser.h"
 #include "Scheduler.h"
-#include "StandardTypes.h"
 #include "utl/status.h"
+#include "utl/utility.h"
 
 /*! \brief The number of options in the parameter table of the animation command. */
 #define MSG_CMD_ANIMATION_PARSER_PARAMETER_TABLE_SIZE 4u
@@ -110,12 +110,12 @@ class MsgCmdAnimationParser
 
   static void SendAnswerAnimation(bool append_space) {
     SendAnswerParameter(kAnimationOptionShortName,
-                        ToUnderlying(Animations::GetInstance().GetAnimation()), append_space);
+                        utl::to_underlying(Animations::GetInstance().GetAnimation()), append_space);
   }
 
   static void SendAnswerMode(bool append_space) {
-    SendAnswerParameter(kModeOptionShortName, ToUnderlying(Animations::GetInstance().GetMode()),
-                        append_space);
+    SendAnswerParameter(kModeOptionShortName,
+                        utl::to_underlying(Animations::GetInstance().GetMode()), append_space);
   }
 
   static void SendAnswerSpeed(bool append_space) {

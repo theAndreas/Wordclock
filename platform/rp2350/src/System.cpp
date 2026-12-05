@@ -19,6 +19,7 @@
 #include "WordclockConfiguration.h"
 
 #include <string.h>
+#include "utl/null_character.h"
 // clang-format on
 
 namespace {
@@ -87,7 +88,7 @@ utl::Status ReadStoredString(char const* key, char* string, size_t capacity) {
     return SystemError::kInvalidString;
   }
 
-  string[0u] = STD_NULL_CHARACTER;
+  string[0u] = utl::kNullCharacter;
 
   if (!IsCredentialStoreReady()) {
     return SystemError::kNotStored;
@@ -106,7 +107,7 @@ utl::Status ReadStoredString(char const* key, char* string, size_t capacity) {
   size_t const length = stored.read(reinterpret_cast<uint8_t*>(string), capacity - 1u);
   stored.close();
 
-  string[length] = STD_NULL_CHARACTER;
+  string[length] = utl::kNullCharacter;
 
   if (length == 0u) {
     return SystemError::kNotFound;
@@ -154,7 +155,7 @@ constexpr bool IsSsidCompiledIn() { return sizeof(WORDCLOCK_WIFI_SSID) > 1u; }
 // Copies into the caller's buffer only if the whole string fits, so a value that grew
 // past what the field was sized for is reported as no value rather than as half of one.
 utl::Status CopyIfItFits(char const* value, char* string, size_t capacity) {
-  string[0u] = STD_NULL_CHARACTER;
+  string[0u] = utl::kNullCharacter;
 
   size_t const length = strlen(value);
   if (length >= capacity) {
@@ -182,7 +183,7 @@ utl::Result<uint16_t> System::GetFreeMemoryInKibibytes() const {
 }
 
 utl::Status System::GetNetworkAddress(char* string) const {
-  string[0u] = STD_NULL_CHARACTER;
+  string[0u] = utl::kNullCharacter;
 
   if (!IsNetworkJoined()) {
     return SystemError::kNotJoined;
@@ -192,7 +193,7 @@ utl::Status System::GetNetworkAddress(char* string) const {
 }
 
 utl::Status System::GetLinkQuality(char* string) const {
-  string[0u] = STD_NULL_CHARACTER;
+  string[0u] = utl::kNullCharacter;
 
   if (!IsNetworkJoined()) {
     return SystemError::kNotJoined;
@@ -215,7 +216,7 @@ utl::Status System::GetNetworkSsid(char* ssid) const {
     return CopyIfItFits(WORDCLOCK_WIFI_SSID, ssid, kSsidStringLength);
   }
 
-  ssid[0u] = STD_NULL_CHARACTER;
+  ssid[0u] = utl::kNullCharacter;
   return SystemError::kNotConfigured;
 }
 
@@ -369,7 +370,7 @@ utl::Status System::SetConsolePassword(char const* password) {
    * answers SystemError::kNotFound for an empty file as well as for a missing one, which would
    * otherwise make the two indistinguishable by accident rather than on purpose.
    */
-  if (password[0u] == STD_NULL_CHARACTER) {
+  if (password[0u] == utl::kNullCharacter) {
     if (!IsCredentialStoreReady()) {
       return SystemError::kNotStored;
     }

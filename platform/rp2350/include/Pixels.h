@@ -17,8 +17,9 @@
 #ifndef WORDCLOCK_PLATFORM_RP2350_INCLUDE_PIXELS_H_
 #define WORDCLOCK_PLATFORM_RP2350_INCLUDE_PIXELS_H_
 
+#include <stdint.h>
+
 #include "Pixel.h"
-#include "StandardTypes.h"
 #include "utl/index_error.h"
 #include "utl/result.h"
 #include "utl/status.h"

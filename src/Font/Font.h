@@ -12,7 +12,6 @@
 #include <array>
 
 #include "Arduino.h"
-#include "StandardTypes.h"
 #include "utl/index_error.h"
 #include "utl/status.h"
 

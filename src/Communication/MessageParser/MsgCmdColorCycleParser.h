@@ -21,7 +21,6 @@
 #include "Arduino.h"
 #include "ColorCycle.h"
 #include "MsgParameterParser.h"
-#include "StandardTypes.h"
 
 /*! \brief The number of options in the parameter table of the colour cycle command. */
 #define MSG_CMD_COLOR_CYCLE_PARSER_PARAMETER_TABLE_SIZE 2u

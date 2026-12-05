@@ -76,7 +76,7 @@ Google's names, the same as in MaxMatrix and Utl, and checked: `.clang-tidy` run
   `SetBrightness(byte brightness)` assigning `brightness_` - with no prefix to tell them apart.
 - Constants and enumerators `k` plus `CamelCase` (`kUnlitLevel`, `WordIdType::kEs`). The
   enumerations are `enum class`, so an enumerator is named without its type's word and
-  turns into a number only through `ToUnderlying()`. A count that sizes arrays or bounds
+  turns into a number only through `utl::to_underlying()`. A count that sizes arrays or bounds
   loops stays the enumeration's last enumerator - so the compiler keeps counting, behind
   `#if`s too - and is offered beside it as a number: `static constexpr byte
   kNumberOfWords{static_cast<byte>(WordIdType::kNumberOfWords)}`.

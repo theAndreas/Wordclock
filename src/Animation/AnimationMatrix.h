@@ -23,7 +23,6 @@
 #include "Arduino.h"
 #include "ClockWords.h"
 #include "Display.h"
-#include "StandardTypes.h"
 #include "utl/status.h"
 
 /*!

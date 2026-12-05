@@ -9,6 +9,8 @@
 #ifndef WORDCLOCK_SRC_ANIMATION_ANIMATIONS_H_
 #define WORDCLOCK_SRC_ANIMATION_ANIMATIONS_H_
 
+#include <stdint.h>
+
 #include "Animation.h"
 #include "AnimationCollapse.h"
 #include "AnimationCube.h"
@@ -27,8 +29,8 @@
 #include "AnimationWipe.h"
 #include "Arduino.h"
 #include "Bit.h"
-#include "StandardTypes.h"
 #include "utl/status.h"
+#include "utl/utility.h"
 #include "utl/variant.h"
 
 #define ANIMATIONS_SUPPORT_TELETYPE 1       /*!< Whether Teletype is built in. */
@@ -213,7 +215,7 @@ class Animations {
 
   // AnimationIdType::kNone means no animation at all, so the ids a mode may pick start
   // behind it
-  static constexpr byte kFirstAnimation{ToUnderlying(AnimationIdType::kNone) + 1u};
+  static constexpr byte kFirstAnimation{utl::to_underlying(AnimationIdType::kNone) + 1u};
   static constexpr byte kNumberOfSelectableAnimations{kNumberOfAnimations - kFirstAnimation};
   /* odd factor of the hash in CalcRandomAnimation(), see there */
   static constexpr byte kRandomHashFactor{181u};
@@ -262,14 +264,14 @@ class Animations {
    * Stepping the selection by hand may reach every animation, favourite or not.
    */
   static constexpr AnimationIdType ToNextAnimation(AnimationIdType animation_id) {
-    return (ToUnderlying(animation_id) + 1u >= kNumberOfAnimations)
+    return (utl::to_underlying(animation_id) + 1u >= kNumberOfAnimations)
                ? AnimationIdType::kNone
-               : static_cast<AnimationIdType>(ToUnderlying(animation_id) + 1u);
+               : static_cast<AnimationIdType>(utl::to_underlying(animation_id) + 1u);
   }
   static constexpr AnimationIdType ToPreviousAnimation(AnimationIdType animation_id) {
     return (animation_id == AnimationIdType::kNone)
                ? static_cast<AnimationIdType>(kNumberOfAnimations - 1u)
-               : static_cast<AnimationIdType>(ToUnderlying(animation_id) - 1u);
+               : static_cast<AnimationIdType>(utl::to_underlying(animation_id) - 1u);
   }
 
  public:
@@ -305,7 +307,7 @@ class Animations {
    * \pre `animation_id` is valid, IsAnimationValid(); it is not checked.
    */
   bool IsFavourite(AnimationIdType animation_id) const {
-    return favourites_[ToUnderlying(animation_id)];
+    return favourites_[utl::to_underlying(animation_id)];
   }
 
   /*!
@@ -316,7 +318,7 @@ class Animations {
    * \pre `animation_id` is valid, IsAnimationValid(); it is not checked.
    */
   byte GetTaskCycle(AnimationIdType animation_id) const {
-    return task_cycles_[ToUnderlying(animation_id)];
+    return task_cycles_[utl::to_underlying(animation_id)];
   }
 
   /*!
@@ -327,7 +329,7 @@ class Animations {
    *
    * \return The task cycle in ticks, 0 for an animation that is stopped.
    */
-  byte GetTaskCycle() const { return task_cycles_[ToUnderlying(current_animation_id_)]; }
+  byte GetTaskCycle() const { return task_cycles_[utl::to_underlying(current_animation_id_)]; }
 
   /*!
    * \brief Sets the task cycle of `animation_id`: the scheduler ticks between two of its steps.

@@ -10,7 +10,6 @@
 #define WORDCLOCK_SRC_TRANSFORMATION_TRANSFORMATION_H_
 
 #include "Arduino.h"
-#include "StandardTypes.h"
 #include "utl/status.h"
 
 /*!

@@ -9,6 +9,8 @@
 #ifndef WORDCLOCK_SRC_TEXT_TEXT_H_
 #define WORDCLOCK_SRC_TEXT_TEXT_H_
 
+#include <stdint.h>
+
 #include "Arduino.h"
 #include "Display.h"
 #include "FontCourierNew7x10.h"
@@ -16,8 +18,8 @@
 #include "FontLucidaSans9x10.h"
 #include "FontSprite5x8.h"
 #include "FontTahoma10x10.h"
-#include "StandardTypes.h"
 #include "Transformation.h"
+#include "utl/null_character.h"
 #include "utl/result.h"
 #include "utl/status.h"
 
@@ -98,7 +100,7 @@ class Text {
 
   constexpr Text()
       : wc_transformation_(),
-        shift_{nullptr, FontType::kFont10x10, STD_NULL_CHARACTER, 0, 0, ShiftStateType::kIdle} {}
+        shift_{nullptr, FontType::kFont10x10, utl::kNullCharacter, 0, 0, ShiftStateType::kIdle} {}
   ~Text() = default;
 
   /*

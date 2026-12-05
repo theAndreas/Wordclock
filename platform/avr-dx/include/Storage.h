@@ -18,8 +18,9 @@
 #ifndef WORDCLOCK_PLATFORM_AVR_DX_INCLUDE_STORAGE_H_
 #define WORDCLOCK_PLATFORM_AVR_DX_INCLUDE_STORAGE_H_
 
+#include <stddef.h>
+
 #include "Arduino.h"
-#include "StandardTypes.h"
 #include "utl/status.h"
 
 /*!

@@ -9,11 +9,14 @@
 #ifndef WORDCLOCK_SRC_COMMUNICATION_MESSAGEPARSER_MSGCMDPARSER_H_
 #define WORDCLOCK_SRC_COMMUNICATION_MESSAGEPARSER_MSGCMDPARSER_H_
 
+#include <stddef.h>
+#include <stdint.h>
+
 #include "Arduino.h"
 #include "ErrorMessage.h"
 #include "Message.h"
 #include "Overlays.h"
-#include "StandardTypes.h"
+#include "utl/utility.h"
 
 /*! \brief The number of MsgCmdParser::CommandType::kNone, 0, which names no command. */
 #define MSG_COMMAND_NONE_NUMBER 0u
@@ -67,7 +70,7 @@ class MsgCmdParser {
   Message const& incoming_message_;
 
   static void SendAnswer(CommandType command) {
-    Serial.print(ToUnderlying(command));
+    Serial.print(utl::to_underlying(command));
     Serial.print(kCommandParameterDelimiter);
   }
 
@@ -87,7 +90,7 @@ class MsgCmdParser {
 
     while (IsDecimalDigit(*digit)) {
       number = static_cast<uint16_t>((number * 10u) + ToDigitValue(*digit));
-      if (number > static_cast<uint16_t>(ToUnderlying(CommandType::kConsole))) {
+      if (number > static_cast<uint16_t>(utl::to_underlying(CommandType::kConsole))) {
         return CommandType::kNone;
       }
       digit++;

@@ -12,7 +12,6 @@
 #include "Arduino.h"
 #include "Font.h"
 #include "FontChar.h"
-#include "StandardTypes.h"
 
 /*!
  * \brief The Sprite font, 5 columns by 8 rows, packed by columns into a `byte` each.

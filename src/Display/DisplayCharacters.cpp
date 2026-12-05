@@ -16,6 +16,8 @@
 
 #include "DisplayCharacters.h"
 
+#include "utl/utility.h"
+
 // The table the file block describes: one string per row, row 0 first, each with the null that
 // ends it - hence the + 1.
 DisplayCharacters::DisplayCharactersTableElementType const
@@ -41,5 +43,5 @@ utl::Result<char> DisplayCharacters::GetCharacterAt(CharacterIdType character_id
   if (!IsCharacterIdValid(character_id)) {
     return utl::IndexError::kOutOfRange;
   }
-  return GetDisplayCharactersTableElement(ToUnderlying(character_id));
+  return GetDisplayCharactersTableElement(utl::to_underlying(character_id));
 }

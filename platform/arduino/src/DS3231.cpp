@@ -14,6 +14,7 @@
 #include "I2cBus.h"
 #include "I2cError.h"
 #include "RealTimeClockError.h"
+#include "utl/utility.h"
 // clang-format on
 
 namespace {
@@ -92,7 +93,7 @@ utl::Status DS3231::SetDateTime(ClockDateTime const& date_time) {
   registers[kRegisterMinutes] = ToBcd(date_time.GetTimeMinute());
   registers[kRegisterHours] = ToBcd(date_time.GetTimeHour());
   registers[kRegisterWeekday] =
-      ToBcd(static_cast<byte>(ToUnderlying(date_time.GetDateWeekday()) + kWeekdayOffset));
+      ToBcd(static_cast<byte>(utl::to_underlying(date_time.GetDateWeekday()) + kWeekdayOffset));
   registers[kRegisterDay] = ToBcd(date_time.GetDateDay());
   registers[kRegisterMonth] = ToBcd(date_time.GetDateMonth());
   registers[kRegisterYear] = ToBcd(static_cast<byte>(date_time.GetDateYear() - kYearOfCentury));

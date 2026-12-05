@@ -17,7 +17,6 @@
 #include "Arduino.h"
 #include "ClockTime.h"
 #include "ClockWords.h"
-#include "StandardTypes.h"
 #include "utl/status.h"
 
 /*! \brief The cycle of the display manager's task, in scheduler ticks. */

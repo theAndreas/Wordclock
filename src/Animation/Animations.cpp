@@ -12,6 +12,7 @@
 #include "Clock.h"
 #include "Display.h"
 #include "utl/overload.h"
+#include "utl/utility.h"
 
 Animations::StateType Animations::GetState() const {
   if (GetStateOfCurrentAnimation() == Animation::StateType::kClearTime ||
@@ -45,7 +46,7 @@ utl::Status Animations::SetTaskCycle(AnimationIdType animation_id, byte cycle) {
   if (!IsAnimationValid(animation_id)) {
     return AnimationError::kInvalidAnimation;
   }
-  task_cycles_[ToUnderlying(animation_id)] = cycle;
+  task_cycles_[utl::to_underlying(animation_id)] = cycle;
   return utl::Status::Ok();
 }
 
@@ -78,7 +79,7 @@ utl::Status Animations::SetMode(ModeType mode) {
 
 utl::Status Animations::SetFavourite(AnimationIdType animation_id, bool favourite) {
   /* AnimationIdType::kNone is no animation and cannot be a favourite */
-  if (ToUnderlying(animation_id) < kFirstAnimation || !IsAnimationValid(animation_id)) {
+  if (utl::to_underlying(animation_id) < kFirstAnimation || !IsAnimationValid(animation_id)) {
     return AnimationError::kInvalidAnimation;
   }
   // the last favourite may not be dropped, the selecting modes would be left
@@ -87,7 +88,7 @@ utl::Status Animations::SetFavourite(AnimationIdType animation_id, bool favourit
     return AnimationError::kLastFavourite;
   }
 
-  favourites_[ToUnderlying(animation_id)] = favourite;
+  favourites_[utl::to_underlying(animation_id)] = favourite;
   return utl::Status::Ok();
 }
 
@@ -288,13 +289,13 @@ Animations::AnimationIdType Animations::CalcRandomAnimation() {
 }
 
 Animations::AnimationIdType Animations::CalcNextAnimation() const {
-  byte next = ToUnderlying(current_animation_id_);
+  byte next = utl::to_underlying(current_animation_id_);
 
   // Walks on until it finds a favourite. It cannot loop forever, because at least
   // one favourite is always set and there are only that many animations to try.
   for (byte tries = 0u; tries < kNumberOfSelectableAnimations; tries++) {
     /* none as the running animation means nothing ran yet, so start at the first */
-    if (next == ToUnderlying(AnimationIdType::kNone) || next + 1u >= kNumberOfAnimations) {
+    if (next == utl::to_underlying(AnimationIdType::kNone) || next + 1u >= kNumberOfAnimations) {
       next = kFirstAnimation;
     } else {
       next++;

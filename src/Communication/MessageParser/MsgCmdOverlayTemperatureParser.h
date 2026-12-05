@@ -12,7 +12,6 @@
 #include "Arduino.h"
 #include "MsgCmdOverlayParser.h"
 #include "Overlays.h"
-#include "StandardTypes.h"
 #include "utl/status.h"
 
 /*!

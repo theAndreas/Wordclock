@@ -28,8 +28,6 @@
 #ifndef WORDCLOCK_PLATFORM_AVR_DX_INCLUDE_POWERSWITCH_H_
 #define WORDCLOCK_PLATFORM_AVR_DX_INCLUDE_POWERSWITCH_H_
 
-#include "StandardTypes.h"
-
 /*!
  * \brief 1 where the board has the switch, 0 where it has none.
  *

@@ -30,7 +30,6 @@
 
 #include <string>
 
-#include "StandardTypes.h"
 #include "utl/status.h"
 
 /*!

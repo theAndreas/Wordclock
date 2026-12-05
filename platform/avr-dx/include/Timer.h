@@ -24,10 +24,11 @@
 
 #include <avr/io.h>
 #include <stddef.h>
+#include <stdint.h>
 
-#include "StandardTypes.h"
 #include "utl/result.h"
 #include "utl/status.h"
+#include "utl/utility.h"
 
 /*!
  * \brief 1 gives TCA0 an instance, `Timer<TimerA0>`, and an overflow ISR.
@@ -296,10 +297,10 @@ class Timer {
   static typename TimerTraits::RegisterType& GetTimer() { return TimerTraits::GetTimer(); }
 
   static constexpr uint8_t ToPinMask(TimerChannelType channel) {
-    return static_cast<uint8_t>(1u << (TimerTraits::kFirstPin + ToUnderlying(channel)));
+    return static_cast<uint8_t>(1u << (TimerTraits::kFirstPin + utl::to_underlying(channel)));
   }
   static constexpr uint8_t ToChannelEnableMask(TimerChannelType channel) {
-    return static_cast<uint8_t>(TCA_SINGLE_CMP0EN_bm << ToUnderlying(channel));
+    return static_cast<uint8_t>(TCA_SINGLE_CMP0EN_bm << utl::to_underlying(channel));
   }
   static constexpr uint16_t ToCompareValue(uint16_t top, uint16_t duty) {
     return static_cast<uint16_t>((static_cast<uint32_t>(top) * duty) >> kPwmDutyBits);
@@ -484,7 +485,7 @@ class Timer {
    */
   template <TimerChannelType Channel>
   utl::Status EnablePwm(uint16_t duty) {
-    static_assert(ToUnderlying(Channel) < TimerTraits::kNumberOfChannels,
+    static_assert(utl::to_underlying(Channel) < TimerTraits::kNumberOfChannels,
                   "this timer has no such compare channel");
     return EnablePwmChannel(Channel, duty);
   }
@@ -499,7 +500,7 @@ class Timer {
    */
   template <TimerChannelType Channel>
   void DisablePwm() {
-    static_assert(ToUnderlying(Channel) < TimerTraits::kNumberOfChannels,
+    static_assert(utl::to_underlying(Channel) < TimerTraits::kNumberOfChannels,
                   "this timer has no such compare channel");
     DisablePwmChannel(Channel);
   }
@@ -519,7 +520,7 @@ class Timer {
    */
   template <TimerChannelType Channel>
   utl::Status SetPwmDuty(uint16_t duty) {
-    static_assert(ToUnderlying(Channel) < TimerTraits::kNumberOfChannels,
+    static_assert(utl::to_underlying(Channel) < TimerTraits::kNumberOfChannels,
                   "this timer has no such compare channel");
     return SetPwmDutyChannel(Channel, duty);
   }

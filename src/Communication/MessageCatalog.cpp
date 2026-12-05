@@ -10,7 +10,11 @@
 
 #include "MessageCatalog.h"
 
-#include "StandardTypes.h"
+#include <stdint.h>
+
+#include <limits>
+
+#include "utl/utility.h"
 // The command numbers are taken from here rather than copied, so they cannot fall behind
 // the firmware. Its OVERLAYS_SUPPORT_* switches reach the entries below through it too.
 #include "MsgCmdParser.h"
@@ -29,8 +33,6 @@
  * that test them are public and constexpr, so the range can be measured rather than
  * copied.
  */
-#include <limits>
-
 #include "ClockDate.h"
 #include "ClockTime.h"
 #include "Display.h"
@@ -382,41 +384,43 @@ constexpr MessageCatalog::OptionType kDateOptions[]{
  * firmware for its current settings, which is why every entry is useful on its own.
  */
 constexpr MessageCatalog::CommandType kCommands[]{
-    {ToUnderlying(MsgCmdParser::CommandType::kRemoteProcedureCall), "Remote procedure call",
+    {utl::to_underlying(MsgCmdParser::CommandType::kRemoteProcedureCall), "Remote procedure call",
      kRemoteProcedureCallOptions, NUMBER_OF(kRemoteProcedureCallOptions)},
-    {ToUnderlying(MsgCmdParser::CommandType::kDisplayColor), "Display colour", kDisplayColorOptions,
-     NUMBER_OF(kDisplayColorOptions)},
-    {ToUnderlying(MsgCmdParser::CommandType::kDisplayBrightness), "Display brightness",
+    {utl::to_underlying(MsgCmdParser::CommandType::kDisplayColor), "Display colour",
+     kDisplayColorOptions, NUMBER_OF(kDisplayColorOptions)},
+    {utl::to_underlying(MsgCmdParser::CommandType::kDisplayBrightness), "Display brightness",
      kDisplayBrightnessOptions, NUMBER_OF(kDisplayBrightnessOptions)},
-    {ToUnderlying(MsgCmdParser::CommandType::kDisplayPixel), "Display pixel", kDisplayPixelOptions,
-     NUMBER_OF(kDisplayPixelOptions)},
+    {utl::to_underlying(MsgCmdParser::CommandType::kDisplayPixel), "Display pixel",
+     kDisplayPixelOptions, NUMBER_OF(kDisplayPixelOptions)},
 #if OVERLAYS_SUPPORT_DATE
-    {ToUnderlying(MsgCmdParser::CommandType::kOverlayDate), "Overlay date", kOverlayOptions,
+    {utl::to_underlying(MsgCmdParser::CommandType::kOverlayDate), "Overlay date", kOverlayOptions,
      kNumberOfOverlayOptionsWithoutText},
 #endif
 #if OVERLAYS_SUPPORT_TEMPERATURE
-    {ToUnderlying(MsgCmdParser::CommandType::kOverlayTemperature), "Overlay temperature",
+    {utl::to_underlying(MsgCmdParser::CommandType::kOverlayTemperature), "Overlay temperature",
      kOverlayOptions, kNumberOfOverlayOptionsWithoutText},
 #endif
 #if OVERLAYS_SUPPORT_TEXT
-    {ToUnderlying(MsgCmdParser::CommandType::kOverlayText), "Overlay text", kOverlayOptions,
+    {utl::to_underlying(MsgCmdParser::CommandType::kOverlayText), "Overlay text", kOverlayOptions,
      NUMBER_OF(kOverlayOptions)},
 #endif
-    {ToUnderlying(MsgCmdParser::CommandType::kClockMode), "Clock mode", kClockModeOptions,
+    {utl::to_underlying(MsgCmdParser::CommandType::kClockMode), "Clock mode", kClockModeOptions,
      NUMBER_OF(kClockModeOptions)},
-    {ToUnderlying(MsgCmdParser::CommandType::kAnimation), "Animation", kAnimationOptions,
+    {utl::to_underlying(MsgCmdParser::CommandType::kAnimation), "Animation", kAnimationOptions,
      NUMBER_OF(kAnimationOptions)},
-    {ToUnderlying(MsgCmdParser::CommandType::kTime), "Time", kTimeOptions, NUMBER_OF(kTimeOptions)},
-    {ToUnderlying(MsgCmdParser::CommandType::kDate), "Date", kDateOptions, NUMBER_OF(kDateOptions)},
-    {ToUnderlying(MsgCmdParser::CommandType::kStatus), "Status", kStatusOptions,
+    {utl::to_underlying(MsgCmdParser::CommandType::kTime), "Time", kTimeOptions,
+     NUMBER_OF(kTimeOptions)},
+    {utl::to_underlying(MsgCmdParser::CommandType::kDate), "Date", kDateOptions,
+     NUMBER_OF(kDateOptions)},
+    {utl::to_underlying(MsgCmdParser::CommandType::kStatus), "Status", kStatusOptions,
      NUMBER_OF(kStatusOptions)},
-    {ToUnderlying(MsgCmdParser::CommandType::kNetwork), "Network", kNetworkOptions,
+    {utl::to_underlying(MsgCmdParser::CommandType::kNetwork), "Network", kNetworkOptions,
      NUMBER_OF(kNetworkOptions)},
-    {ToUnderlying(MsgCmdParser::CommandType::kNightSwitch), "Night switch", kNightSwitchOptions,
-     NUMBER_OF(kNightSwitchOptions)},
-    {ToUnderlying(MsgCmdParser::CommandType::kColorCycle), "Colour cycle", kColorCycleOptions,
+    {utl::to_underlying(MsgCmdParser::CommandType::kNightSwitch), "Night switch",
+     kNightSwitchOptions, NUMBER_OF(kNightSwitchOptions)},
+    {utl::to_underlying(MsgCmdParser::CommandType::kColorCycle), "Colour cycle", kColorCycleOptions,
      NUMBER_OF(kColorCycleOptions)},
-    {ToUnderlying(MsgCmdParser::CommandType::kConsole), "Console access", kConsoleOptions,
+    {utl::to_underlying(MsgCmdParser::CommandType::kConsole), "Console access", kConsoleOptions,
      NUMBER_OF(kConsoleOptions)}};
 
 constexpr byte kNumberOfCommands{NUMBER_OF(kCommands)};
@@ -489,7 +493,7 @@ MessageCatalog::CommandType const* MessageCatalog::FindCommandByNumber(byte numb
 }
 
 MessageCatalog::CommandType const* MessageCatalog::FindRemoteProcedureCallCommand() {
-  return FindCommandByNumber(ToUnderlying(MsgCmdParser::CommandType::kRemoteProcedureCall));
+  return FindCommandByNumber(utl::to_underlying(MsgCmdParser::CommandType::kRemoteProcedureCall));
 }
 
 MessageCatalog::OptionType const* MessageCatalog::FindOption(CommandType const& command,

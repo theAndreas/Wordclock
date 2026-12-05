@@ -11,6 +11,7 @@
 #include "Bit.h"
 #include "DisplayWord.h"
 #include "Pixel.h"
+#include "utl/utility.h"
 
 void Display::Init() {
   Clear();
@@ -201,7 +202,7 @@ utl::Status Display::ClearWord(WordIdType word_id) {
 }
 
 void Display::ClearWords() {
-  for (byte i = ToUnderlying(WordIdType::kEs); i < DisplayWords::kNumberOfWords; i++) {
+  for (byte i = utl::to_underlying(WordIdType::kEs); i < DisplayWords::kNumberOfWords; i++) {
     ClearWord(static_cast<WordIdType>(i));
   }
 }

@@ -10,12 +10,13 @@
 #define WORDCLOCK_SRC_COMMUNICATION_STRINGTOOLS_H_
 
 #include <errno.h>
+#include <stddef.h>
+#include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
 
+#include <limits>
 #include <type_traits>
-
-#include "StandardTypes.h"
 
 /*!
  * \brief The conversions between strings and numbers that the command parsers use, and a copy of a

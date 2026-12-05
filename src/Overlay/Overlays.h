@@ -11,7 +11,6 @@
 
 #include "Arduino.h"
 #include "Overlay.h"
-#include "StandardTypes.h"
 #include "utl/status.h"
 
 #define OVERLAYS_SUPPORT_DATE 1 /*!< Whether the date overlay is built in. */

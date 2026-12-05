@@ -9,13 +9,14 @@
 #ifndef WORDCLOCK_SRC_ANIMATION_ANIMATIONEXPLODEPIXELS_H_
 #define WORDCLOCK_SRC_ANIMATION_ANIMATIONEXPLODEPIXELS_H_
 
+#include <stdint.h>
+
 #include "Animation.h"
 #include "Arduino.h"
 #include "ClockWords.h"
 #include "Display.h"
 #include "DisplayPixels.h"
 #include "DisplayWords.h"
-#include "StandardTypes.h"
 #include "utl/status.h"
 
 /*!

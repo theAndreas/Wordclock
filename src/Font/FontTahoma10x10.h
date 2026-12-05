@@ -9,10 +9,11 @@
 #ifndef WORDCLOCK_SRC_FONT_FONTTAHOMA10X10_H_
 #define WORDCLOCK_SRC_FONT_FONTTAHOMA10X10_H_
 
+#include <stdint.h>
+
 #include "Arduino.h"
 #include "Font.h"
 #include "FontChar.h"
-#include "StandardTypes.h"
 
 /*!
  * \brief The Tahoma font, 10 columns by 10 rows, packed by rows into a `uint16_t` each.

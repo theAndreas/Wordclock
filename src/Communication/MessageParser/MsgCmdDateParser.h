@@ -9,10 +9,11 @@
 #ifndef WORDCLOCK_SRC_COMMUNICATION_MESSAGEPARSER_MSGCMDDATEPARSER_H_
 #define WORDCLOCK_SRC_COMMUNICATION_MESSAGEPARSER_MSGCMDDATEPARSER_H_
 
+#include <stdint.h>
+
 #include "Arduino.h"
 #include "MsgParameterParser.h"
 #include "RealTimeClock.h"
-#include "StandardTypes.h"
 #include "utl/status.h"
 
 /*! \brief The number of options in the parameter table of the date command. */

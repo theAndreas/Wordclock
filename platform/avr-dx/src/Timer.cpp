@@ -275,8 +275,8 @@ template <typename TimerTraits>
 void Timer<TimerTraits>::SetCompareBuffer(TimerChannelType channel) {
   // CMP0BUF..CMP2BUF are consecutive, which Timer.h asserts; the channel was range checked at
   // compile time
-  (&GetTimer().CMP0BUF)[ToUnderlying(channel)] =
-      ToCompareValue(top_, pwm_duty_[ToUnderlying(channel)]);
+  (&GetTimer().CMP0BUF)[utl::to_underlying(channel)] =
+      ToCompareValue(top_, pwm_duty_[utl::to_underlying(channel)]);
 }
 
 /*
@@ -327,7 +327,7 @@ utl::Status Timer<TimerTraits>::SetPwmDutyChannel(TimerChannelType channel, uint
   if (duty <= kPwmDutyMax) {
     return_value = utl::Status::Ok();
     ATOMIC_BLOCK(ATOMIC_RESTORESTATE) {
-      pwm_duty_[ToUnderlying(channel)] = duty;
+      pwm_duty_[utl::to_underlying(channel)] = duty;
       SetCompareBuffer(channel);
     }
   }

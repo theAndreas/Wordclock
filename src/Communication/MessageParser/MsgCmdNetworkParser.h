@@ -21,14 +21,15 @@
 #ifndef WORDCLOCK_SRC_COMMUNICATION_MESSAGEPARSER_MSGCMDNETWORKPARSER_H_
 #define WORDCLOCK_SRC_COMMUNICATION_MESSAGEPARSER_MSGCMDNETWORKPARSER_H_
 
+#include <stddef.h>
 #include <string.h>
 
 #include "Arduino.h"
 #include "CommunicationError.h"
 #include "MsgParameterParser.h"
-#include "StandardTypes.h"
 #include "StringTools.h"
 #include "System.h"
+#include "utl/null_character.h"
 #include "utl/status.h"
 
 /*! \brief The number of options in the parameter table of the network command. */
@@ -106,7 +107,7 @@ class MsgCmdNetworkParser
    */
   static void TrimTrailingBlanks(char* string) {
     for (size_t index = strlen(string); (index > 0u) && (string[index - 1u] == ' '); index--) {
-      string[index - 1u] = STD_NULL_CHARACTER;
+      string[index - 1u] = utl::kNullCharacter;
     }
   }
 

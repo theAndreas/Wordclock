@@ -9,6 +9,9 @@
 #ifndef WORDCLOCK_SRC_COMMUNICATION_MESSAGEPARSER_BASE_MSGPARAMETERPARSER_H_
 #define WORDCLOCK_SRC_COMMUNICATION_MESSAGEPARSER_BASE_MSGPARAMETERPARSER_H_
 
+#include <stddef.h>
+#include <stdint.h>
+
 #include <array>
 #include <type_traits>
 
@@ -16,8 +19,8 @@
 #include "Communication.h"
 #include "ErrorMessage.h"
 #include "MsgParameter.h"
-#include "StandardTypes.h"
 #include "StringTools.h"
+#include "utl/null_character.h"
 
 /*! \brief 1 reads the arguments of type MsgParameter::ArgumentTypeType::kChar. */
 #define MSG_PARAMETER_PARSER_ARGUMENT_TYPE_CHAR 0
@@ -157,7 +160,7 @@ class MsgParameterParser {
   Derived const& Underlying() const { return static_cast<Derived const&>(*this); }
 
   static bool IsEndOfStringReached(char character) {
-    return (character == STD_NULL_CHARACTER) ||
+    return (character == utl::kNullCharacter) ||
            (character == Communication::GetEndOfMessageChar() || (character == kOptionStartChar));
   }
 
@@ -344,7 +347,7 @@ class MsgParameterParser {
    */
   void Parse() {
     StateType state = StateType::kParse;
-    char option_short_name{STD_NULL_CHARACTER};
+    char option_short_name{utl::kNullCharacter};
     PositionType position = 0u;
 
     while (true) {
@@ -361,7 +364,7 @@ class MsgParameterParser {
         state = StateType::kParse;
         continue;
       }
-      if (current_char == STD_NULL_CHARACTER) {
+      if (current_char == utl::kNullCharacter) {
         break;
       }
 

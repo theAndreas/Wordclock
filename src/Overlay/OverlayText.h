@@ -10,8 +10,8 @@
 #define WORDCLOCK_SRC_OVERLAY_OVERLAYTEXT_H_
 
 #include "Overlay.h"
-#include "StandardTypes.h"
 #include "StringTools.h"
+#include "utl/null_character.h"
 
 /*!
  * \brief The size of the text overlay's buffer, its terminator included: the longest text has one
@@ -64,7 +64,7 @@ class OverlayText : public Overlay<OverlayText> {
    * previous one, so a reset clock shows nothing rather than whatever the last owner
    * configured.
    */
-  void ResetOwnToDefaults() { text_[0u] = STD_NULL_CHARACTER; }
+  void ResetOwnToDefaults() { text_[0u] = utl::kNullCharacter; }
 
   void SetText() { Text::GetInstance().SetTextWithShift(text_, GetFont()); }
 

@@ -25,9 +25,11 @@
 /*
  * On this toolchain these headers are the standard library, see type_traits, so declaring
  * into std is what they exist to do - and under the standard's names, which is what the
- * naming check is told here.
+ * naming check is told here. A header named as the standard's has no extension, and
+ * misc-use-internal-linkage counts its structs to the source that includes it first, as
+ * MessageCatalog.cpp does, and asks for internal linkage of what every source shares.
  */
-// NOLINTBEGIN(cert-dcl58-cpp,readability-identifier-naming)
+// NOLINTBEGIN(cert-dcl58-cpp,readability-identifier-naming,misc-use-internal-linkage)
 namespace std {
 /*!
  * \brief A constant of a type, as the standard's std::integral_constant; the base of the traits
@@ -228,6 +230,6 @@ template<class T> struct underlying_type { using type = __underlying_type(T); /*
 template<class T> using underlying_type_t = typename underlying_type<T>::type;
 
 } // namespace std
-// NOLINTEND(cert-dcl58-cpp,readability-identifier-naming)
+// NOLINTEND(cert-dcl58-cpp,readability-identifier-naming,misc-use-internal-linkage)
 
 #endif // WORDCLOCK_PLATFORM_AVR_DX_INCLUDE_STL_TYPE_TRAITS_

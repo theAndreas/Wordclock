@@ -12,6 +12,7 @@
 #include "Font.h"
 #include "FontChar.h"
 #include "TextError.h"
+#include "utl/null_character.h"
 #include "utl/result.h"
 #include "utl/status.h"
 
@@ -204,7 +205,7 @@ Orientation Text::GetFontOrientation(FontType font) {
 void Text::StringShiftTask() {
   if (shift_.state == ShiftStateType::kIdle) {
     /* If end of string is not reached, load next char */
-    if (*shift_.text != STD_NULL_CHARACTER) {
+    if (*shift_.text != utl::kNullCharacter) {
       shift_.character = *shift_.text;
       shift_.state = ShiftStateType::kBusy;
       shift_.char_width = GetFontCharWidth(shift_.font, shift_.character);

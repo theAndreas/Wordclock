@@ -19,7 +19,6 @@
 
 #include "Arduino.h"
 #include "ClockDateTime.h"
-#include "StandardTypes.h"
 
 /*!
  * \brief The clock: the date and time the clock shows, kept up to date by Task().

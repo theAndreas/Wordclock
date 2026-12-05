@@ -16,10 +16,11 @@
 #ifndef WORDCLOCK_PLATFORM_AVR_DX_INCLUDE_DS3231_H_
 #define WORDCLOCK_PLATFORM_AVR_DX_INCLUDE_DS3231_H_
 
+#include <stdint.h>
+
 #include "Arduino.h"
 #include "Bit.h"
 #include "ClockDateTime.h"
-#include "StandardTypes.h"
 #include "TemperatureError.h"
 #include "utl/result.h"
 #include "utl/status.h"

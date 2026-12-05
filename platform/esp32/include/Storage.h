@@ -19,8 +19,9 @@
 #ifndef WORDCLOCK_PLATFORM_ESP32_INCLUDE_STORAGE_H_
 #define WORDCLOCK_PLATFORM_ESP32_INCLUDE_STORAGE_H_
 
+#include <stddef.h>
+
 #include "Arduino.h"
-#include "StandardTypes.h"
 #include "utl/status.h"
 
 /* Both are limited to 15 characters by NVS. */

@@ -24,7 +24,7 @@
 #ifndef WORDCLOCK_SRC_COMMUNICATION_WEBFRONTEND_WEBFRONTEND_H_
 #define WORDCLOCK_SRC_COMMUNICATION_WEBFRONTEND_WEBFRONTEND_H_
 
-#include "StandardTypes.h"
+#include <stdint.h>
 
 /*!
  * \brief 1 builds in the web front end, WebFrontend.

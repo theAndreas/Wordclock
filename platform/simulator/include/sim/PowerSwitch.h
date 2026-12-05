@@ -20,8 +20,6 @@
 #ifndef WORDCLOCK_PLATFORM_SIMULATOR_INCLUDE_SIM_POWERSWITCH_H_
 #define WORDCLOCK_PLATFORM_SIMULATOR_INCLUDE_SIM_POWERSWITCH_H_
 
-#include "StandardTypes.h"
-
 /*!
  * \brief 1 where the board has the switch, 0 where it has none.
  *

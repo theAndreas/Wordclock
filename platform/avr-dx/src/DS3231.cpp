@@ -12,6 +12,7 @@
 #include "RealTimeClockError.h"
 #include "Twi.h"
 #include "utl/index_error.h"
+#include "utl/utility.h"
 
 namespace {
 /* Where each field sits in the seven-register block that is read and written in one go. */
@@ -163,7 +164,7 @@ utl::Status DS3231::SetDateTime(ClockDateTime const& date_time) {
   registers[kRegisterMinutes] = ToBcd(date_time.GetTimeMinute());
   registers[kRegisterHours] = ToBcd(date_time.GetTimeHour());
   registers[kRegisterWeekday] =
-      ToBcd(static_cast<byte>(ToUnderlying(date_time.GetDateWeekday()) + kWeekdayOffset));
+      ToBcd(static_cast<byte>(utl::to_underlying(date_time.GetDateWeekday()) + kWeekdayOffset));
   registers[kRegisterDay] = ToBcd(date_time.GetDateDay());
   registers[kRegisterMonth] = ToBcd(date_time.GetDateMonth());
   registers[kRegisterYear] = ToBcd(static_cast<byte>(date_time.GetDateYear() - kYearOfCentury));

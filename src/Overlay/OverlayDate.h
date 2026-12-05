@@ -13,7 +13,6 @@
 
 #include "Arduino.h"
 #include "Overlay.h"
-#include "StandardTypes.h"
 
 /*!
  * \brief The date overlay: scrolls the current date over the clock.

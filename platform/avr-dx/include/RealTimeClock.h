@@ -20,7 +20,6 @@
 #include "Arduino.h"
 #include "ClockDateTime.h"
 #include "DS3231.h"
-#include "StandardTypes.h"
 
 /*!
  * \brief The calls of RealTimeClock::Task() that pass without reading the chip between two that

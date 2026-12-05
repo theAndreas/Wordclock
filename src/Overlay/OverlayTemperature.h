@@ -10,7 +10,6 @@
 #define WORDCLOCK_SRC_OVERLAY_OVERLAYTEMPERATURE_H_
 
 #include "Overlay.h"
-#include "StandardTypes.h"
 #include "Temperature.h"
 
 /*!

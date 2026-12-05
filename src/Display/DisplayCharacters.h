@@ -10,9 +10,9 @@
 #define WORDCLOCK_SRC_DISPLAY_DISPLAYCHARACTERS_H_
 
 #include "Arduino.h"
-#include "StandardTypes.h"
 #include "utl/index_error.h"
 #include "utl/result.h"
+#include "utl/utility.h"
 
 /*! \brief The number of columns of the letter grid. */
 #define DISPLAY_CHARACTERS_NUMBER_OF_COLUMNS 11u
@@ -233,7 +233,7 @@ class DisplayCharacters {
     if (!IsCharacterIdValid(character_id)) {
       return kNoCharacter;
     }
-    return GetDisplayCharactersTableElement(ToUnderlying(character_id));
+    return GetDisplayCharactersTableElement(utl::to_underlying(character_id));
   }
 
   /*!

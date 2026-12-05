@@ -17,8 +17,9 @@
 #ifndef WORDCLOCK_PLATFORM_SIMULATOR_INCLUDE_SIM_DS3231_H_
 #define WORDCLOCK_PLATFORM_SIMULATOR_INCLUDE_SIM_DS3231_H_
 
+#include <stdint.h>
+
 #include "Arduino.h"
-#include "StandardTypes.h"
 #include "TemperatureError.h"
 #include "utl/result.h"
 

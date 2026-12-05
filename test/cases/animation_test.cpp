@@ -15,6 +15,7 @@
 #include "RealTimeClock.h"
 #include "test/cases.h"
 #include "test/check.h"
+#include "utl/utility.h"
 
 /*
  * The one promise every animation makes, and the one that is easy to break: whatever it
@@ -114,7 +115,7 @@ void TestAnimationStepsThroughEveryOne() {
   // it for somebody without a phone.
   bool seen[Animations::kNumberOfAnimations]{};
   for (byte step = 0u; step < Animations::kNumberOfAnimations; step++) {
-    seen[ToUnderlying(animations.GetAnimation())] = true;
+    seen[utl::to_underlying(animations.GetAnimation())] = true;
     animations.NextAnimation();
   }
 
@@ -130,7 +131,7 @@ void TestAnimationStepsThroughEveryOne() {
 
   /* One back is one forward undone, at the end where the wrapping happens. */
   animations.PreviousAnimation();
-  Expect(ToUnderlying(animations.GetAnimation()) == Animations::kNumberOfAnimations - 1u,
+  Expect(utl::to_underlying(animations.GetAnimation()) == Animations::kNumberOfAnimations - 1u,
          "one back from \"none\" must be the last animation");
   animations.NextAnimation();
   Expect(animations.GetAnimation() == Animations::AnimationIdType::kNone,

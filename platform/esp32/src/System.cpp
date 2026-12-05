@@ -17,6 +17,7 @@
 #include "WordclockConfiguration.h"
 
 #include <string.h>
+#include "utl/null_character.h"
 // clang-format on
 
 namespace {
@@ -72,7 +73,7 @@ void ToBase64(char const* plain, size_t length, char* target, size_t capacity) {
     target[out++] = ((in + 1u) < length) ? kAlphabet[(triple >> 6u) & 0x3Fu] : '=';
     target[out++] = ((in + 2u) < length) ? kAlphabet[triple & 0x3Fu] : '=';
   }
-  target[out] = STD_NULL_CHARACTER;
+  target[out] = utl::kNullCharacter;
 }
 
 /*
@@ -82,7 +83,7 @@ void ToBase64(char const* plain, size_t length, char* target, size_t capacity) {
  * network's empty pass phrase does. ReadStoredSsid() takes an empty name for none.
  */
 utl::Status ReadStoredString(char const* key, char* string, size_t capacity) {
-  string[0u] = STD_NULL_CHARACTER;
+  string[0u] = utl::kNullCharacter;
 
   Preferences store;
   if (!store.begin(kNetworkNamespace, true)) {
@@ -109,7 +110,7 @@ utl::Status ReadStoredString(char const* key, char* string, size_t capacity) {
  */
 bool ReadStoredSsid(char* ssid) {
   return ReadStoredString(kSsidKey, ssid, System::kSsidStringLength).IsOk() &&
-         (ssid[0u] != STD_NULL_CHARACTER);
+         (ssid[0u] != utl::kNullCharacter);
 }
 
 constexpr bool IsSsidCompiledIn() { return sizeof(WORDCLOCK_WIFI_SSID) > 1u; }
@@ -117,7 +118,7 @@ constexpr bool IsSsidCompiledIn() { return sizeof(WORDCLOCK_WIFI_SSID) > 1u; }
 // Copies into the caller's buffer only if the whole string fits, so a value that grew
 // past what the field was sized for is reported as no value rather than as half of one.
 utl::Status CopyIfItFits(char const* value, char* string, size_t capacity) {
-  string[0u] = STD_NULL_CHARACTER;
+  string[0u] = utl::kNullCharacter;
 
   size_t const length = strlen(value);
   if (length >= capacity) {
@@ -145,7 +146,7 @@ utl::Result<uint16_t> System::GetFreeMemoryInKibibytes() const {
 }
 
 utl::Status System::GetNetworkAddress(char* string) const {
-  string[0u] = STD_NULL_CHARACTER;
+  string[0u] = utl::kNullCharacter;
 
   if (!IsNetworkJoined()) {
     return SystemError::kNotJoined;
@@ -155,7 +156,7 @@ utl::Status System::GetNetworkAddress(char* string) const {
 }
 
 utl::Status System::GetLinkQuality(char* string) const {
-  string[0u] = STD_NULL_CHARACTER;
+  string[0u] = utl::kNullCharacter;
 
   if (!IsNetworkJoined()) {
     return SystemError::kNotJoined;
@@ -174,7 +175,7 @@ utl::Status System::GetNetworkSsid(char* ssid) const {
     return CopyIfItFits(WORDCLOCK_WIFI_SSID, ssid, kSsidStringLength);
   }
 
-  ssid[0u] = STD_NULL_CHARACTER;
+  ssid[0u] = utl::kNullCharacter;
   return SystemError::kNotConfigured;
 }
 
@@ -206,7 +207,7 @@ utl::Status System::SetNetworkCredentials(char const* ssid, char const* password
    * point. An empty pass phrase is kept, as it is an open network's.
    */
   bool stored;
-  if (ssid[0u] == STD_NULL_CHARACTER) {
+  if (ssid[0u] == utl::kNullCharacter) {
     store.remove(kSsidKey);
     store.remove(kPasswordKey);
     stored = !store.isKey(kSsidKey);
@@ -349,7 +350,7 @@ utl::Status System::SetConsolePassword(char const* password) {
 
   // An empty password removes the key rather than storing nothing under it, so that
   // IsConsoleProtected() has one state to recognise instead of two.
-  bool const stored = (password[0u] == STD_NULL_CHARACTER)
+  bool const stored = (password[0u] == utl::kNullCharacter)
                           ? store.remove(kConsolePasswordKey)
                           : (store.putString(kConsolePasswordKey, password) == strlen(password));
   store.end();

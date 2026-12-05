@@ -9,6 +9,8 @@
 #ifndef WORDCLOCK_SRC_DISPLAY_DISPLAY_H_
 #define WORDCLOCK_SRC_DISPLAY_DISPLAY_H_
 
+#include <stdint.h>
+
 #include "Arduino.h"
 #include "DisplayBrightness.h"
 #include "DisplayCharacters.h"
@@ -16,10 +18,10 @@
 #include "DisplayCurrentLimit.h"
 #include "DisplayWords.h"
 #include "Pixels.h"
-#include "StandardTypes.h"
 #include "utl/index_error.h"
 #include "utl/result.h"
 #include "utl/status.h"
+#include "utl/utility.h"
 
 #ifndef DISPLAY_DATA_PIN
 /*!
@@ -363,7 +365,7 @@ class Display {
    *         as `kNumberOfCharacters`; the pixels are then left as they were.
    */
   utl::Status SetCharacter(CharacterIdType character_id) {
-    return SetPixel(ToUnderlying(character_id));
+    return SetPixel(utl::to_underlying(character_id));
   }
 
   /*!
@@ -374,7 +376,7 @@ class Display {
    *         pixels are then left as they were.
    */
   utl::Status ClearCharacter(CharacterIdType character_id) {
-    return ClearPixel(ToUnderlying(character_id));
+    return ClearPixel(utl::to_underlying(character_id));
   }
 
   /*!
@@ -385,7 +387,7 @@ class Display {
    *         letter of the grid.
    */
   utl::Result<PixelValueType> GetCharacterAt(CharacterIdType character_id) const {
-    return GetPixelAt(ToUnderlying(character_id));
+    return GetPixelAt(utl::to_underlying(character_id));
   }
 
   /*!
@@ -395,7 +397,7 @@ class Display {
    * \return True if the letter is lit; false if `character_id` is not a letter of the grid.
    */
   PixelValueType GetCharacter(CharacterIdType character_id) const {
-    return GetPixel(ToUnderlying(character_id));
+    return GetPixel(utl::to_underlying(character_id));
   }
 
   /*!

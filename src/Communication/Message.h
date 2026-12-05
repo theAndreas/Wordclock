@@ -9,9 +9,11 @@
 #ifndef WORDCLOCK_SRC_COMMUNICATION_MESSAGE_H_
 #define WORDCLOCK_SRC_COMMUNICATION_MESSAGE_H_
 
+#include <stddef.h>
+
 #include "Arduino.h"
 #include "CommunicationError.h"
-#include "StandardTypes.h"
+#include "utl/null_character.h"
 #include "utl/status.h"
 
 #define MESSAGE_LENGTH 50u /*!< The size of a line's buffer, its terminator included. */
@@ -28,7 +30,7 @@ class Message {
   static constexpr size_t kMessageLength{MESSAGE_LENGTH}; /*!< The size of the buffer. */
   static constexpr size_t npos{
       static_cast<size_t>(-1)}; /*!< What Find() returns for no finding, SIZE_MAX. */
-  static constexpr char kNullCharacter{STD_NULL_CHARACTER}; /*!< The terminator. */
+  static constexpr char kNullCharacter{utl::kNullCharacter}; /*!< The terminator. */
 
  private:
   char buffer_[kMessageLength]{};
