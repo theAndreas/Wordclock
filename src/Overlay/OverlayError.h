@@ -23,6 +23,7 @@ enum class OverlayError : uint8_t {
   kNothingToShow,    /*!< The overlay has nothing to show, as the temperature without a reading. */
   kBusy,             /*!< An overlay shows already. */
   kNoneShowing,      /*!< No overlay shows. */
+  kCount,            /*!< No code: the number of codes, which sizes the table. */
 };
 
 /*!
@@ -31,13 +32,16 @@ enum class OverlayError : uint8_t {
 // NOLINTNEXTLINE(modernize-avoid-c-arrays): the name of a group is a C array, as Utl's are
 extern char const kOverlayErrorGroup[] PROGMEM;
 
+/*! \brief The entries of the codes of an OverlayError, one per code, in flash. */
+extern utl::ErrorTable<OverlayError> const kOverlayErrors PROGMEM;
+
 /*!
- * \brief Returns the group of an OverlayError, for argument-dependent lookup.
+ * \brief Returns the table of an OverlayError, for argument-dependent lookup.
  *
- * \return The group.
+ * \return The table.
  */
-constexpr utl::ErrorGroup GetErrorGroup(OverlayError) {
-  return utl::ErrorGroup{kOverlayErrorGroup};
+constexpr utl::ErrorTable<OverlayError> const& GetErrorTable(OverlayError) {
+  return kOverlayErrors;
 }
 
 #endif  // WORDCLOCK_SRC_OVERLAY_OVERLAYERROR_H_

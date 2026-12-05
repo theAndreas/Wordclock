@@ -21,6 +21,7 @@ enum class TwiError : uint8_t {
   kNoAcknowledge,  /*!< The device did not acknowledge its address or a byte. */
   kBusError,       /*!< The arbitration was lost or the bus reported an error. */
   kTimeout,        /*!< The bus did not report a byte as sent or received in time. */
+  kCount,          /*!< No code: the number of codes, which sizes the table. */
 };
 
 /*!
@@ -29,11 +30,14 @@ enum class TwiError : uint8_t {
 // NOLINTNEXTLINE(modernize-avoid-c-arrays): the name of a group is a C array, as Utl's are
 extern char const kTwiErrorGroup[] PROGMEM;
 
+/*! \brief The entries of the codes of a TwiError, one per code, in flash. */
+extern utl::ErrorTable<TwiError> const kTwiErrors PROGMEM;
+
 /*!
- * \brief Returns the group of a TwiError, for argument-dependent lookup.
+ * \brief Returns the table of a TwiError, for argument-dependent lookup.
  *
- * \return The group.
+ * \return The table.
  */
-constexpr utl::ErrorGroup GetErrorGroup(TwiError) { return utl::ErrorGroup{kTwiErrorGroup}; }
+constexpr utl::ErrorTable<TwiError> const& GetErrorTable(TwiError) { return kTwiErrors; }
 
 #endif  // WORDCLOCK_PLATFORM_AVR_DX_INCLUDE_TWIERROR_H_

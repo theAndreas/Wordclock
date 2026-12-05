@@ -19,6 +19,7 @@ enum class IlluminanceError : uint8_t {
   kNotReady,               /*!< The sensor is not set up yet, or none is fitted. */
   kInvalidMode,            /*!< The mode is ModeType::kNone. */
   kInvalidMeasurementTime, /*!< The measurement time lies outside the range the sensor takes. */
+  kCount,                  /*!< No code: the number of codes, which sizes the table. */
 };
 
 /*!
@@ -27,13 +28,16 @@ enum class IlluminanceError : uint8_t {
 // NOLINTNEXTLINE(modernize-avoid-c-arrays): the name of a group is a C array, as Utl's are
 extern char const kIlluminanceErrorGroup[] PROGMEM;
 
+/*! \brief The entries of the codes of an IlluminanceError, one per code, in flash. */
+extern utl::ErrorTable<IlluminanceError> const kIlluminanceErrors PROGMEM;
+
 /*!
- * \brief Returns the group of an IlluminanceError, for argument-dependent lookup.
+ * \brief Returns the table of an IlluminanceError, for argument-dependent lookup.
  *
- * \return The group.
+ * \return The table.
  */
-constexpr utl::ErrorGroup GetErrorGroup(IlluminanceError) {
-  return utl::ErrorGroup{kIlluminanceErrorGroup};
+constexpr utl::ErrorTable<IlluminanceError> const& GetErrorTable(IlluminanceError) {
+  return kIlluminanceErrors;
 }
 
 #endif  // WORDCLOCK_SRC_ILLUMINANCE_ILLUMINANCEERROR_H_

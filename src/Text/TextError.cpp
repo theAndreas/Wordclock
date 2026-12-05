@@ -3,10 +3,12 @@
 
 /*!
  * \file
- * \brief The name of the group of TextError.
+ * \brief The name and the table of the group of TextError.
  */
 
 #include "TextError.h"
 
 // NOLINTNEXTLINE(modernize-avoid-c-arrays): the name of a group is a C array, as Utl's are
 char const kTextErrorGroup[] PROGMEM = "text";
+
+utl::ErrorTable<TextError> const kTextErrors PROGMEM{kTextErrorGroup};

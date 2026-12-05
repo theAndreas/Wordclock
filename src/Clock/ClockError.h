@@ -18,6 +18,7 @@
 enum class ClockError : uint8_t {
   kInvalidTime, /*!< The hour is above 23 or the minute above 59. */
   kInvalidMode, /*!< The mode is not one of Clock::ModeType. */
+  kCount,       /*!< No code: the number of codes, which sizes the table. */
 };
 
 /*!
@@ -26,11 +27,14 @@ enum class ClockError : uint8_t {
 // NOLINTNEXTLINE(modernize-avoid-c-arrays): the name of a group is a C array, as Utl's are
 extern char const kClockErrorGroup[] PROGMEM;
 
+/*! \brief The entries of the codes of a ClockError, one per code, in flash. */
+extern utl::ErrorTable<ClockError> const kClockErrors PROGMEM;
+
 /*!
- * \brief Returns the group of a ClockError, for argument-dependent lookup.
+ * \brief Returns the table of a ClockError, for argument-dependent lookup.
  *
- * \return The group.
+ * \return The table.
  */
-constexpr utl::ErrorGroup GetErrorGroup(ClockError) { return utl::ErrorGroup{kClockErrorGroup}; }
+constexpr utl::ErrorTable<ClockError> const& GetErrorTable(ClockError) { return kClockErrors; }
 
 #endif  // WORDCLOCK_SRC_CLOCK_CLOCKERROR_H_

@@ -99,9 +99,10 @@ A function that can fail says why, through Utl's errors (extern/Utl, its README'
 
 The error is a code of a group. Utl's own where it fits - `utl::IndexError::kOutOfRange` for a
 position off the grid, the strip or a table - and otherwise the group of the module, an
-`enum class <Module>Error : uint8_t` in `<Module>Error.h` beside the module's header, with its name
-defined once in `<Module>Error.cpp`, as Utl's README defines one. No texts: an error prints as
-`group: code`, and the wire protocol has codes of its own, `ErrorMessage`.
+`enum class <Module>Error : uint8_t` in `<Module>Error.h` beside the module's header, ending in
+`kCount`, with its name and its `utl::ErrorTable` defined once in `<Module>Error.cpp`, as Utl's
+README defines one. No texts: an error prints as `group: code`, and the wire protocol has codes of
+its own, `ErrorMessage`.
 
 A function checks what it was given once, before it does anything, and then does not collect
 the results of steps that can no longer fail: a shift of one row that has checked the row writes

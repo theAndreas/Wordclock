@@ -23,6 +23,7 @@ enum class SystemError : uint8_t {
   kNotStored,     /*!< The store could not be opened or did not take the value. */
   kNotFound,      /*!< Nothing is stored under the key. */
   kRefused,       /*!< The framework refused to do it. */
+  kCount,         /*!< No code: the number of codes, which sizes the table. */
 };
 
 /*!
@@ -31,11 +32,14 @@ enum class SystemError : uint8_t {
 // NOLINTNEXTLINE(modernize-avoid-c-arrays): the name of a group is a C array, as Utl's are
 extern char const kSystemErrorGroup[] PROGMEM;
 
+/*! \brief The entries of the codes of a SystemError, one per code, in flash. */
+extern utl::ErrorTable<SystemError> const kSystemErrors PROGMEM;
+
 /*!
- * \brief Returns the group of a SystemError, for argument-dependent lookup.
+ * \brief Returns the table of a SystemError, for argument-dependent lookup.
  *
- * \return The group.
+ * \return The table.
  */
-constexpr utl::ErrorGroup GetErrorGroup(SystemError) { return utl::ErrorGroup{kSystemErrorGroup}; }
+constexpr utl::ErrorTable<SystemError> const& GetErrorTable(SystemError) { return kSystemErrors; }
 
 #endif  // WORDCLOCK_SRC_SYSTEM_SYSTEMERROR_H_

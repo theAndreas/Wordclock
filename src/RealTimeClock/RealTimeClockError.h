@@ -19,6 +19,7 @@ enum class RealTimeClockError : uint8_t {
   kInvalidTime,       /*!< The hour is above 23, or the minute or the second above 59. */
   kInvalidDate,       /*!< The year, the month or the day lies outside its range. */
   kOscillatorStopped, /*!< The chip's oscillator stood still, so what it counted is nothing. */
+  kCount,             /*!< No code: the number of codes, which sizes the table. */
 };
 
 /*!
@@ -27,13 +28,16 @@ enum class RealTimeClockError : uint8_t {
 // NOLINTNEXTLINE(modernize-avoid-c-arrays): the name of a group is a C array, as Utl's are
 extern char const kRealTimeClockErrorGroup[] PROGMEM;
 
+/*! \brief The entries of the codes of a RealTimeClockError, one per code, in flash. */
+extern utl::ErrorTable<RealTimeClockError> const kRealTimeClockErrors PROGMEM;
+
 /*!
- * \brief Returns the group of a RealTimeClockError, for argument-dependent lookup.
+ * \brief Returns the table of a RealTimeClockError, for argument-dependent lookup.
  *
- * \return The group.
+ * \return The table.
  */
-constexpr utl::ErrorGroup GetErrorGroup(RealTimeClockError) {
-  return utl::ErrorGroup{kRealTimeClockErrorGroup};
+constexpr utl::ErrorTable<RealTimeClockError> const& GetErrorTable(RealTimeClockError) {
+  return kRealTimeClockErrors;
 }
 
 #endif  // WORDCLOCK_SRC_REALTIMECLOCK_REALTIMECLOCKERROR_H_
