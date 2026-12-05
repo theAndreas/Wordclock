@@ -85,8 +85,8 @@ whose clock is unreachable has nothing to show.
 
 ## Loose ends in the code
 
-What the move onto Utl's errors left as it was, each for a reason that holds until the
-thing that settles it arrives. Neither changes what a running clock does.
+What the move onto Utl left as it was, each for a reason that holds until the thing that
+settles it arrives. None changes what a running clock does.
 
 **The horizontal fonts' rows are asked one by one.** Text writes a horizontal glyph
 row by row through the glyph's checked row access, though every horizontal font is as high
@@ -95,6 +95,16 @@ rule in [CLAUDE.md](../CLAUDE.md) asks to drop. The vertical fonts check for rea
 glyph's width against its columns. What settles it is an unchecked row access on the glyph
 beside the checked one, named as the rule names such a pair; the horizontal path then asks
 nothing. It is a change to the font's interface, which is why it did not ride along.
+
+**Wordclock still writes some of what Utl offers.** `Bit` has its counterpart in Utl's
+`Bit`. The integer readers of `StringTools` do what `utl::from_chars()` does; the
+floating-point reader has no counterpart there and stays. And seven readers of tables in
+`PROGMEM` - the words, the letters, the clock's hours and minutes, the gamma table, the
+parameter table and the fonts - copy their element out with `memcpy_P()` and a `sizeof` each,
+where `utl::flash_span` reads it by its size, a byte with `pgm_read_byte()` rather than a call.
+The rule in [CLAUDE.md](../CLAUDE.md) asks for Utl's. What settles each is a build on the AVR
+beside the one before. The glyphs come last: `flash_span` hands an element out by value, and a
+glyph by value cost flash there ([Font.h](../src/Font/Font.h)).
 
 **The web hosts refuse with the platform's error.** When the framework does not start the
 web server, the ESP32's and the simulator's answer `SystemError::kRefused`; the RP2350's
