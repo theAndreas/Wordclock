@@ -53,12 +53,8 @@ class MsgCmdDisplayBrightnessParser
       MsgParameter(kUseAutomaticOptionShortName, MsgParameter::ArgumentTypeType::kUint8),
       MsgParameter(kUseGammaCorrectionOptionShortName, MsgParameter::ArgumentTypeType::kUint8)};
 
-  static void HandleParameter(char parameter_short_name, char const* argument,
-                              PositionType length) {
-    UNUSED(parameter_short_name);
-    UNUSED(argument);
-    UNUSED(length);
-  }
+  static void HandleParameter(char /*parameter_short_name*/, char const* /*argument*/,
+                              PositionType /*length*/) {}
   static void HandleParameter(char parameter_short_name, byte argument) {
     if (parameter_short_name == kBrightnessOptionShortName) {
       Display::GetInstance().SetBrightness(argument);

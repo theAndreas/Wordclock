@@ -87,12 +87,8 @@ class MsgCmdAnimationParser
       ParameterTableElementType(kSpeedOptionShortName, MsgParameter::ArgumentTypeType::kUint8),
       ParameterTableElementType(kFavouriteOptionShortName, MsgParameter::ArgumentTypeType::kUint8)};
 
-  static void HandleParameter(char parameter_short_name, char const* argument,
-                              PositionType length) {
-    UNUSED(parameter_short_name);
-    UNUSED(argument);
-    UNUSED(length);
-  }
+  static void HandleParameter(char /*parameter_short_name*/, char const* /*argument*/,
+                              PositionType /*length*/) {}
   void HandleParameter(char parameter_short_name, byte argument) {
     if (parameter_short_name == kAnimationOptionShortName) {
       animation_id_ = static_cast<Animations::AnimationIdType>(argument);

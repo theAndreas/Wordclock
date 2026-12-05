@@ -29,15 +29,12 @@ class OverlayDate : public Overlay<OverlayDate> {
   static constexpr byte kDateStringLength{10u + 1u};
   char date_string_[kDateStringLength]{0u};
 
-  void SetStateToShow(ClockDate current_date, ClockTime current_time) {
+  void SetStateToShow(ClockDate current_date, ClockTime /*current_time*/) {
     SetDateString(current_date);
     SetText();
-    UNUSED(current_time);
   }
-  static void SetStateToIdle(ClockDate current_date, ClockTime current_time) {
+  static void SetStateToIdle(ClockDate /*current_date*/, ClockTime /*current_time*/) {
     Text::GetInstance().Stop();
-    UNUSED(current_date);
-    UNUSED(current_time);
   }
 
   /*

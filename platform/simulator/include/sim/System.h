@@ -131,9 +131,8 @@ class System {
    *         SystemError::kNotStored if the store did not take the pair; the clock then stays on the
    *         network it was on.
    */
-  utl::Status SetNetworkCredentials(char const* ssid, char const* password) {
-    UNUSED(ssid);
-    UNUSED(password);
+  utl::Status SetNetworkCredentials([[maybe_unused]] char const* ssid,
+                                    [[maybe_unused]] char const* password) {
     return SystemError::kUnsupported;
   }
 
@@ -156,8 +155,7 @@ class System {
    * \return Ok, or SystemError::kUnsupported if the backend has no console; the console then asks
    *         for what it asked for before.
    */
-  utl::Status SetConsolePassword(char const* password) {
-    UNUSED(password);
+  utl::Status SetConsolePassword([[maybe_unused]] char const* password) {
     return SystemError::kUnsupported;
   }
 

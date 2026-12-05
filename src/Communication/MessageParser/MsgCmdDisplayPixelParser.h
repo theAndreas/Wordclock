@@ -80,12 +80,8 @@ class MsgCmdDisplayPixelParser
       ParameterTableElementType(kStateOptionShortName, MsgParameter::ArgumentTypeType::kUint8),
   };
 
-  static void HandleParameter(char parameter_short_name, char const* argument,
-                              PositionType length) {
-    UNUSED(parameter_short_name);
-    UNUSED(argument);
-    UNUSED(length);
-  }
+  static void HandleParameter(char /*parameter_short_name*/, char const* /*argument*/,
+                              PositionType /*length*/) {}
   void HandleParameter(char parameter_short_name, byte argument) {
     if (parameter_short_name == kIndexOptionShortName) {
       HandleParameterIndex(argument);

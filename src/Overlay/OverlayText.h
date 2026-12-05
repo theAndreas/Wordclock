@@ -47,15 +47,9 @@ class OverlayText : public Overlay<OverlayText> {
    */
   char text_[OVERLAY_TEXT_TEXT_SIZE]{0u};
 
-  void SetStateToShow(ClockDate current_date, ClockTime current_time) {
-    SetText();
-    UNUSED(current_date);
-    UNUSED(current_time);
-  }
-  static void SetStateToIdle(ClockDate current_date, ClockTime current_time) {
+  void SetStateToShow(ClockDate /*current_date*/, ClockTime /*current_time*/) { SetText(); }
+  static void SetStateToIdle(ClockDate /*current_date*/, ClockTime /*current_time*/) {
     Text::GetInstance().Stop();
-    UNUSED(current_date);
-    UNUSED(current_time);
   }
 
   /*

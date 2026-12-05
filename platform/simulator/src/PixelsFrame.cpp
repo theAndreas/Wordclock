@@ -174,51 +174,34 @@ wxBoxSizer* PixelsFrame::CreateSizerControl(wxWindow* parent) {
 
 PixelsFrame::~PixelsFrame() {}
 
-void PixelsFrame::OnClose(wxCloseEvent& event) {
-  Destroy();
-  UNUSED(event);
-}
+void PixelsFrame::OnClose(wxCloseEvent& /*event*/) { Destroy(); }
 
 // wxWidgets event tables require a non-static member function.
 // NOLINTNEXTLINE(readability-convert-member-functions-to-static)
-void PixelsFrame::OnSend(wxCommandEvent& event) {
-  SerialShim::GetInstance().SendInput();
-  UNUSED(event);
-}
+void PixelsFrame::OnSend(wxCommandEvent& /*event*/) { SerialShim::GetInstance().SendInput(); }
 
 // wxWidgets event tables require a non-static member function.
 // NOLINTNEXTLINE(readability-convert-member-functions-to-static)
-void PixelsFrame::OnClear(wxCommandEvent& event) {
-  SerialShim::GetInstance().ClearOutput();
-  UNUSED(event);
-}
+void PixelsFrame::OnClear(wxCommandEvent& /*event*/) { SerialShim::GetInstance().ClearOutput(); }
 
 // wxWidgets event tables require a non-static member function.
 // NOLINTNEXTLINE(readability-convert-member-functions-to-static)
-void PixelsFrame::OnSettings(wxCommandEvent& event) {
-  Settings::GetInstance().Reveal();
-  UNUSED(event);
-}
+void PixelsFrame::OnSettings(wxCommandEvent& /*event*/) { Settings::GetInstance().Reveal(); }
 
 // wxWidgets event tables require a non-static member function.
 // NOLINTNEXTLINE(readability-convert-member-functions-to-static)
-void PixelsFrame::OnMessage(wxCommandEvent& event) {
-  MessageBuilder::GetInstance().Reveal();
-  UNUSED(event);
-}
+void PixelsFrame::OnMessage(wxCommandEvent& /*event*/) { MessageBuilder::GetInstance().Reveal(); }
 
-void PixelsFrame::OnQuit(wxCommandEvent& event) {
+void PixelsFrame::OnQuit(wxCommandEvent& /*event*/) {
   // Through the close event, as the frame's close button goes, so that the application
   // stops its timer first; Destroy() sends none.
   Close();
-  UNUSED(event);
 }
 
 // wxWidgets event tables require a non-static member function.
 // NOLINTNEXTLINE(readability-convert-member-functions-to-static)
-void PixelsFrame::OnAbout(wxCommandEvent& event) {
+void PixelsFrame::OnAbout(wxCommandEvent& /*event*/) {
   wxMessageBox(_("Copyright Andreas Burnickl\nWordclock Simulator"));
-  UNUSED(event);
 }
 
 wxColour PixelsFrame::ToColour(PixelType pixel) {

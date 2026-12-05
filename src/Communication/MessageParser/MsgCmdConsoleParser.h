@@ -70,10 +70,7 @@ class MsgCmdConsoleParser
    */
   bool password_given_{false};
 
-  static void HandleParameter(char parameter_short_name, byte argument) {
-    UNUSED(parameter_short_name);
-    UNUSED(argument);
-  }
+  static void HandleParameter(char /*parameter_short_name*/, byte /*argument*/) {}
   /*
    * Copied with its length rather than read to the end of the line, as it was: the argument is
    * not terminated in the parameter string, and 16 -Psecret -A1 stored "secret -A1".

@@ -70,12 +70,8 @@ class MsgCmdColorCycleParser
   bool active_{false};
   bool active_given_{false};
 
-  static void HandleParameter(char parameter_short_name, char const* argument,
-                              PositionType length) {
-    UNUSED(parameter_short_name);
-    UNUSED(argument);
-    UNUSED(length);
-  }
+  static void HandleParameter(char /*parameter_short_name*/, char const* /*argument*/,
+                              PositionType /*length*/) {}
   void HandleParameter(char parameter_short_name, byte argument) {
     if (parameter_short_name == kActiveShortName) {
       active_ = (argument != 0u);

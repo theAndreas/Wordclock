@@ -79,10 +79,7 @@ class MsgCmdNetworkParser
   bool password_given_{false};
   utl::Status status_{};
 
-  static void HandleParameter(char parameter_short_name, byte argument) {
-    UNUSED(parameter_short_name);
-    UNUSED(argument);
-  }
+  static void HandleParameter(char /*parameter_short_name*/, byte /*argument*/) {}
   void HandleParameter(char parameter_short_name, char const* argument, PositionType length) {
     if (parameter_short_name == kSsidShortName) {
       StringTools::StringCopy(ssid_, argument, Minimum(length, sizeof(ssid_)));

@@ -197,10 +197,7 @@ wxString MessageBuilder::BuildMessage() const {
   return message;
 }
 
-void MessageBuilder::OnCommand(wxCommandEvent& event) {
-  ShowOptionsOfSelectedCommand();
-  UNUSED(event);
-}
+void MessageBuilder::OnCommand(wxCommandEvent& /*event*/) { ShowOptionsOfSelectedCommand(); }
 
 // Follows a ticked or unticked option. The row is taken from the event's id, which is what the
 // contiguous ranges of the option widgets are for.
@@ -211,10 +208,7 @@ void MessageBuilder::OnOptionUsed(wxCommandEvent& event) {
   UpdatePreview();
 }
 
-void MessageBuilder::OnOptionChanged(wxCommandEvent& event) {
-  UpdatePreview();
-  UNUSED(event);
-}
+void MessageBuilder::OnOptionChanged(wxCommandEvent& /*event*/) { UpdatePreview(); }
 
 /*
  * Hands the message to the input field, without sending it. Deliberately not sent: it can be
@@ -222,18 +216,16 @@ void MessageBuilder::OnOptionChanged(wxCommandEvent& event) {
  * the firmware. The window closes with it, since what there was to do here is done - hidden
  * rather than destroyed, so the next Create brings back the command that was selected.
  */
-void MessageBuilder::OnInsert(wxCommandEvent& event) {
+void MessageBuilder::OnInsert(wxCommandEvent& /*event*/) {
   SerialShim::GetInstance().SetInput(BuildMessage());
   Hide();
-  UNUSED(event);
 }
 
-void MessageBuilder::OnClose(wxCloseEvent& event) {
+void MessageBuilder::OnClose(wxCloseEvent& /*event*/) {
   /*
    * Hide rather than destroy: GetInstance() keeps handing out this very dialog, so a
    * destroyed one would leave the singleton pointing at freed memory. The parent
    * window destroys it when the application exits.
    */
   Hide();
-  UNUSED(event);
 }

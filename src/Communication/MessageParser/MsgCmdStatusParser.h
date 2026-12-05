@@ -67,16 +67,9 @@ class MsgCmdStatusParser
 
   // Never called - the table above has nothing to match an option against - but the base
   // parser instantiates both, so both have to exist.
-  static void HandleParameter(char parameter_short_name, char const* argument,
-                              PositionType length) {
-    UNUSED(parameter_short_name);
-    UNUSED(argument);
-    UNUSED(length);
-  }
-  static void HandleParameter(char parameter_short_name, byte argument) {
-    UNUSED(parameter_short_name);
-    UNUSED(argument);
-  }
+  static void HandleParameter(char /*parameter_short_name*/, char const* /*argument*/,
+                              PositionType /*length*/) {}
+  static void HandleParameter(char /*parameter_short_name*/, byte /*argument*/) {}
 
  public:
   /*!

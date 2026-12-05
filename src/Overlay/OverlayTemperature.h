@@ -36,16 +36,12 @@ class OverlayTemperature : public Overlay<OverlayTemperature> {
 
   // Only ever entered with a reading in hand: IsReady() is what the overlay is started
   // through, and it is what says whether there is one.
-  void SetStateToShow(ClockDate current_date, ClockTime current_time) {
+  void SetStateToShow(ClockDate /*current_date*/, ClockTime /*current_time*/) {
     SetTemperatureString();
     SetText();
-    UNUSED(current_date);
-    UNUSED(current_time);
   }
-  static void SetStateToIdle(ClockDate current_date, ClockTime current_time) {
+  static void SetStateToIdle(ClockDate /*current_date*/, ClockTime /*current_time*/) {
     Text::GetInstance().Stop();
-    UNUSED(current_date);
-    UNUSED(current_time);
   }
 
   /*

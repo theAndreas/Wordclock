@@ -119,7 +119,7 @@ void Pixels::SetPixels(PixelType pixel) {
   dirty_ = true;
 }
 
-void Pixels::SetBrightness(byte brightness, bool gamma_correction) {
+void Pixels::SetBrightness(byte brightness, bool /*gamma_correction*/) {
   /*
    * Master output on and off, driven by EnablePixels() and DisablePixels(). The buffer
    * is left alone and the level is applied on the way out, so switching back on
@@ -127,8 +127,6 @@ void Pixels::SetBrightness(byte brightness, bool gamma_correction) {
    */
   brightness_ = brightness;
   dirty_ = true;
-
-  UNUSED(gamma_correction);
 }
 
 /*
