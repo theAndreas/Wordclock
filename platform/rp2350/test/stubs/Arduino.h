@@ -33,7 +33,6 @@ namespace arduino {
 class __FlashStringHelper;
 }
 using arduino::__FlashStringHelper;
-char* itoa(int, char*, int);
 
 /*
  * The core's Print, the part Utl prints its errors through: its sources are compiled into the

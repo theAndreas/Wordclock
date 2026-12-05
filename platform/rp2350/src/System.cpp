@@ -19,6 +19,7 @@
 #include "WordclockConfiguration.h"
 
 #include <string.h>
+#include "utl/charconv.h"
 #include "utl/null_character.h"
 // clang-format on
 
@@ -199,7 +200,18 @@ utl::Status System::GetLinkQuality(char* string) const {
     return SystemError::kNotJoined;
   }
 
-  itoa(static_cast<int>(WiFi.RSSI()), string, 10);
+  /*
+   * The end leaves the terminator's char. A strength that does not fit is refused, and the
+   * string emptied again: to_chars() has written the digits that fitted by the time it finds
+   * out that the rest does not.
+   */
+  utl::Result<char*> const number_end{
+      utl::to_chars(string, &string[kLinkQualityStringLength - 1u], static_cast<int>(WiFi.RSSI()))};
+  if (!number_end.IsOk()) {
+    string[0u] = utl::kNullCharacter;
+    return number_end.status();
+  }
+  *number_end.value() = utl::kNullCharacter;
   return utl::Status::Ok();
 }
 
