@@ -32,11 +32,14 @@
  *
  * Every reader comes in two forms, and the argument list says which: the one taking a reference
  * answers whether the character was there, the one taking none answers the character. Both check.
- * A plate has no character outside its grid, so STD_NULL_CHARACTER is the honest answer where a
- * read past the table used to be.
+ * A plate has no character outside its grid, so kNoCharacter is the honest answer where a read
+ * past the table used to be.
  */
 class DisplayCharacters {
  public:
+  /*! \brief What a reader answers off the grid: the null char, which no letter is. */
+  static constexpr char kNoCharacter{'\0'};
+
   /*! \brief The letters of the grid, by id: one per letter, in the order of their index. */
   enum class CharacterIdType : byte {
     kE1,                /*!< The E of ES, column 0 of row 0. */
@@ -197,11 +200,11 @@ class DisplayCharacters {
    *
    * \param[in] column The column of the grid, counted from 0.
    * \param[in] row The row of the grid, counted from 0.
-   * \return The letter, or STD_NULL_CHARACTER if `column` or `row` lies off the grid.
+   * \return The letter, or kNoCharacter if `column` or `row` lies off the grid.
    */
   static char GetCharacter(byte column, byte row) {
     if (!IsColumnAndRowValid(column, row)) {
-      return STD_NULL_CHARACTER;
+      return kNoCharacter;
     }
     return GetDisplayCharactersTableElement(column, row);
   }
@@ -210,11 +213,11 @@ class DisplayCharacters {
    * \brief Returns the letter at `index`.
    *
    * \param[in] index The index of the letter, counted from 0 row by row.
-   * \return The letter, or STD_NULL_CHARACTER if `index` lies off the grid.
+   * \return The letter, or kNoCharacter if `index` lies off the grid.
    */
   static char GetCharacter(byte index) {
     if (!IsIndexValid(index)) {
-      return STD_NULL_CHARACTER;
+      return kNoCharacter;
     }
     return GetDisplayCharactersTableElement(index);
   }
@@ -223,12 +226,12 @@ class DisplayCharacters {
    * \brief Returns the letter `character_id` names.
    *
    * \param[in] character_id The id of the letter.
-   * \return The letter, or STD_NULL_CHARACTER if `character_id` is not a letter, such as
+   * \return The letter, or kNoCharacter if `character_id` is not a letter, such as
    *         `kNumberOfCharacters`.
    */
   static char GetCharacter(CharacterIdType character_id) {
     if (!IsCharacterIdValid(character_id)) {
-      return STD_NULL_CHARACTER;
+      return kNoCharacter;
     }
     return GetDisplayCharactersTableElement(ToUnderlying(character_id));
   }

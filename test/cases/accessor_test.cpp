@@ -48,9 +48,11 @@ void TestReadingPastTheEndIsEmpty() {
          "and so must a column past the last one");
 
   DisplayCharacters const characters;
-  Expect(characters.GetCharacter(DISPLAY_CHARACTERS_NUMBER_OF_CHARACTERS) == STD_NULL_CHARACTER,
+  Expect(characters.GetCharacter(DISPLAY_CHARACTERS_NUMBER_OF_CHARACTERS) ==
+             DisplayCharacters::kNoCharacter,
          "an index past the letter table must read as no character");
-  Expect(characters.GetCharacter(DISPLAY_CHARACTERS_NUMBER_OF_COLUMNS, 0u) == STD_NULL_CHARACTER,
+  Expect(characters.GetCharacter(DISPLAY_CHARACTERS_NUMBER_OF_COLUMNS, 0u) ==
+             DisplayCharacters::kNoCharacter,
          "and so must a column past the plate");
 
   DisplayWords const words;
