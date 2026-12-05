@@ -17,11 +17,12 @@
 #ifndef WORDCLOCK_SRC_TEMPERATURE_TEMPERATURE_H_
 #define WORDCLOCK_SRC_TEMPERATURE_TEMPERATURE_H_
 
-#include <string.h>
+#include <stdint.h>
 
 #include "Arduino.h"
 #include "DS3231.h"
 #include "utl/result.h"
+#include "utl/span.h"
 #include "utl/status.h"
 
 /*!
@@ -41,10 +42,14 @@ class Temperature {
   /*!
    * \brief The length of the buffer GetTemperatureString() writes to.
    *
-   * "-12.3C" and its terminator, which is the longest a reading the chip can produce makes: it
-   * measures from -40 to +85 degrees.
+   * "-3276.8C" and its terminator, the longest a TemperatureType of tenths makes. The chip itself
+   * measures only from -40 to +85 degrees, but a corrupt transfer reads as any byte and the
+   * simulator takes what its slider gives, and the buffer has to hold what a reading can be, not
+   * what it should be.
    */
-  static constexpr byte kStringLength{6u + 1u};
+  static constexpr byte kStringLength{8u + 1u};
+  static_assert(static_cast<TemperatureType>(-1) < 0 && sizeof(TemperatureType) == sizeof(uint16_t),
+                "kStringLength counts the digits of a signed 16-bit reading");
 
   /*!
    * \brief The length of the buffer GetTemperatureStringToShow() writes to.
@@ -82,14 +87,17 @@ class Temperature {
 
     return AppendChar('-', string);
   }
-  static TemperatureType WholeDegrees(TemperatureType tenths) {
-    return static_cast<TemperatureType>(Absolute(tenths) / kTenthsPerDegree);
+  static uint16_t WholeDegrees(TemperatureType tenths) {
+    return static_cast<uint16_t>(Absolute(tenths) / kTenthsPerDegree);
   }
-  static TemperatureType TenthOfDegree(TemperatureType tenths) {
-    return static_cast<TemperatureType>(Absolute(tenths) % kTenthsPerDegree);
+  static uint16_t TenthOfDegree(TemperatureType tenths) {
+    return static_cast<uint16_t>(Absolute(tenths) % kTenthsPerDegree);
   }
-  static constexpr TemperatureType Absolute(TemperatureType value) {
-    return (value < 0) ? static_cast<TemperatureType>(-value) : value;
+  // Unsigned, as the lowest reading has no positive twin in its own type: -32768 negated is
+  // itself again.
+  static constexpr uint16_t Absolute(TemperatureType value) {
+    return (value < 0) ? static_cast<uint16_t>(0u - static_cast<uint16_t>(value))
+                       : static_cast<uint16_t>(value);
   }
 
   static char* AppendChar(char character, char* string) {
@@ -104,11 +112,8 @@ class Temperature {
     return AppendChar(kDegreeSign, string);
   }
 
-  utl::Status AppendReading(char* string, bool with_degree_sign) const;
-  static char* AppendNumber(TemperatureType value, char* string) {
-    itoa(value, string, 10u);
-    return &string[strlen(string)];
-  }
+  utl::Status AppendReading(utl::span<char> string, bool with_degree_sign) const;
+  static char* AppendNumber(uint16_t value, char* position, char const* end);
 
  public:
   /*! \brief Returns the one temperature. */
@@ -142,12 +147,15 @@ class Temperature {
    * Latin-1 0xB0 in it makes the browser close the connection with a protocol error rather
    * than draw one character oddly.
    *
-   * \param[out] string A buffer of kStringLength.
+   * \param[out] string A buffer of kStringLength at least; an array of chars converts to it.
    * \return Ok, or TemperatureError::kNoReading if there is none; `string` is then an empty string
    *         - the degree it would otherwise print is the one thing a reader must not mistake for a
-   *         measurement.
+   *         measurement. Or utl::IndexError::kOutOfRange if `string` is shorter; it then holds an
+   *         empty string too, if it has room for one.
    */
-  utl::Status GetTemperatureString(char* string) const { return AppendReading(string, false); }
+  utl::Status GetTemperatureString(utl::span<char> string) const {
+    return AppendReading(string, false);
+  }
 
   /*!
    * \brief Writes the same reading as it is shown, "23.4°C".
@@ -155,10 +163,14 @@ class Temperature {
    * The display indexes the font tables by Latin-1 byte, so the degree sign can be one here:
    * the byte 0xB0.
    *
-   * \param[out] string A buffer of kStringToShowLength.
+   * \param[out] string A buffer of kStringToShowLength at least; an array of chars converts to it.
    * \return Ok, or TemperatureError::kNoReading if there is none; `string` is then an empty string.
+   *         Or utl::IndexError::kOutOfRange if `string` is shorter; it then holds an empty string
+   *         too, if it has room for one.
    */
-  utl::Status GetTemperatureStringToShow(char* string) const { return AppendReading(string, true); }
+  utl::Status GetTemperatureStringToShow(utl::span<char> string) const {
+    return AppendReading(string, true);
+  }
 
   /*! \brief Lets the DS3231 driver of the platform read the temperature. */
   void Task() { sensor_.Task(); }

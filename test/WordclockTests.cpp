@@ -34,6 +34,7 @@ int main() {
   TestDisplayManagerLatch();
   TestShowNowProcedures();
   TestTemperatureOverlayWithoutSensor();
+  TestDateOverlayWritesTheDate();
   TestEveryAnimationEndsOnTheNewTime();
   TestFlickerLeavesTheDisplayOn();
   TestFadeDimsAndComesBack();

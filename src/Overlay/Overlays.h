@@ -172,6 +172,13 @@ class Overlays {
   /*! \brief Returns the day of the month the date overlay starts on, 0 for every day. */
   DayType GetDateDay() const { return date_.GetDay(); }
 
+  /*!
+   * \brief Returns the text of the date overlay: the date as it wrote it at its last start.
+   *
+   * It is empty until the overlay has started once.
+   */
+  char const* GetDateString() const { return date_.GetDateString(); }
+
   /*! \brief Returns the valid-in-days of the date overlay, 0 for none. */
   DayType GetDateValidInDays() const { return date_.GetValidInDays(); }
 
