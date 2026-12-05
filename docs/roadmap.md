@@ -85,8 +85,8 @@ whose clock is unreachable has nothing to show.
 
 ## Loose ends in the code
 
-What the move onto Utl left as it was, each for a reason that holds until the thing that
-settles it arrives. None changes what a running clock does.
+What a move left as it was - onto Utl, or onto the template's coding style - each for a reason
+that holds until the thing that settles it arrives. None changes what a running clock does.
 
 **The horizontal fonts' rows are asked one by one.** Text writes a horizontal glyph
 row by row through the glyph's checked row access, though every horizontal font is as high
@@ -107,6 +107,18 @@ where `utl::flash_span` reads it by its size, a byte with `pgm_read_byte()` rath
 The rule in [CLAUDE.md](../CLAUDE.md) asks for Utl's. What settles each is a build on the AVR
 beside the one before. The glyphs come last: `flash_span` hands an element out by value, and a
 glyph by value cost flash there ([Font.h](../src/Font/Font.h)).
+
+**Classes of statics, and folders too full.** The template's coding style asks for a
+namespace where functions share no state (C-18), and for a folder to be split once it holds more
+than about a dozen files (F-13). Wordclock follows neither yet. These classes hold no state and
+only static functions: `ErrorMessage`, `MessageCatalog`, `StringTools`, `DisplayCurrentLimit`,
+`GammaCorrection` and `Transformation`; `Persistence`, a singleton with nothing in it; and
+`DisplayWords` and `DisplayCharacters`, made as objects that hold nothing. The fonts and the
+overlay parsers stay classes, as the rule allows for a template argument. `src/Animation/` and
+`src/Communication/MessageParser/` hold well over a dozen files each. What settles it is the move
+onto the template (R-4), which brings the rules: a class then becomes a namespace when it is next
+touched, its file named after the family in lower case (F-3), and each folder is split in a change
+of its own.
 
 **The web hosts refuse with the platform's error.** When the framework does not start the
 web server, the ESP32's and the simulator's answer `SystemError::kRefused`; the RP2350's
