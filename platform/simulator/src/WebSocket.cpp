@@ -18,18 +18,18 @@
 
 #include <cctype>
 
-StdReturnType WebSocket::GetHandshakeAnswer(std::string const& request, std::string& answer) {
+bool WebSocket::GetHandshakeAnswer(std::string const& request, std::string& answer) {
   std::string key;
 
-  if (GetKey(request, key) != kEOk) {
-    return kENotOk;
+  if (!GetKey(request, key)) {
+    return false;
   }
 
   answer =
       "HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n"
       "Sec-WebSocket-Accept: " +
       ConvertKeyToAcceptKey(key) + "\r\n\r\n";
-  return kEOk;
+  return true;
 }
 
 std::string WebSocket::EncodeFrame(bool is_binary, char const* payload, size_t length) {
@@ -47,9 +47,9 @@ std::string WebSocket::EncodeFrame(bool is_binary, char const* payload, size_t l
   return frame;
 }
 
-StdReturnType WebSocket::DecodeFrame(std::string& buffer, uint8_t& opcode, std::string& payload) {
+bool WebSocket::DecodeFrame(std::string& buffer, uint8_t& opcode, std::string& payload) {
   if (buffer.size() < kHeaderLength) {
-    return kENotOk;
+    return false;
   }
 
   uint8_t const first = static_cast<uint8_t>(buffer[0]);
@@ -65,18 +65,18 @@ StdReturnType WebSocket::DecodeFrame(std::string& buffer, uint8_t& opcode, std::
      * it, which would leave every later frame stuck behind this one.
      */
     buffer.clear();
-    return kENotOk;
+    return false;
   }
   if (length == kLength16Bit) {
     if (buffer.size() < kHeaderLength16Bit) {
-      return kENotOk;
+      return false;
     }
     length = (static_cast<size_t>(static_cast<uint8_t>(buffer[2])) << 8) |
              static_cast<uint8_t>(buffer[3]);
     offset = kHeaderLength16Bit;
   }
   if (buffer.size() < (offset + mask + length)) {
-    return kENotOk;
+    return false;
   }
 
   payload.assign(buffer, offset + mask, length);
@@ -88,7 +88,7 @@ StdReturnType WebSocket::DecodeFrame(std::string& buffer, uint8_t& opcode, std::
 
   opcode = first & kOpcodeMask;
   buffer.erase(0u, offset + mask + length);
-  return kEOk;
+  return true;
 }
 
 std::string WebSocket::ConvertKeyToAcceptKey(std::string const& key) {
@@ -137,11 +137,11 @@ std::string WebSocket::ConvertToBase64(uint8_t const* bytes, size_t length) {
 }
 
 /*
- * Finds the browser's key in a request; kENotOk, with `key` left as it was, if the request has
+ * Finds the browser's key in a request; false, with `key` left as it was, if the request has
  * no such header or no line end behind it. Searched in a lowered copy, because header names are
  * case-insensitive, and returned from the request itself, because the key is not.
  */
-StdReturnType WebSocket::GetKey(std::string const& request, std::string& key) {
+bool WebSocket::GetKey(std::string const& request, std::string& key) {
   std::string lowered(request);
   for (char& character : lowered) {
     character = static_cast<char>(tolower(static_cast<unsigned char>(character)));
@@ -149,7 +149,7 @@ StdReturnType WebSocket::GetKey(std::string const& request, std::string& key) {
 
   size_t const found = lowered.find(kKeyHeader);
   if (found == std::string::npos) {
-    return kENotOk;
+    return false;
   }
 
   size_t start = found + sizeof(kKeyHeader) - 1u;
@@ -158,11 +158,11 @@ StdReturnType WebSocket::GetKey(std::string const& request, std::string& key) {
   }
   size_t const end = request.find("\r\n", start);
   if (end == std::string::npos) {
-    return kENotOk;
+    return false;
   }
 
   key = request.substr(start, end - start);
-  return kEOk;
+  return true;
 }
 
 // Pads a message to whole blocks of kSha1BlockLength: the message, its terminator bit and its

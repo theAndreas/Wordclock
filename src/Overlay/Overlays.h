@@ -12,6 +12,7 @@
 #include "Arduino.h"
 #include "Overlay.h"
 #include "StandardTypes.h"
+#include "utl/status.h"
 
 #define OVERLAYS_SUPPORT_DATE STD_ON /*!< Whether the date overlay is built in. */
 /*! \brief Whether the temperature overlay is built in. */
@@ -136,7 +137,7 @@ class Overlays {
   static void AbortAnimation();
 
   template <typename OverlayClassType>
-  StdReturnType ShowNow(OverlayClassType& overlay);
+  utl::Status ShowNow(OverlayClassType& overlay);
 
  public:
   /*! \brief Returns the one overlays facade. */
@@ -255,9 +256,10 @@ class Overlays {
    *        multiple of `period_in_minutes`.
    *
    * \param[in] period_in_minutes The period in minutes; 60 or more starts it at minute 0 only.
-   * \return kEOk, or kENotOk if `period_in_minutes` is 0; the period is then left as it was.
+   * \return Ok, or OverlayError::kInvalidPeriod if `period_in_minutes` is 0; the period is then
+   *         left as it was.
    */
-  StdReturnType SetDatePeriodInMinutes(MinuteType period_in_minutes) {
+  utl::Status SetDatePeriodInMinutes(MinuteType period_in_minutes) {
     return date_.SetPeriodInMinutes(period_in_minutes);
   }
 
@@ -267,9 +269,10 @@ class Overlays {
    * A date overlay that shows keeps the endurance it started with.
    *
    * \param[in] endurance_in_seconds The endurance in seconds.
-   * \return kEOk, or kENotOk if `endurance_in_seconds` is 0; the endurance is then left as it was.
+   * \return Ok, or OverlayError::kInvalidEndurance if `endurance_in_seconds` is 0; the endurance is
+   *         then left as it was.
    */
-  StdReturnType SetDateEnduranceInSeconds(SecondType endurance_in_seconds) {
+  utl::Status SetDateEnduranceInSeconds(SecondType endurance_in_seconds) {
     return date_.SetEnduranceInSeconds(endurance_in_seconds);
   }
 
@@ -313,10 +316,10 @@ class Overlays {
    * taken, and draws nothing.
    *
    * \param[in] font The font.
-   * \return kEOk, or kENotOk if `font` is not a font of Text::FontType, Text::IsFontValid(); the
-   *         font is then left as it was.
+   * \return Ok, or OverlayError::kInvalidFont if `font` is not a font of Text::FontType,
+   *         Text::IsFontValid(); the font is then left as it was.
    */
-  StdReturnType SetDateFont(FontType font) { return date_.SetFont(font); }
+  utl::Status SetDateFont(FontType font) { return date_.SetFont(font); }
 
   /*!
    * \brief Switches the date overlay on or off.
@@ -333,9 +336,10 @@ class Overlays {
    *        is a multiple of `period_in_minutes`.
    *
    * \param[in] period_in_minutes The period in minutes; 60 or more starts it at minute 0 only.
-   * \return kEOk, or kENotOk if `period_in_minutes` is 0; the period is then left as it was.
+   * \return Ok, or OverlayError::kInvalidPeriod if `period_in_minutes` is 0; the period is then
+   *         left as it was.
    */
-  StdReturnType SetTemperaturePeriodInMinutes(MinuteType period_in_minutes) {
+  utl::Status SetTemperaturePeriodInMinutes(MinuteType period_in_minutes) {
     return temperature_.SetPeriodInMinutes(period_in_minutes);
   }
 
@@ -345,9 +349,10 @@ class Overlays {
    * A temperature overlay that shows keeps the endurance it started with.
    *
    * \param[in] endurance_in_seconds The endurance in seconds.
-   * \return kEOk, or kENotOk if `endurance_in_seconds` is 0; the endurance is then left as it was.
+   * \return Ok, or OverlayError::kInvalidEndurance if `endurance_in_seconds` is 0; the endurance is
+   *         then left as it was.
    */
-  StdReturnType SetTemperatureEnduranceInSeconds(SecondType endurance_in_seconds) {
+  utl::Status SetTemperatureEnduranceInSeconds(SecondType endurance_in_seconds) {
     return temperature_.SetEnduranceInSeconds(endurance_in_seconds);
   }
 
@@ -393,10 +398,10 @@ class Overlays {
    * taken, and draws nothing.
    *
    * \param[in] font The font.
-   * \return kEOk, or kENotOk if `font` is not a font of Text::FontType, Text::IsFontValid(); the
-   *         font is then left as it was.
+   * \return Ok, or OverlayError::kInvalidFont if `font` is not a font of Text::FontType,
+   *         Text::IsFontValid(); the font is then left as it was.
    */
-  StdReturnType SetTemperatureFont(FontType font) { return temperature_.SetFont(font); }
+  utl::Status SetTemperatureFont(FontType font) { return temperature_.SetFont(font); }
 
   /*!
    * \brief Switches the temperature overlay on or off.
@@ -413,9 +418,10 @@ class Overlays {
    *        multiple of `period_in_minutes`.
    *
    * \param[in] period_in_minutes The period in minutes; 60 or more starts it at minute 0 only.
-   * \return kEOk, or kENotOk if `period_in_minutes` is 0; the period is then left as it was.
+   * \return Ok, or OverlayError::kInvalidPeriod if `period_in_minutes` is 0; the period is then
+   *         left as it was.
    */
-  StdReturnType SetTextPeriodInMinutes(MinuteType period_in_minutes) {
+  utl::Status SetTextPeriodInMinutes(MinuteType period_in_minutes) {
     return text_.SetPeriodInMinutes(period_in_minutes);
   }
 
@@ -425,9 +431,10 @@ class Overlays {
    * A text overlay that shows keeps the endurance it started with.
    *
    * \param[in] endurance_in_seconds The endurance in seconds.
-   * \return kEOk, or kENotOk if `endurance_in_seconds` is 0; the endurance is then left as it was.
+   * \return Ok, or OverlayError::kInvalidEndurance if `endurance_in_seconds` is 0; the endurance is
+   *         then left as it was.
    */
-  StdReturnType SetTextEnduranceInSeconds(SecondType endurance_in_seconds) {
+  utl::Status SetTextEnduranceInSeconds(SecondType endurance_in_seconds) {
     return text_.SetEnduranceInSeconds(endurance_in_seconds);
   }
 
@@ -480,10 +487,10 @@ class Overlays {
    * taken, and draws nothing.
    *
    * \param[in] font The font.
-   * \return kEOk, or kENotOk if `font` is not a font of Text::FontType, Text::IsFontValid(); the
-   *         font is then left as it was.
+   * \return Ok, or OverlayError::kInvalidFont if `font` is not a font of Text::FontType,
+   *         Text::IsFontValid(); the font is then left as it was.
    */
-  StdReturnType SetTextFont(FontType font) { return text_.SetFont(font); }
+  utl::Status SetTextFont(FontType font) { return text_.SetFont(font); }
 
   /*!
    * \brief Sets the text the text overlay shows.
@@ -533,10 +540,11 @@ class Overlays {
    * can only be watched by waiting for its period, which is also what makes one hard to develop
    * against. RpcIdType::kOverlayDateShow calls this.
    *
-   * \return kEOk, or kENotOk if the date overlay is switched off or an overlay shows already, this
-   *         one included; nothing is started then.
+   * \return Ok, or OverlayError::kSwitchedOff if the date overlay is switched off or
+   *         OverlayError::kBusy if an overlay shows already, this one included; nothing is started
+   *         then.
    */
-  StdReturnType ShowDateNow();
+  utl::Status ShowDateNow();
 #endif
 #if (OVERLAYS_SUPPORT_TEMPERATURE == STD_ON)
   /*!
@@ -545,10 +553,11 @@ class Overlays {
    * It starts as ShowDateNow() starts the date overlay. RpcIdType::kOverlayTemperatureShow calls
    * this.
    *
-   * \return kEOk, or kENotOk if the temperature overlay is switched off, Temperature has no
-   *         reading, or an overlay shows already, this one included; nothing is started then.
+   * \return Ok, or OverlayError::kSwitchedOff if the temperature overlay is switched off,
+   *         OverlayError::kNothingToShow if Temperature has no reading, or OverlayError::kBusy if
+   *         an overlay shows already, this one included; nothing is started then.
    */
-  StdReturnType ShowTemperatureNow();
+  utl::Status ShowTemperatureNow();
 #endif
 #if (OVERLAYS_SUPPORT_TEXT == STD_ON)
   /*!
@@ -557,10 +566,11 @@ class Overlays {
    * It starts as ShowDateNow() starts the date overlay, an empty text included, which then holds
    * the display for the endurance with nothing to shift. RpcIdType::kOverlayTextShow calls this.
    *
-   * \return kEOk, or kENotOk if the text overlay is switched off or an overlay shows already, this
-   *         one included; nothing is started then.
+   * \return Ok, or OverlayError::kSwitchedOff if the text overlay is switched off or
+   *         OverlayError::kBusy if an overlay shows already, this one included; nothing is started
+   *         then.
    */
-  StdReturnType ShowTextNow();
+  utl::Status ShowTextNow();
 #endif
 
   /*!
@@ -571,9 +581,9 @@ class Overlays {
    * clock back afterwards is DisplayManager, which redraws once it sees that no overlay is
    * showing any more. RpcIdType::kOverlayAbort calls this.
    *
-   * \return kEOk, or kENotOk if no overlay shows; nothing is changed then.
+   * \return Ok, or OverlayError::kNoneShowing if no overlay shows; nothing is changed then.
    */
-  StdReturnType Abort();
+  utl::Status Abort();
 };
 
 #endif  // WORDCLOCK_SRC_OVERLAY_OVERLAYS_H_

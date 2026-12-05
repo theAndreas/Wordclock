@@ -7,10 +7,14 @@
 #include "Clock.h"
 #include "Display.h"
 #include "DisplayManager.h"
+#include "DisplayManagerError.h"
+#include "OverlayError.h"
 #include "Overlays.h"
 #include "Pixels.h"
 #include "RealTimeClock.h"
 #include "Temperature.h"
+#include "TemperatureError.h"
+#include "Text.h"
 #include "sim/DS3231.h"
 #include "test/cases.h"
 #include "test/check.h"
@@ -40,14 +44,14 @@ void TestShowNowProcedures() {
   display_manager.Task();
   Expect(!ArePixelsEqual(ReadPixels(), clock_face),
          "a task inside the same word set must not undo the display test");
-  Expect(display_manager.RefreshClock() == kEOk, "the clock must be refreshable");
+  Expect(display_manager.RefreshClock().IsOk(), "the clock must be refreshable");
   Expect(ArePixelsEqual(ReadPixels(), clock_face), "the refresh must put the clock face back");
 
   animations.SetAnimation(FirstAnimation());
-  Expect(display_manager.StartAnimation() == kEOk, "the selected animation must start on demand");
+  Expect(display_manager.StartAnimation().IsOk(), "the selected animation must start on demand");
   Expect(animations.GetState() == Animations::StateType::kPending,
          "the started animation must be running");
-  Expect(display_manager.AbortAnimation() == kEOk, "a running animation must be abortable");
+  Expect(display_manager.AbortAnimation().IsOk(), "a running animation must be abortable");
   Expect(animations.GetState() == Animations::StateType::kIdle,
          "the aborted animation must be idle");
   Expect(ArePixelsEqual(ReadPixels(), clock_face), "the abort must put the clock face back");
@@ -56,30 +60,34 @@ void TestShowNowProcedures() {
   // An overlay owns the display while it shows, so both clock procedures step aside
   // instead of drawing underneath it.
   overlays.SetDateIsActive(true);
-  Expect(overlays.ShowDateNow() == kEOk, "an active overlay must start on demand");
+  Expect(overlays.ShowDateNow().IsOk(), "an active overlay must start on demand");
   Expect(overlays.GetState() == Overlays::OverlayType::StateType::kShow,
          "the started overlay must show");
-  Expect(overlays.ShowDateNow() == kENotOk, "a second overlay must not start while one shows");
-  Expect(display_manager.RefreshClock() == kENotOk,
+  Expect(overlays.ShowDateNow() == OverlayError::kBusy,
+         "a second overlay must not start while one shows");
+  Expect(display_manager.RefreshClock() == DisplayManagerError::kOverlayShowing,
          "the clock must not be refreshed under an overlay");
-  Expect(display_manager.StartAnimation() == kENotOk, "no animation must start under an overlay");
+  Expect(display_manager.StartAnimation() == DisplayManagerError::kOverlayShowing,
+         "no animation must start under an overlay");
 
   // Stands in for what the overlay's text draws, which needs the scheduler this test
   // does not run: what matters here is that the clock comes back over it.
   display_manager.Task();
   display.Test();
 
-  Expect(overlays.Abort() == kEOk, "a showing overlay must be abortable");
+  Expect(overlays.Abort().IsOk(), "a showing overlay must be abortable");
   Expect(overlays.GetState() != Overlays::OverlayType::StateType::kShow,
          "the aborted overlay must stop showing");
-  Expect(overlays.Abort() == kENotOk, "aborting with no overlay showing must be refused");
+  Expect(overlays.Abort() == OverlayError::kNoneShowing,
+         "aborting with no overlay showing must be refused");
 
   display_manager.Task();
   Expect(ArePixelsEqual(ReadPixels(), clock_face),
          "the end of an overlay must put the clock face back");
 
   overlays.SetDateIsActive(false);
-  Expect(overlays.ShowDateNow() == kENotOk, "a switched-off overlay must not be started");
+  Expect(overlays.ShowDateNow() == OverlayError::kSwitchedOff,
+         "a switched-off overlay must not be started");
 }
 
 /*
@@ -94,12 +102,20 @@ void TestTemperatureOverlayWithoutSensor() {
   DS3231::ClearSimulatedTemperature();
   Temperature::GetInstance().Task();
 
+  Temperature const& temperature = Temperature::GetInstance();
+  char none[Temperature::kStringLength]{'x'};
+  Expect(temperature.GetTemperature().status() == TemperatureError::kNoReading &&
+             temperature.GetTemperatureString(none) == TemperatureError::kNoReading &&
+             none[0] == '\0',
+         "without a reading there is no temperature, and no string of one");
+
   overlays.SetTemperatureIsActive(true);
-  Expect(overlays.ShowTemperatureNow() == kENotOk, "an overlay with no reading must not start");
+  Expect(overlays.ShowTemperatureNow() == OverlayError::kNothingToShow,
+         "an overlay with no reading must not start");
 
   DS3231::SetSimulatedTemperature(215);
   Temperature::GetInstance().Task();
-  Expect(overlays.ShowTemperatureNow() == kEOk, "a reading must let the overlay start");
+  Expect(overlays.ShowTemperatureNow().IsOk(), "a reading must let the overlay start");
   // Split around the escape on purpose: "\xB0C" would swallow the C as a third hex digit
   // and stop compiling, which is the trap this string invites.
   Expect(strcmp(overlays.GetTemperatureString(),
@@ -113,10 +129,10 @@ void TestTemperatureOverlayWithoutSensor() {
    * rather than drawn. This is the one assertion standing between that and a regression.
    */
   char reported[Temperature::kStringLength]{0};
-  Expect(Temperature::GetInstance().GetTemperatureString(reported) == kEOk &&
+  Expect(Temperature::GetInstance().GetTemperatureString(reported).IsOk() &&
              strcmp(reported, "21.5C") == 0,
          "the reported reading must carry no degree sign");
-  Expect(overlays.Abort() == kEOk, "the overlay must end again");
+  Expect(overlays.Abort().IsOk(), "the overlay must end again");
 
   // Left as it was found: an active temperature overlay would take the display away
   // from whatever runs after this.
@@ -134,8 +150,19 @@ void TestOverlayPeriodAndEndurance() {
   Overlays& overlays = Overlays::GetInstance();
 
   /* Every fourth minute, for three seconds. */
-  Expect(overlays.SetDatePeriodInMinutes(4u) == kEOk, "the period must be accepted");
-  Expect(overlays.SetDateEnduranceInSeconds(3u) == kEOk, "the endurance must be accepted");
+  Expect(overlays.SetDatePeriodInMinutes(4u).IsOk(), "the period must be accepted");
+  Expect(overlays.SetDateEnduranceInSeconds(3u).IsOk(), "the endurance must be accepted");
+  Expect(overlays.SetDatePeriodInMinutes(0u) == OverlayError::kInvalidPeriod &&
+             overlays.GetDatePeriodInMinutes() == 4u,
+         "a period of 0 must be refused, and the period kept");
+  Expect(overlays.SetDateEnduranceInSeconds(0u) == OverlayError::kInvalidEndurance &&
+             overlays.GetDateEnduranceInSeconds() == 3u,
+         "and so must an endurance of 0");
+  Text::FontType const font{overlays.GetDateFont()};
+  Expect(overlays.SetDateFont(static_cast<Text::FontType>(Text::kNumberOfFonts)) ==
+                 OverlayError::kInvalidFont &&
+             overlays.GetDateFont() == font,
+         "and a font past the last");
   overlays.SetDateMonth(0u);
   overlays.SetDateDay(0u);
   overlays.SetDateValidInDays(0u);
@@ -278,7 +305,7 @@ void TestStartingOverlayEndsTheAnimation() {
 
   DrawClockFace(10u, 4u);
   animations.SetTime(10u, 35u);
-  Expect(overlays.ShowDateNow() == kEOk, "the date overlay must start now");
+  Expect(overlays.ShowDateNow().IsOk(), "the date overlay must start now");
   Expect(animations.GetState() == Animations::StateType::kIdle,
          "an overlay shown now must end a running animation");
   overlays.Abort();

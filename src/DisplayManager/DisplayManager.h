@@ -18,6 +18,7 @@
 #include "ClockTime.h"
 #include "ClockWords.h"
 #include "StandardTypes.h"
+#include "utl/status.h"
 
 /*! \brief The cycle of the display manager's task, in scheduler ticks. */
 #define DISPLAY_MANAGER_TASK_CYCLE 1u
@@ -87,9 +88,10 @@ class DisplayManager {
    * Refused while an overlay owns the display: the overlay would be overwritten for one task and
    * redraw itself on the next, which looks like a glitch rather than like the refusal it is.
    *
-   * \return kEOk, or kENotOk while an overlay shows; the display is then left as it was.
+   * \return Ok, or DisplayManagerError::kOverlayShowing while an overlay shows; the display is then
+   *         left as it was.
    */
-  StdReturnType RefreshClock();
+  utl::Status RefreshClock();
 
   /*!
    * \brief Runs the animation the mode provides on the current time, without waiting for the word
@@ -98,10 +100,10 @@ class DisplayManager {
    * Selecting an animation with `9 -A<id>` does not show it: it only makes it the current one,
    * and it runs on the next word change, which can be nearly five minutes away. This runs it now.
    *
-   * \return kENotOk while an overlay shows, with nothing started; otherwise what
-   *         Animations::SetTime() returns.
+   * \return DisplayManagerError::kOverlayShowing while an overlay shows, with nothing started;
+   *         otherwise what Animations::SetTime() returns.
    */
-  static StdReturnType StartAnimation();
+  static utl::Status StartAnimation();
 
   /*!
    * \brief Ends a running animation and puts the time back on the display.
@@ -109,10 +111,10 @@ class DisplayManager {
    * At a low speed an animation runs for minutes, and a word change does not start another one
    * while it does: the running animation ends on the newer time.
    *
-   * \return kEOk, or kENotOk while an overlay shows; the animation is ended all the same, but the
-   *         time is not drawn.
+   * \return Ok, or DisplayManagerError::kOverlayShowing while an overlay shows; the animation is
+   *         ended all the same, but the time is not drawn.
    */
-  StdReturnType AbortAnimation();
+  utl::Status AbortAnimation();
 };
 
 #endif  // WORDCLOCK_SRC_DISPLAYMANAGER_DISPLAYMANAGER_H_

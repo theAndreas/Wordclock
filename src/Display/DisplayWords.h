@@ -12,6 +12,8 @@
 #include "Arduino.h"
 #include "DisplayWord.h"
 #include "StandardTypes.h"
+#include "utl/index_error.h"
+#include "utl/result.h"
 
 /*!
  * \brief The words of the clock: where each word stands on the letter grid, by id.
@@ -83,44 +85,40 @@ class DisplayWords {
   ~DisplayWords() = default;
 
   /*!
-   * \brief Returns in `word` where the word `word_id` stands.
+   * \brief Returns where the word `word_id` stands, or why not.
    *
    * \param[in] word_id The id of the word.
-   * \param[out] word The column and the row of its first letter, and its length.
-   * \return kEOk, or kENotOk if `word_id` is not a word, such as `kNumberOfWords`; `word` is then
-   *         left as it was.
+   * \return The column and the row of its first letter, and its length, or
+   *         utl::IndexError::kOutOfRange if `word_id` is not a word, such as `kNumberOfWords`.
    */
-  static StdReturnType GetDisplayWord(WordIdType word_id, DisplayWord& word);
+  static utl::Result<DisplayWord> GetDisplayWordAt(WordIdType word_id);
 
   /*!
-   * \brief Returns in `length` the length of the word `word_id`.
+   * \brief Returns the length of the word `word_id`, or why not.
    *
    * \param[in] word_id The id of the word.
-   * \param[out] length The number of its letters.
-   * \return kEOk, or kENotOk if `word_id` is not a word, such as `kNumberOfWords`; `length` is then
-   *         left as it was.
+   * \return The number of its letters, or utl::IndexError::kOutOfRange if `word_id` is not a word,
+   *         such as `kNumberOfWords`.
    */
-  static StdReturnType GetDisplayWordLength(WordIdType word_id, byte& length);
+  static utl::Result<byte> GetDisplayWordLengthAt(WordIdType word_id);
 
   /*!
-   * \brief Returns in `column` the column of the first letter of the word `word_id`.
+   * \brief Returns the column of the first letter of the word `word_id`, or why not.
    *
    * \param[in] word_id The id of the word.
-   * \param[out] column The column, counted from 0.
-   * \return kEOk, or kENotOk if `word_id` is not a word, such as `kNumberOfWords`; `column` is then
-   *         left as it was.
+   * \return The column, counted from 0, or utl::IndexError::kOutOfRange if `word_id` is not a word,
+   *         such as `kNumberOfWords`.
    */
-  static StdReturnType GetDisplayWordColumn(WordIdType word_id, byte& column);
+  static utl::Result<byte> GetDisplayWordColumnAt(WordIdType word_id);
 
   /*!
-   * \brief Returns in `row` the row of the word `word_id`.
+   * \brief Returns the row of the word `word_id`, or why not.
    *
    * \param[in] word_id The id of the word.
-   * \param[out] row The row, counted from 0.
-   * \return kEOk, or kENotOk if `word_id` is not a word, such as `kNumberOfWords`; `row` is then
-   *         left as it was.
+   * \return The row, counted from 0, or utl::IndexError::kOutOfRange if `word_id` is not a word,
+   *         such as `kNumberOfWords`.
    */
-  static StdReturnType GetDisplayWordRow(WordIdType word_id, byte& row);
+  static utl::Result<byte> GetDisplayWordRowAt(WordIdType word_id);
 
   /*!
    * \brief Returns where the word `word_id` stands.

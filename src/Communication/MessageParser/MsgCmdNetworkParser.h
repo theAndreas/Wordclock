@@ -24,10 +24,12 @@
 #include <string.h>
 
 #include "Arduino.h"
+#include "CommunicationError.h"
 #include "MsgParameterParser.h"
 #include "StandardTypes.h"
 #include "StringTools.h"
 #include "System.h"
+#include "utl/status.h"
 
 /*! \brief The number of options in the parameter table of the network command. */
 #define MSG_CMD_NETWORK_PARSER_PARAMETER_TABLE_SIZE 2u
@@ -75,7 +77,7 @@ class MsgCmdNetworkParser
   char password_[System::kPasswordStringLength]{0u};
   bool ssid_given_{false};
   bool password_given_{false};
-  StdReturnType return_value_{kEOk};
+  utl::Status status_{};
 
   static void HandleParameter(char parameter_short_name, byte argument) {
     UNUSED(parameter_short_name);
@@ -142,7 +144,7 @@ class MsgCmdNetworkParser
     SendAnswerParameter(kSsidShortName, stored_ssid);
     // Last field before the command parser's terminating println(), so no trailing
     // separator space.
-    error_.Send(return_value_, false);
+    error_.Send(status_, false);
   }
 
   /*!
@@ -162,11 +164,11 @@ class MsgCmdNetworkParser
     }
 
     if (!ssid_given_ || !password_given_) {
-      return_value_ = kENotOk;
+      status_ = CommunicationError::kIncomplete;
       return;
     }
 
-    return_value_ = System::GetInstance().SetNetworkCredentials(ssid_, password_);
+    status_ = System::GetInstance().SetNetworkCredentials(ssid_, password_);
   }
 };
 

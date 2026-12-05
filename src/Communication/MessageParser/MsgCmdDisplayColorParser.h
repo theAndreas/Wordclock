@@ -13,6 +13,7 @@
 #include "Display.h"
 #include "MsgParameterParser.h"
 #include "StandardTypes.h"
+#include "utl/status.h"
 
 /*! \brief The number of options in the parameter table of the display colour command. */
 #define MSG_CMD_DISPLAY_COLOR_PARSER_PARAMETER_TABLE_SIZE 3u
@@ -83,9 +84,9 @@ class MsgCmdDisplayColorParser
   }
 
   void Show() const {
-    StdReturnType return_value = Display::GetInstance().Show();
-    error_.CheckReturnValueAndSend(ErrorMessage::ApiType::kDisplayShow, return_value,
-                                   ErrorMessage::ErrorType::kDisplayPending);
+    utl::Status const status{Display::GetInstance().Show()};
+    error_.CheckStatusAndSend(ErrorMessage::ApiType::kDisplayShow, status,
+                              ErrorMessage::ErrorType::kDisplayPending);
   }
 
  public:

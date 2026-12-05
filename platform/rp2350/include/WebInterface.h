@@ -27,6 +27,7 @@
 #include <stddef.h>
 
 #include "WebFrontend.h"
+#include "utl/status.h"
 
 /*
  * There is no client limit here, and the one that used to stand in this place was never one:
@@ -99,10 +100,10 @@ class WebInterface {
    * It then announces WEB_INTERFACE_HOSTNAME over mDNS and prints the host name it is reached
    * at, or prints that mDNS is unavailable; that is not a failure, as the address still works.
    *
-   * \return Always kEOk on the RP2350: ESPAsyncWebServer's begin() answers nothing, so a server
-   *         that does not start shows up as a page that never answers rather than as kENotOk.
+   * \return Always Ok on the RP2350: ESPAsyncWebServer's begin() answers nothing, so a server that
+   *         does not start shows up as a page that never answers rather than as an error.
    */
-  StdReturnType Begin();
+  utl::Status Begin();
 
   /*!
    * \copydoc WebFrontend::BroadcastLine(const char*)

@@ -41,8 +41,8 @@ void StartFromRunningClock() {
   display.ResumeOutput();
   display.Enable();
   display.SetBrightness(120u);
-  Expect(Clock::GetInstance().SetTime(10u, 5u) == kEOk, "test clock time must be accepted");
-  Expect(display.Show() == kEOk, "the clock face must reach the strip");
+  Expect(Clock::GetInstance().SetTime(10u, 5u).IsOk(), "test clock time must be accepted");
+  Expect(display.Show().IsOk(), "the clock face must reach the strip");
   Pixels::GetInstance().ClearDirty();
 }
 
@@ -107,8 +107,8 @@ void TestNightSwitchDimsWithoutLosingTheSetting() {
 
   display.Enable();
   display.SetBrightness(120u);
-  Expect(Clock::GetInstance().SetTime(10u, 5u) == kEOk, "test clock time must be accepted");
-  Expect(display.Show() == kEOk, "the clock face must reach the strip");
+  Expect(Clock::GetInstance().SetTime(10u, 5u).IsOk(), "test clock time must be accepted");
+  Expect(display.Show().IsOk(), "the clock face must reach the strip");
 
   night_switch.SetStartHour(23u);
   night_switch.SetStartMinute(0u);
@@ -152,8 +152,8 @@ void TestNightSwitchActsOnTheCrossingOnly() {
 
   display.Enable();
   display.SetBrightness(120u);
-  Expect(Clock::GetInstance().SetTime(10u, 5u) == kEOk, "test clock time must be accepted");
-  Expect(display.Show() == kEOk, "the clock face must reach the strip");
+  Expect(Clock::GetInstance().SetTime(10u, 5u).IsOk(), "test clock time must be accepted");
+  Expect(display.Show().IsOk(), "the clock face must reach the strip");
 
   night_switch.SetStartHour(23u);
   night_switch.SetStartMinute(0u);

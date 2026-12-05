@@ -22,6 +22,7 @@
 #include "NightSwitch.h"
 #include "OverlayText.h"
 #include "Overlays.h"
+#include "PersistenceError.h"
 #include "Storage.h"
 #include "StringTools.h"
 #include "Text.h"
@@ -376,18 +377,19 @@ void Apply(SettingsType const& settings) {
 
 }  // namespace
 
-StdReturnType Persistence::Load() {
+utl::Status Persistence::Load() {
   SettingsType settings{};
-  StdReturnType return_value{kENotOk};
+  utl::Status return_value{
+      Storage::GetInstance().Read(reinterpret_cast<byte*>(&settings), sizeof(settings))};
 
-  if ((Storage::GetInstance().Read(reinterpret_cast<byte*>(&settings), sizeof(settings)) == kEOk) &&
-      IsValid(settings)) {
-    Apply(settings);
-    return_value = kEOk;
+  if (return_value.IsOk() && !IsValid(settings)) {
+    return_value = PersistenceError::kInvalidFormat;
   }
-
-  if (return_value == kENotOk) {
-    Storage::GetInstance().Clear();
+  if (return_value.IsOk()) {
+    Apply(settings);
+  } else {
+    // The reason Load() answers is the read's; a store that cannot be cleared either adds nothing.
+    (void)Storage::GetInstance().Clear();
   }
 
   last_saved = Gather();
@@ -414,25 +416,25 @@ void Persistence::Task() {
     return;
   }
 
-  if (Storage::GetInstance().Write(reinterpret_cast<byte const*>(&current), sizeof(current)) ==
-      kEOk) {
+  if (Storage::GetInstance()
+          .Write(reinterpret_cast<byte const*>(&current), sizeof(current))
+          .IsOk()) {
     last_saved = current;
   }
 }
 
-StdReturnType Persistence::Save() {
+utl::Status Persistence::Save() {
   SettingsType const current = Gather();
+  utl::Status const status{
+      Storage::GetInstance().Write(reinterpret_cast<byte const*>(&current), sizeof(current))};
 
-  if (Storage::GetInstance().Write(reinterpret_cast<byte const*>(&current), sizeof(current)) ==
-      kENotOk) {
-    return kENotOk;
+  if (status.IsOk()) {
+    last_saved = current;
   }
-
-  last_saved = current;
-  return kEOk;
+  return status;
 }
 
-StdReturnType Persistence::Reset() {
+utl::Status Persistence::Reset() {
   Display::GetInstance().ResetToDefaults();
   Clock::GetInstance().ResetToDefaults();
   Animations::GetInstance().ResetToDefaults();
@@ -441,7 +443,7 @@ StdReturnType Persistence::Reset() {
   NightSwitch::GetInstance().ResetToDefaults();
   ColorCycle::GetInstance().ResetToDefaults();
 
-  StdReturnType const return_value = Storage::GetInstance().Clear();
+  utl::Status const return_value{Storage::GetInstance().Clear()};
 
   last_saved = Gather();
   return return_value;

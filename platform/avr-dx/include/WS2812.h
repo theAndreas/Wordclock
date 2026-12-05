@@ -35,6 +35,7 @@
 
 #include "Arduino.h"
 #include "StandardTypes.h"
+#include "utl/status.h"
 
 /*!
  * \brief The pin of PORTA that carries the strip's data line, PA3.
@@ -135,12 +136,13 @@ class WS2812 {
    *
    * \param[in] frame The bytes, in the order the strip takes them.
    * \param[in] length The number of bytes.
-   * \return kEOk, or kENotOk if `frame` is `nullptr`, `length` is 0 or IsBusy() is true; nothing is
-   *         then sent, and a frame on the wire goes on.
+   * \return Ok, or PixelsError::kNotSent if `frame` is `nullptr` or `length` is 0, or
+   *         PixelsError::kBusy if IsBusy() is true; nothing is then sent, and a frame on the wire
+   *         goes on.
    * \pre `frame` outlives the transmission, which is why the caller keeps it rather than passing a
    *      temporary, and does not change until IsBusy() is false.
    */
-  StdReturnType Send(byte const* frame, uint16_t length);
+  utl::Status Send(byte const* frame, uint16_t length);
 };
 
 #endif  // WORDCLOCK_PLATFORM_AVR_DX_INCLUDE_WS2812_H_

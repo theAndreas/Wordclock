@@ -8,6 +8,7 @@
 
 #include "AnimationRoll.h"
 
+#include "AnimationError.h"
 #include "Clock.h"
 #include "Display.h"
 #include "DisplayWords.h"
@@ -18,17 +19,19 @@ void AnimationRoll::Init() {
   Reset();
 }
 
-StdReturnType AnimationRoll::SetTime(byte hour, byte minute) {
-  StdReturnType return_value{kENotOk};
+utl::Status AnimationRoll::SetTime(byte hour, byte minute) {
+  // The words first, as a running animation takes the newer time and ends on it.
+  utl::Status return_value{Clock::GetInstance().GetClockWords(hour, minute, clock_words_table_)};
+  if (return_value.IsOk() && (state_ != StateType::kIdle)) {
+    return_value = AnimationError::kBusy;
+  }
 
-  if (Clock::GetInstance().GetClockWords(hour, minute, clock_words_table_) == kEOk &&
-      state_ == StateType::kIdle) {
+  if (return_value.IsOk()) {
     direction_ = CalcDirection(hour, minute);
     step_ = 0u;
     // no clear phase: the previous time is still on the display and rolls out
     // while the new one rolls in behind it
     state_ = StateType::kSetTime;
-    return_value = kEOk;
   }
   return return_value;
 }

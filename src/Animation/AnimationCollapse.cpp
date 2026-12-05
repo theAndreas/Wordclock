@@ -8,6 +8,7 @@
 
 #include "AnimationCollapse.h"
 
+#include "AnimationError.h"
 #include "Clock.h"
 #include "Display.h"
 #include "DisplayWords.h"
@@ -18,17 +19,19 @@ void AnimationCollapse::Init() {
   Reset();
 }
 
-StdReturnType AnimationCollapse::SetTime(byte hour, byte minute) {
-  StdReturnType return_value{kENotOk};
+utl::Status AnimationCollapse::SetTime(byte hour, byte minute) {
+  // The words first, as a running animation takes the newer time and ends on it.
+  utl::Status return_value{Clock::GetInstance().GetClockWords(hour, minute, clock_words_table_)};
+  if (return_value.IsOk() && (state_ != StateType::kIdle)) {
+    return_value = AnimationError::kBusy;
+  }
 
-  if (Clock::GetInstance().GetClockWords(hour, minute, clock_words_table_) == kEOk &&
-      state_ == StateType::kIdle) {
+  if (return_value.IsOk()) {
     step_ = 0u;
     direction_ = static_cast<DirectionType>(SelectByTime(hour, minute, kNumberOfDirections));
     // the previous time is on the display and is what collapses first. An empty
     // display simply finishes that phase on its first task.
     state_ = StateType::kClearTime;
-    return_value = kEOk;
   }
   return return_value;
 }

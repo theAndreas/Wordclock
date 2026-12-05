@@ -12,6 +12,7 @@
 #include <avr/io.h>
 
 #include "Arduino.h"
+#include "StorageError.h"
 
 namespace {
 /* The length byte, and the blob behind it. */
@@ -38,31 +39,31 @@ byte* ToEepromAddress(uint16_t offset) { return reinterpret_cast<byte*>(offset);
  * that detail into the interface.
  */
 // NOLINTBEGIN(readability-convert-member-functions-to-static)
-StdReturnType Storage::Read(byte* data, size_t size) const {
+utl::Status Storage::Read(byte* data, size_t size) const {
   if (data == nullptr) {
-    return kENotOk;
+    return StorageError::kInvalidBlob;
   }
   if ((size == 0u) || (size > kCapacity)) {
-    return kENotOk;
+    return StorageError::kInvalidBlob;
   }
 
   byte const stored_length = eeprom_read_byte(ToEepromAddress(kLengthAddress));
 
   if (stored_length != static_cast<byte>(size)) {
-    return kENotOk;
+    return StorageError::kNotFound;
   }
 
   eeprom_read_block(data, ToEepromAddress(kDataAddress), size);
 
-  return kEOk;
+  return utl::Status::Ok();
 }
 
-StdReturnType Storage::Write(byte const* data, size_t size) {
+utl::Status Storage::Write(byte const* data, size_t size) {
   if (data == nullptr) {
-    return kENotOk;
+    return StorageError::kInvalidBlob;
   }
   if ((size == 0u) || (size > kCapacity)) {
-    return kENotOk;
+    return StorageError::kInvalidBlob;
   }
 
   // update rather than write: it leaves bytes that already match untouched, and the
@@ -70,12 +71,12 @@ StdReturnType Storage::Write(byte const* data, size_t size) {
   eeprom_update_block(data, ToEepromAddress(kDataAddress), size);
   eeprom_update_byte(ToEepromAddress(kLengthAddress), static_cast<byte>(size));
 
-  return kEOk;
+  return utl::Status::Ok();
 }
 
-StdReturnType Storage::Clear() {
+utl::Status Storage::Clear() {
   eeprom_update_byte(ToEepromAddress(kLengthAddress), kLengthEmpty);
 
-  return kEOk;
+  return utl::Status::Ok();
 }
 // NOLINTEND(readability-convert-member-functions-to-static)

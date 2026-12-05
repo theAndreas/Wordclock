@@ -178,8 +178,8 @@ Checks: >
 #   avoidable but by memcpy, which hides the same cast in a call.
 # cppcoreguidelines-pro-type-vararg: snprintf is the formatting every target has; the AVR has no
 #   <format> and no streams.
-# cppcoreguidelines-use-enum-class: StdReturnType is the one plain enum of the core, as CLAUDE.md
-#   says, and the simulator's window ids are the int-valued enums wxWidgets takes them as.
+# cppcoreguidelines-use-enum-class: the simulator's window ids are the int-valued enums wxWidgets
+#   takes them as.
 # google-runtime-int, google-runtime-float: every finding is a name that is someone else's -
 #   Arduino's millis() and Print::print(unsigned long), and the list of integer and floating
 #   point types the AVR's stand-in for <type_traits> has to spell as the standard does.
@@ -196,7 +196,7 @@ Checks: >
 #   all of it escaped.
 # misc-include-cleaner: a source leans on what its own header includes, as Google's rule allows
 #   and CLAUDE.md asks; the check wants every name's header included where it is used, which
-#   would put StdReturnType's and byte's header into nearly every file.
+#   would put the headers of byte and of utl::Status into nearly every file.
 # performance-enum-size: it would put ": uint8_t" on some sixty enumerations, several of them
 #   members of structs that PROGMEM tables are memcpy_P'd out of, where the layout is the format
 #   of those tables.

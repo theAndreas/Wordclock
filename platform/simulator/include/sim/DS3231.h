@@ -19,6 +19,8 @@
 
 #include "Arduino.h"
 #include "StandardTypes.h"
+#include "TemperatureError.h"
+#include "utl/result.h"
 
 /*! \brief The bus address of the chip; not used, as the simulator opens no bus. */
 #define DS3231_I2C_ADDR 0x68u
@@ -67,16 +69,14 @@ class DS3231 {
    * In the simulator, the reading is the one the last Task() took from the settings window, and
    * there is none if the window said no chip is connected at that Task().
    *
-   * \param[out] temperature The temperature, in tenths of a degree Celsius.
-   * \return kEOk, or kENotOk while there is no reading; `temperature` is then left as it was.
+   * \return The temperature, in tenths of a degree Celsius, or TemperatureError::kNoReading while
+   *         there is none.
    */
-  StdReturnType GetTemperature(TemperatureType& temperature) const {
+  utl::Result<TemperatureType> GetTemperature() const {
     if (!temperature_valid_) {
-      return kENotOk;
+      return TemperatureError::kNoReading;
     }
-
-    temperature = temperature_;
-    return kEOk;
+    return temperature_;
   }
 
   /*!

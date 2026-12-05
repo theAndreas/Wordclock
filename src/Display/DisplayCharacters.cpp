@@ -23,29 +23,23 @@ DisplayCharacters::DisplayCharactersTableElementType const
         "ESKISTLF\xDCNF", "ZEHNZWANZIG",    "DREIVIERTEL", "TGNACHVORJM", "HALBQZW\xD6LFP",
         "ZWEINSIEBEN",    "KDREIRHF\xDCNF", "ELFNEUNVIER", "WACHTZEHNRS", "BSECHSFMUHR"};
 
-StdReturnType DisplayCharacters::GetCharacter(byte column, byte row, char& character) {
-  if (IsColumnAndRowValid(column, row)) {
-    character = GetDisplayCharactersTableElement(column, row);
-    return kEOk;
-  } else {
-    return kENotOk;
+utl::Result<char> DisplayCharacters::GetCharacterAt(byte column, byte row) {
+  if (!IsColumnAndRowValid(column, row)) {
+    return utl::IndexError::kOutOfRange;
   }
+  return GetDisplayCharactersTableElement(column, row);
 }
 
-StdReturnType DisplayCharacters::GetCharacter(byte index, char& character) {
-  if (IsIndexValid(index)) {
-    character = GetDisplayCharactersTableElement(index);
-    return kEOk;
-  } else {
-    return kENotOk;
+utl::Result<char> DisplayCharacters::GetCharacterAt(byte index) {
+  if (!IsIndexValid(index)) {
+    return utl::IndexError::kOutOfRange;
   }
+  return GetDisplayCharactersTableElement(index);
 }
 
-StdReturnType DisplayCharacters::GetCharacter(CharacterIdType character_id, char& character) {
-  if (IsCharacterIdValid(character_id)) {
-    character = GetDisplayCharactersTableElement(ToUnderlying(character_id));
-    return kEOk;
-  } else {
-    return kENotOk;
+utl::Result<char> DisplayCharacters::GetCharacterAt(CharacterIdType character_id) {
+  if (!IsCharacterIdValid(character_id)) {
+    return utl::IndexError::kOutOfRange;
   }
+  return GetDisplayCharactersTableElement(ToUnderlying(character_id));
 }

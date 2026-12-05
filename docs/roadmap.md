@@ -83,6 +83,26 @@ the install can be tried. That also settles what not to add: a service worker ne
 same secure context, and offline is not what this page wants anyway, since a console
 whose clock is unreachable has nothing to show.
 
+## Loose ends in the code
+
+What the move onto Utl's errors left as it was, each for a reason that holds until the
+thing that settles it arrives. Neither changes what a running clock does.
+
+**The horizontal fonts' rows are asked one by one.** Text writes a horizontal glyph
+row by row through the glyph's checked row access, though every horizontal font is as high
+as its glyphs have rows, so none of those reads can fail - the collecting that the error
+rule in [CLAUDE.md](../CLAUDE.md) asks to drop. The vertical fonts check for real, the
+glyph's width against its columns. What settles it is an unchecked row access on the glyph
+beside the checked one, named as the rule names such a pair; the horizontal path then asks
+nothing. It is a change to the font's interface, which is why it did not ride along.
+
+**The web hosts refuse with the platform's error.** When the framework does not start the
+web server, the ESP32's and the simulator's answer `SystemError::kRefused`; the RP2350's
+cannot fail. The rule wants the module's own group, but a web group would today hold that
+one code, at a header, a source and a name for each backend. It is worth its files when
+there is a second thing to tell apart - a port already taken, say, beside a framework that
+refused.
+
 ## An idea, not a plan
 
 **A second language in the word tables.** The mechanism is half here already: four
@@ -144,3 +164,4 @@ it happened in.
 | **One way in** — a preset for every CMake build, and a Makefile over them and everything else: `make check` is what CI runs, and the workflows call nothing but its targets | [Makefile](../Makefile), [CMakePresets.json](../CMakePresets.json) |
 | **The pins update themselves** — Dependabot for the actions, `uv.lock` and `package-lock.json`, weekly, a week after a release; what it cannot read is named there | [dependabot.yml](../.github/dependabot.yml) |
 | **The two web pages are linted** — html-validate and eslint; the first run found both pages without a doctype, in quirks mode in every browser | [.htmlvalidate.mjs](../.htmlvalidate.mjs), [eslint.config.mjs](../eslint.config.mjs) |
+| **Every failure says why** — Utl's `Status` and `Result` with a group of codes per module, in place of a bare ok or not ok | *Errors* in [CLAUDE.md](../CLAUDE.md) |

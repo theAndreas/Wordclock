@@ -3,6 +3,9 @@
 
 // That every animation ends on the time it was started for.
 
+#include <array>
+
+#include "AnimationError.h"
 #include "AnimationSnake.h"
 #include "Animations.h"
 #include "Clock.h"
@@ -135,7 +138,7 @@ void TestAnimationStepsThroughEveryOne() {
 
   /* An animation that no mode would pick has to be reachable by hand. */
   Animations::AnimationIdType const not_a_favourite = FirstAnimation();
-  Expect(animations.SetFavourite(not_a_favourite, false) == kEOk,
+  Expect(animations.SetFavourite(not_a_favourite, false).IsOk(),
          "dropping one favourite of many must be allowed");
 
   animations.SetAnimation(Animations::AnimationIdType::kNone);
@@ -143,8 +146,7 @@ void TestAnimationStepsThroughEveryOne() {
   Expect(animations.GetAnimation() == not_a_favourite,
          "stepping must reach an animation that is not a favourite");
 
-  Expect(animations.SetFavourite(not_a_favourite, true) == kEOk,
-         "and it must go back to being one");
+  Expect(animations.SetFavourite(not_a_favourite, true).IsOk(), "and it must go back to being one");
   animations.SetAnimation(Animations::AnimationIdType::kNone);
 }
 
@@ -206,7 +208,7 @@ void TestFixedModeRunsEveryTimeAsTheFirst() {
   animations.SetAnimation(Animations::AnimationIdType::kNone);
 }
 
-// Every animation reports a start from idle as one: Drop and Shift reported kENotOk, which RPC
+// Every animation reports a start from idle as one: Drop and Shift reported an error, which RPC
 // 23 hands on as a failure for an animation that runs.
 void TestEveryAnimationReportsItsStart() {
   Animations& animations = Animations::GetInstance();
@@ -215,8 +217,66 @@ void TestEveryAnimationReportsItsStart() {
   for (byte id = 1u; id < Animations::kNumberOfAnimations; id++) {
     DrawClockFace(10u, 4u);
     animations.SetAnimation(static_cast<Animations::AnimationIdType>(id));
-    Expect(animations.SetTime(10u, 35u) == kEOk, "an animation that starts must say so");
+    Expect(animations.SetTime(10u, 35u).IsOk(), "an animation that starts must say so");
     RunAnimationToItsEnd();
+    Expect(animations.Show() == AnimationError::kNoneRunning,
+           "and once it has ended, it has nothing left to show");
+  }
+  animations.SetAnimation(Animations::AnimationIdType::kNone);
+}
+
+/*
+ * What the setters refuse, and with which code: a refusal under another code would pass every
+ * check of the settings, which each refusal leaves as they were.
+ */
+void TestAnimationSettersSayWhyTheyRefuse() {
+  Animations& animations = Animations::GetInstance();
+  Animations::AnimationIdType const first = FirstAnimation();
+  auto const past_the_last =
+      static_cast<Animations::AnimationIdType>(Animations::kNumberOfAnimations);
+
+  animations.SetMode(Animations::ModeType::kFixed);
+  animations.SetAnimation(first);
+  Expect(animations.SetAnimation(past_the_last) == AnimationError::kInvalidAnimation &&
+             animations.GetAnimation() == first,
+         "an id past the last is no animation to select");
+  Expect(animations.SetTaskCycle(past_the_last, 1u) == AnimationError::kInvalidAnimation,
+         "nor one to give a speed");
+  Expect(animations.SetMode(static_cast<Animations::ModeType>(Animations::kNumberOfModes)) ==
+                 AnimationError::kInvalidMode &&
+             animations.GetMode() == Animations::ModeType::kFixed,
+         "and a mode past the last is no mode");
+
+  Expect(animations.SetFavourite(Animations::AnimationIdType::kNone, true) ==
+                 AnimationError::kInvalidAnimation &&
+             !animations.IsFavourite(Animations::AnimationIdType::kNone),
+         "\"none\" is no animation to make a favourite");
+
+  // Down to the one favourite, which the modes that pick among them could not do without.
+  // Id 0 is "none" and never one, so the walks start behind it.
+  std::array<bool, Animations::kNumberOfAnimations> favourites_before{};
+  for (byte id = 1u; id < Animations::kNumberOfAnimations; id++) {
+    favourites_before[id] = animations.IsFavourite(static_cast<Animations::AnimationIdType>(id));
+  }
+  animations.SetFavourite(first, true);
+  for (byte id = 1u; id < Animations::kNumberOfAnimations; id++) {
+    auto const animation = static_cast<Animations::AnimationIdType>(id);
+    if (animation != first) {
+      animations.SetFavourite(animation, false);
+    }
+  }
+  Expect(animations.SetFavourite(first, false) == AnimationError::kLastFavourite &&
+             animations.IsFavourite(first),
+         "and the last favourite cannot be taken out");
+
+  // Every favourite on first, so that taking the extra ones out never meets the last.
+  for (byte id = 1u; id < Animations::kNumberOfAnimations; id++) {
+    animations.SetFavourite(static_cast<Animations::AnimationIdType>(id), true);
+  }
+  for (byte id = 1u; id < Animations::kNumberOfAnimations; id++) {
+    if (!favourites_before[id]) {
+      animations.SetFavourite(static_cast<Animations::AnimationIdType>(id), false);
+    }
   }
   animations.SetAnimation(Animations::AnimationIdType::kNone);
 }
@@ -343,7 +403,7 @@ void TestAWordChangeRunsAFadeOrFlickerOn() {
     for (byte tick = 0u; tick < 3u; tick++) {
       animations.Task(true);
     }
-    bool const refused = animations.SetTime(10u, 40u) == kENotOk;
+    bool const refused = animations.SetTime(10u, 40u) == AnimationError::kBusy;
     int const interrupted = 3 + RunAnimationToItsEnd();
 
     Expect(refused && interrupted == fresh && ArePixelsEqual(ReadPixels(), target),

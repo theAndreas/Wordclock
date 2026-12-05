@@ -17,6 +17,7 @@
 #include <Preferences.h>
 
 #include "Storage.h"
+#include "StorageError.h"
 // clang-format on
 
 /*
@@ -27,56 +28,56 @@
  * that detail into the interface.
  */
 // NOLINTBEGIN(readability-convert-member-functions-to-static)
-StdReturnType Storage::Read(byte* buffer, size_t size) const {
+utl::Status Storage::Read(byte* buffer, size_t size) const {
   if ((buffer == nullptr) || (size == 0u) || (size > kCapacity)) {
-    return kENotOk;
+    return StorageError::kInvalidBlob;
   }
 
   Preferences store;
   if (!store.begin(STORAGE_NAMESPACE, true)) {
-    return kENotOk;
+    return StorageError::kUnavailable;
   }
 
   size_t const stored_size = store.getBytesLength(STORAGE_KEY);
   if (stored_size != size) {
     store.end();
-    return kENotOk;
+    return StorageError::kNotFound;
   }
 
   size_t const read = store.getBytes(STORAGE_KEY, buffer, size);
   store.end();
 
   if (read != size) {
-    return kENotOk;
+    return StorageError::kNotFound;
   }
 
-  return kEOk;
+  return utl::Status::Ok();
 }
 
-StdReturnType Storage::Write(byte const* buffer, size_t size) {
+utl::Status Storage::Write(byte const* buffer, size_t size) {
   if ((buffer == nullptr) || (size == 0u) || (size > kCapacity)) {
-    return kENotOk;
+    return StorageError::kInvalidBlob;
   }
 
   Preferences store;
   if (!store.begin(STORAGE_NAMESPACE, false)) {
-    return kENotOk;
+    return StorageError::kUnavailable;
   }
 
   size_t const written = store.putBytes(STORAGE_KEY, buffer, size);
   store.end();
 
   if (written != size) {
-    return kENotOk;
+    return StorageError::kNotStored;
   }
 
-  return kEOk;
+  return utl::Status::Ok();
 }
 
-StdReturnType Storage::Clear() {
+utl::Status Storage::Clear() {
   Preferences store;
   if (!store.begin(STORAGE_NAMESPACE, false)) {
-    return kENotOk;
+    return StorageError::kUnavailable;
   }
 
   bool const was_removed = store.remove(STORAGE_KEY);
@@ -84,9 +85,9 @@ StdReturnType Storage::Clear() {
   store.end();
 
   if (!was_removed && !was_empty) {
-    return kENotOk;
+    return StorageError::kNotRemoved;
   }
 
-  return kEOk;
+  return utl::Status::Ok();
 }
 // NOLINTEND(readability-convert-member-functions-to-static)

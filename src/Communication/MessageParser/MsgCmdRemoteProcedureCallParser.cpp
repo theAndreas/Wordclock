@@ -30,17 +30,17 @@ void MsgCmdRemoteProcedureCallParser::SendAnswer() const {
   if (answer_error_ != ErrorMessage::ErrorType::kNoError) {
     error_.Send(answer_error_, false);
   } else {
-    error_.Send(return_value_, false);
+    error_.Send(status_, false);
   }
 }
 
 void MsgCmdRemoteProcedureCallParser::Process() {
   switch (rpc_id_) {
     case RpcIdType::kIlluminanceCalibrationMaxValue:
-      return_value_ = Illuminance::GetInstance().StartCalibrationMaxValue();
+      status_ = Illuminance::GetInstance().StartCalibrationMaxValue();
       break;
     case RpcIdType::kIlluminanceCalibrationMinValue:
-      return_value_ = Illuminance::GetInstance().StartCalibrationMinValue();
+      status_ = Illuminance::GetInstance().StartCalibrationMinValue();
       break;
     case RpcIdType::kDisplayEnable:
       Display::GetInstance().Enable();
@@ -85,7 +85,7 @@ void MsgCmdRemoteProcedureCallParser::Process() {
       Display::GetInstance().DecrementColorBlue();
       break;
     case RpcIdType::kDisplayShow:
-      return_value_ = Display::GetInstance().Show();
+      status_ = Display::GetInstance().Show();
       break;
     case RpcIdType::kDisplayClear:
       Display::GetInstance().Clear();
@@ -105,7 +105,7 @@ void MsgCmdRemoteProcedureCallParser::Process() {
      * ticks that follow, the way SYSTEM_RESTART leaves the restart to one.
      *
      * A board built without the switch has the high side MOSFET bridged and nothing
-     * to act on, which is its own answer rather than kENotOk: the caller asked for
+     * to act on, which is its own answer rather than an error: the caller asked for
      * something this clock does not have, and "unknown" would not say so. The circuit
      * is written down in platform/esp32/README.md, under "Switching the strip's
      * supply".
@@ -114,48 +114,48 @@ void MsgCmdRemoteProcedureCallParser::Process() {
       if (!Power::IsSwitchFitted()) {
         answer_error_ = ErrorMessage::ErrorType::kPowerSwitchAbsent;
       } else {
-        return_value_ = Power::GetInstance().SwitchSupplyOn();
+        status_ = Power::GetInstance().SwitchSupplyOn();
       }
       break;
     case RpcIdType::kPowerOff:
       if (!Power::IsSwitchFitted()) {
         answer_error_ = ErrorMessage::ErrorType::kPowerSwitchAbsent;
       } else {
-        return_value_ = Power::GetInstance().SwitchSupplyOff();
+        status_ = Power::GetInstance().SwitchSupplyOff();
       }
       break;
     /*
-     * These seven answer kENotOk where the display is busy with something else,
+     * These seven answer an error where the display is busy with something else,
      * rather than doing it anyway: an overlay holding the display and an overlay
      * already showing are the two states in which "now" cannot be honoured, and a
      * caller that is told so can try again.
      */
     case RpcIdType::kClockRefresh:
-      return_value_ = DisplayManager::GetInstance().RefreshClock();
+      status_ = DisplayManager::GetInstance().RefreshClock();
       break;
     case RpcIdType::kAnimationStart:
-      return_value_ = DisplayManager::GetInstance().StartAnimation();
+      status_ = DisplayManager::GetInstance().StartAnimation();
       break;
     case RpcIdType::kAnimationAbort:
-      return_value_ = DisplayManager::GetInstance().AbortAnimation();
+      status_ = DisplayManager::GetInstance().AbortAnimation();
       break;
     case RpcIdType::kOverlayDateShow:
-      return_value_ = Overlays::GetInstance().ShowDateNow();
+      status_ = Overlays::GetInstance().ShowDateNow();
       break;
     case RpcIdType::kOverlayTemperatureShow:
-      return_value_ = Overlays::GetInstance().ShowTemperatureNow();
+      status_ = Overlays::GetInstance().ShowTemperatureNow();
       break;
     case RpcIdType::kOverlayTextShow:
-      return_value_ = Overlays::GetInstance().ShowTextNow();
+      status_ = Overlays::GetInstance().ShowTextNow();
       break;
     case RpcIdType::kOverlayAbort:
-      return_value_ = Overlays::GetInstance().Abort();
+      status_ = Overlays::GetInstance().Abort();
       break;
     case RpcIdType::kSettingsSave:
-      return_value_ = Persistence::GetInstance().Save();
+      status_ = Persistence::GetInstance().Save();
       break;
     case RpcIdType::kSettingsReset:
-      return_value_ = Persistence::GetInstance().Reset();
+      status_ = Persistence::GetInstance().Reset();
       break;
     /*
      * Asks for a restart rather than carrying one out: the answer to this command
@@ -163,13 +163,13 @@ void MsgCmdRemoteProcedureCallParser::Process() {
      * would take that answer with it.
      */
     case RpcIdType::kSystemRestart:
-      return_value_ = System::GetInstance().Restart();
+      status_ = System::GetInstance().Restart();
       break;
     case RpcIdType::kTimeResynchronise:
-      return_value_ = System::GetInstance().ResynchroniseTime();
+      status_ = System::GetInstance().ResynchroniseTime();
       break;
     case RpcIdType::kNetworkReconnect:
-      return_value_ = System::GetInstance().ReconnectNetwork();
+      status_ = System::GetInstance().ReconnectNetwork();
       break;
     /*
      * These seven cannot be refused, which is why none of them takes a return

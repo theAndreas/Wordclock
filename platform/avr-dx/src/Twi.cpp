@@ -11,6 +11,7 @@
 #include <avr/io.h>
 
 #include "Arduino.h"
+#include "TwiError.h"
 
 // Local to this file, so Doxygen leaves it out.
 /*! \cond */
@@ -38,40 +39,43 @@ static_assert(TWI_TIMEOUT_LOOPS > 0u,
               "Twi: the timeout rounded down to zero, every transfer would fail immediately");
 
 /*
- * Waits for a written byte to have been acknowledged. kENotOk when the device did not answer, or
- * when the bus never reported the byte as sent at all.
+ * Waits for a written byte to have been acknowledged: kNoAcknowledge when the device did not
+ * answer, kTimeout when the bus never reported the byte as sent at all.
  */
-StdReturnType Twi::WaitForWrite() {
+utl::Status Twi::WaitForWrite() {
   for (uint16_t loops = TWI_TIMEOUT_LOOPS; loops > 0u; loops--) {
     uint8_t const status = TWI_PERIPHERAL.MSTATUS;
 
     if ((status & (TWI_ARBLOST_bm | TWI_BUSERR_bm)) != 0u) {
-      return kENotOk;
+      return TwiError::kBusError;
     }
 
     if ((status & TWI_WIF_bm) != 0u) {
       // Written, but not necessarily to anybody: an unfitted device leaves the line
       // high, which reads back as a missing acknowledge.
-      return ((status & TWI_RXACK_bm) != 0u) ? kENotOk : kEOk;
+      if ((status & TWI_RXACK_bm) != 0u) {
+        return TwiError::kNoAcknowledge;
+      }
+      return utl::Status::Ok();
     }
   }
 
-  return kENotOk;
+  return TwiError::kTimeout;
 }
 
-StdReturnType Twi::WaitForRead() {
+utl::Status Twi::WaitForRead() {
   for (uint16_t loops = TWI_TIMEOUT_LOOPS; loops > 0u; loops--) {
     uint8_t const status = TWI_PERIPHERAL.MSTATUS;
 
     if ((status & (TWI_ARBLOST_bm | TWI_BUSERR_bm)) != 0u) {
-      return kENotOk;
+      return TwiError::kBusError;
     }
     if ((status & TWI_RIF_bm) != 0u) {
-      return kEOk;
+      return utl::Status::Ok();
     }
   }
 
-  return kENotOk;
+  return TwiError::kTimeout;
 }
 
 /*
@@ -98,45 +102,38 @@ void Twi::Init() {
 // Not const, though nothing here writes a member: these drive the hardware, and a
 // const would say they change nothing.
 // NOLINTBEGIN(readability-make-member-function-const)
-StdReturnType Twi::Write(byte address, byte const* data, byte length) {
+utl::Status Twi::Write(byte address, byte const* data, byte length) {
   if (!initialised_) {
-    return kENotOk;
+    return TwiError::kNotInitialised;
   }
 
   TWI_PERIPHERAL.MADDR = static_cast<uint8_t>(address << 1u);
 
-  if (WaitForWrite() != kEOk) {
-    Stop();
-    return kENotOk;
-  }
-
-  for (byte index = 0u; index < length; index++) {
+  utl::Status status{WaitForWrite()};
+  for (byte index = 0u; status.IsOk() && (index < length); index++) {
     TWI_PERIPHERAL.MDATA = data[index];
-
-    if (WaitForWrite() != kEOk) {
-      Stop();
-      return kENotOk;
-    }
+    status = WaitForWrite();
   }
 
   Stop();
-  return kEOk;
+  return status;
 }
 
-StdReturnType Twi::Read(byte address, byte* data, byte length) {
+utl::Status Twi::Read(byte address, byte* data, byte length) {
   if (!initialised_) {
-    return kENotOk;
+    return TwiError::kNotInitialised;
   }
   if (length == 0u) {
-    return kENotOk;
+    return TwiError::kNothingToRead;
   }
 
   TWI_PERIPHERAL.MADDR = static_cast<uint8_t>((static_cast<unsigned int>(address) << 1u) | 1u);
 
   for (byte index = 0u; index < length; index++) {
-    if (WaitForRead() != kEOk) {
+    utl::Status const status{WaitForRead()};
+    if (!status.IsOk()) {
       Stop();
-      return kENotOk;
+      return status;
     }
 
     data[index] = TWI_PERIPHERAL.MDATA;
@@ -147,20 +144,16 @@ StdReturnType Twi::Read(byte address, byte* data, byte length) {
   }
 
   TWI_PERIPHERAL.MCTRLB = TWI_ACKACT_NACK_gc | TWI_MCMD_STOP_gc;
-  return kEOk;
+  return utl::Status::Ok();
 }
 // NOLINTEND(readability-make-member-function-const)
 
-StdReturnType Twi::WriteRegister(byte address, byte register_address, byte value) {
+utl::Status Twi::WriteRegister(byte address, byte register_address, byte value) {
   byte const buffer[]{register_address, value};
 
   return Write(address, buffer, sizeof(buffer));
 }
 
-StdReturnType Twi::ReadRegister(byte address, byte register_address, byte* data, byte length) {
-  if (Write(address, &register_address, 1u) != kEOk) {
-    return kENotOk;
-  }
-
-  return Read(address, data, length);
+utl::Status Twi::ReadRegister(byte address, byte register_address, byte* data, byte length) {
+  return Write(address, &register_address, 1u).AndThen([&] { return Read(address, data, length); });
 }

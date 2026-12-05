@@ -12,6 +12,7 @@
 #include "ClockDate.h"
 #include "ClockTime.h"
 #include "StandardTypes.h"
+#include "utl/status.h"
 
 /*!
  * \brief A date and a time of day together.
@@ -80,13 +81,13 @@ class ClockDateTime {
   void SetTime(ClockTime time) { time_ = time; }
 
   /*! \copydoc ClockTime::SetHour() */
-  StdReturnType SetTimeHour(HourType hour) { return time_.SetHour(hour); }
+  utl::Status SetTimeHour(HourType hour) { return time_.SetHour(hour); }
 
   /*! \copydoc ClockTime::SetMinute() */
-  StdReturnType SetTimeMinute(MinuteType minute) { return time_.SetMinute(minute); }
+  utl::Status SetTimeMinute(MinuteType minute) { return time_.SetMinute(minute); }
 
   /*! \copydoc ClockTime::SetSecond() */
-  StdReturnType SetTimeSecond(SecondType second) { return time_.SetSecond(second); }
+  utl::Status SetTimeSecond(SecondType second) { return time_.SetSecond(second); }
 
   /*!
    * \brief Sets the date.
@@ -96,13 +97,13 @@ class ClockDateTime {
   void SetDate(ClockDate date) { date_ = date; }
 
   /*! \copydoc ClockDate::SetYear() */
-  StdReturnType SetDateYear(YearType year) { return date_.SetYear(year); }
+  utl::Status SetDateYear(YearType year) { return date_.SetYear(year); }
 
   /*! \copydoc ClockDate::SetMonth() */
-  StdReturnType SetDateMonth(MonthType month) { return date_.SetMonth(month); }
+  utl::Status SetDateMonth(MonthType month) { return date_.SetMonth(month); }
 
   /*! \copydoc ClockDate::SetDay() */
-  StdReturnType SetDateDay(DayType day) { return date_.SetDay(day); }
+  utl::Status SetDateDay(DayType day) { return date_.SetDay(day); }
 
   /*! \copydoc ClockDate::GetDaysOfMonth() */
   static DayType GetDaysOfMonth(MonthType month, YearType year) {

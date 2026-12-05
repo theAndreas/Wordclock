@@ -87,9 +87,9 @@ class RealTimeClock {
   ~RealTimeClock() = default;
 
   static bool ReadSystemDateTime(ClockDateTime& value);
-  static StdReturnType WriteSystemDateTime(ClockDateTime const& value);
+  static void WriteSystemDateTime(ClockDateTime const& value);
 
-  StdReturnType ReadChip();
+  void ReadChip();
   void WriteChip();
 
  public:

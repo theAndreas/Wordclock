@@ -17,6 +17,9 @@
 #include "DisplayWords.h"
 #include "Pixels.h"
 #include "StandardTypes.h"
+#include "utl/index_error.h"
+#include "utl/result.h"
+#include "utl/status.h"
 
 #ifndef DISPLAY_DATA_PIN
 /*!
@@ -356,10 +359,10 @@ class Display {
    * \brief Lights the letter `character_id` in the colour of the display.
    *
    * \param[in] character_id The letter.
-   * \return kEOk, or kENotOk if `character_id` is not a letter of the grid, such as
-   *         `kNumberOfCharacters`; the pixels are then left as they were.
+   * \return Ok, or utl::IndexError::kOutOfRange if `character_id` is not a letter of the grid, such
+   *         as `kNumberOfCharacters`; the pixels are then left as they were.
    */
-  StdReturnType SetCharacter(CharacterIdType character_id) {
+  utl::Status SetCharacter(CharacterIdType character_id) {
     return SetPixel(ToUnderlying(character_id));
   }
 
@@ -367,23 +370,22 @@ class Display {
    * \brief Turns the letter `character_id` off.
    *
    * \param[in] character_id The letter.
-   * \return kEOk, or kENotOk if `character_id` is not a letter of the grid; the pixels are then
-   *         left as they were.
+   * \return Ok, or utl::IndexError::kOutOfRange if `character_id` is not a letter of the grid; the
+   *         pixels are then left as they were.
    */
-  StdReturnType ClearCharacter(CharacterIdType character_id) {
+  utl::Status ClearCharacter(CharacterIdType character_id) {
     return ClearPixel(ToUnderlying(character_id));
   }
 
   /*!
-   * \brief Returns in `value` whether the letter `character_id` is lit.
+   * \brief Returns whether the letter `character_id` is lit, or why not.
    *
    * \param[in] character_id The letter.
-   * \param[out] value True if the letter is lit.
-   * \return kEOk, or kENotOk if `character_id` is not a letter of the grid; `value` is then left as
-   *         it was.
+   * \return True if the letter is lit, or utl::IndexError::kOutOfRange if `character_id` is not a
+   *         letter of the grid.
    */
-  StdReturnType GetCharacter(CharacterIdType character_id, PixelValueType& value) const {
-    return GetPixel(ToUnderlying(character_id), value);
+  utl::Result<PixelValueType> GetCharacterAt(CharacterIdType character_id) const {
+    return GetPixelAt(ToUnderlying(character_id));
   }
 
   /*!
@@ -405,30 +407,26 @@ class Display {
    * \param[in] word_id The word; `kNone` lights nothing.
    * \param[in] max_length The letters to light; 0, the default, or a length the word does not
    *                       exceed, lights the word whole.
-   * \return kEOk, or kENotOk if `word_id` is not a word, such as `kNumberOfWords`, and then nothing
-   *         is lit, or if a letter lies off the grid; the other letters are lit all the same.
+   * \return Ok, or utl::IndexError::kOutOfRange if `word_id` is not a word, such as
+   *         `kNumberOfWords`; nothing is then lit.
    */
-  StdReturnType SetWord(WordIdType word_id, byte max_length = kWordLengthUnlimited);
+  utl::Status SetWord(WordIdType word_id, byte max_length = kWordLengthUnlimited);
 
   /*!
    * \brief Turns the letters of the word `word_id` off.
    *
    * \param[in] word_id The word; `kNone` turns nothing off.
-   * \return kEOk, or kENotOk if `word_id` is not a word, such as `kNumberOfWords`, and then nothing
-   *         is turned off, or if a letter lies off the grid; the other letters are turned off all
-   *         the same.
+   * \return Ok, or utl::IndexError::kOutOfRange if `word_id` is not a word, such as
+   *         `kNumberOfWords`; nothing is then turned off.
    */
-  StdReturnType ClearWord(WordIdType word_id);
+  utl::Status ClearWord(WordIdType word_id);
 
   /*!
    * \brief Turns the letters of every word off.
    *
    * The letters that belong to no word are left as they were; Clear() turns off every pixel.
-   *
-   * \return kEOk, or kENotOk if a letter of a word lies off the grid; the other words are turned
-   *         off all the same.
    */
-  StdReturnType ClearWords();
+  void ClearWords();
 
   /*!
    * \brief Lights the pixel at `column` and `row` if `value` is true, and turns it off otherwise.
@@ -436,10 +434,10 @@ class Display {
    * \param[in] column The column of the grid, counted from 0.
    * \param[in] row The row of the grid, counted from 0.
    * \param[in] value True to light the pixel, false to turn it off.
-   * \return kEOk, or kENotOk if `column` or `row` lies off the grid; the pixels are then left as
-   *         they were.
+   * \return Ok, or utl::IndexError::kOutOfRange if `column` or `row` lies off the grid; the pixels
+   *         are then left as they were.
    */
-  StdReturnType WritePixel(byte column, byte row, PixelValueType value) {
+  utl::Status WritePixel(byte column, byte row, PixelValueType value) {
     if (value)
       return SetPixel(column, row);
     else
@@ -451,9 +449,10 @@ class Display {
    *
    * \param[in] index The index of the pixel.
    * \param[in] value True to light the pixel, false to turn it off.
-   * \return kEOk, or kENotOk if `index` lies off the grid; the pixels are then left as they were.
+   * \return Ok, or utl::IndexError::kOutOfRange if `index` lies off the grid; the pixels are then
+   *         left as they were.
    */
-  StdReturnType WritePixel(IndexType index, PixelValueType value) {
+  utl::Status WritePixel(IndexType index, PixelValueType value) {
     if (value)
       return SetPixel(index);
     else
@@ -465,18 +464,19 @@ class Display {
    *
    * \param[in] column The column of the grid, counted from 0.
    * \param[in] row The row of the grid, counted from 0.
-   * \return kEOk, or kENotOk if `column` or `row` lies off the grid; the pixels are then left as
-   *         they were.
+   * \return Ok, or utl::IndexError::kOutOfRange if `column` or `row` lies off the grid; the pixels
+   *         are then left as they were.
    */
-  StdReturnType SetPixel(byte column, byte row);
+  utl::Status SetPixel(byte column, byte row);
 
   /*!
    * \brief Lights the pixel at `index` in the colour of the display.
    *
    * \param[in] index The index of the pixel.
-   * \return kEOk, or kENotOk if `index` lies off the grid; the pixels are then left as they were.
+   * \return Ok, or utl::IndexError::kOutOfRange if `index` lies off the grid; the pixels are then
+   *         left as they were.
    */
-  StdReturnType SetPixel(IndexType index);
+  utl::Status SetPixel(IndexType index);
 
   /*!
    * \brief Lights the pixel at `column` and `row` in the colour of the display, dimmed by
@@ -489,28 +489,29 @@ class Display {
    * \param[in] row The row of the grid, counted from 0.
    * \param[in] brightness How far to dim, as Pixel::DimmPixel() takes it: 255 keeps the colour, 0
    *                       turns the pixel off.
-   * \return kEOk, or kENotOk if `column` or `row` lies off the grid; the pixels are then left as
-   *         they were.
+   * \return Ok, or utl::IndexError::kOutOfRange if `column` or `row` lies off the grid; the pixels
+   *         are then left as they were.
    */
-  StdReturnType SetPixel(byte column, byte row, byte brightness);
+  utl::Status SetPixel(byte column, byte row, byte brightness);
 
   /*!
    * \brief Turns the pixel at `column` and `row` off.
    *
    * \param[in] column The column of the grid, counted from 0.
    * \param[in] row The row of the grid, counted from 0.
-   * \return kEOk, or kENotOk if `column` or `row` lies off the grid; the pixels are then left as
-   *         they were.
+   * \return Ok, or utl::IndexError::kOutOfRange if `column` or `row` lies off the grid; the pixels
+   *         are then left as they were.
    */
-  StdReturnType ClearPixel(byte column, byte row);
+  utl::Status ClearPixel(byte column, byte row);
 
   /*!
    * \brief Turns the pixel at `index` off.
    *
    * \param[in] index The index of the pixel.
-   * \return kEOk, or kENotOk if `index` lies off the grid; the pixels are then left as they were.
+   * \return Ok, or utl::IndexError::kOutOfRange if `index` lies off the grid; the pixels are then
+   *         left as they were.
    */
-  StdReturnType ClearPixel(IndexType index);
+  utl::Status ClearPixel(IndexType index);
 
   /*!
    * \brief Turns the pixel at `column` and `row` off if it is lit, and lights it in the colour of
@@ -518,39 +519,38 @@ class Display {
    *
    * \param[in] column The column of the grid, counted from 0.
    * \param[in] row The row of the grid, counted from 0.
-   * \return kEOk, or kENotOk if `column` or `row` lies off the grid; the pixels are then left as
-   *         they were.
+   * \return Ok, or utl::IndexError::kOutOfRange if `column` or `row` lies off the grid; the pixels
+   *         are then left as they were.
    */
-  StdReturnType TogglePixel(byte column, byte row);
+  utl::Status TogglePixel(byte column, byte row);
 
   /*!
    * \brief Turns the pixel at `index` off if it is lit, and lights it in the colour of the display
    *        otherwise.
    *
    * \param[in] index The index of the pixel.
-   * \return kEOk, or kENotOk if `index` lies off the grid; the pixels are then left as they were.
+   * \return Ok, or utl::IndexError::kOutOfRange if `index` lies off the grid; the pixels are then
+   *         left as they were.
    */
-  StdReturnType TogglePixel(IndexType index);
+  utl::Status TogglePixel(IndexType index);
 
   /*!
-   * \brief Returns in `value` whether the pixel at `column` and `row` is lit.
+   * \brief Returns whether the pixel at `column` and `row` is lit, or why not.
    *
    * \param[in] column The column of the grid, counted from 0.
    * \param[in] row The row of the grid, counted from 0.
-   * \param[out] value True if the pixel is lit.
-   * \return kEOk, or kENotOk if `column` or `row` lies off the grid; `value` is then left as it
-   *         was.
+   * \return True if the pixel is lit, or utl::IndexError::kOutOfRange if `column` or `row` lies off
+   *         the grid.
    */
-  StdReturnType GetPixel(byte column, byte row, PixelValueType& value) const;
+  utl::Result<PixelValueType> GetPixelAt(byte column, byte row) const;
 
   /*!
-   * \brief Returns in `value` whether the pixel at `index` is lit.
+   * \brief Returns whether the pixel at `index` is lit, or why not.
    *
    * \param[in] index The index of the pixel.
-   * \param[out] value True if the pixel is lit.
-   * \return kEOk, or kENotOk if `index` lies off the grid; `value` is then left as it was.
+   * \return True if the pixel is lit, or utl::IndexError::kOutOfRange if `index` lies off the grid.
    */
-  StdReturnType GetPixel(IndexType index, PixelValueType& value) const;
+  utl::Result<PixelValueType> GetPixelAt(IndexType index) const;
 
   /*!
    * \brief Returns whether the pixel at `column` and `row` is lit.
@@ -570,14 +570,13 @@ class Display {
   PixelValueType GetPixel(IndexType index) const;
 
   /*!
-   * \brief Returns in `pixel_row` which pixels of the row `row` are lit.
+   * \brief Returns which pixels of the row `row` are lit, or why not.
    *
    * \param[in] row The row of the grid, counted from 0.
-   * \param[in,out] pixel_row The pixels, bit n for column n. The bits above the last column are
-   *                          left as they were.
-   * \return kEOk, or kENotOk if `row` lies off the grid; `pixel_row` is then left as it was.
+   * \return The pixels, bit n for column n, or utl::IndexError::kOutOfRange if `row` lies off the
+   *         grid.
    */
-  StdReturnType GetPixelRow(byte row, PixelRowType& pixel_row) const;
+  utl::Result<PixelRowType> GetPixelRowAt(byte row) const;
 
   /*!
    * \brief Returns which pixels of the row `row` are lit.
@@ -588,14 +587,13 @@ class Display {
   PixelRowType GetPixelRow(byte row) const;
 
   /*!
-   * \brief Returns in `pixel_column` which pixels of the column `column` are lit.
+   * \brief Returns which pixels of the column `column` are lit, or why not.
    *
    * \param[in] column The column of the grid, counted from 0.
-   * \param[in,out] pixel_column The pixels, bit n for row n. The bits above the last row are left
-   *                             as they were.
-   * \return kEOk, or kENotOk if `column` lies off the grid; `pixel_column` is then left as it was.
+   * \return The pixels, bit n for row n, or utl::IndexError::kOutOfRange if `column` lies off the
+   *         grid.
    */
-  StdReturnType GetPixelColumn(byte column, PixelColumnType& pixel_column) const;
+  utl::Result<PixelColumnType> GetPixelColumnAt(byte column) const;
 
   /*!
    * \brief Returns which pixels of the column `column` are lit.
@@ -611,18 +609,20 @@ class Display {
    * \param[in] row The row of the grid, counted from 0.
    * \param[in] pixel_row The pixels, bit n for column n. The bits above the last column are not
    *                      read.
-   * \return kEOk, or kENotOk if `row` lies off the grid; the pixels are then left as they were.
+   * \return Ok, or utl::IndexError::kOutOfRange if `row` lies off the grid; the pixels are then
+   *         left as they were.
    */
-  StdReturnType SetPixelRow(byte row, PixelRowType pixel_row);
+  utl::Status SetPixelRow(byte row, PixelRowType pixel_row);
 
   /*!
    * \brief Lights the pixels of the column `column` whose bits are set, and turns the others off.
    *
    * \param[in] column The column of the grid, counted from 0.
    * \param[in] pixel_column The pixels, bit n for row n. The bits above the last row are not read.
-   * \return kEOk, or kENotOk if `column` lies off the grid; the pixels are then left as they were.
+   * \return Ok, or utl::IndexError::kOutOfRange if `column` lies off the grid; the pixels are then
+   *         left as they were.
    */
-  StdReturnType SetPixelColumn(byte column, PixelColumnType pixel_column);
+  utl::Status SetPixelColumn(byte column, PixelColumnType pixel_column);
 
   /*!
    * \brief Returns whether `index` is the index of a pixel.
@@ -662,9 +662,9 @@ class Display {
    * It sends nothing itself. The application sends a marked buffer on its next tick, once,
    * however many calls came before; while the output is suspended, the buffer stays marked.
    *
-   * \return kEOk on every backend.
+   * \return Ok, on every backend.
    */
-  StdReturnType Show() { return pixel_stripe_.Show(); }
+  utl::Status Show() { return pixel_stripe_.Show(); }
 
   /*!
    * \brief Enables the display: sets the strip's master brightness back to the current limit.

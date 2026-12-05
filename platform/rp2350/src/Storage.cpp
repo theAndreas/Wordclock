@@ -23,6 +23,7 @@
 #include <LittleFS.h>
 
 #include "Storage.h"
+#include "StorageError.h"
 // clang-format on
 
 namespace {
@@ -60,72 +61,72 @@ void EnsureDirectory() { LittleFS.mkdir("/" STORAGE_NAMESPACE); }
  * that detail into the interface.
  */
 // NOLINTBEGIN(readability-convert-member-functions-to-static)
-StdReturnType Storage::Read(byte* buffer, size_t size) const {
+utl::Status Storage::Read(byte* buffer, size_t size) const {
   if ((buffer == nullptr) || (size == 0u) || (size > kCapacity)) {
-    return kENotOk;
+    return StorageError::kInvalidBlob;
   }
   if (!IsFilesystemReady()) {
-    return kENotOk;
+    return StorageError::kUnavailable;
   }
 
   File blob = LittleFS.open(kBlobPath, "r");
   if (!blob) {
-    return kENotOk;
+    return StorageError::kNotFound;
   }
 
   if (blob.size() != size) {
     blob.close();
-    return kENotOk;
+    return StorageError::kNotFound;
   }
 
   size_t const read = blob.read(buffer, size);
   blob.close();
 
   if (read != size) {
-    return kENotOk;
+    return StorageError::kNotFound;
   }
 
-  return kEOk;
+  return utl::Status::Ok();
 }
 
-StdReturnType Storage::Write(byte const* buffer, size_t size) {
+utl::Status Storage::Write(byte const* buffer, size_t size) {
   if ((buffer == nullptr) || (size == 0u) || (size > kCapacity)) {
-    return kENotOk;
+    return StorageError::kInvalidBlob;
   }
   if (!IsFilesystemReady()) {
-    return kENotOk;
+    return StorageError::kUnavailable;
   }
 
   EnsureDirectory();
 
   File blob = LittleFS.open(kBlobPath, "w");
   if (!blob) {
-    return kENotOk;
+    return StorageError::kNotStored;
   }
 
   size_t const written = blob.write(buffer, size);
   blob.close();
 
   if (written != size) {
-    return kENotOk;
+    return StorageError::kNotStored;
   }
 
-  return kEOk;
+  return utl::Status::Ok();
 }
 
-StdReturnType Storage::Clear() {
+utl::Status Storage::Clear() {
   if (!IsFilesystemReady()) {
-    return kENotOk;
+    return StorageError::kUnavailable;
   }
 
   if (!LittleFS.exists(kBlobPath)) {
-    return kEOk;
+    return utl::Status::Ok();
   }
 
   if (!LittleFS.remove(kBlobPath)) {
-    return kENotOk;
+    return StorageError::kNotRemoved;
   }
 
-  return kEOk;
+  return utl::Status::Ok();
 }
 // NOLINTEND(readability-convert-member-functions-to-static)

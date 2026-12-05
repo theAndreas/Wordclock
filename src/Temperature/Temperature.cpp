@@ -10,13 +10,14 @@
 
 // Both public forms come through here, so the digits cannot drift apart between what
 // is shown and what is reported - only the degree sign differs.
-StdReturnType Temperature::AppendReading(char* string, bool with_degree_sign) const {
-  TemperatureType tenths{0};
+utl::Status Temperature::AppendReading(char* string, bool with_degree_sign) const {
+  utl::Result<TemperatureType> const reading{GetTemperature()};
 
   string[0u] = STD_NULL_CHARACTER;
-  if (GetTemperature(tenths) == kENotOk) {
-    return kENotOk;
+  if (!reading.IsOk()) {
+    return reading.status();
   }
+  TemperatureType const tenths{reading.value()};
 
   char* position = string;
   position = AppendSign(tenths, position);
@@ -26,5 +27,5 @@ StdReturnType Temperature::AppendReading(char* string, bool with_degree_sign) co
   position = AppendDegreeSign(with_degree_sign, position);
   position = AppendChar(kDegreeUnit, position);
   *position = STD_NULL_CHARACTER;
-  return kEOk;
+  return utl::Status::Ok();
 }

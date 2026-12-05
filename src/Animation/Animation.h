@@ -12,6 +12,7 @@
 #include "Arduino.h"
 #include "ClockWords.h"
 #include "StandardTypes.h"
+#include "utl/status.h"
 
 /*!
  * \brief The base of every animation: its state, and the helpers the animations share.
@@ -104,7 +105,7 @@ class Animation {
   StateType GetState() const { return state_; }
 
   /*! \copydoc Display::Show() */
-  static StdReturnType Show();
+  static utl::Status Show();
 
   /*!
    * \brief Returns whether the pixel at `column` and `row` belongs to a word of

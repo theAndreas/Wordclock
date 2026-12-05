@@ -59,7 +59,7 @@ class WebSocket {
   static constexpr size_t kSha1WordsPerBlock{16u};
   static constexpr size_t kSha1Rounds{80u};
 
-  static StdReturnType GetKey(std::string const& request, std::string& key);
+  static bool GetKey(std::string const& request, std::string& key);
   static std::string PadSha1Message(std::string const& message);
   static void ProcessSha1Block(uint8_t const* block, uint32_t* state);
 
@@ -91,10 +91,10 @@ class WebSocket {
    *
    * \param[in] request The whole HTTP request, headers included.
    * \param[out] answer The response to send back.
-   * \return kEOk, or kENotOk if the request has no Sec-WebSocket-Key header, or one without a line
+   * \return True, or false if the request has no Sec-WebSocket-Key header, or one without a line
    *         end behind it; `answer` is then left as it was.
    */
-  static StdReturnType GetHandshakeAnswer(std::string const& request, std::string& answer);
+  static bool GetHandshakeAnswer(std::string const& request, std::string& answer);
 
   /*!
    * \brief Returns `payload` wrapped into a web socket frame, header and payload.
@@ -121,16 +121,17 @@ class WebSocket {
    * so a fragment comes out as a frame of its own, a continuation with opcode 0.
    *
    * A frame that announces a 64-bit length is never one a page sends. It empties `buffer`,
-   * with any frame that followed it, and kENotOk comes back.
+   * with any frame that followed it, and false comes back.
    *
    * \param[in,out] buffer What has arrived on the connection and is not yet decoded. The frame is
    *                       removed from its front.
    * \param[out] opcode The opcode of the frame.
    * \param[out] payload The payload of the frame, unmasked.
-   * \return kEOk, or kENotOk if `buffer` holds no complete frame; `opcode` and `payload` are then
-   *         left as they were, and so is `buffer`, unless its frame announced a 64-bit length.
+   * \return True if a frame was decoded, or false if `buffer` holds no complete frame; `opcode` and
+   *         `payload` are then left as they were, and so is `buffer`, unless its frame announced a
+   *         64-bit length.
    */
-  static StdReturnType DecodeFrame(std::string& buffer, uint8_t& opcode, std::string& payload);
+  static bool DecodeFrame(std::string& buffer, uint8_t& opcode, std::string& payload);
 
   /*!
    * \brief Returns the value of Sec-WebSocket-Accept for the browser's `key`: the base64 of the

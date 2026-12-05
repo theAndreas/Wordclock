@@ -8,7 +8,9 @@
 
 #include "AnimationFlicker.h"
 
+#include "AnimationError.h"
 #include "Clock.h"
+#include "ClockError.h"
 #include "Display.h"
 
 void AnimationFlicker::Init() {
@@ -16,21 +18,20 @@ void AnimationFlicker::Init() {
   Reset();
 }
 
-StdReturnType AnimationFlicker::SetTime(byte hour, byte minute) {
-  StdReturnType return_value{kENotOk};
-
-  if (hour < CLOCK_NUMBER_OF_HOURS_PER_DAY && minute < CLOCK_NUMBER_OF_MINUTES_PER_HOUR) {
-    // A running flicker takes the newer time and ends on it, rather than starting over,
-    // as every other animation does.
-    hour_ = hour;
-    minute_ = minute;
-    if (state_ == StateType::kIdle) {
-      display_was_enabled_ = Display::GetInstance().IsEnabled();
-      state_ = StateType::kClearTime;
-      return_value = kEOk;
-    }
+utl::Status AnimationFlicker::SetTime(byte hour, byte minute) {
+  if (!Clock::IsTimeValid(hour, minute)) {
+    return ClockError::kInvalidTime;
   }
-  return return_value;
+  // A running flicker takes the newer time and ends on it, rather than starting over,
+  // as every other animation does.
+  hour_ = hour;
+  minute_ = minute;
+  if (state_ != StateType::kIdle) {
+    return AnimationError::kBusy;
+  }
+  display_was_enabled_ = Display::GetInstance().IsEnabled();
+  state_ = StateType::kClearTime;
+  return utl::Status::Ok();
 }
 
 void AnimationFlicker::Task() {

@@ -100,7 +100,7 @@ bool IsCredentialAccepted(AsyncWebServerRequest* request) {
   }
 
   char password[SYSTEM_PASSWORD_STRING_LENGTH]{};
-  if (system.GetConsolePassword(password, sizeof(password)) == kENotOk) {
+  if (!system.GetConsolePassword(password, sizeof(password)).IsOk()) {
     return true;
   }
 
@@ -454,7 +454,7 @@ void OnSocketEvent(AsyncWebSocket*, AsyncWebSocketClient*, AwsEventType type, vo
  * that detail into the interface.
  */
 // NOLINTBEGIN(readability-convert-member-functions-to-static)
-StdReturnType WebInterface::Begin() {
+utl::Status WebInterface::Begin() {
   socket.onEvent(OnSocketEvent);
   /*
    * The password at the handshake, as every route asks for it: without this, a client that
@@ -509,7 +509,7 @@ StdReturnType WebInterface::Begin() {
     Serial.println(F("Web: mDNS unavailable, reach the clock by its address"));
   }
 
-  return kEOk;
+  return utl::Status::Ok();
 }
 
 void WebInterface::BroadcastLine(char const* line) {

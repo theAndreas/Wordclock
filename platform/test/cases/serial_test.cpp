@@ -13,11 +13,13 @@
 
 #include "Arduino.h"
 #include "Communication.h"
+#include "CommunicationError.h"
 #include "MsgCmdParser.h"
 #include "MsgCmdRemoteProcedureCallParser.h"
 #include "Uptime.h"
 #include "Version.h"
 #include "platform/test/check.h"
+#include "utl/status.h"
 
 static std::vector<std::string> lines;
 static void CollectLine(char const* line) { lines.emplace_back(line); }
@@ -43,7 +45,7 @@ int main() {
   for (char const* command : invalid_commands) {
     Message message;
     for (char const* character = command; *character != '\0'; ++character) {
-      Check(message.AddChar(*character) == kEOk, "the command fixture fits the buffer");
+      Check(message.AddChar(*character).IsOk(), "the command fixture fits the buffer");
     }
     lines.clear();
     MsgCmdParser(message).Parse();
@@ -82,7 +84,7 @@ int main() {
   lines.clear();
   wordclock_platform::HardwarePort().Written.clear();
   char const* command = "3 -B255\n"; /* terminated with kEndOfMessageChar, as on the wire */
-  Check(port.Inject(command, strlen(command)) == kEOk, "a command fits the inject buffer");
+  Check(port.Inject(command, strlen(command)).IsOk(), "a command fits the inject buffer");
   Communication& communication = Communication::GetInstance();
   communication.Task(); /* reads the characters */
   communication.Task(); /* parses the complete message */
@@ -128,7 +130,7 @@ int main() {
 
   /*
    * The two procedures that need a network, on a host that has none. Refusing is the
-   * whole point: answering kEOk would tell a caller that the clock is on its way back
+   * whole point: answering Ok would tell a caller that the clock is on its way back
    * to a network it never had.
    */
   Check(answer_to("1 -P32\n") == "1 RpcId=32 Error=8",
@@ -227,9 +229,14 @@ int main() {
     Check(answer_to("7\n").find("T= ") != std::string::npos, "and is not carried out");
   }
 
+  /* nothing to inject is refused as such, and not as a full buffer */
+  Check(port.Inject(nullptr, 1u) == CommunicationError::kNoCharacters &&
+            port.Inject("7\n", 0u) == CommunicationError::kNoCharacters,
+        "an injection of no characters is refused");
+
   /* a full buffer refuses rather than overwriting a command in flight */
   std::string too_much(WORDCLOCK_SERIAL_INJECT_BUFFER_SIZE + 8u, 'x');
-  Check(port.Inject(too_much.data(), too_much.size()) == kENotOk,
+  Check(port.Inject(too_much.data(), too_much.size()) == CommunicationError::kBufferFull,
         "an overlong injection is refused");
   return Report();
 }

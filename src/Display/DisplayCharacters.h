@@ -11,6 +11,8 @@
 
 #include "Arduino.h"
 #include "StandardTypes.h"
+#include "utl/index_error.h"
+#include "utl/result.h"
 
 /*! \brief The number of columns of the letter grid. */
 #define DISPLAY_CHARACTERS_NUMBER_OF_COLUMNS 11u
@@ -232,34 +234,30 @@ class DisplayCharacters {
   }
 
   /*!
-   * \brief Returns in `character` the letter at `column` and `row`.
+   * \brief Returns the letter at `column` and `row`, or why not.
    *
    * \param[in] column The column of the grid, counted from 0.
    * \param[in] row The row of the grid, counted from 0.
-   * \param[out] character The letter.
-   * \return kEOk, or kENotOk if `column` or `row` lies off the grid; `character` is then left as it
-   *         was.
+   * \return The letter, or utl::IndexError::kOutOfRange if `column` or `row` lies off the grid.
    */
-  static StdReturnType GetCharacter(byte column, byte row, char& character);
+  static utl::Result<char> GetCharacterAt(byte column, byte row);
 
   /*!
-   * \brief Returns in `character` the letter at `index`.
+   * \brief Returns the letter at `index`, or why not.
    *
    * \param[in] index The index of the letter, counted from 0 row by row.
-   * \param[out] character The letter.
-   * \return kEOk, or kENotOk if `index` lies off the grid; `character` is then left as it was.
+   * \return The letter, or utl::IndexError::kOutOfRange if `index` lies off the grid.
    */
-  static StdReturnType GetCharacter(byte index, char& character);
+  static utl::Result<char> GetCharacterAt(byte index);
 
   /*!
-   * \brief Returns in `character` the letter `character_id` names.
+   * \brief Returns the letter `character_id` names, or why not.
    *
    * \param[in] character_id The id of the letter.
-   * \param[out] character The letter.
-   * \return kEOk, or kENotOk if `character_id` is not a letter, such as `kNumberOfCharacters`;
-   *         `character` is then left as it was.
+   * \return The letter, or utl::IndexError::kOutOfRange if `character_id` is not a letter, such as
+   *         `kNumberOfCharacters`.
    */
-  static StdReturnType GetCharacter(CharacterIdType character_id, char& character);
+  static utl::Result<char> GetCharacterAt(CharacterIdType character_id);
 
   /*!
    * \brief Returns whether `character_id` names a letter of the grid.

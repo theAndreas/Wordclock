@@ -26,6 +26,7 @@
 #include <stddef.h>
 
 #include "WebFrontend.h"
+#include "utl/status.h"
 
 /*!
  * \brief The most web socket clients that are sent the lines and the frames at once.
@@ -98,11 +99,11 @@ class WebInterface {
    * It then announces WEB_INTERFACE_HOSTNAME over mDNS and prints the address it is reached at,
    * or prints that mDNS is unavailable; that is not a failure, as the address still works.
    *
-   * \return kEOk if the server started, or kENotOk if it did not; nothing is then registered, the
-   *         line sink is left as it was, and the clock runs on the UART alone rather than failing
-   *         to boot.
+   * \return Ok if the server started, or SystemError::kRefused if it did not; nothing is then
+   *         registered, the line sink is left as it was, and the clock runs on the UART alone
+   *         rather than failing to boot.
    */
-  StdReturnType Begin();
+  utl::Status Begin();
 
   /*! \copydoc WebFrontend::BroadcastLine(const char*) */
   void BroadcastLine(char const* line);

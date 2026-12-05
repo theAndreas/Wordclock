@@ -62,12 +62,6 @@
 (0##x >> 14 & 0200) )
 */
 
-/*! \brief What a function returns that can fail. */
-enum StdReturnType {
-  kEOk = 0u,   /*!< It did what it was asked to. */
-  kENotOk = 1u /*!< It did not; the function says what it then left as it was. */
-};
-
 /*!
  * \brief Counts the digits of `number` in `base`.
  *

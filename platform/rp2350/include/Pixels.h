@@ -19,6 +19,9 @@
 
 #include "Pixel.h"
 #include "StandardTypes.h"
+#include "utl/index_error.h"
+#include "utl/result.h"
+#include "utl/status.h"
 
 /*! \brief The number of LEDs of the strip. */
 #define PIXELS_NUMBER_OF_LEDS 110
@@ -90,7 +93,7 @@ class Pixels {
   static constexpr byte ToRow(byte index) { return index / PIXELS_DISPLAY_NUMBER_OF_COLUMNS; }
   static constexpr byte ToColumn(byte index) { return index % PIXELS_DISPLAY_NUMBER_OF_COLUMNS; }
 
-  StdReturnType TransmitFrame();
+  utl::Status TransmitFrame();
   void FillFrameBuffer() const;
 
   Pixels() {}
@@ -107,13 +110,12 @@ class Pixels {
   byte GetBrightness() const { return brightness_; }
 
   /*!
-   * \brief Gives the pixel at `index`, as it was written.
+   * \brief Returns the pixel at `index`, as it was written, or why not.
    *
    * \param[in] index The index of the pixel, counted from 0.
-   * \param[out] pixel The pixel.
-   * \return kEOk, or kENotOk if `index` is not on the strip; `pixel` is then left as it was.
+   * \return The pixel, or utl::IndexError::kOutOfRange if `index` is not on the strip.
    */
-  StdReturnType GetPixel(byte index, PixelType& pixel) const;
+  utl::Result<PixelType> GetPixelAt(byte index) const;
 
   /*!
    * \brief Returns the pixel at `index`, as it was written.
@@ -124,19 +126,17 @@ class Pixels {
   PixelType GetPixel(byte index) const;
 
   /*!
-   * \brief Gives the pixel at `index` as it goes out: dimmed by the master brightness.
+   * \brief Returns the pixel at `index` as it goes out, dimmed by the master brightness, or why
+   *        not.
    *
    * \param[in] index The index of the pixel, counted from 0.
-   * \param[out] pixel The pixel, dimmed.
-   * \return kEOk, or kENotOk if `index` is not on the strip; `pixel` is then left as it was.
+   * \return The pixel, dimmed, or utl::IndexError::kOutOfRange if `index` is not on the strip.
    */
-  StdReturnType GetOutputPixel(byte index, PixelType& pixel) const {
-    if (GetPixel(index, pixel) == kENotOk) {
-      return kENotOk;
+  utl::Result<PixelType> GetOutputPixelAt(byte index) const {
+    if (!IsIndexValid(index)) {
+      return utl::IndexError::kOutOfRange;
     }
-
-    pixel.DimmPixel(brightness_);
-    return kEOk;
+    return GetOutputPixel(index);
   }
 
   /*!
@@ -174,9 +174,10 @@ class Pixels {
    *
    * \param[in] index The index of the pixel, counted from 0.
    * \param[in] pixel The pixel.
-   * \return kEOk, or kENotOk if `index` is not on the strip; the buffer is then left as it was.
+   * \return Ok, or utl::IndexError::kOutOfRange if `index` is not on the strip; the buffer is then
+   *         left as it was.
    */
-  StdReturnType SetPixel(byte index, PixelType pixel);
+  utl::Status SetPixel(byte index, PixelType pixel);
 
   /*!
    * \brief Writes the pixel of `red`, `green` and `blue` at `index`, and marks the buffer to be
@@ -186,17 +187,19 @@ class Pixels {
    * \param[in] red The red value.
    * \param[in] green The green value.
    * \param[in] blue The blue value.
-   * \return kEOk, or kENotOk if `index` is not on the strip; the buffer is then left as it was.
+   * \return Ok, or utl::IndexError::kOutOfRange if `index` is not on the strip; the buffer is then
+   *         left as it was.
    */
-  StdReturnType SetPixel(byte index, byte red, byte green, byte blue);
+  utl::Status SetPixel(byte index, byte red, byte green, byte blue);
 
   /*!
    * \brief Turns the pixel at `index` off, and marks the buffer to be sent.
    *
    * \param[in] index The index of the pixel, counted from 0.
-   * \return kEOk, or kENotOk if `index` is not on the strip; the buffer is then left as it was.
+   * \return Ok, or utl::IndexError::kOutOfRange if `index` is not on the strip; the buffer is then
+   *         left as it was.
    */
-  StdReturnType ClearPixel(byte index) { return SetPixel(index, 0, 0, 0); }
+  utl::Status ClearPixel(byte index) { return SetPixel(index, 0, 0, 0); }
 
   /*!
    * \brief Returns whether `index` is on the strip.
@@ -211,7 +214,7 @@ class Pixels {
    *
    * It hands `pin` to WS2812Pio::Init(), which loads the program into a PIO block, claims a DMA
    * channel, claims the state machine and starts it on `pin`. A failure is printed on the serial
-   * line, and Render() then answers kENotOk.
+   * line, and Render() then answers PixelsError::kNotInitialised.
    *
    * Failures are reported and left behind rather than thrown: the contract's Init() returns
    * nothing, and a clock whose serial console still answers is more useful for finding a
@@ -237,11 +240,11 @@ class Pixels {
    * however many calls came before. Here Render() sends it, and Render() says why the
    * transmission must not happen from here.
    *
-   * \return kEOk on every backend.
+   * \return Ok, on every backend.
    */
-  StdReturnType Show() {
+  utl::Status Show() {
     dirty_ = true;
-    return kEOk;
+    return utl::Status::Ok();
   }
 
   /*!
@@ -275,14 +278,15 @@ class Pixels {
    * peripheral with a timeout, this one returns: a frame takes 3.3 ms against a 10 ms tick, so
    * finding DMA still busy means something is wrong rather than that the strip needs a moment.
    *
-   * \return kEOk if a frame went out or none was due - also while the output is suspended, which
-   *         leaves the mark - or kENotOk if WS2812Pio is not ready, which leaves the mark too, or
-   *         if DMA is still feeding the previous frame, which clears it: the frame that was owed is
-   *         then not sent.
+   * \return Ok if a frame went out or none was due - also while the output is suspended, which
+   *         leaves the mark - or PixelsError::kNotInitialised if WS2812Pio is not ready, which
+   *         leaves the mark too, or PixelsError::kBusy if DMA is still feeding the previous frame,
+   *         or PixelsError::kNotSent if the driver refused the frame, which both clear it: the
+   *         frame that was owed is then not sent.
    * \warning While WS2812Pio is not ready the mark is never cleared, so Power, which waits for an
    *          unmarked buffer before it cuts the supply, never cuts it.
    */
-  StdReturnType Render();
+  utl::Status Render();
 
   /*!
    * \brief Returns whether a frame is still going out on the strip's data line.

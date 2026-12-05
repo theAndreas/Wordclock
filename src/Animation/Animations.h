@@ -28,6 +28,7 @@
 #include "Arduino.h"
 #include "Bit.h"
 #include "StandardTypes.h"
+#include "utl/status.h"
 #include "utl/variant.h"
 
 #define ANIMATIONS_SUPPORT_TELETYPE STD_ON       /*!< Whether Teletype is built in. */
@@ -246,7 +247,7 @@ class Animations {
 
   Animation::StateType GetStateOfCurrentAnimation() const;
   void TaskOfCurrentAnimation();
-  StdReturnType ShowOfCurrentAnimation() const;
+  utl::Status ShowOfCurrentAnimation() const;
   void InitCurrentAnimation();
   void SwitchCurrentAnimation(AnimationIdType animation_id);
   void EmplaceAnimation(AnimationIdType animation_id);
@@ -337,10 +338,10 @@ class Animations {
    *
    * \param[in] animation_id The animation; AnimationIdType::kNone is taken too.
    * \param[in] cycle The task cycle in ticks, 0 to stop the animation.
-   * \return kEOk, or kENotOk if `animation_id` is not valid, IsAnimationValid(); the task cycles
-   *         are then left as they were.
+   * \return Ok, or AnimationError::kInvalidAnimation if `animation_id` is not valid,
+   *         IsAnimationValid(); the task cycles are then left as they were.
    */
-  StdReturnType SetTaskCycle(AnimationIdType animation_id, byte cycle);
+  utl::Status SetTaskCycle(AnimationIdType animation_id, byte cycle);
 
   /*!
    * \brief Selects `animation_id`, the animation ModeType::kFixed runs, and makes it the current
@@ -353,10 +354,10 @@ class Animations {
    * ModeType::kSequence going on with the favourite after `animation_id`.
    *
    * \param[in] animation_id The animation, or AnimationIdType::kNone for none.
-   * \return kEOk, or kENotOk if `animation_id` is not valid, IsAnimationValid(); the selection and
-   *         the current animation are then left as they were.
+   * \return Ok, or AnimationError::kInvalidAnimation if `animation_id` is not valid,
+   *         IsAnimationValid(); the selection and the current animation are then left as they were.
    */
-  StdReturnType SetAnimation(AnimationIdType animation_id);
+  utl::Status SetAnimation(AnimationIdType animation_id);
 
   /*!
    * \brief Sets the mode, which decides which animation runs on a word change.
@@ -366,10 +367,10 @@ class Animations {
    * animation alone and pick on the next SetTime().
    *
    * \param[in] mode The mode.
-   * \return kEOk, or kENotOk if `mode` is not valid, IsModeValid(); the mode is then left as it
-   *         was.
+   * \return Ok, or AnimationError::kInvalidMode if `mode` is not valid, IsModeValid(); the mode is
+   *         then left as it was.
    */
-  StdReturnType SetMode(ModeType mode);
+  utl::Status SetMode(ModeType mode);
 
   /*!
    * \brief Sets whether `animation_id` is a favourite, one that ModeType::kRandom and
@@ -379,24 +380,11 @@ class Animations {
    *
    * \param[in] animation_id The animation.
    * \param[in] favourite True to make it a favourite, false to leave it out.
-   * \return kEOk, or kENotOk if `animation_id` is AnimationIdType::kNone or not valid, or if
-   *         `favourite` is false and it is the last favourite; the favourites are then left as they
-   *         were.
+   * \return Ok, or AnimationError::kInvalidAnimation if `animation_id` is AnimationIdType::kNone or
+   *         not valid, or AnimationError::kLastFavourite if `favourite` is false and it is the last
+   *         favourite; the favourites are then left as they were.
    */
-  StdReturnType SetFavourite(AnimationIdType animation_id, bool favourite) {
-    /* AnimationIdType::kNone is no animation and cannot be a favourite */
-    if (ToUnderlying(animation_id) < kFirstAnimation || !IsAnimationValid(animation_id)) {
-      return kENotOk;
-    }
-    // the last favourite may not be dropped, the selecting modes would be left
-    // with nothing to pick
-    if (!favourite && IsFavourite(animation_id) && NumberOfFavourites() <= 1u) {
-      return kENotOk;
-    }
-
-    favourites_[ToUnderlying(animation_id)] = favourite;
-    return kEOk;
-  }
+  utl::Status SetFavourite(AnimationIdType animation_id, bool favourite);
 
   /*!
    * \brief Puts the animations back to how a new clock has them: every speed at its initial cycle,
@@ -453,10 +441,10 @@ class Animations {
   /*!
    * \brief Shows the display while an animation runs, through Display::Show().
    *
-   * \return What Display::Show() returns, kEOk on every backend, or kENotOk while no animation
-   *         runs; nothing is shown then.
+   * \return What Display::Show() returns, Ok on every backend, or AnimationError::kNoneRunning
+   *         while no animation runs; nothing is shown then.
    */
-  StdReturnType Show() const;
+  utl::Status Show() const;
 
   /*!
    * \brief Returns whether `animation_id` is an id of AnimationIdType, AnimationIdType::kNone
@@ -494,7 +482,7 @@ class Animations {
    * \return What the `SetTime()` of the current animation returns, or with none what
    *         Clock::SetTime(byte, byte) returns. The pick of the mode stands either way.
    */
-  StdReturnType SetTime(byte hour, byte minute);
+  utl::Status SetTime(byte hour, byte minute);
 
   /*!
    * \brief Ends a running animation by initialising it.

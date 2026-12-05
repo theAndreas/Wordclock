@@ -8,6 +8,7 @@
 
 #include "AnimationTeletype.h"
 
+#include "AnimationError.h"
 #include "Clock.h"
 #include "Display.h"
 
@@ -16,12 +17,14 @@ void AnimationTeletype::Init() {
   Reset();
 }
 
-StdReturnType AnimationTeletype::SetTime(byte hour, byte minute) {
-  StdReturnType return_value{kENotOk};
+utl::Status AnimationTeletype::SetTime(byte hour, byte minute) {
+  // The words first, as a running animation takes the newer time and ends on it.
+  utl::Status return_value{Clock::GetInstance().GetClockWords(hour, minute, clock_words_table_)};
+  if (return_value.IsOk() && (state_ != StateType::kIdle)) {
+    return_value = AnimationError::kBusy;
+  }
 
-  if (Clock::GetInstance().GetClockWords(hour, minute, clock_words_table_) == kEOk &&
-      state_ == StateType::kIdle) {
-    return_value = kEOk;
+  if (return_value.IsOk()) {
     current_word_index_ = 0u;
     current_char_index_ = 0u;
     current_word_length_ = words_.GetDisplayWordLength(clock_words_table_[current_word_index_]);
@@ -33,7 +36,7 @@ StdReturnType AnimationTeletype::SetTime(byte hour, byte minute) {
 void AnimationTeletype::Task() {
   if (state_ == StateType::kSetTime) {
     if (current_char_index_ >= current_word_length_) {
-      if (SetNextWordIndex() == kENotOk) {
+      if (!SetNextWordIndex()) {
         FinishWithClockWords(clock_words_table_);
         return;
       }
@@ -52,10 +55,10 @@ void AnimationTeletype::Reset() {
   current_char_index_ = 0u;
 }
 
-StdReturnType AnimationTeletype::SetNextWordIndex() {
+bool AnimationTeletype::SetNextWordIndex() {
   if (current_word_index_ + 1u < static_cast<byte>(clock_words_table_.size())) {
     current_word_index_++;
-    return kEOk;
+    return true;
   }
-  return kENotOk;
+  return false;
 }

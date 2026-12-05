@@ -53,7 +53,10 @@ struct TwoWire {
     Written.push_back(Value);
     return 1;
   }
-  uint8_t endTransmission() { return 0; }
+  // What endTransmission() answers: 0 for an acknowledged transfer, 2 for an address nobody
+  // acknowledged, as the framework counts.
+  uint8_t TransmissionAnswer{0u};
+  uint8_t endTransmission() { return TransmissionAnswer; }
   size_t requestFrom(uint8_t, size_t Length) { return (remaining() < Length) ? 0u : Length; }
   int read() { return (ReadPosition < Response.size()) ? Response[ReadPosition++] : 0; }
   int available() { return static_cast<int>(remaining()); }

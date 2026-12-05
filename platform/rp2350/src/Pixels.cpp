@@ -13,6 +13,7 @@
 #include "Pixels.h"
 
 #include "Arduino.h"
+#include "PixelsError.h"
 #include "WS2812Pio.h"
 
 namespace {
@@ -43,24 +44,24 @@ void Pixels::Init(byte pin) {
   WS2812Pio::GetInstance().Init(pin_);
 }
 
-StdReturnType Pixels::Render() {
+utl::Status Pixels::Render() {
   /*
    * Before the dirty check, and the buffer is left marked on purpose: while the strip has
    * no supply nothing may reach DIN, and the supply coming back has to find a frame still
    * owed rather than a buffer that looks up to date.
    */
   if (output_suspended_) {
-    return kEOk;
+    return utl::Status::Ok();
   }
 
   if (!dirty_) {
-    return kEOk;
+    return utl::Status::Ok();
   }
   if (!WS2812Pio::GetInstance().IsReady()) {
-    return kENotOk;
+    return PixelsError::kNotInitialised;
   }
 
-  StdReturnType const result = TransmitFrame();
+  utl::Status const result{TransmitFrame()};
   // Cleared even when the transmission failed, so a strip that does not answer cannot
   // turn every following tick into another failing attempt.
   dirty_ = false;
@@ -78,13 +79,11 @@ StdReturnType Pixels::Render() {
 bool Pixels::IsFrameOnTheWire() const { return WS2812Pio::GetInstance().IsBusy(); }
 // NOLINTEND(readability-convert-member-functions-to-static)
 
-StdReturnType Pixels::GetPixel(byte index, PixelType& pixel) const {
+utl::Result<Pixels::PixelType> Pixels::GetPixelAt(byte index) const {
   if (!IsIndexValid(index)) {
-    return kENotOk;
+    return utl::IndexError::kOutOfRange;
   }
-
-  pixel = pixel_buffer_[ToRow(index)][ToColumn(index)];
-  return kEOk;
+  return pixel_buffer_[ToRow(index)][ToColumn(index)];
 }
 
 Pixels::PixelType Pixels::GetPixel(byte index) const {
@@ -97,17 +96,17 @@ Pixels::PixelType Pixels::GetPixel(byte index) const {
   return pixel_buffer_[ToRow(index)][ToColumn(index)];
 }
 
-StdReturnType Pixels::SetPixel(byte index, PixelType pixel) {
+utl::Status Pixels::SetPixel(byte index, PixelType pixel) {
   if (!IsIndexValid(index)) {
-    return kENotOk;
+    return utl::IndexError::kOutOfRange;
   }
 
   pixel_buffer_[ToRow(index)][ToColumn(index)] = pixel;
   dirty_ = true;
-  return kEOk;
+  return utl::Status::Ok();
 }
 
-StdReturnType Pixels::SetPixel(byte index, byte red, byte green, byte blue) {
+utl::Status Pixels::SetPixel(byte index, byte red, byte green, byte blue) {
   return SetPixel(index, PixelType(red, green, blue));
 }
 
@@ -154,17 +153,17 @@ void Pixels::FillFrameBuffer() const {
 }
 
 /*
- * Hands one frame to the PIO driver; kEOk if the frame was handed over. Refuses while the
+ * Hands one frame to the PIO driver; Ok if the frame was handed over. Refuses while the
  * previous frame is still going out, because DMA is still reading frame_buffer until it is
  * done. Where the ESP32 backend waits for its peripheral with a timeout, this one returns: a
  * frame takes 3.3 ms against a 10 ms tick, so finding DMA still busy means something is wrong
  * rather than that the strip needs a moment.
  */
-StdReturnType Pixels::TransmitFrame() {
+utl::Status Pixels::TransmitFrame() {
   WS2812Pio& driver = WS2812Pio::GetInstance();
 
   if (driver.IsBusy()) {
-    return kENotOk;
+    return PixelsError::kBusy;
   }
 
   FillFrameBuffer();

@@ -30,6 +30,7 @@
 
 #include "Arduino.h"
 #include "StandardTypes.h"
+#include "utl/status.h"
 
 /*!
  * \brief The cycle of the persistence's task, in scheduler ticks, so 200 * 10 ms = 2 s between
@@ -79,11 +80,12 @@ class Persistence {
    * the blob said. A value one of them rejected therefore shows up as a difference on the next
    * task and gets corrected in the store, instead of being read and rejected forever.
    *
-   * \return kEOk if a stored configuration was applied, or kENotOk if the store could not be read
-   *         or holds no blob of this format, with its magic, version and checksum; the modules then
-   *         keep the settings they have, and the store is emptied.
+   * \return Ok if a stored configuration was applied, or a StorageError if the store could not be
+   *         read, or PersistenceError::kInvalidFormat if it holds no blob of this format, with its
+   *         magic, version and checksum; the modules then keep the settings they have, and the
+   *         store is emptied.
    */
-  static StdReturnType Load();
+  static utl::Status Load();
 
   /*!
    * \brief Writes the configuration if it changed since the last write.
@@ -103,10 +105,10 @@ class Persistence {
    * Unconditionally, unlike Task(): "nothing changed since the last write" is a state the caller
    * cannot check for itself.
    *
-   * \return kEOk if the store took the configuration, or kENotOk if it did not; Task() then still
-   *         compares against the configuration that was last written.
+   * \return Ok if the store took the configuration, or the StorageError of why it did not; Task()
+   *         then still compares against the configuration that was last written.
    */
-  static StdReturnType Save();
+  static utl::Status Save();
 
   /*!
    * \brief Puts the configuration back to what a clock starts with.
@@ -122,10 +124,10 @@ class Persistence {
    * What is remembered as "last written" afterwards is what the modules now hold, so the next
    * task does not write the defaults straight back into the store that was just emptied.
    *
-   * \return kEOk if the store was emptied, or kENotOk if it was not; the modules are reset all the
-   *         same.
+   * \return Ok if the store was emptied, or the StorageError of why it was not; the modules are
+   *         reset all the same.
    */
-  static StdReturnType Reset();
+  static utl::Status Reset();
 };
 
 #endif  // WORDCLOCK_SRC_PERSISTENCE_PERSISTENCE_H_

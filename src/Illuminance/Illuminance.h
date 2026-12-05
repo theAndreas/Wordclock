@@ -19,6 +19,7 @@
 #include "Arduino.h"
 #include "BH1750.h"
 #include "StandardTypes.h"
+#include "utl/status.h"
 
 /*!
  * \brief The ambient light: the last reading of the BH1750, and the calibration the display's
@@ -112,22 +113,22 @@ class Illuminance {
    *
    * It runs the sensor's task once and stores the illuminance the sensor then holds.
    *
-   * \return kEOk, or kENotOk while the sensor is not set up, so the answer to the procedure is the
-   *         sensor's rather than an unconditional success; the calibration is then left as it was.
-   *         The simulator's sensor never refuses.
+   * \return Ok, or IlluminanceError::kNotReady while the sensor is not set up, so the answer to the
+   *         procedure is the sensor's rather than an unconditional success; the calibration is then
+   *         left as it was. The simulator's sensor never refuses.
    */
-  StdReturnType StartCalibrationMaxValue() { return sensor_.StartCalibrationMaxValue(); }
+  utl::Status StartCalibrationMaxValue() { return sensor_.StartCalibrationMaxValue(); }
 
   /*!
    * \brief Takes the illuminance the sensor reads now as the lower bound of the calibration.
    *
    * It runs the sensor's task once and stores the illuminance the sensor then holds.
    *
-   * \return kEOk, or kENotOk while the sensor is not set up, so the answer to the procedure is the
-   *         sensor's rather than an unconditional success; the calibration is then left as it was.
-   *         The simulator's sensor never refuses.
+   * \return Ok, or IlluminanceError::kNotReady while the sensor is not set up, so the answer to the
+   *         procedure is the sensor's rather than an unconditional success; the calibration is then
+   *         left as it was. The simulator's sensor never refuses.
    */
-  StdReturnType StartCalibrationMinValue() { return sensor_.StartCalibrationMinValue(); }
+  utl::Status StartCalibrationMinValue() { return sensor_.StartCalibrationMinValue(); }
 
   /*!
    * \brief Lets the BH1750 driver of the platform take its next step.

@@ -167,16 +167,18 @@ class MsgParameterParser {
     return parameter_table_element;
   }
 
-  StdReturnType GetMsgParameterByOptionShortName(char option_short_name,
-                                                 ParameterTableElementType& parameter) const {
+  // Finds the parameter of `option_short_name`; false, with `parameter` left as it was, for a
+  // short name the table does not hold.
+  bool GetMsgParameterByOptionShortName(char option_short_name,
+                                        ParameterTableElementType& parameter) const {
     for (byte index = 0u; index < parameter_table_.size(); index++) {
       ParameterTableElementType parameter_table_element = GetParameterTableElement(index);
       if (parameter_table_element.GetOptionShortName() == option_short_name) {
         parameter = parameter_table_element;
-        return kEOk;
+        return true;
       }
     }
-    return kENotOk;
+    return false;
   }
 
   /*
@@ -187,7 +189,7 @@ class MsgParameterParser {
   PositionType ParseOption(char option_short_name, PositionType position) {
     ParameterTableElementType parameter;
 
-    if (GetMsgParameterByOptionShortName(option_short_name, parameter) == kEOk) {
+    if (GetMsgParameterByOptionShortName(option_short_name, parameter)) {
       return ParseArgument(parameter, &parameter_buffer_[position]);
     }
     error_.Send(option_short_name, ErrorMessage::ErrorType::kParameterUnknown);

@@ -80,7 +80,7 @@ class RealTimeClock {
   RealTimeClock() {}
   ~RealTimeClock() = default;
 
-  StdReturnType ReadChip();
+  void ReadChip();
   void WriteChip();
 
  public:

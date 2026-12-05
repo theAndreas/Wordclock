@@ -8,6 +8,7 @@
 
 #include "AnimationCube.h"
 
+#include "AnimationError.h"
 #include "Clock.h"
 #include "Display.h"
 #include "DisplayWords.h"
@@ -18,12 +19,14 @@ void AnimationCube::Init() {
   Reset();
 }
 
-StdReturnType AnimationCube::SetTime(byte hour, byte minute) {
-  StdReturnType return_value{kENotOk};
+utl::Status AnimationCube::SetTime(byte hour, byte minute) {
+  // The words first, as a running animation takes the newer time and ends on it.
+  utl::Status return_value{Clock::GetInstance().GetClockWords(hour, minute, clock_words_table_)};
+  if (return_value.IsOk() && (state_ != StateType::kIdle)) {
+    return_value = AnimationError::kBusy;
+  }
 
-  if (Clock::GetInstance().GetClockWords(hour, minute, clock_words_table_) == kEOk &&
-      state_ == StateType::kIdle) {
-    return_value = kEOk;
+  if (return_value.IsOk()) {
     SetMaxBorder();
     state_ = StateType::kClearTime;
   }
@@ -57,7 +60,7 @@ void AnimationCube::ClearTimeTask() {
       break;
     case BorderStateType::kBetween:
       ClearBorderPixels();
-      if (DecreaseBorder() == kENotOk) {
+      if (!DecreaseBorder()) {
         SetStateToSetTime();
       } else {
         SetBorderPixels();
@@ -76,7 +79,7 @@ void AnimationCube::SetTimeTask() {
       break;
     case BorderStateType::kBetween:
       ClearBorderPixelsWithoutClockPixels();
-      if (IncreaseBorder() == kENotOk) {
+      if (!IncreaseBorder()) {
         FinishWithClockWords(clock_words_table_);
       } else {
         SetBorderPixels();
@@ -125,55 +128,55 @@ void AnimationCube::WriteBorderPixels(bool value) const {
   }
 }
 
-StdReturnType AnimationCube::IncreaseBorder() {
-  StdReturnType return_value = kEOk;
+bool AnimationCube::IncreaseBorder() {
+  bool return_value{true};
 
   if (border_.column_start > 0u) {
     border_.column_start--;
   } else {
-    return_value = kENotOk;
+    return_value = false;
   }
   if (border_.column_end < DISPLAY_NUMBER_OF_COLUMNS - 1) {
     border_.column_end++;
   } else {
-    return_value = kENotOk;
+    return_value = false;
   }
   if (border_.row_start > 0u) {
     border_.row_start--;
   } else {
-    return_value = kENotOk;
+    return_value = false;
   }
   if (border_.row_end < DISPLAY_NUMBER_OF_ROWS - 1) {
     border_.row_end++;
   } else {
-    return_value = kENotOk;
+    return_value = false;
   }
 
   return return_value;
 }
 
-StdReturnType AnimationCube::DecreaseBorder() {
-  StdReturnType return_value = kEOk;
+bool AnimationCube::DecreaseBorder() {
+  bool return_value{true};
 
   if (border_.column_start < ANIMATION_CUBE_COLUMN_START_MAX_VALUE) {
     border_.column_start++;
   } else {
-    return_value = kENotOk;
+    return_value = false;
   }
   if (border_.column_end > ANIMATION_CUBE_COLUMN_END_MIN_VALUE) {
     border_.column_end--;
   } else {
-    return_value = kENotOk;
+    return_value = false;
   }
   if (border_.row_start < ANIMATION_CUBE_ROW_START_MAX_VALUE) {
     border_.row_start++;
   } else {
-    return_value = kENotOk;
+    return_value = false;
   }
   if (border_.row_end > ANIMATION_CUBE_ROW_END_MIN_VALUE) {
     border_.row_end--;
   } else {
-    return_value = kENotOk;
+    return_value = false;
   }
 
   return return_value;

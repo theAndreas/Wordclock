@@ -13,6 +13,7 @@
 #include <Preferences.h>
 
 #include "System.h"
+#include "SystemError.h"
 #include "WordclockConfiguration.h"
 
 #include <string.h>
@@ -75,61 +76,56 @@ void ToBase64(char const* plain, size_t length, char* target, size_t capacity) {
 }
 
 /*
- * Reads one stored string into a buffer that has room for it, terminator included. Only a
- * missing key, or one too long for the buffer, answers kENotOk: the framework's getString()
- * counts the terminator, so an empty value answers 1 and reads as stored - an open network's
- * empty pass phrase does. ReadStoredSsid() takes an empty name for none.
+ * Reads one stored string into a buffer that has room for it, terminator included. A missing
+ * key, or one too long for the buffer, answers SystemError::kNotFound: the framework's
+ * getString() counts the terminator, so an empty value answers 1 and reads as stored - an open
+ * network's empty pass phrase does. ReadStoredSsid() takes an empty name for none.
  */
-StdReturnType ReadStoredString(char const* key, char* string, size_t capacity) {
+utl::Status ReadStoredString(char const* key, char* string, size_t capacity) {
   string[0u] = STD_NULL_CHARACTER;
 
   Preferences store;
   if (!store.begin(kNetworkNamespace, true)) {
-    return kENotOk;
+    return SystemError::kNotStored;
   }
 
   size_t const length = store.getString(key, string, capacity);
   store.end();
 
   if (length == 0u) {
-    return kENotOk;
+    return SystemError::kNotFound;
   }
 
-  return kEOk;
+  return utl::Status::Ok();
 }
 
 // What was compiled in, which is what a clock that was flashed with a WordclockSecrets.h
 // still comes up with. Stored credentials win over it: they are the later word.
 /*
- * The stored name, if there is one that names a network. Empty counts as none: the framework's
- * getString() answers an empty value with 1, as it counts the terminator, and a name stored
- * empty by a firmware before SetNetworkCredentials() removed it would otherwise be joined.
+ * Reads the stored name, and answers whether there is one that names a network. Empty counts as
+ * none: the framework's getString() answers an empty value with 1, as it counts the terminator,
+ * and a name stored empty by a firmware before SetNetworkCredentials() removed it would otherwise
+ * be joined.
  */
-StdReturnType ReadStoredSsid(char* ssid) {
-  if (ReadStoredString(kSsidKey, ssid, System::kSsidStringLength) == kENotOk) {
-    return kENotOk;
-  }
-  if (ssid[0u] == STD_NULL_CHARACTER) {
-    return kENotOk;
-  }
-
-  return kEOk;
+bool ReadStoredSsid(char* ssid) {
+  return ReadStoredString(kSsidKey, ssid, System::kSsidStringLength).IsOk() &&
+         (ssid[0u] != STD_NULL_CHARACTER);
 }
 
 constexpr bool IsSsidCompiledIn() { return sizeof(WORDCLOCK_WIFI_SSID) > 1u; }
 
 // Copies into the caller's buffer only if the whole string fits, so a value that grew
 // past what the field was sized for is reported as no value rather than as half of one.
-StdReturnType CopyIfItFits(char const* value, char* string, size_t capacity) {
+utl::Status CopyIfItFits(char const* value, char* string, size_t capacity) {
   string[0u] = STD_NULL_CHARACTER;
 
   size_t const length = strlen(value);
   if (length >= capacity) {
-    return kENotOk;
+    return SystemError::kInvalidString;
   }
 
   memcpy(string, value, length + 1u);
-  return kEOk;
+  return utl::Status::Ok();
 }
 
 }  // namespace
@@ -144,35 +140,34 @@ StdReturnType CopyIfItFits(char const* value, char* string, size_t capacity) {
  */
 // NOLINTBEGIN(readability-convert-member-functions-to-static)
 // NOLINTBEGIN(readability-make-member-function-const)
-StdReturnType System::GetFreeMemoryInKibibytes(uint16_t& free_memory) const {
-  free_memory = static_cast<uint16_t>(ESP.getFreeHeap() / kBytesPerKibibyte);
-  return kEOk;
+utl::Result<uint16_t> System::GetFreeMemoryInKibibytes() const {
+  return static_cast<uint16_t>(ESP.getFreeHeap() / kBytesPerKibibyte);
 }
 
-StdReturnType System::GetNetworkAddress(char* string) const {
+utl::Status System::GetNetworkAddress(char* string) const {
   string[0u] = STD_NULL_CHARACTER;
 
   if (!IsNetworkJoined()) {
-    return kENotOk;
+    return SystemError::kNotJoined;
   }
 
   return CopyIfItFits(WiFi.localIP().toString().c_str(), string, kAddressStringLength);
 }
 
-StdReturnType System::GetLinkQuality(char* string) const {
+utl::Status System::GetLinkQuality(char* string) const {
   string[0u] = STD_NULL_CHARACTER;
 
   if (!IsNetworkJoined()) {
-    return kENotOk;
+    return SystemError::kNotJoined;
   }
 
   itoa(static_cast<int>(WiFi.RSSI()), string, 10);
-  return kEOk;
+  return utl::Status::Ok();
 }
 
-StdReturnType System::GetNetworkSsid(char* ssid) const {
-  if (ReadStoredSsid(ssid) == kEOk) {
-    return kEOk;
+utl::Status System::GetNetworkSsid(char* ssid) const {
+  if (ReadStoredSsid(ssid)) {
+    return utl::Status::Ok();
   }
 
   if (IsSsidCompiledIn()) {
@@ -180,29 +175,29 @@ StdReturnType System::GetNetworkSsid(char* ssid) const {
   }
 
   ssid[0u] = STD_NULL_CHARACTER;
-  return kENotOk;
+  return SystemError::kNotConfigured;
 }
 
 bool System::IsNetworkConfigured() const {
   char ssid[kSsidStringLength]{};
 
-  return GetNetworkSsid(ssid) == kEOk;
+  return GetNetworkSsid(ssid).IsOk();
 }
 
-StdReturnType System::SetNetworkCredentials(char const* ssid, char const* password) {
+utl::Status System::SetNetworkCredentials(char const* ssid, char const* password) {
   if ((ssid == nullptr) || (password == nullptr)) {
-    return kENotOk;
+    return SystemError::kInvalidString;
   }
   if (strlen(ssid) >= kSsidStringLength) {
-    return kENotOk;
+    return SystemError::kInvalidString;
   }
   if (strlen(password) >= kPasswordStringLength) {
-    return kENotOk;
+    return SystemError::kInvalidString;
   }
 
   Preferences store;
   if (!store.begin(kNetworkNamespace, false)) {
-    return kENotOk;
+    return SystemError::kNotStored;
   }
 
   /*
@@ -222,11 +217,11 @@ StdReturnType System::SetNetworkCredentials(char const* ssid, char const* passwo
   store.end();
 
   if (!stored) {
-    return kENotOk;
+    return SystemError::kNotStored;
   }
 
   StartNetwork();
-  return kEOk;
+  return utl::Status::Ok();
 }
 
 /*
@@ -240,9 +235,9 @@ void System::StartNetwork() {
 
   // The pass phrase from where the name came from: a stored one, which may be empty for an
   // open network, beside a stored name; the compiled-in one beside the compiled-in name.
-  if (ReadStoredSsid(ssid) == kEOk) {
+  if (ReadStoredSsid(ssid)) {
     (void)ReadStoredString(kPasswordKey, password, kPasswordStringLength);
-  } else if (GetNetworkSsid(ssid) == kEOk) {
+  } else if (GetNetworkSsid(ssid).IsOk()) {
     (void)CopyIfItFits(WORDCLOCK_WIFI_PASSWORD, password, kPasswordStringLength);
   } else {
     WiFi.mode(WIFI_AP);
@@ -272,38 +267,38 @@ void System::PerformPendingRestart() {
  * the servers again is what restarts the query, and it keeps the zone rule in one place - a
  * second installation of the servers alone would leave the rule to be repeated here.
  */
-StdReturnType System::ResynchroniseTime() {
+utl::Status System::ResynchroniseTime() {
   if (!IsNetworkJoined()) {
-    return kENotOk;
+    return SystemError::kNotJoined;
   }
 
   configTzTime(WORDCLOCK_TIMEZONE, WORDCLOCK_NTP_SERVER_PRIMARY, WORDCLOCK_NTP_SERVER_SECONDARY);
-  return kEOk;
+  return utl::Status::Ok();
 }
 
 /*
  * Meant to be refused where no network was ever configured, which is a clock running on the
- * serial line alone - there is nothing to reconnect to, and answering kEOk would say there
+ * serial line alone - there is nothing to reconnect to, and answering Ok would say there
  * was. What it asks is narrower than that: see the warning in System.h.
  */
-StdReturnType System::ReconnectNetwork() {
+utl::Status System::ReconnectNetwork() {
   // A stored network as well as a compiled-in one: asked for the compiled-in SSID alone, as
   // this was, it refused a network entered with command 13.
   if (!IsNetworkConfigured()) {
-    return kENotOk;
+    return SystemError::kNotConfigured;
   }
 
   if (!WiFi.reconnect()) {
-    return kENotOk;
+    return SystemError::kRefused;
   }
 
-  return kEOk;
+  return utl::Status::Ok();
 }
 
 bool System::IsConsoleProtected() const {
   char password[kPasswordStringLength]{};
 
-  return ReadStoredString(kConsolePasswordKey, password, kPasswordStringLength) == kEOk;
+  return ReadStoredString(kConsolePasswordKey, password, kPasswordStringLength).IsOk();
 }
 
 /*
@@ -317,7 +312,7 @@ bool System::IsConsoleCredentialValid(char const* credential) const {
   }
 
   char password[kPasswordStringLength]{};
-  if (ReadStoredString(kConsolePasswordKey, password, kPasswordStringLength) == kENotOk) {
+  if (!ReadStoredString(kConsolePasswordKey, password, kPasswordStringLength).IsOk()) {
     return true;
   }
 
@@ -339,17 +334,17 @@ bool System::IsConsoleCredentialValid(char const* credential) const {
   return strcmp(credential, encoded) == 0;
 }
 
-StdReturnType System::SetConsolePassword(char const* password) {
+utl::Status System::SetConsolePassword(char const* password) {
   if (password == nullptr) {
-    return kENotOk;
+    return SystemError::kInvalidString;
   }
   if (strlen(password) >= kPasswordStringLength) {
-    return kENotOk;
+    return SystemError::kInvalidString;
   }
 
   Preferences store;
   if (!store.begin(kNetworkNamespace, false)) {
-    return kENotOk;
+    return SystemError::kNotStored;
   }
 
   // An empty password removes the key rather than storing nothing under it, so that
@@ -359,7 +354,10 @@ StdReturnType System::SetConsolePassword(char const* password) {
                           : (store.putString(kConsolePasswordKey, password) == strlen(password));
   store.end();
 
-  return stored ? kEOk : kENotOk;
+  if (!stored) {
+    return SystemError::kNotStored;
+  }
+  return utl::Status::Ok();
 }
 // NOLINTEND(readability-make-member-function-const)
 // NOLINTEND(readability-convert-member-functions-to-static)

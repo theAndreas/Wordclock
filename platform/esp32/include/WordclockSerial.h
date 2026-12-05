@@ -43,6 +43,15 @@
  */
 class __FlashStringHelper;
 
+/*
+ * Declared rather than included, for the same circle: Utl's error headers include Arduino.h,
+ * which includes this one, so utl/status.h from here would reach its own error group half
+ * read. Inject() only declares it; its callers include utl/status.h themselves.
+ */
+namespace utl {
+class Status;
+}  // namespace utl
+
 /*!
  * \brief The room for one answer line.
  *
@@ -169,12 +178,13 @@ class WordclockSerial {
    *
    * \param[in] characters The characters; they need not be terminated.
    * \param[in] length The number of characters.
-   * \return kEOk, or kENotOk for a null `characters`, a `length` of 0 or a full buffer, which drops
-   *         the rest of the command and keeps what went in.
+   * \return Ok, or CommunicationError::kNoCharacters for a null `characters` or a `length` of 0, or
+   *         CommunicationError::kBufferFull for a full buffer, which drops the rest of the command
+   *         and keeps what went in.
    * \note What went in before the buffer filled stays without the end of its command, so the parser
    *       reads it together with what is injected next.
    */
-  StdReturnType Inject(char const* characters, size_t length);
+  utl::Status Inject(char const* characters, size_t length);
 
   // the interface Communication uses
   /*!

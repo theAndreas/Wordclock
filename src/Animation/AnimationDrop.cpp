@@ -8,6 +8,7 @@
 
 #include "AnimationDrop.h"
 
+#include "AnimationError.h"
 #include "Clock.h"
 #include "Display.h"
 #include "DisplayWord.h"
@@ -18,14 +19,16 @@ void AnimationDrop::Init() {
   Reset();
 }
 
-StdReturnType AnimationDrop::SetTime(byte hour, byte minute) {
-  StdReturnType return_value{kENotOk};
+utl::Status AnimationDrop::SetTime(byte hour, byte minute) {
+  // The words first, as a running animation takes the newer time and ends on it.
+  utl::Status return_value{Clock::GetInstance().GetClockWords(hour, minute, clock_words_table_)};
+  if (return_value.IsOk() && (state_ != StateType::kIdle)) {
+    return_value = AnimationError::kBusy;
+  }
 
-  if (Clock::GetInstance().GetClockWords(hour, minute, clock_words_table_) == kEOk &&
-      state_ == StateType::kIdle) {
-    return_value = kEOk;
+  if (return_value.IsOk()) {
     SetNextWordIndex();
-    if (SetNextActivePixelIndex() == kENotOk) {
+    if (!SetNextActivePixelIndex()) {
       SetStateToSetTime();
     } else {
       state_ = StateType::kClearTime;
@@ -61,7 +64,7 @@ void AnimationDrop::ClearTimeTask() {
     Display::GetInstance().TogglePixel(column_, row_);
   } else {
     // no more active pixels available
-    if (SetNextActivePixelIndex() == kENotOk) {
+    if (!SetNextActivePixelIndex()) {
       SetStateToSetTime();
     }
   }
@@ -73,10 +76,10 @@ void AnimationDrop::SetTimeTask() {
       static_cast<byte>(words_.GetDisplayWordColumn(clock_words_table_[current_word_index_]) +
                         current_word.GetLength() - 1u);
 
-  if (SetNextRow(current_word.GetRow()) == kEOk) {
+  if (SetNextRow(current_word.GetRow())) {
     Display::GetInstance().ClearPixel(column_, static_cast<byte>(row_ - 1u));
   } else {
-    if (SetNextColumn(max_column) == kENotOk) {
+    if (!SetNextColumn(max_column)) {
       FinishWithClockWords(clock_words_table_);
       Reset();
       return;
@@ -85,18 +88,18 @@ void AnimationDrop::SetTimeTask() {
   Display::GetInstance().SetPixel(column_, row_);
 }
 
-StdReturnType AnimationDrop::SetNextActivePixelIndex() {
+bool AnimationDrop::SetNextActivePixelIndex() {
   for (int16_t index = DISPLAY_NUMBER_OF_PIXELS - 1u; index >= 0; index--) {
     Display::IndexType const pixel_index = static_cast<Display::IndexType>(index);
     if (Display::GetInstance().GetPixel(pixel_index)) {
       Display::GetInstance().IndexToColumnAndRow(pixel_index, column_, row_);
-      return kEOk;
+      return true;
     }
   }
-  return kENotOk;
+  return false;
 }
 
-StdReturnType AnimationDrop::SetNextWordIndex() {
+bool AnimationDrop::SetNextWordIndex() {
   /*
    * int rather than int8_t: the loop has to be able to go below zero to end, and
    * initialising a signed byte from the unsigned expression on the right got there by
@@ -106,10 +109,10 @@ StdReturnType AnimationDrop::SetNextWordIndex() {
     byte const word_index = static_cast<byte>(index);
     if (clock_words_table_[word_index] != DisplayWords::WordIdType::kNone) {
       current_word_index_ = word_index;
-      return kEOk;
+      return true;
     }
   }
-  return kENotOk;
+  return false;
 }
 
 void AnimationDrop::SetStateToSetTime() {
@@ -119,27 +122,27 @@ void AnimationDrop::SetStateToSetTime() {
   state_ = StateType::kSetTime;
 }
 
-StdReturnType AnimationDrop::SetNextRow(byte max_row) {
+bool AnimationDrop::SetNextRow(byte max_row) {
   if (row_ >= max_row) {
-    return kENotOk;
+    return false;
   } else {
     row_++;
-    return kEOk;
+    return true;
   }
 }
 
-StdReturnType AnimationDrop::SetNextColumn(byte max_column) {
+bool AnimationDrop::SetNextColumn(byte max_column) {
   if (column_ >= max_column) {
-    if (SetNextWordIndex() == kEOk) {
+    if (SetNextWordIndex()) {
       column_ = words_.GetDisplayWordColumn(clock_words_table_[current_word_index_]);
       row_ = 0u;
-      return kEOk;
+      return true;
     } else {
-      return kENotOk;
+      return false;
     }
   } else {
     column_++;
     row_ = 0u;
-    return kEOk;
+    return true;
   }
 }

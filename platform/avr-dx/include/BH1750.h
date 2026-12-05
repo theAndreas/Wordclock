@@ -17,7 +17,9 @@
 #define WORDCLOCK_PLATFORM_AVR_DX_INCLUDE_BH1750_H_
 
 #include "Arduino.h"
+#include "IlluminanceError.h"
 #include "StandardTypes.h"
+#include "utl/status.h"
 
 /* The datasheet's two addresses, selected by the ADDR pin: low is 0x23, high is 0x5C. */
 /*! \brief The bus address of the sensor with its ADDR pin low, the one the driver talks to. */
@@ -176,11 +178,11 @@ class BH1750 {
   byte read_failures_{0u};
   bool bus_started_{false};
 
-  StdReturnType StartBus();
-  StdReturnType ReadIlluminance();
+  void StartBus();
+  utl::Status ReadIlluminance();
   void SendModeForOneTimeMode();
-  static StdReturnType SendCommand(byte command);
-  StdReturnType SendMode() { return SendCommand(ToUnderlying(mode_)); }
+  static utl::Status SendCommand(byte command);
+  utl::Status SendMode() { return SendCommand(ToUnderlying(mode_)); }
   // Both halves of what Task() checks before it reads: a bus that was opened, and a mode
   // the sensor acknowledged. Clearing either one puts the set-up back on the next run.
   bool IsReady() const { return bus_started_ && (mode_ != ModeType::kNone); }
@@ -287,10 +289,10 @@ class BH1750 {
    * \brief Puts the sensor into the measurement mode `mode`.
    *
    * \param[in] mode The mode; kNone is refused.
-   * \return kEOk, or kENotOk if `mode` is kNone or the sensor did not take it; the mode is then
-   *         left as it was.
+   * \return Ok, or IlluminanceError::kInvalidMode if `mode` is kNone, or TwiError's code if the
+   *         sensor did not take it; the mode is then left as it was.
    */
-  StdReturnType SetMode(ModeType mode);
+  utl::Status SetMode(ModeType mode);
 
   /*!
    * \brief Sets the upper bound of the calibration.
@@ -326,10 +328,10 @@ class BH1750 {
    * kNone the bus is opened and the sensor powered on before the mode is refused.
    *
    * \param[in] mode The measurement mode; kNone is refused.
-   * \return kEOk, or kENotOk if the bus did not open, the sensor did not take a command or `mode`
-   *         is kNone; the mode is then left as it was.
+   * \return Ok, or TwiError's code if the bus did not open or the sensor did not take a command, or
+   *         IlluminanceError::kInvalidMode if `mode` is kNone; the mode is then left as it was.
    */
-  StdReturnType Init(ModeType mode);
+  utl::Status Init(ModeType mode);
 
   /*!
    * \brief Sets the sensor's measurement time register to `mt_reg_value`.
@@ -338,13 +340,13 @@ class BH1750 {
    * measurement command.
    *
    * \param[in] mt_reg_value The value, from BH1750_REG_MT_MIN_VALUE to BH1750_REG_MT_MAX_VALUE.
-   * \return kEOk, or kENotOk if `mt_reg_value` is out of that range or the sensor did not take a
-   *         command; the readings are then converted with the measurement time they were converted
-   *         with before.
+   * \return Ok, or IlluminanceError::kInvalidMeasurementTime if `mt_reg_value` is out of that
+   *         range, or TwiError's code if the sensor did not take a command; the readings are then
+   *         converted with the measurement time they were converted with before.
    * \note While the sensor is not set up, the mode it sends again is kNone, whose value is the
    *       command that powers the sensor down.
    */
-  StdReturnType ChangeMeasurementTime(byte mt_reg_value);
+  utl::Status ChangeMeasurementTime(byte mt_reg_value);
 
   /*!
    * \brief Takes the illuminance the sensor reads now as the upper bound of the calibration.
@@ -356,16 +358,16 @@ class BH1750 {
    * Persistence would save it, and a stored zero maximum switches the automatic off for good.
    * The caller reports the refusal, so it is visible instead of silent.
    *
-   * \return kEOk, or kENotOk while the sensor is not set up; the calibration is then left as it
-   *         was.
+   * \return Ok, or IlluminanceError::kNotReady while the sensor is not set up; the calibration is
+   *         then left as it was.
    */
-  StdReturnType StartCalibrationMaxValue() {
+  utl::Status StartCalibrationMaxValue() {
     if (!IsReady()) {
-      return kENotOk;
+      return IlluminanceError::kNotReady;
     }
     Task();
     calibration_values_.max_value = illuminance_;
-    return kEOk;
+    return utl::Status::Ok();
   }
 
   /*!
@@ -374,16 +376,16 @@ class BH1750 {
    * It runs Task() once and stores the illuminance then held. Refused while the sensor is not
    * set up, for the reason StartCalibrationMaxValue() gives.
    *
-   * \return kEOk, or kENotOk while the sensor is not set up; the calibration is then left as it
-   *         was.
+   * \return Ok, or IlluminanceError::kNotReady while the sensor is not set up; the calibration is
+   *         then left as it was.
    */
-  StdReturnType StartCalibrationMinValue() {
+  utl::Status StartCalibrationMinValue() {
     if (!IsReady()) {
-      return kENotOk;
+      return IlluminanceError::kNotReady;
     }
     Task();
     calibration_values_.min_value = illuminance_;
-    return kEOk;
+    return utl::Status::Ok();
   }
 
   /*!

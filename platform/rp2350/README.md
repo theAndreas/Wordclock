@@ -178,9 +178,9 @@ the peripherals: the frame `Pixels::Render()` hands to DMA, word for word; that 
 command takes the same path through `Communication` as one typed on the wire; and the
 handlers, driven through the same registration call the server makes.
 
-Two of the five case files are not here but in [`../test/`](../test/), shared with the ESP32
-backend. Nothing in `ds3231_test.cpp` or `serial_test.cpp` is about either platform - they
-compile whichever backend is being tested against whichever stubs it brings - so they live
+Four of the seven case files are not here but in [`../test/`](../test/), shared with the ESP32
+backend. Nothing in `ds3231_test.cpp`, `bh1750_test.cpp`, `power_switch_test.cpp` or
+`serial_test.cpp` is about either platform - they compile whichever backend is being tested against whichever stubs it brings - so they live
 once. `i2c_bus_test.cpp` is this backend's own, because opening the bus is the one thing the
 two do differently: it checks that the clock is set after `begin()`, which would otherwise put
 its default back.

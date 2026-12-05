@@ -37,7 +37,7 @@ inline void Expect(bool condition, char const* description) {
 
 inline ClockWords WordsAt(byte hour, byte minute) {
   ClockWords words;
-  Expect(Clock::GetInstance().GetClockWords(hour, minute, words) == kEOk,
+  Expect(Clock::GetInstance().GetClockWords(hour, minute, words).IsOk(),
          "valid time must produce clock words");
   return words;
 }
@@ -122,7 +122,7 @@ inline PixelBufferType DrawClockFace(byte hour, byte minute) {
   Display& display = Display::GetInstance();
 
   display.Clear();
-  Expect(Clock::GetInstance().SetTime(hour, minute) == kEOk, "clock face time must be accepted");
+  Expect(Clock::GetInstance().SetTime(hour, minute).IsOk(), "clock face time must be accepted");
   display.Show();
   return ReadPixels();
 }

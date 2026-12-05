@@ -1,0 +1,39 @@
+// Copyright 2026 Andreas Burnickl
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+/*!
+ * \file
+ * \brief Why a transfer on the TWI bus failed.
+ */
+
+#ifndef WORDCLOCK_PLATFORM_AVR_DX_INCLUDE_TWIERROR_H_
+#define WORDCLOCK_PLATFORM_AVR_DX_INCLUDE_TWIERROR_H_
+
+#include <stdint.h>
+
+#include "Arduino.h"
+#include "utl/error_group.h"
+
+/*! \brief Why a transfer on the TWI bus failed. */
+enum class TwiError : uint8_t {
+  kNotInitialised, /*!< Twi::Init() has not run. */
+  kNothingToRead,  /*!< A read of no bytes was asked for. */
+  kNoAcknowledge,  /*!< The device did not acknowledge its address or a byte. */
+  kBusError,       /*!< The arbitration was lost or the bus reported an error. */
+  kTimeout,        /*!< The bus did not report a byte as sent or received in time. */
+};
+
+/*!
+ * \brief The name of the group, `"twi"`, in flash; its address is the group.
+ */
+// NOLINTNEXTLINE(modernize-avoid-c-arrays): the name of a group is a C array, as Utl's are
+extern char const kTwiErrorGroup[] PROGMEM;
+
+/*!
+ * \brief Returns the group of a TwiError, for argument-dependent lookup.
+ *
+ * \return The group.
+ */
+constexpr utl::ErrorGroup GetErrorGroup(TwiError) { return utl::ErrorGroup{kTwiErrorGroup}; }
+
+#endif  // WORDCLOCK_PLATFORM_AVR_DX_INCLUDE_TWIERROR_H_

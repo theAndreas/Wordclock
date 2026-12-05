@@ -9,7 +9,7 @@
  * header name, and every platform supplies its own DS3231.h behind that name.
  *
  * There is no reading until the chip has answered once, and a build with no chip on the bus never
- * gets one. That is why the value comes with a return code rather than as a number: the overlay has
+ * gets one. That is why the value comes as a utl::Result rather than as a number: the overlay has
  * to be able to stay away, and a temperature of zero is a perfectly ordinary reading it must not be
  * confused with.
  */
@@ -20,6 +20,8 @@
 #include "Arduino.h"
 #include "DS3231.h"
 #include "StandardTypes.h"
+#include "utl/result.h"
+#include "utl/status.h"
 
 /*!
  * \brief The temperature: the last reading of the DS3231, as a number and as text.
@@ -101,7 +103,7 @@ class Temperature {
     return AppendChar(kDegreeSign, string);
   }
 
-  StdReturnType AppendReading(char* string, bool with_degree_sign) const;
+  utl::Status AppendReading(char* string, bool with_degree_sign) const;
   static char* AppendNumber(TemperatureType value, char* string) {
     itoa(value, string, 10u);
     return &string[DigitsOfNumber(value)];
@@ -120,19 +122,13 @@ class Temperature {
   /*!
    * \brief Gives the temperature last read.
    *
-   * \param[out] temperature The temperature, in tenths of a degree Celsius.
-   * \return kEOk, or kENotOk while there is no reading, which is the answer a build without the
-   *         chip keeps giving; `temperature` is then left as it was.
+   * \return The temperature, in tenths of a degree Celsius, or TemperatureError::kNoReading while
+   *         there is none, which is the answer a build without the chip keeps giving.
    */
-  StdReturnType GetTemperature(TemperatureType& temperature) const {
-    return sensor_.GetTemperature(temperature);
-  }
+  utl::Result<TemperatureType> GetTemperature() const { return sensor_.GetTemperature(); }
 
   /*! \brief Returns whether there is a reading. */
-  bool IsTemperatureAvailable() const {
-    TemperatureType unused{0};
-    return GetTemperature(unused) == kEOk;
-  }
+  bool IsTemperatureAvailable() const { return GetTemperature().IsOk(); }
 
   /*!
    * \brief Writes the reading as it is reported, "23.4C".
@@ -146,10 +142,11 @@ class Temperature {
    * than draw one character oddly.
    *
    * \param[out] string A buffer of kStringLength.
-   * \return kEOk, or kENotOk if there is no reading; `string` is then an empty string - the degree
-   *         it would otherwise print is the one thing a reader must not mistake for a measurement.
+   * \return Ok, or TemperatureError::kNoReading if there is none; `string` is then an empty string
+   *         - the degree it would otherwise print is the one thing a reader must not mistake for a
+   *         measurement.
    */
-  StdReturnType GetTemperatureString(char* string) const { return AppendReading(string, false); }
+  utl::Status GetTemperatureString(char* string) const { return AppendReading(string, false); }
 
   /*!
    * \brief Writes the same reading as it is shown, "23.4°C".
@@ -158,11 +155,9 @@ class Temperature {
    * the byte 0xB0.
    *
    * \param[out] string A buffer of kStringToShowLength.
-   * \return kEOk, or kENotOk if there is no reading; `string` is then an empty string.
+   * \return Ok, or TemperatureError::kNoReading if there is none; `string` is then an empty string.
    */
-  StdReturnType GetTemperatureStringToShow(char* string) const {
-    return AppendReading(string, true);
-  }
+  utl::Status GetTemperatureStringToShow(char* string) const { return AppendReading(string, true); }
 
   /*! \brief Lets the DS3231 driver of the platform read the temperature. */
   void Task() { sensor_.Task(); }

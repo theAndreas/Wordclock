@@ -13,6 +13,7 @@
 #include "MsgCmdOverlayParser.h"
 #include "Overlays.h"
 #include "StandardTypes.h"
+#include "utl/status.h"
 
 /*!
  * \brief The parser of command 7, the text overlay command: sets the text that scrolls over the
@@ -77,9 +78,10 @@ class MsgCmdOverlayTextParser : public MsgCmdOverlayParser<MsgCmdOverlayTextPars
    * \brief Sets the period of the text overlay, for `-P`.
    *
    * \param[in] period_in_minutes The period, in minutes.
-   * \return kEOk, or kENotOk if `period_in_minutes` is 0; the period is then left as it was.
+   * \return Ok, or OverlayError::kInvalidPeriod if `period_in_minutes` is 0; the period is then
+   *         left as it was.
    */
-  static StdReturnType SetPeriodInMinutes(MinuteType period_in_minutes) {
+  static utl::Status SetPeriodInMinutes(MinuteType period_in_minutes) {
     return Overlays::GetInstance().SetTextPeriodInMinutes(period_in_minutes);
   }
 
@@ -87,9 +89,10 @@ class MsgCmdOverlayTextParser : public MsgCmdOverlayParser<MsgCmdOverlayTextPars
    * \brief Sets the endurance of the text overlay, for `-E`.
    *
    * \param[in] endurance_in_seconds The endurance, in seconds.
-   * \return kEOk, or kENotOk if `endurance_in_seconds` is 0; the endurance is then left as it was.
+   * \return Ok, or OverlayError::kInvalidEndurance if `endurance_in_seconds` is 0; the endurance is
+   *         then left as it was.
    */
-  static StdReturnType SetEnduranceInSeconds(SecondType endurance_in_seconds) {
+  static utl::Status SetEnduranceInSeconds(SecondType endurance_in_seconds) {
     return Overlays::GetInstance().SetTextEnduranceInSeconds(endurance_in_seconds);
   }
 
@@ -127,10 +130,10 @@ class MsgCmdOverlayTextParser : public MsgCmdOverlayParser<MsgCmdOverlayTextPars
    * \brief Sets the font of the text overlay's text, for `-F`.
    *
    * \param[in] font The font.
-   * \return kEOk, or kENotOk if `font` is not one of Text::FontType; the font is then left as it
-   *         was.
+   * \return Ok, or OverlayError::kInvalidFont if `font` is not one of Text::FontType; the font is
+   *         then left as it was.
    */
-  static StdReturnType SetFont(FontType font) { return Overlays::GetInstance().SetTextFont(font); }
+  static utl::Status SetFont(FontType font) { return Overlays::GetInstance().SetTextFont(font); }
 
   /*!
    * \brief Switches the text overlay on or off, for `-A`.

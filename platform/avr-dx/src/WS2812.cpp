@@ -13,6 +13,7 @@
 
 #include "Arduino.h"
 #include "Bit.h"
+#include "PixelsError.h"
 
 // Local to this file, so Doxygen leaves it out.
 /*! \cond */
@@ -168,12 +169,12 @@ bool WS2812::IsBusy() const {
   return (USART0.STATUS & USART_TXCIF_bm) == 0u;
 }
 
-StdReturnType WS2812::Send(byte const* frame, uint16_t length) {
+utl::Status WS2812::Send(byte const* frame, uint16_t length) {
   if ((frame == nullptr) || (length == 0u)) {
-    return kENotOk;
+    return PixelsError::kNotSent;
   }
   if (IsBusy()) {
-    return kENotOk;
+    return PixelsError::kBusy;
   }
 
   frame_data = frame;
@@ -185,7 +186,7 @@ StdReturnType WS2812::Send(byte const* frame, uint16_t length) {
   USART0.STATUS = USART_TXCIF_bm;
   Bit<uint8_t>::SetBits(USART0.CTRLA, USART_DREIE_bm);
 
-  return kEOk;
+  return utl::Status::Ok();
 }
 // NOLINTEND(readability-make-member-function-const)
 // NOLINTEND(readability-convert-member-functions-to-static)

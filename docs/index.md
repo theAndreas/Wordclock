@@ -15,6 +15,8 @@ before half five, the kind of wording the word tables have to cover.
 - [Serial command reference](serial-commands.md) — every command the clock
   answers, over the serial port and over the web console alike.
 - [Fonts](fonts.md) — the bitmap font table format, and how to regenerate one.
+- [Light grid](light-grid.md) — the printed chamber grid between the strip and the front
+  plate: the model, its STL, and why its dimensions are what they are.
 - [Roadmap](roadmap.md) — what is still open, and what settles each item.
 - [Comparison](comparison.md) — the other published word clocks this one was
   measured against, and where it ended up ahead.

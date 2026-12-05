@@ -9,151 +9,89 @@
 #include "Transformation.h"
 
 #include "Display.h"
+#include "utl/index_error.h"
 
-StdReturnType Transformation::ShiftLeft(bool rotate) {
-  StdReturnType return_value{kEOk};
+/*
+ * Each shift of one row or column checks its position once, before it writes: every pixel it
+ * writes then lies on the grid, so none of the writes can fail, and none is asked.
+ */
 
+void Transformation::ShiftLeft(bool rotate) {
   for (byte row = 0u; row < DISPLAY_NUMBER_OF_ROWS; row++) {
-    if (ShiftRowLeft(row, rotate) == kENotOk) {
-      return_value = kENotOk;
-    }
+    ShiftRowLeft(row, rotate);
   }
-  return return_value;
 }
 
-StdReturnType Transformation::ShiftRowLeft(byte row, bool rotate) {
-  Display::PixelValueType first_pixel_value{};
-  Display::PixelValueType pixel_value{};
-  StdReturnType return_value{kEOk};
-
-  if (rotate && (Display::GetInstance().GetPixel(0, row, first_pixel_value) == kENotOk))
-    return_value = kENotOk;
+utl::Status Transformation::ShiftRowLeft(byte row, bool rotate) {
+  if (row >= DISPLAY_NUMBER_OF_ROWS) {
+    return utl::IndexError::kOutOfRange;
+  }
+  Display& display{Display::GetInstance()};
+  bool const first_pixel_value{display.GetPixel(0u, row)};
 
   for (byte column = 0u; column < DISPLAY_NUMBER_OF_COLUMNS - 1u; column++) {
-    if (Display::GetInstance().GetPixel(column + 1u, row, pixel_value) == kENotOk)
-      return_value = kENotOk;
-    if (Display::GetInstance().WritePixel(column, row, pixel_value) == kENotOk)
-      return_value = kENotOk;
+    display.WritePixel(column, row, display.GetPixel(column + 1u, row));
   }
-  if (rotate) {
-    if (Display::GetInstance().WritePixel(DISPLAY_NUMBER_OF_COLUMNS - 1u, row, first_pixel_value) ==
-        kENotOk)
-      return_value = kENotOk;
-  } else {
-    if (Display::GetInstance().ClearPixel(DISPLAY_NUMBER_OF_COLUMNS - 1u, row) == kENotOk)
-      return_value = kENotOk;
-  }
-
-  return return_value;
+  display.WritePixel(DISPLAY_NUMBER_OF_COLUMNS - 1u, row, rotate && first_pixel_value);
+  return utl::Status::Ok();
 }
 
-StdReturnType Transformation::ShiftRight(bool rotate) {
-  StdReturnType return_value = kEOk;
-
+void Transformation::ShiftRight(bool rotate) {
   for (byte row = 0u; row < DISPLAY_NUMBER_OF_ROWS; row++) {
-    if (ShiftRowRight(row, rotate) == kENotOk) {
-      return_value = kENotOk;
-    }
+    ShiftRowRight(row, rotate);
   }
-  return return_value;
 }
 
-StdReturnType Transformation::ShiftRowRight(byte row, bool rotate) {
-  Display::PixelValueType last_pixel_value{};
-  Display::PixelValueType pixel_value{};
-  StdReturnType return_value{kEOk};
-
-  if (rotate && (Display::GetInstance().GetPixel(DISPLAY_NUMBER_OF_COLUMNS - 1u, row,
-                                                 last_pixel_value) == kENotOk))
-    return_value = kENotOk;
+utl::Status Transformation::ShiftRowRight(byte row, bool rotate) {
+  if (row >= DISPLAY_NUMBER_OF_ROWS) {
+    return utl::IndexError::kOutOfRange;
+  }
+  Display& display{Display::GetInstance()};
+  bool const last_pixel_value{display.GetPixel(DISPLAY_NUMBER_OF_COLUMNS - 1u, row)};
 
   for (byte column = DISPLAY_NUMBER_OF_COLUMNS - 1u; column > 0u; column--) {
-    if (Display::GetInstance().GetPixel(static_cast<byte>(column - 1u), row, pixel_value) ==
-        kENotOk)
-      return_value = kENotOk;
-    if (Display::GetInstance().WritePixel(column, row, pixel_value) == kENotOk)
-      return_value = kENotOk;
+    display.WritePixel(column, row, display.GetPixel(static_cast<byte>(column - 1u), row));
   }
-  if (rotate) {
-    if (Display::GetInstance().WritePixel(0u, row, last_pixel_value) == kENotOk)
-      return_value = kENotOk;
-  } else {
-    if (Display::GetInstance().ClearPixel(0u, row) == kENotOk) return_value = kENotOk;
-  }
-
-  return return_value;
+  display.WritePixel(0u, row, rotate && last_pixel_value);
+  return utl::Status::Ok();
 }
 
-StdReturnType Transformation::ShiftUp(bool rotate) {
-  StdReturnType return_value{kEOk};
-
+void Transformation::ShiftUp(bool rotate) {
   for (byte column = 0u; column < DISPLAY_NUMBER_OF_COLUMNS; column++) {
-    if (ShiftColumnUp(column, rotate) == kENotOk) {
-      return_value = kENotOk;
-    }
+    ShiftColumnUp(column, rotate);
   }
-  return return_value;
 }
 
-StdReturnType Transformation::ShiftColumnUp(byte column, bool rotate) {
-  Display::PixelValueType first_pixel_value{};
-  Display::PixelValueType pixel_value{};
-  StdReturnType return_value{kEOk};
-
-  if (rotate && (Display::GetInstance().GetPixel(column, 0u, first_pixel_value) == kENotOk))
-    return_value = kENotOk;
+utl::Status Transformation::ShiftColumnUp(byte column, bool rotate) {
+  if (column >= DISPLAY_NUMBER_OF_COLUMNS) {
+    return utl::IndexError::kOutOfRange;
+  }
+  Display& display{Display::GetInstance()};
+  bool const first_pixel_value{display.GetPixel(column, 0u)};
 
   for (byte row = 0u; row < DISPLAY_NUMBER_OF_ROWS - 1u; row++) {
-    if (Display::GetInstance().GetPixel(column, row + 1u, pixel_value) == kENotOk)
-      return_value = kENotOk;
-    if (Display::GetInstance().WritePixel(column, row, pixel_value) == kENotOk)
-      return_value = kENotOk;
+    display.WritePixel(column, row, display.GetPixel(column, row + 1u));
   }
-  if (rotate) {
-    if (Display::GetInstance().WritePixel(column, DISPLAY_NUMBER_OF_ROWS - 1u, first_pixel_value) ==
-        kENotOk)
-      return_value = kENotOk;
-  } else {
-    if (Display::GetInstance().ClearPixel(column, DISPLAY_NUMBER_OF_ROWS - 1u) == kENotOk)
-      return_value = kENotOk;
-  }
-
-  return return_value;
+  display.WritePixel(column, DISPLAY_NUMBER_OF_ROWS - 1u, rotate && first_pixel_value);
+  return utl::Status::Ok();
 }
 
-StdReturnType Transformation::ShiftDown(bool rotate) {
-  StdReturnType return_value{kEOk};
-
+void Transformation::ShiftDown(bool rotate) {
   for (byte column = 0u; column < DISPLAY_NUMBER_OF_COLUMNS; column++) {
-    if (ShiftColumnDown(column, rotate) == kENotOk) {
-      return_value = kENotOk;
-    }
+    ShiftColumnDown(column, rotate);
   }
-  return return_value;
 }
 
-StdReturnType Transformation::ShiftColumnDown(byte column, bool rotate) {
-  Display::PixelValueType last_pixel_value{};
-  Display::PixelValueType pixel_value{};
-  StdReturnType return_value{kEOk};
-
-  if (rotate && (Display::GetInstance().GetPixel(column, DISPLAY_NUMBER_OF_ROWS - 1u,
-                                                 last_pixel_value) == kENotOk))
-    return_value = kENotOk;
+utl::Status Transformation::ShiftColumnDown(byte column, bool rotate) {
+  if (column >= DISPLAY_NUMBER_OF_COLUMNS) {
+    return utl::IndexError::kOutOfRange;
+  }
+  Display& display{Display::GetInstance()};
+  bool const last_pixel_value{display.GetPixel(column, DISPLAY_NUMBER_OF_ROWS - 1u)};
 
   for (byte row = DISPLAY_NUMBER_OF_ROWS - 1u; row > 0u; row--) {
-    if (Display::GetInstance().GetPixel(column, static_cast<byte>(row - 1u), pixel_value) ==
-        kENotOk)
-      return_value = kENotOk;
-    if (Display::GetInstance().WritePixel(column, row, pixel_value) == kENotOk)
-      return_value = kENotOk;
+    display.WritePixel(column, row, display.GetPixel(column, static_cast<byte>(row - 1u)));
   }
-  if (rotate) {
-    if (Display::GetInstance().WritePixel(column, 0u, last_pixel_value) == kENotOk)
-      return_value = kENotOk;
-  } else {
-    if (Display::GetInstance().ClearPixel(column, 0u) == kENotOk) return_value = kENotOk;
-  }
-
-  return return_value;
+  display.WritePixel(column, 0u, rotate && last_pixel_value);
+  return utl::Status::Ok();
 }

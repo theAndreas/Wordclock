@@ -8,13 +8,11 @@
 
 #include "sim/Pixels.h"
 
-StdReturnType Pixels::GetPixel(byte index, PixelType& pixel) const {
+utl::Result<Pixels::PixelType> Pixels::GetPixelAt(byte index) const {
   if (!IsIndexValid(index)) {
-    return kENotOk;
+    return utl::IndexError::kOutOfRange;
   }
-
-  pixel = pixel_buffer_[ToRow(index)][ToColumn(index)];
-  return kEOk;
+  return pixel_buffer_[ToRow(index)][ToColumn(index)];
 }
 
 Pixels::PixelType Pixels::GetPixel(byte index) const {
@@ -27,17 +25,17 @@ Pixels::PixelType Pixels::GetPixel(byte index) const {
   return pixel_buffer_[ToRow(index)][ToColumn(index)];
 }
 
-StdReturnType Pixels::SetPixel(byte index, PixelType pixel) {
+utl::Status Pixels::SetPixel(byte index, PixelType pixel) {
   if (!IsIndexValid(index)) {
-    return kENotOk;
+    return utl::IndexError::kOutOfRange;
   }
 
   pixel_buffer_[ToRow(index)][ToColumn(index)] = pixel;
   dirty_ = true;
-  return kEOk;
+  return utl::Status::Ok();
 }
 
-StdReturnType Pixels::SetPixel(byte index, byte red, byte green, byte blue) {
+utl::Status Pixels::SetPixel(byte index, byte red, byte green, byte blue) {
   return SetPixel(index, PixelType(red, green, blue));
 }
 

@@ -65,8 +65,8 @@ bool IsAcceptedWithChecksumAt(BlobType blob, size_t checksum_offset) {
   // could not agree by accident.
   blob[kVersionOffset + 1u] = static_cast<byte>(blob[kVersionOffset + 1u] + 1u);
   blob[checksum_offset] = SumAllBut(blob, checksum_offset);
-  return (Storage::GetInstance().Write(blob.data(), blob.size()) == kEOk) &&
-         (Persistence::Load() == kEOk);
+  return Storage::GetInstance().Write(blob.data(), blob.size()).IsOk() &&
+         Persistence::Load().IsOk();
 }
 
 struct LayoutType {
@@ -80,7 +80,7 @@ struct LayoutType {
  */
 LayoutType FindLayout() {
   StartFromANewClock();
-  if (Persistence::Save() != kEOk) {
+  if (!Persistence::Save().IsOk()) {
     (void)std::fputs("SettingsFuzz: the store took no blob\n", stderr);
     std::abort();
   }
@@ -143,10 +143,10 @@ extern "C" int LLVMFuzzerTestOneInput(uint8_t const* data, size_t size) {
   BlobType const blob = ToAcceptedBlob(data, size);
   StartFromANewClock();
 
-  if (Storage::GetInstance().Write(blob.data(), blob.size()) != kEOk) {
+  if (!Storage::GetInstance().Write(blob.data(), blob.size()).IsOk()) {
     return 0;
   }
-  if (Persistence::Load() != kEOk) {
+  if (!Persistence::Load().IsOk()) {
     (void)std::fputs("SettingsFuzz: a blob with the right header and checksum was refused\n",
                      stderr);
     std::abort();

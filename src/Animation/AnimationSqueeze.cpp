@@ -8,6 +8,7 @@
 
 #include "AnimationSqueeze.h"
 
+#include "AnimationError.h"
 #include "Clock.h"
 #include "Display.h"
 #include "DisplayWords.h"
@@ -17,12 +18,14 @@ void AnimationSqueeze::Init() {
   Reset();
 }
 
-StdReturnType AnimationSqueeze::SetTime(byte hour, byte minute) {
-  StdReturnType return_value{kENotOk};
+utl::Status AnimationSqueeze::SetTime(byte hour, byte minute) {
+  // The words first, as a running animation takes the newer time and ends on it.
+  utl::Status return_value{Clock::GetInstance().GetClockWords(hour, minute, clock_words_table_)};
+  if (return_value.IsOk() && (state_ != StateType::kIdle)) {
+    return_value = AnimationError::kBusy;
+  }
 
-  if (Clock::GetInstance().GetClockWords(hour, minute, clock_words_table_) == kEOk &&
-      state_ == StateType::kIdle) {
-    return_value = kEOk;
+  if (return_value.IsOk()) {
     direction_ = static_cast<DirectionType>(SelectByTime(hour, minute, kNumberOfDirections));
     state_ = StateType::kClearTime;
   }

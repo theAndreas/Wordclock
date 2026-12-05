@@ -66,4 +66,4 @@ void Animation::FinishWithTime(byte hour, byte minute) {
   state_ = StateType::kIdle;
 }
 
-StdReturnType Animation::Show() { return Display::GetInstance().Show(); }
+utl::Status Animation::Show() { return Display::GetInstance().Show(); }

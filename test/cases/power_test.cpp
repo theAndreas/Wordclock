@@ -28,7 +28,7 @@ void StartFromRunningClock() {
 
   display.ResumeOutput();
   display.Enable();
-  Expect(Clock::GetInstance().SetTime(10u, 5u) == kEOk, "test clock time must be accepted");
+  Expect(Clock::GetInstance().SetTime(10u, 5u).IsOk(), "test clock time must be accepted");
   display.Show();
   RenderOnce();
 }
@@ -45,7 +45,7 @@ void TestSupplyCutWaitsForTheBlankedFrame() {
   Expect(power.IsSupplyOn(), "a running clock must have its strip powered");
   Expect(IsAnyOutputPixelLit(), "and must be putting something out");
 
-  Expect(power.SwitchSupplyOff() == kEOk, "a fitted switch must accept being asked");
+  Expect(power.SwitchSupplyOff().IsOk(), "a fitted switch must accept being asked");
   Expect(!IsAnyOutputPixelLit(), "the ask must darken the strip over the data line first");
   Expect(power.IsSupplyOn(), "and must not have cut the supply yet");
   Expect(!display.IsOutputSuspended(),
@@ -62,7 +62,7 @@ void TestSupplyCutWaitsForTheBlankedFrame() {
   Expect(display.IsOutputSuspended(), "and the data line must be gated behind it");
 
   /* Left as it was found, or the next case starts on a dark strip. */
-  Expect(power.SwitchSupplyOn() == kEOk, "the supply must be askable back");
+  Expect(power.SwitchSupplyOn().IsOk(), "the supply must be askable back");
   power.Task();
   StartFromRunningClock();
 }
@@ -81,7 +81,7 @@ void TestSupplyReturnsBeforeTheDataLine() {
   power.Task();
   Expect(!power.IsSupplyOn() && display.IsOutputSuspended(), "the strip must be off and gated");
 
-  Expect(power.SwitchSupplyOn() == kEOk, "a fitted switch must accept being asked back");
+  Expect(power.SwitchSupplyOn().IsOk(), "a fitted switch must accept being asked back");
   Expect(power.IsSupplyOn(), "the supply must come up on the ask");
   Expect(display.IsOutputSuspended(), "and the data line must stay gated for that tick");
   Expect(!IsAnyOutputPixelLit(), "so nothing is put out while the rail is still settling");
@@ -128,7 +128,7 @@ void TestSupplyRequestsAreReversible() {
 
   // Asked for what is already the case. Honoured rather than refused: twice off means the
   // same as once off, and a caller with no readback would have nothing to do with a no.
-  Expect(power.SwitchSupplyOn() == kEOk, "asking for a supply that is already on must be honoured");
+  Expect(power.SwitchSupplyOn().IsOk(), "asking for a supply that is already on must be honoured");
   Expect(power.GetState() == Power::StateType::kSupplyOn, "and must not start a sequence");
 
   // Changed mind while the blanked frame is still going out. The supply never went, so
@@ -136,7 +136,7 @@ void TestSupplyRequestsAreReversible() {
   power.SwitchSupplyOff();
   Expect(power.GetState() == Power::StateType::kBlanking,
          "the ask must put the sequence into blanking");
-  Expect(power.SwitchSupplyOn() == kEOk, "and must be revocable while it is still there");
+  Expect(power.SwitchSupplyOn().IsOk(), "and must be revocable while it is still there");
   Expect(power.GetState() == Power::StateType::kSupplyOn, "which takes the sequence straight back");
   Expect(power.IsSupplyOn() && IsAnyOutputPixelLit(), "with the strip powered and lit again");
 
@@ -148,7 +148,7 @@ void TestSupplyRequestsAreReversible() {
   power.SwitchSupplyOn();
   Expect(power.GetState() == Power::StateType::kSettling,
          "the ask back must settle rather than finish");
-  Expect(power.SwitchSupplyOff() == kEOk, "and must itself be revocable");
+  Expect(power.SwitchSupplyOff().IsOk(), "and must itself be revocable");
   Expect(!power.IsSupplyOn(), "which drops the port again");
   Expect(display.IsOutputSuspended(), "with the line still gated, as it never stopped being");
 

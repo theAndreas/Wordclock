@@ -43,50 +43,30 @@ DisplayWord const DisplayWords::kDisplayWordsTable[] PROGMEM{
     DisplayWord(8, 9, 3),   // 26 = DISPLAY_WORD_UHR            = "UHR"
 };
 
-StdReturnType DisplayWords::GetDisplayWord(WordIdType word_id, DisplayWord& word) {
-  StdReturnType return_value{kENotOk};
-
-  if (IsWordIdValid(word_id)) {
-    word = GetDisplayWordsTableElement(ToUnderlying(word_id));
-    return_value = kEOk;
-  } else {
-    return_value = kENotOk;
+utl::Result<DisplayWord> DisplayWords::GetDisplayWordAt(WordIdType word_id) {
+  if (!IsWordIdValid(word_id)) {
+    return utl::IndexError::kOutOfRange;
   }
-  return return_value;
+  return GetDisplayWordsTableElement(ToUnderlying(word_id));
 }
 
-StdReturnType DisplayWords::GetDisplayWordLength(WordIdType word_id, byte& length) {
-  StdReturnType return_value{kENotOk};
-
-  if (IsWordIdValid(word_id)) {
-    length = GetDisplayWordsTableElement(ToUnderlying(word_id)).GetLength();
-    return_value = kEOk;
-  } else {
-    return_value = kENotOk;
+utl::Result<byte> DisplayWords::GetDisplayWordLengthAt(WordIdType word_id) {
+  if (!IsWordIdValid(word_id)) {
+    return utl::IndexError::kOutOfRange;
   }
-  return return_value;
+  return GetDisplayWordsTableElement(ToUnderlying(word_id)).GetLength();
 }
 
-StdReturnType DisplayWords::GetDisplayWordColumn(WordIdType word_id, byte& column) {
-  StdReturnType return_value{kENotOk};
-
-  if (IsWordIdValid(word_id)) {
-    column = GetDisplayWordsTableElement(ToUnderlying(word_id)).GetColumn();
-    return_value = kEOk;
-  } else {
-    return_value = kENotOk;
+utl::Result<byte> DisplayWords::GetDisplayWordColumnAt(WordIdType word_id) {
+  if (!IsWordIdValid(word_id)) {
+    return utl::IndexError::kOutOfRange;
   }
-  return return_value;
+  return GetDisplayWordsTableElement(ToUnderlying(word_id)).GetColumn();
 }
 
-StdReturnType DisplayWords::GetDisplayWordRow(WordIdType word_id, byte& row) {
-  StdReturnType return_value{kENotOk};
-
-  if (IsWordIdValid(word_id)) {
-    row = GetDisplayWordsTableElement(ToUnderlying(word_id)).GetRow();
-    return_value = kEOk;
-  } else {
-    return_value = kENotOk;
+utl::Result<byte> DisplayWords::GetDisplayWordRowAt(WordIdType word_id) {
+  if (!IsWordIdValid(word_id)) {
+    return utl::IndexError::kOutOfRange;
   }
-  return return_value;
+  return GetDisplayWordsTableElement(ToUnderlying(word_id)).GetRow();
 }

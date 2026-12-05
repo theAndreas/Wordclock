@@ -15,6 +15,7 @@
 
 #include "Arduino.h"
 #include "StandardTypes.h"
+#include "utl/status.h"
 
 /*! \brief The bus address of the sensor; not used, as the simulator opens no bus. */
 #define BH1750_I2C_ADDR 0x76u
@@ -134,11 +135,11 @@ class BH1750 {
   CalibrationValuesType calibration_values_{BH1750_CALIBRATION_MAX_DEFAULT_LX_VALUE,
                                             BH1750_CALIBRATION_MIN_DEFAULT_LX_VALUE};
 
-  StdReturnType ReadIlluminance();
+  utl::Status ReadIlluminance();
   void SendModeForOneTimeMode();
-  StdReturnType SendCommand(byte command);
+  utl::Status SendCommand(byte command);
 
-  StdReturnType SendMode() { return SendCommand(ToUnderlying(mode_)); }
+  utl::Status SendMode() { return SendCommand(ToUnderlying(mode_)); }
   /*
    * Not static, though nothing in it reads a member: it stands in for the backends the
    * clock really runs on, and there the same call reaches a peripheral through instance
@@ -205,11 +206,11 @@ class BH1750 {
    * \brief Puts the sensor into the measurement mode `mode`.
    *
    * \param[in] mode The mode; kNone is refused.
-   * \return kEOk, or kENotOk if `mode` is kNone or the sensor did not take it; the mode is then
-   *         left as it was.
+   * \return Ok, or IlluminanceError::kInvalidMode if `mode` is kNone, or the bus's code if the
+   *         sensor did not take it; the mode is then left as it was.
    * \note The simulator declares this function but does not define it, so a call does not link.
    */
-  StdReturnType SetMode(ModeType mode);
+  utl::Status SetMode(ModeType mode);
 
   /*!
    * \brief Sets the upper bound of the calibration.
@@ -242,22 +243,22 @@ class BH1750 {
    * \brief Sets the sensor up: opens the bus, powers the sensor on and puts it into `mode`.
    *
    * \param[in] mode The measurement mode; kNone is refused.
-   * \return kEOk, or kENotOk if the bus did not open, the sensor did not take a command or `mode`
-   *         is kNone; the mode is then left as it was.
+   * \return Ok, or the bus's code if the bus did not open or the sensor did not take a command, or
+   *         IlluminanceError::kInvalidMode if `mode` is kNone; the mode is then left as it was.
    * \note The simulator declares this function but does not define it, so a call does not link.
    */
-  StdReturnType Init(ModeType mode);
+  utl::Status Init(ModeType mode);
 
   /*!
    * \brief Sets the sensor's measurement time register to `mt_reg_value`.
    *
    * \param[in] mt_reg_value The value, from BH1750_REG_MT_MIN_VALUE to BH1750_REG_MT_MAX_VALUE.
-   * \return kEOk, or kENotOk if `mt_reg_value` is out of that range or the sensor did not take a
-   *         command; the readings are then converted with the measurement time they were converted
-   *         with before.
+   * \return Ok, or IlluminanceError::kInvalidMeasurementTime if `mt_reg_value` is out of that
+   *         range, or the bus's code if the sensor did not take a command; the readings are then
+   *         converted with the measurement time they were converted with before.
    * \note The simulator declares this function but does not define it, so a call does not link.
    */
-  StdReturnType ChangeMeasurementTime(byte mt_reg_value);
+  utl::Status ChangeMeasurementTime(byte mt_reg_value);
 
   /*!
    * \brief Takes the illuminance the sensor reads now as the upper bound of the calibration.
@@ -267,13 +268,12 @@ class BH1750 {
    * Always succeeds, unlike on hardware: what the window dialled in is available from the
    * first call, so there is no not-set-up state for the calibration to refuse.
    *
-   * \return kEOk, or kENotOk while the sensor is not set up; the calibration is then left as it
-   *         was.
+   * \return Ok.
    */
-  StdReturnType StartCalibrationMaxValue() {
+  utl::Status StartCalibrationMaxValue() {
     Task();
     calibration_values_.max_value = illuminance_;
-    return kEOk;
+    return utl::Status::Ok();
   }
 
   /*!
@@ -284,13 +284,12 @@ class BH1750 {
    * Always succeeds, unlike on hardware: what the window dialled in is available from the
    * first call, so there is no not-set-up state for the calibration to refuse.
    *
-   * \return kEOk, or kENotOk while the sensor is not set up; the calibration is then left as it
-   *         was.
+   * \return Ok.
    */
-  StdReturnType StartCalibrationMinValue() {
+  utl::Status StartCalibrationMinValue() {
     Task();
     calibration_values_.min_value = illuminance_;
-    return kEOk;
+    return utl::Status::Ok();
   }
 
   /*!

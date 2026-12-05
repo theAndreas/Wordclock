@@ -23,8 +23,9 @@ struct WiFiStub {
   int RSSI() { return 0; }
   bool reconnect() {
     Reconnects++;
-    return true;
+    return ReconnectAnswer;
   }
+  bool ReconnectAnswer = true;
   /* What the test looks at to tell the two ways of coming up apart. */
   std::string AccessPoint;
   std::string Joined;

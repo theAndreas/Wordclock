@@ -15,6 +15,7 @@
 #include "MsgParameterParser.h"
 #include "StandardTypes.h"
 #include "Text.h"
+#include "utl/status.h"
 
 /*!
  * \brief The parser the date, temperature and text overlay commands share: applies their options to
@@ -153,19 +154,19 @@ class MsgCmdOverlayParser
   }
 
   void SetPeriodInMinutes(MinuteType period_in_minutes) {
-    StdReturnType return_value = Underlying().SetPeriodInMinutes(period_in_minutes);
-    MsgParameterParserType::error_.CheckReturnValueAndSend(
-        kPeriodOptionShortName, return_value, ErrorMessage::ErrorType::kValueOutOfBounds);
+    utl::Status const status{Underlying().SetPeriodInMinutes(period_in_minutes)};
+    MsgParameterParserType::error_.CheckStatusAndSend(kPeriodOptionShortName, status,
+                                                      ErrorMessage::ErrorType::kValueOutOfBounds);
   }
   void SetEnduranceInSeconds(SecondType endurance_in_seconds) {
-    StdReturnType return_value = Underlying().SetEnduranceInSeconds(endurance_in_seconds);
-    MsgParameterParserType::error_.CheckReturnValueAndSend(
-        kEnduranceOptionShortName, return_value, ErrorMessage::ErrorType::kValueOutOfBounds);
+    utl::Status const status{Underlying().SetEnduranceInSeconds(endurance_in_seconds)};
+    MsgParameterParserType::error_.CheckStatusAndSend(kEnduranceOptionShortName, status,
+                                                      ErrorMessage::ErrorType::kValueOutOfBounds);
   }
   void SetFont(FontType font) {
-    StdReturnType return_value = Underlying().SetFont(font);
-    MsgParameterParserType::error_.CheckReturnValueAndSend(
-        kFontOptionShortName, return_value, ErrorMessage::ErrorType::kValueOutOfBounds);
+    utl::Status const status{Underlying().SetFont(font)};
+    MsgParameterParserType::error_.CheckStatusAndSend(kFontOptionShortName, status,
+                                                      ErrorMessage::ErrorType::kValueOutOfBounds);
   }
 
   void SendAnswerPeriod(bool append_space) const {

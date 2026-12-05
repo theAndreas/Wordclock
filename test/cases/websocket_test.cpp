@@ -87,8 +87,7 @@ void TestWebSocketHandshake() {
   std::string answer;
 
   Expect(WebSocket::GetHandshakeAnswer(
-             "GET /ws HTTP/1.1\r\nSEC-WEBSOCKET-KEY:   dGhlIHNhbXBsZSBub25jZQ==\r\n\r\n", answer) ==
-             kEOk,
+             "GET /ws HTTP/1.1\r\nSEC-WEBSOCKET-KEY:   dGhlIHNhbXBsZSBub25jZQ==\r\n\r\n", answer),
          "the key must be found in any case");
   Expect(answer.compare(0u, 13u, "HTTP/1.1 101 ") == 0, "the answer switches protocols");
   Expect(answer.find("Sec-WebSocket-Accept: s3pPLMBiTxaQ9kYGzzhZRbK+xOo=\r\n") != std::string::npos,
@@ -96,8 +95,7 @@ void TestWebSocketHandshake() {
   Expect((answer.size() >= 4u) && (answer.substr(answer.size() - 4u) == "\r\n\r\n"),
          "the answer ends its headers");
 
-  Expect(WebSocket::GetHandshakeAnswer("GET /ws HTTP/1.1\r\nHost: localhost\r\n\r\n", answer) ==
-             kENotOk,
+  Expect(!WebSocket::GetHandshakeAnswer("GET /ws HTTP/1.1\r\nHost: localhost\r\n\r\n", answer),
          "a request without a key is no handshake");
 }
 
@@ -128,14 +126,13 @@ void TestWebSocketDecodesWhatABrowserSends() {
   uint8_t opcode{0u};
 
   std::string buffer = ToClientFrame("2 0");
-  Expect(WebSocket::DecodeFrame(buffer, opcode, payload) == kEOk, "a whole masked frame decodes");
+  Expect(WebSocket::DecodeFrame(buffer, opcode, payload), "a whole masked frame decodes");
   Expect(opcode == WebSocket::kTextOpcode, "as text");
   Expect(payload == "2 0", "and unmasked");
   Expect(buffer.empty(), "and is taken out of the buffer");
 
   buffer = ToClientFrame(std::string(200u, 'x'));
-  Expect((WebSocket::DecodeFrame(buffer, opcode, payload) == kEOk) &&
-             (payload == std::string(200u, 'x')),
+  Expect(WebSocket::DecodeFrame(buffer, opcode, payload) && (payload == std::string(200u, 'x')),
          "a frame with the 16-bit length decodes");
 
   // A frame may arrive over several reads; until it is whole, nothing is taken from the
@@ -144,31 +141,29 @@ void TestWebSocketDecodesWhatABrowserSends() {
   buffer.clear();
   for (size_t index = 0u; (index + 1u) < frame.size(); index++) {
     buffer.push_back(frame[index]);
-    if ((WebSocket::DecodeFrame(buffer, opcode, payload) != kENotOk) ||
-        (buffer.size() != (index + 1u))) {
+    if (WebSocket::DecodeFrame(buffer, opcode, payload) || (buffer.size() != (index + 1u))) {
       Expect(false, "a partial frame must stay in the buffer undecoded");
       break;
     }
   }
   buffer.push_back(frame.back());
-  Expect((WebSocket::DecodeFrame(buffer, opcode, payload) == kEOk) && (payload == "hello"),
+  Expect(WebSocket::DecodeFrame(buffer, opcode, payload) && (payload == "hello"),
          "the last byte completes it");
 
   /* Two frames in one read come out one at a time, in order. */
   buffer = ToClientFrame("first") + ToClientFrame("second");
-  Expect((WebSocket::DecodeFrame(buffer, opcode, payload) == kEOk) && (payload == "first"),
+  Expect(WebSocket::DecodeFrame(buffer, opcode, payload) && (payload == "first"),
          "the first frame first");
-  Expect((WebSocket::DecodeFrame(buffer, opcode, payload) == kEOk) && (payload == "second"),
+  Expect(WebSocket::DecodeFrame(buffer, opcode, payload) && (payload == "second"),
          "then the second");
-  Expect(WebSocket::DecodeFrame(buffer, opcode, payload) == kENotOk, "then nothing");
+  Expect(!WebSocket::DecodeFrame(buffer, opcode, payload), "then nothing");
 
   /* Kept, a frame announcing a 64-bit length would block every frame behind it. */
   buffer = std::string("\x81\xFF", 2u) + std::string(12u, '\0');
-  Expect(WebSocket::DecodeFrame(buffer, opcode, payload) == kENotOk, "a 64-bit length is refused");
+  Expect(!WebSocket::DecodeFrame(buffer, opcode, payload), "a 64-bit length is refused");
   Expect(buffer.empty(), "and dropped");
 
   buffer = ToServerFrame(std::string(330u, 'y'));
-  Expect((WebSocket::DecodeFrame(buffer, opcode, payload) == kEOk) &&
-             (payload == std::string(330u, 'y')),
+  Expect(WebSocket::DecodeFrame(buffer, opcode, payload) && (payload == std::string(330u, 'y')),
          "what encodeFrame() writes decodes again");
 }

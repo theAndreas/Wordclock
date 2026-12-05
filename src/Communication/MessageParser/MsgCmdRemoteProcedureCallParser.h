@@ -12,6 +12,7 @@
 #include "Arduino.h"
 #include "MsgParameterParser.h"
 #include "StandardTypes.h"
+#include "utl/status.h"
 
 /*! \brief The number of options in the parameter table of the remote procedure call command. */
 #define MSG_CMD_REMOTE_PROCEDURE_CALL_PARSER_PARAMETER_TABLE_SIZE 1u
@@ -176,7 +177,7 @@ class MsgCmdRemoteProcedureCallParser
  private:
   friend class MsgParameterParser;
   RpcIdType rpc_id_{RpcIdType::kNone};
-  StdReturnType return_value_{kEOk};
+  utl::Status status_{};
   ErrorMessage::ErrorType answer_error_{ErrorMessage::ErrorType::kNoError};
   static constexpr char kRemoteProcedureShortName{'P'};
 

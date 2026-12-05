@@ -8,7 +8,9 @@
 
 #include "AnimationFade.h"
 
+#include "AnimationError.h"
 #include "Clock.h"
+#include "ClockError.h"
 #include "Display.h"
 
 void AnimationFade::Init() {
@@ -16,23 +18,22 @@ void AnimationFade::Init() {
   Reset();
 }
 
-StdReturnType AnimationFade::SetTime(byte hour, byte minute) {
-  StdReturnType return_value{kENotOk};
-
-  if (hour < CLOCK_NUMBER_OF_HOURS_PER_DAY && minute < CLOCK_NUMBER_OF_MINUTES_PER_HOUR) {
-    // A running fade takes the newer time and ends on it, rather than starting over, as
-    // every other animation does.
-    hour_ = hour;
-    minute_ = minute;
-    if (state_ == StateType::kIdle) {
-      state_ = StateType::kClearTime;
-      // From the display as it is configured, whatever that currently is - the fade
-      // scales it rather than replacing it.
-      level_ = kLevelFull;
-      return_value = kEOk;
-    }
+utl::Status AnimationFade::SetTime(byte hour, byte minute) {
+  if (!Clock::IsTimeValid(hour, minute)) {
+    return ClockError::kInvalidTime;
   }
-  return return_value;
+  // A running fade takes the newer time and ends on it, rather than starting over, as
+  // every other animation does.
+  hour_ = hour;
+  minute_ = minute;
+  if (state_ != StateType::kIdle) {
+    return AnimationError::kBusy;
+  }
+  state_ = StateType::kClearTime;
+  // From the display as it is configured, whatever that currently is - the fade
+  // scales it rather than replacing it.
+  level_ = kLevelFull;
+  return utl::Status::Ok();
 }
 
 void AnimationFade::Task() {

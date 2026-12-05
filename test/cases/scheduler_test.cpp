@@ -300,7 +300,7 @@ void TestSchedulerSavesWhatATickChanged() {
   Expect(display.GetBrightness() == 77u, "the command must have been carried out");
 
   display.SetBrightness(10u);
-  Expect(Persistence::Load() == kEOk && display.GetBrightness() == 77u,
+  Expect(Persistence::Load().IsOk() && display.GetBrightness() == 77u,
          "and the store must hold what it set by the end of that tick");
 
   display.SetBrightness(brightness_before);

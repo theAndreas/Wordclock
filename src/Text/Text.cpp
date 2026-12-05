@@ -11,20 +11,25 @@
 #include "Display.h"
 #include "Font.h"
 #include "FontChar.h"
+#include "TextError.h"
+#include "utl/result.h"
+#include "utl/status.h"
 
-StdReturnType Text::SetChar(byte column, byte row, char character, FontType font) {
-  byte font_index;
-  if (ConvertCharToFontIndex(character, font_index) == kENotOk) return kENotOk;
-
-  return SetFontIndex(column, row, font_index, font);
+utl::Status Text::SetChar(byte column, byte row, char character, FontType font) {
+  utl::Result<byte> const font_index{ConvertCharToFontIndex(character)};
+  if (!font_index.IsOk()) {
+    return font_index.status();
+  }
+  return SetFontIndex(column, row, font_index.value(), font);
 }
 
-StdReturnType Text::SetFontIndex(byte column, byte row, byte font_index, FontType font) {
+utl::Status Text::SetFontIndex(byte column, byte row, byte font_index, FontType font) {
 #if (TEXT_SUPPORT_FONT_5X8 == STD_ON)
   if (font == FontType::kFont5x8) {
     FontSprite5x8::FontCharType font_char;
-    if (FontSprite5x8::GetChar(font_index, font_char) == kENotOk) {
-      return kENotOk;
+    utl::Status const status{FontSprite5x8::GetChar(font_index, font_char)};
+    if (!status.IsOk()) {
+      return status;
     }
     return SetCharFontVertical(column, row, font_char, FontSprite5x8::kHeight);
   }
@@ -32,8 +37,9 @@ StdReturnType Text::SetFontIndex(byte column, byte row, byte font_index, FontTyp
 #if (TEXT_SUPPORT_FONT_7X9 == STD_ON)
   if (font == FontType::kFont7x9) {
     FontCourierNew7x9::FontCharType font_char;
-    if (FontCourierNew7x9::GetChar(font_index, font_char) == kENotOk) {
-      return kENotOk;
+    utl::Status const status{FontCourierNew7x9::GetChar(font_index, font_char)};
+    if (!status.IsOk()) {
+      return status;
     }
     return SetCharFontHorizontal(column, row, font_char, FontCourierNew7x9::kHeight);
   }
@@ -41,8 +47,9 @@ StdReturnType Text::SetFontIndex(byte column, byte row, byte font_index, FontTyp
 #if (TEXT_SUPPORT_FONT_7X10 == STD_ON)
   if (font == FontType::kFont7x10) {
     FontCourierNew7x10::FontCharType font_char;
-    if (FontCourierNew7x10::GetChar(font_index, font_char) == kENotOk) {
-      return kENotOk;
+    utl::Status const status{FontCourierNew7x10::GetChar(font_index, font_char)};
+    if (!status.IsOk()) {
+      return status;
     }
     return SetCharFontHorizontal(column, row, font_char, FontCourierNew7x10::kHeight);
   }
@@ -50,8 +57,9 @@ StdReturnType Text::SetFontIndex(byte column, byte row, byte font_index, FontTyp
 #if (TEXT_SUPPORT_FONT_9X10 == STD_ON)
   if (font == FontType::kFont9x10) {
     FontLucidaSans9x10::FontCharType font_char;
-    if (FontLucidaSans9x10::GetChar(font_index, font_char) == kENotOk) {
-      return kENotOk;
+    utl::Status const status{FontLucidaSans9x10::GetChar(font_index, font_char)};
+    if (!status.IsOk()) {
+      return status;
     }
     return SetCharFontVertical(column, row, font_char, FontLucidaSans9x10::kHeight);
   }
@@ -59,13 +67,14 @@ StdReturnType Text::SetFontIndex(byte column, byte row, byte font_index, FontTyp
 #if (TEXT_SUPPORT_FONT_10X10 == STD_ON)
   if (font == FontType::kFont10x10) {
     FontTahoma10x10::FontCharType font_char;
-    if (FontTahoma10x10::GetChar(font_index, font_char) == kENotOk) {
-      return kENotOk;
+    utl::Status const status{FontTahoma10x10::GetChar(font_index, font_char)};
+    if (!status.IsOk()) {
+      return status;
     }
     return SetCharFontHorizontal(column, row, font_char, FontTahoma10x10::kHeight);
   }
 #endif
-  return kENotOk;
+  return TextError::kFontNotBuiltIn;
 }
 
 void Text::SetCharWithShift(char character, FontType font) {
@@ -145,18 +154,15 @@ byte Text::GetFontWidth(FontType font) {
 template <typename FontClass>
 byte Text::GetCharWidth(byte font_index) {
   typename FontClass::FontCharType font_char;
-  if (FontClass::GetChar(font_index, font_char) == kENotOk) {
+  if (!FontClass::GetChar(font_index, font_char).IsOk()) {
     return 0u;
   }
   return font_char.GetWidth();
 }
 
 byte Text::GetFontCharWidth(FontType font, char character) {
-  byte font_index;
-  if (ConvertCharToFontIndex(character, font_index) == kENotOk) {
-    // A character without a glyph is shifted through as the space, so it is as wide as one.
-    font_index = kSpaceFontIndex;
-  }
+  // A character without a glyph is shifted through as the space, so it is as wide as one.
+  byte const font_index{ConvertCharToFontIndex(character).ValueOr(kSpaceFontIndex)};
 
 #if (TEXT_SUPPORT_FONT_5X8 == STD_ON)
   if (font == FontType::kFont5x8) return GetCharWidth<FontSprite5x8>(font_index);
@@ -232,7 +238,7 @@ void Text::CharShiftTask() {
        * instead would smear those pixels across the display for as long as the text
        * runs. The width was already taken from the same substitute.
        */
-      if (SetChar(column, row, shift_.character, shift_.font) == kENotOk) {
+      if (!SetChar(column, row, shift_.character, shift_.font).IsOk()) {
         SetChar(column, row, ' ', shift_.font);
       }
     }
@@ -240,105 +246,80 @@ void Text::CharShiftTask() {
 }
 
 template <typename RowType, byte RowsSize>
-StdReturnType Text::SetCharFontHorizontal(byte column, byte row,
-                                          FontCharHorizontal<RowType, RowsSize> const& font_char,
-                                          byte font_height) {
+utl::Status Text::SetCharFontHorizontal(byte column, byte row,
+                                        FontCharHorizontal<RowType, RowsSize> const& font_char,
+                                        byte font_height) {
   for (byte font_row = 0u; font_row < font_height; font_row++) {
-    RowType char_row;
+    utl::Result<RowType> const char_row{font_char.GetRow(font_row)};
     byte row_abs = row + font_row;
-    if (font_char.GetRow(font_row, char_row) == kENotOk) {
-      return kENotOk;
+    if (!char_row.IsOk()) {
+      return char_row.status();
     }
-    if (SetCharRow(char_row, column, row_abs, font_char.GetWidth()) == kENotOk) {
-      return kENotOk;
-    }
+    SetCharRow(char_row.value(), column, row_abs, font_char.GetWidth());
   }
-  return kEOk;
+  return utl::Status::Ok();
 }
 
 template <typename RowType>
-StdReturnType Text::SetCharRow(RowType char_row, byte column, byte row_abs, byte font_width) {
-  StdReturnType return_value{kEOk};
-
+void Text::SetCharRow(RowType char_row, byte column, byte row_abs, byte font_width) {
+  // Only the part of the row that lies on the grid is written, so no write can fail.
   for (byte font_column = 0u; font_column < font_width; font_column++) {
     byte column_abs = column + font_column;
     if (column_abs < DISPLAY_NUMBER_OF_COLUMNS && row_abs < DISPLAY_NUMBER_OF_ROWS) {
-      if (Display::GetInstance().WritePixel(column_abs, row_abs, bitRead(char_row, font_column)) ==
-          kENotOk) {
-        return_value = kENotOk;
-      }
+      Display::GetInstance().WritePixel(column_abs, row_abs, bitRead(char_row, font_column));
     } else {
       break;
     }
   }
-  return return_value;
 }
 
 template <typename ColumnType, byte ColumnsSize>
-StdReturnType Text::SetCharFontVertical(byte column, byte row,
-                                        FontCharVertical<ColumnType, ColumnsSize> const& font_char,
-                                        byte font_height) {
+utl::Status Text::SetCharFontVertical(byte column, byte row,
+                                      FontCharVertical<ColumnType, ColumnsSize> const& font_char,
+                                      byte font_height) {
   for (byte font_column = 0u; font_column < font_char.GetWidth(); font_column++) {
-    ColumnType char_column;
+    utl::Result<ColumnType> const char_column{font_char.GetColumn(font_column)};
     byte column_abs = column + font_column;
-    if (font_char.GetColumn(font_column, char_column) == kENotOk) {
-      return kENotOk;
+    if (!char_column.IsOk()) {
+      return char_column.status();
     }
-    if (SetCharColumn(char_column, column_abs, row, font_height) == kENotOk) {
-      return kENotOk;
-    }
+    SetCharColumn(char_column.value(), column_abs, row, font_height);
   }
-  return kEOk;
+  return utl::Status::Ok();
 }
 
 template <typename ColumnType>
-StdReturnType Text::SetCharColumn(ColumnType char_column, byte column_abs, byte row,
-                                  byte font_height) {
-  StdReturnType return_value{kEOk};
-
+void Text::SetCharColumn(ColumnType char_column, byte column_abs, byte row, byte font_height) {
+  // Only the part of the column that lies on the grid is written, so no write can fail.
   for (byte font_row = 0u; font_row < font_height; font_row++) {
     byte row_abs = row + font_row;
     if (column_abs < DISPLAY_NUMBER_OF_COLUMNS && row_abs < DISPLAY_NUMBER_OF_ROWS) {
-      if (Display::GetInstance().WritePixel(column_abs, row_abs, bitRead(char_column, font_row)) ==
-          kENotOk) {
-        return_value = kENotOk;
-      }
+      Display::GetInstance().WritePixel(column_abs, row_abs, bitRead(char_column, font_row));
     } else {
       break;
     }
   }
-  return return_value;
 }
 
-// Converts `character` to the index of its glyph in the font tables. kENotOk for a character
-// without a glyph, with `index` left as it was.
-StdReturnType Text::ConvertCharToFontIndex(char character, byte& index) {
-  StdReturnType return_value = kENotOk;
-
+// Converts `character` to the index of its glyph in the font tables.
+utl::Result<byte> Text::ConvertCharToFontIndex(char character) {
   /* for umlauts we need a special treatment */
   if ('\xC4' == character) {
-    index = 96u;
-    return_value = kEOk;
+    return byte{96u};
   } else if ('\xD6' == character) {
-    index = 97u;
-    return_value = kEOk;
+    return byte{97u};
   } else if ('\xDC' == character) {
-    index = 98u;
-    return_value = kEOk;
+    return byte{98u};
   } else if ('\xE4' == character) {
-    index = 99u;
-    return_value = kEOk;
+    return byte{99u};
   } else if ('\xF6' == character) {
-    index = 100u;
-    return_value = kEOk;
+    return byte{100u};
   } else if ('\xFC' == character) {
-    index = 101u;
-    return_value = kEOk;
+    return byte{101u};
   } else if ('\xB0' == character) {
     // The degree sign sits with them for the same reason: Latin-1 0xB0 is nowhere near the
     // ASCII run, so it is appended past its end rather than shifting every index after it.
-    index = 102u;
-    return_value = kEOk;
+    return byte{102u};
   } else {
     /*
      * For all others only add the offset - within both bounds, and compared as a byte.
@@ -346,12 +327,11 @@ StdReturnType Text::ConvertCharToFontIndex(char character, byte& index) {
      * of those, every Latin-1 byte above the six umlauts passes a lower bound on its own
      * and indexes past the end of a font table that has 102 entries.
      */
-    byte const value = static_cast<byte>(character);
+    byte const value{static_cast<byte>(character)};
 
     if ((value >= kAsciiCharMin) && (value <= kAsciiCharMax)) {
-      index = static_cast<byte>(value - kAsciiCharMin);
-      return_value = kEOk;
+      return static_cast<byte>(value - kAsciiCharMin);
     }
   }
-  return return_value;
+  return TextError::kNoGlyph;
 }

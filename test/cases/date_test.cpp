@@ -1,9 +1,11 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-// The weekday of every date the clock can hold.
+// The weekday of every date the clock can hold, and what a time or a date refuses to hold.
 
 #include "ClockDate.h"
+#include "ClockTime.h"
+#include "RealTimeClockError.h"
 #include "test/cases.h"
 #include "test/check.h"
 
@@ -36,4 +38,27 @@ void TestWeekdayOfEveryDate() {
     }
   }
   Expect(wrong == 0u, "every date from 2000 to 2099 falls on its weekday");
+}
+
+/*
+ * One past the range of each field, refused under the code that tells a time from a date: the
+ * time command and the DS3231 driver report either, and a caller acting on the answer has only
+ * the code to go by.
+ */
+void TestTimeAndDateRefuseWhatTheyCannotHold() {
+  ClockTime time{9u, 41u, 7u};
+  Expect(time.SetHour(24u) == RealTimeClockError::kInvalidTime && time.GetHour() == 9u,
+         "an hour of 24 is no time, and the hour is kept");
+  Expect(time.SetMinute(60u) == RealTimeClockError::kInvalidTime && time.GetMinute() == 41u,
+         "nor is a minute of 60");
+  Expect(time.SetSecond(60u) == RealTimeClockError::kInvalidTime && time.GetSecond() == 7u,
+         "nor a second of 60");
+
+  ClockDate date{2026u, 8u, 14u};
+  Expect(date.SetYear(2100u) == RealTimeClockError::kInvalidDate && date.GetYear() == 2026u,
+         "a year past 2099 is no date, and the year is kept");
+  Expect(date.SetMonth(13u) == RealTimeClockError::kInvalidDate && date.GetMonth() == 8u,
+         "nor is a month of 13");
+  Expect(date.SetDay(32u) == RealTimeClockError::kInvalidDate && date.GetDay() == 14u,
+         "nor a day of 32");
 }

@@ -33,7 +33,7 @@ void TestWebHostOutlastsAnIdleConnection() {
 #ifndef _WIN32
   WebHost& host = WebHost::GetInstance();
 
-  if (host.Begin() != kEOk) {
+  if (!host.Begin().IsOk()) {
     std::cerr << "skipped: port " << WEB_HOST_PORT << " is taken, the web host case needs it\n";
     return;
   }
