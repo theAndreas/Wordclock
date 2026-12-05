@@ -94,8 +94,9 @@ A function that can fail says why, through Utl's errors (extern/Utl, its README'
 - **Nothing to return but whether it worked:** `utl::Status`, ok or an error.
 - **A small value, some four bytes at most:** `utl::Result<T>`, the value or an error.
 - **A large value, a glyph or a row of a table:** an out parameter and a `utl::Status`. A
-  `utl::Result` copies its value once more on the way out, as it hands it out read-only; for the
-  fonts' glyphs that was 290 bytes of flash against 30.
+  `utl::Result` is an object of its own that has to get back to the caller; for the fonts' glyphs
+  that was 290 bytes of flash against 30, and neither filling it in place nor a union in it won
+  much of that back (`Font.h`).
 
 The error is a code of a group. Utl's own where it fits - `utl::IndexError::kOutOfRange` for a
 position off the grid, the strip or a table - and otherwise the group of the module, an

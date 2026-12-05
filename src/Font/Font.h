@@ -47,8 +47,10 @@ class Font {
    * \brief Copies the glyph at `index` of `font_table` into `font_char`.
    *
    * The tables are declared PROGMEM, so the copy is memcpy_P. An out parameter rather than a
-   * utl::Result: a glyph is up to 22 bytes, which a Result would copy once more on the way out,
-   * and five fonts read inline paid that five times.
+   * utl::Result: memcpy_P writes the glyph straight into the caller's object. A Result cost
+   * hundreds of bytes of flash over the five fonts read inline, and filling it in place won back
+   * only a fifth of them: the rest is the Result itself, handed back through registers and the
+   * inliner, and a union in it changed nothing either.
    *
    * \param[in] font_table The glyph table, in flash.
    * \param[in] index The index of the glyph in the table.
