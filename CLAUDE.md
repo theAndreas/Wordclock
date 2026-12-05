@@ -64,6 +64,15 @@ everything else it names itself: an animation that walks `DisplayWords` includes
 `DisplayWords.h` rather than taking it through `Animation.h` and `Display.h`. That is
 also why `misc-include-cleaner` stays off; `.clang-tidy` says what it would report.
 
+### Utl before your own
+
+What Utl offers is used, not written again here. Before a helper, a container, a conversion or a
+read of a table in flash is written, look at the list at the top of Utl's README
+(`extern/Utl/README.md`): its errors, `to_underlying()`, `to_chars()` and `from_chars()`, `Bit`,
+`flash_span` for a table in `PROGMEM`. A version of this project's own needs a reason Utl's cannot
+meet, written beside it - a measured cost, as the fonts' out parameter gives one, not a taste.
+Code older than the part of Utl it duplicates moves onto it as the roadmap lists.
+
 ### Naming
 
 Google's names, the same as in MaxMatrix and Utl, and checked: `.clang-tidy` runs
