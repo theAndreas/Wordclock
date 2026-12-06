@@ -111,9 +111,10 @@ bool AnimationWipe::SetNextIndex() {
 void AnimationWipe::SetPixelDown(byte column, byte row) {
   Display::GetInstance().ClearPixel(column, row);
 
-  for (byte row_next = row + 1u; row_next < DISPLAY_NUMBER_OF_ROWS; row_next++) {
-    if (!Display::GetInstance().GetPixel(column, row_next)) {
-      Display::GetInstance().SetPixel(column, row_next);
+  for (uint_fast8_t row_next{static_cast<uint_fast8_t>(row + 1u)};
+       row_next < DISPLAY_NUMBER_OF_ROWS; row_next++) {
+    if (!Display::GetInstance().GetPixel(column, static_cast<byte>(row_next))) {
+      Display::GetInstance().SetPixel(column, static_cast<byte>(row_next));
       break;
     }
   }
@@ -122,9 +123,10 @@ void AnimationWipe::SetPixelDown(byte column, byte row) {
 void AnimationWipe::SetPixelRight(byte column, byte row) {
   Display::GetInstance().ClearPixel(column, row);
 
-  for (byte column_next = column + 1u; column_next < DISPLAY_NUMBER_OF_COLUMNS; column_next++) {
-    if (!Display::GetInstance().GetPixel(column_next, row)) {
-      Display::GetInstance().SetPixel(column_next, row);
+  for (uint_fast8_t column_next{static_cast<uint_fast8_t>(column + 1u)};
+       column_next < DISPLAY_NUMBER_OF_COLUMNS; column_next++) {
+    if (!Display::GetInstance().GetPixel(static_cast<byte>(column_next), row)) {
+      Display::GetInstance().SetPixel(static_cast<byte>(column_next), row);
       break;
     }
   }

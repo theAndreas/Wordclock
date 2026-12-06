@@ -140,7 +140,7 @@ utl::Status DS3231::ReadRegisters(byte register_address, byte* values, byte leng
     return I2cError::kShortRead;
   }
 
-  for (byte index = 0u; index < length; index++) {
+  for (uint_fast8_t index{0u}; index < length; index++) {
     values[index] = static_cast<byte>(Wire.read());
   }
 
@@ -153,7 +153,7 @@ utl::Status DS3231::WriteRegisters(byte register_address, byte const* values, by
   Wire.beginTransmission(static_cast<uint8_t>(DS3231_I2C_ADDR));
   Wire.write(static_cast<uint8_t>(register_address));
 
-  for (byte index = 0u; index < length; index++) {
+  for (uint_fast8_t index{0u}; index < length; index++) {
     Wire.write(static_cast<uint8_t>(values[index]));
   }
 

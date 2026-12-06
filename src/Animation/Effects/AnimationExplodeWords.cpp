@@ -101,16 +101,16 @@ bool AnimationExplodeWords::ShiftWord(byte final_colum, byte final_row) {
 }
 
 void AnimationExplodeWords::ToggleWordOnDisplay() const {
-  for (byte column_index = current_column_; column_index < current_column_ + current_word_length_;
-       column_index++) {
-    Display::GetInstance().TogglePixel(column_index, current_row_);
+  for (uint_fast8_t column_index{current_column_};
+       column_index < current_column_ + current_word_length_; column_index++) {
+    Display::GetInstance().TogglePixel(static_cast<byte>(column_index), current_row_);
   }
 }
 
 void AnimationExplodeWords::SetWordOnDisplay() const {
-  for (byte column_index = current_column_; column_index < current_column_ + current_word_length_;
-       column_index++) {
-    Display::GetInstance().SetPixel(column_index, current_row_);
+  for (uint_fast8_t column_index{current_column_};
+       column_index < current_column_ + current_word_length_; column_index++) {
+    Display::GetInstance().SetPixel(static_cast<byte>(column_index), current_row_);
   }
 }
 
@@ -155,9 +155,10 @@ bool AnimationExplodeWords::SetNextRowToClear() {
 }
 
 bool AnimationExplodeWords::SetNextWordToSet() {
-  for (byte index = clock_words_table_index_ + 1u; index < clock_words_table_.size(); index++) {
+  for (uint_fast8_t index{static_cast<uint_fast8_t>(clock_words_table_index_ + 1u)};
+       index < clock_words_table_.size(); index++) {
     if (clock_words_table_[index] != display_words::WordIdType::kNone) {
-      clock_words_table_index_ = index;
+      clock_words_table_index_ = static_cast<byte>(index);
       SetWordToSet(clock_words_table_[clock_words_table_index_]);
       return true;
     }
@@ -189,9 +190,9 @@ void AnimationExplodeWords::SetWordIndex(display_words::WordIdType word_id) {
  */
 void AnimationExplodeWords::SetWordLength() {
   current_word_length_ = 1u;
-  for (byte column{static_cast<byte>(current_column_ + 1u)}; column < DISPLAY_NUMBER_OF_COLUMNS;
-       column++) {
-    if (!Display::GetInstance().GetPixel(column, current_row_)) {
+  for (uint_fast8_t column{static_cast<uint_fast8_t>(current_column_ + 1u)};
+       column < DISPLAY_NUMBER_OF_COLUMNS; column++) {
+    if (!Display::GetInstance().GetPixel(static_cast<byte>(column), current_row_)) {
       break;
     }
     current_word_length_++;

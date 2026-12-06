@@ -254,17 +254,18 @@ template <typename RowType, byte RowsSize>
 void Text::SetCharFontHorizontal(byte column, byte row,
                                  FontCharHorizontal<RowType, RowsSize> const& font_char) {
   // Up to the glyph's own rows, which are the font's height: no row read can fail.
-  for (byte font_row = 0u; font_row < font_char.GetNumberOfRows(); font_row++) {
-    byte row_abs = row + font_row;
-    SetCharRow(font_char.GetRow(font_row), column, row_abs, font_char.GetWidth());
+  for (uint_fast8_t font_row{0u}; font_row < font_char.GetNumberOfRows(); font_row++) {
+    byte const row_abs{static_cast<byte>(row + font_row)};
+    SetCharRow(font_char.GetRow(static_cast<byte>(font_row)), column, row_abs,
+               font_char.GetWidth());
   }
 }
 
 template <typename RowType>
 void Text::SetCharRow(RowType char_row, byte column, byte row_abs, byte font_width) {
   // Only the part of the row that lies on the grid is written, so no write can fail.
-  for (byte font_column = 0u; font_column < font_width; font_column++) {
-    byte column_abs = column + font_column;
+  for (uint_fast8_t font_column{0u}; font_column < font_width; font_column++) {
+    byte const column_abs{static_cast<byte>(column + font_column)};
     if (column_abs < DISPLAY_NUMBER_OF_COLUMNS && row_abs < DISPLAY_NUMBER_OF_ROWS) {
       Display::GetInstance().WritePixel(column_abs, row_abs, bitRead(char_row, font_column));
     } else {
@@ -277,9 +278,9 @@ template <typename ColumnType, byte ColumnsSize>
 utl::Status Text::SetCharFontVertical(byte column, byte row,
                                       FontCharVertical<ColumnType, ColumnsSize> const& font_char,
                                       byte font_height) {
-  for (byte font_column = 0u; font_column < font_char.GetWidth(); font_column++) {
-    utl::Result<ColumnType> const char_column{font_char.GetColumn(font_column)};
-    byte column_abs = column + font_column;
+  for (uint_fast8_t font_column{0u}; font_column < font_char.GetWidth(); font_column++) {
+    utl::Result<ColumnType> const char_column{font_char.GetColumn(static_cast<byte>(font_column))};
+    byte const column_abs{static_cast<byte>(column + font_column)};
     if (!char_column.IsOk()) {
       return char_column.status();
     }
@@ -291,8 +292,8 @@ utl::Status Text::SetCharFontVertical(byte column, byte row,
 template <typename ColumnType>
 void Text::SetCharColumn(ColumnType char_column, byte column_abs, byte row, byte font_height) {
   // Only the part of the column that lies on the grid is written, so no write can fail.
-  for (byte font_row = 0u; font_row < font_height; font_row++) {
-    byte row_abs = row + font_row;
+  for (uint_fast8_t font_row{0u}; font_row < font_height; font_row++) {
+    byte const row_abs{static_cast<byte>(row + font_row)};
     if (column_abs < DISPLAY_NUMBER_OF_COLUMNS && row_abs < DISPLAY_NUMBER_OF_ROWS) {
       Display::GetInstance().WritePixel(column_abs, row_abs, bitRead(char_column, font_row));
     } else {

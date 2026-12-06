@@ -79,11 +79,12 @@ void AnimationExplodePixels::SetStateToSetTime() {
 }
 
 void AnimationExplodePixels::ShiftQuadrants(DisplayPixels& pixels, byte number_of_shifts) {
-  for (uint8_t row = 0u; row < DISPLAY_NUMBER_OF_ROWS; row++) {
-    for (uint8_t column = 0u; column < DISPLAY_NUMBER_OF_COLUMNS; column++) {
-      if (pixels.GetPixel(column, row)) {
-        SetNewPixel(column, row, ShiftColumnTowardsCenter(column, number_of_shifts),
-                    ShiftRowTowardsCenter(row, number_of_shifts));
+  for (uint_fast8_t row{0u}; row < DISPLAY_NUMBER_OF_ROWS; row++) {
+    for (uint_fast8_t column{0u}; column < DISPLAY_NUMBER_OF_COLUMNS; column++) {
+      if (pixels.GetPixel(static_cast<byte>(column), static_cast<byte>(row))) {
+        SetNewPixel(static_cast<byte>(column), static_cast<byte>(row),
+                    ShiftColumnTowardsCenter(static_cast<byte>(column), number_of_shifts),
+                    ShiftRowTowardsCenter(static_cast<byte>(row), number_of_shifts));
       }
     }
   }
@@ -114,9 +115,9 @@ void AnimationExplodePixels::ShiftDownRight(byte column, byte row) {
 }
 
 void AnimationExplodePixels::ShiftQuadrantUpperRight() {
-  for (uint8_t column = kColumnCenter + 1u; column < DISPLAY_NUMBER_OF_COLUMNS; column++) {
+  for (uint_fast8_t column{kColumnCenter + 1u}; column < DISPLAY_NUMBER_OF_COLUMNS; column++) {
     for (int8_t row = kRowCenter - 1u; row >= 0; row--) {
-      ShiftIfLit<ShiftDownLeft>(column, ToCoordinate(row));
+      ShiftIfLit<ShiftDownLeft>(static_cast<byte>(column), ToCoordinate(row));
     }
   }
 }
@@ -148,9 +149,9 @@ void AnimationExplodePixels::ShiftUpRight(byte column, byte row) {
 }
 
 void AnimationExplodePixels::ShiftQuadrantLowerRight() {
-  for (uint8_t column = kColumnCenter; column < DISPLAY_NUMBER_OF_COLUMNS; column++) {
+  for (uint_fast8_t column{kColumnCenter}; column < DISPLAY_NUMBER_OF_COLUMNS; column++) {
     for (int8_t row = kRowCenter; row < static_cast<int8_t>(DISPLAY_NUMBER_OF_ROWS); row++) {
-      ShiftIfLit<ShiftUpLeft>(column, ToCoordinate(row));
+      ShiftIfLit<ShiftUpLeft>(static_cast<byte>(column), ToCoordinate(row));
     }
   }
 }

@@ -77,10 +77,11 @@ void AnimationShift::SetTimeTask() {
 #if ANIMATION_SHIFT_HORIZONTAL
   if (current_column_ < DISPLAY_NUMBER_OF_COLUMNS) {
     transformation::ShiftRight();
-    for (byte row = 0u; row < DISPLAY_NUMBER_OF_ROWS; row++) {
+    for (uint_fast8_t row{0u}; row < DISPLAY_NUMBER_OF_ROWS; row++) {
       if (IsPixelPartOfClockWords(clock_words_table_,
-                                  DISPLAY_NUMBER_OF_COLUMNS - current_column_ - 1u, row)) {
-        Display::GetInstance().SetPixel(0u, row);
+                                  DISPLAY_NUMBER_OF_COLUMNS - current_column_ - 1u,
+                                  static_cast<byte>(row))) {
+        Display::GetInstance().SetPixel(0u, static_cast<byte>(row));
       }
     }
     current_column_++;
@@ -92,7 +93,7 @@ void AnimationShift::SetTimeTask() {
 #if ANIMATION_SHIFT_VERTICAL
   if (current_row_ < DISPLAY_NUMBER_OF_ROWS) {
     transformation::ShiftDown();
-    for (byte column = 0u; column < DISPLAY_NUMBER_OF_COLUMNS; column++) {
+    for (uint_fast8_t column{0u}; column < DISPLAY_NUMBER_OF_COLUMNS; column++) {
       if (IsPixelPartOfClockWords(clock_words_table_, column,
                                   DISPLAY_NUMBER_OF_ROWS - current_row_ - 1u)) {
         Display::GetInstance().SetPixel(column, 0u);

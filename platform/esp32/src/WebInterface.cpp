@@ -413,8 +413,8 @@ utl::Status WebInterface::Begin() {
    */
   static httpd_uri_t asset_uris[WebFrontend::kMaxAssets]{};
 
-  for (byte index = 0u; index < WebFrontend::GetNumberOfAssets(); index++) {
-    WebFrontend::AssetType const& asset = WebFrontend::GetAsset(index);
+  for (uint_fast8_t index{0u}; index < WebFrontend::GetNumberOfAssets(); index++) {
+    WebFrontend::AssetType const& asset = WebFrontend::GetAsset(static_cast<byte>(index));
 
     // httpd's user_ctx is a plain void*, and HandleAsset reads it back as the const it is.
     asset_uris[index] =

@@ -228,8 +228,8 @@ void PixelsFrame::RenderPixel(byte row, byte column) {
 }
 
 void PixelsFrame::RenderAllPixels() {
-  for (byte row = 0u; row < PIXELS_DISPLAY_NUMBER_OF_ROWS; row++) {
-    for (byte column = 0u; column < PIXELS_DISPLAY_NUMBER_OF_COLUMNS; column++) {
+  for (uint_fast8_t row{0u}; row < PIXELS_DISPLAY_NUMBER_OF_ROWS; row++) {
+    for (uint_fast8_t column{0u}; column < PIXELS_DISPLAY_NUMBER_OF_COLUMNS; column++) {
       RenderPixel(row, column);
     }
   }

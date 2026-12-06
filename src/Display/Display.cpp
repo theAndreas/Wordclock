@@ -202,7 +202,8 @@ utl::Status Display::ClearWord(WordIdType word_id) {
 }
 
 void Display::ClearWords() {
-  for (byte i = utl::to_underlying(WordIdType::kEs); i < display_words::kNumberOfWords; i++) {
+  for (uint_fast8_t i{utl::to_underlying(WordIdType::kEs)}; i < display_words::kNumberOfWords;
+       i++) {
     ClearWord(static_cast<WordIdType>(i));
   }
 }
@@ -323,8 +324,8 @@ utl::Result<Display::PixelRowType> Display::GetPixelRowAt(byte row) const {
 Display::PixelRowType Display::GetPixelRow(byte row) const {
   utl::Bit<PixelRowType> pixel_row;
 
-  for (byte column = 0; column < DISPLAY_NUMBER_OF_COLUMNS; column++) {
-    pixel_row[column] = GetPixel(column, row);
+  for (uint_fast8_t column{0}; column < DISPLAY_NUMBER_OF_COLUMNS; column++) {
+    pixel_row[static_cast<uint8_t>(column)] = GetPixel(static_cast<byte>(column), row);
   }
   return pixel_row.value();
 }
@@ -339,8 +340,8 @@ utl::Result<Display::PixelColumnType> Display::GetPixelColumnAt(byte column) con
 Display::PixelColumnType Display::GetPixelColumn(byte column) const {
   utl::Bit<PixelColumnType> pixel_column;
 
-  for (byte row = 0; row < DISPLAY_NUMBER_OF_ROWS; row++) {
-    pixel_column[row] = GetPixel(column, row);
+  for (uint_fast8_t row{0}; row < DISPLAY_NUMBER_OF_ROWS; row++) {
+    pixel_column[static_cast<uint8_t>(row)] = GetPixel(column, static_cast<byte>(row));
   }
   return pixel_column.value();
 }
@@ -349,8 +350,9 @@ utl::Status Display::SetPixelRow(byte row, PixelRowType pixel_row) {
   if (row >= DISPLAY_NUMBER_OF_ROWS) {
     return utl::IndexError::kOutOfRange;
   }
-  for (byte column = 0; column < DISPLAY_NUMBER_OF_COLUMNS; column++) {
-    WritePixel(column, row, utl::Bit<PixelRowType>::ReadBit(pixel_row, column));
+  for (uint_fast8_t column{0}; column < DISPLAY_NUMBER_OF_COLUMNS; column++) {
+    WritePixel(static_cast<byte>(column), row,
+               utl::Bit<PixelRowType>::ReadBit(pixel_row, static_cast<uint8_t>(column)));
   }
   return utl::Status::Ok();
 }
@@ -359,8 +361,9 @@ utl::Status Display::SetPixelColumn(byte column, PixelRowType pixel_column) {
   if (column >= DISPLAY_NUMBER_OF_COLUMNS) {
     return utl::IndexError::kOutOfRange;
   }
-  for (byte row = 0; row < DISPLAY_NUMBER_OF_ROWS; row++) {
-    WritePixel(column, row, utl::Bit<PixelRowType>::ReadBit(pixel_column, row));
+  for (uint_fast8_t row{0}; row < DISPLAY_NUMBER_OF_ROWS; row++) {
+    WritePixel(column, static_cast<byte>(row),
+               utl::Bit<PixelRowType>::ReadBit(pixel_column, static_cast<uint8_t>(row)));
   }
   return utl::Status::Ok();
 }

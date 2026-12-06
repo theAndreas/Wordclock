@@ -73,17 +73,17 @@ void AnimationRoll::RollHorizontal() {
    */
   if (direction_ == DirectionType::kRight) {
     transformation::ShiftRight();
-    for (byte row = 0u; row < DISPLAY_NUMBER_OF_ROWS; row++) {
+    for (uint_fast8_t row{0u}; row < DISPLAY_NUMBER_OF_ROWS; row++) {
       if (IsPixelPartOfClockWords(clock_words_table_, DISPLAY_NUMBER_OF_COLUMNS - step_ - 1u,
-                                  row)) {
-        Display::GetInstance().SetPixel(0u, row);
+                                  static_cast<byte>(row))) {
+        Display::GetInstance().SetPixel(0u, static_cast<byte>(row));
       }
     }
   } else {
     transformation::ShiftLeft();
-    for (byte row = 0u; row < DISPLAY_NUMBER_OF_ROWS; row++) {
-      if (IsPixelPartOfClockWords(clock_words_table_, step_, row)) {
-        Display::GetInstance().SetPixel(DISPLAY_NUMBER_OF_COLUMNS - 1u, row);
+    for (uint_fast8_t row{0u}; row < DISPLAY_NUMBER_OF_ROWS; row++) {
+      if (IsPixelPartOfClockWords(clock_words_table_, step_, static_cast<byte>(row))) {
+        Display::GetInstance().SetPixel(DISPLAY_NUMBER_OF_COLUMNS - 1u, static_cast<byte>(row));
       }
     }
   }
@@ -93,17 +93,17 @@ void AnimationRoll::RollVertical() {
   /* same as RollHorizontal(), with rows instead of columns */
   if (direction_ == DirectionType::kDown) {
     transformation::ShiftDown();
-    for (byte column = 0u; column < DISPLAY_NUMBER_OF_COLUMNS; column++) {
-      if (IsPixelPartOfClockWords(clock_words_table_, column,
+    for (uint_fast8_t column{0u}; column < DISPLAY_NUMBER_OF_COLUMNS; column++) {
+      if (IsPixelPartOfClockWords(clock_words_table_, static_cast<byte>(column),
                                   DISPLAY_NUMBER_OF_ROWS - step_ - 1u)) {
-        Display::GetInstance().SetPixel(column, 0u);
+        Display::GetInstance().SetPixel(static_cast<byte>(column), 0u);
       }
     }
   } else {
     transformation::ShiftUp();
-    for (byte column = 0u; column < DISPLAY_NUMBER_OF_COLUMNS; column++) {
-      if (IsPixelPartOfClockWords(clock_words_table_, column, step_)) {
-        Display::GetInstance().SetPixel(column, DISPLAY_NUMBER_OF_ROWS - 1u);
+    for (uint_fast8_t column{0u}; column < DISPLAY_NUMBER_OF_COLUMNS; column++) {
+      if (IsPixelPartOfClockWords(clock_words_table_, static_cast<byte>(column), step_)) {
+        Display::GetInstance().SetPixel(static_cast<byte>(column), DISPLAY_NUMBER_OF_ROWS - 1u);
       }
     }
   }

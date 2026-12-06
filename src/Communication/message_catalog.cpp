@@ -445,7 +445,7 @@ static_assert(
  */
 constexpr bool AreNamedRangesConsistent() {
   for (CommandType const& command : kCommands) {
-    for (byte index = 0u; index < command.number_of_options; index++) {
+    for (uint_fast8_t index{0u}; index < command.number_of_options; index++) {
       OptionType const& option = command.options[index];
 
       if (option.value_names == nullptr) {
@@ -487,7 +487,7 @@ CommandType const* FindRemoteProcedureCallCommand() {
 }
 
 OptionType const* FindOption(CommandType const& command, char short_name) {
-  for (byte index = 0u; index < command.number_of_options; index++) {
+  for (uint_fast8_t index{0u}; index < command.number_of_options; index++) {
     if (command.options[index].short_name == short_name) {
       return &command.options[index];
     }

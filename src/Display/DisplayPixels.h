@@ -121,9 +121,11 @@ class DisplayPixels {
    * It writes through Display::WritePixel() and does not call Display::Show().
    */
   void SetPixelsToDisplay() const {
-    for (byte column = 0u; column < DISPLAY_NUMBER_OF_COLUMNS; column++) {
-      for (byte row = 0u; row < DISPLAY_NUMBER_OF_ROWS; row++) {
-        Display::GetInstance().WritePixel(column, row, GetPixel(column, row));
+    for (uint_fast8_t column{0u}; column < DISPLAY_NUMBER_OF_COLUMNS; column++) {
+      for (uint_fast8_t row{0u}; row < DISPLAY_NUMBER_OF_ROWS; row++) {
+        Display::GetInstance().WritePixel(
+            static_cast<byte>(column), static_cast<byte>(row),
+            GetPixel(static_cast<byte>(column), static_cast<byte>(row)));
       }
     }
   }
@@ -135,9 +137,10 @@ class DisplayPixels {
    * is not 0.
    */
   void GetPixelsFromDisplay() {
-    for (byte column = 0u; column < DISPLAY_NUMBER_OF_COLUMNS; column++) {
-      for (byte row = 0u; row < DISPLAY_NUMBER_OF_ROWS; row++) {
-        pixels_buffer_[row][column] = Display::GetInstance().GetPixel(column, row);
+    for (uint_fast8_t column{0u}; column < DISPLAY_NUMBER_OF_COLUMNS; column++) {
+      for (uint_fast8_t row{0u}; row < DISPLAY_NUMBER_OF_ROWS; row++) {
+        pixels_buffer_[row][static_cast<uint8_t>(column)] =
+            Display::GetInstance().GetPixel(static_cast<byte>(column), static_cast<byte>(row));
       }
     }
   }

@@ -302,15 +302,17 @@ utl::Status Clock::SetTime(byte hour, byte minute) const {
     Display::GetInstance().SetWord(display_words::WordIdType::kEs);
     Display::GetInstance().SetWord(display_words::WordIdType::kIst);
   }
-  for (byte index = 0u; index < clock_words.GetHourWords().size() &&
-                        clock_words.GetHourWord(index) != display_words::WordIdType::kNone;
+  for (uint_fast8_t index{0u};
+       index < clock_words.GetHourWords().size() &&
+       clock_words.GetHourWord(static_cast<byte>(index)) != display_words::WordIdType::kNone;
        index++) {
-    Display::GetInstance().SetWord(clock_words.GetHourWord(index));
+    Display::GetInstance().SetWord(clock_words.GetHourWord(static_cast<byte>(index)));
   }
-  for (byte index = 0u; index < clock_words.GetMinuteWords().size() &&
-                        clock_words.GetMinuteWord(index) != display_words::WordIdType::kNone;
+  for (uint_fast8_t index{0u};
+       index < clock_words.GetMinuteWords().size() &&
+       clock_words.GetMinuteWord(static_cast<byte>(index)) != display_words::WordIdType::kNone;
        index++) {
-    Display::GetInstance().SetWord(clock_words.GetMinuteWord(index));
+    Display::GetInstance().SetWord(clock_words.GetMinuteWord(static_cast<byte>(index)));
   }
   return utl::Status::Ok();
 }

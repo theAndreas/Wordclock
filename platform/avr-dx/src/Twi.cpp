@@ -43,7 +43,7 @@ static_assert(TWI_TIMEOUT_LOOPS > 0u,
  * answer, kTimeout when the bus never reported the byte as sent at all.
  */
 utl::Status Twi::WaitForWrite() {
-  for (uint16_t loops = TWI_TIMEOUT_LOOPS; loops > 0u; loops--) {
+  for (uint_fast16_t loops{TWI_TIMEOUT_LOOPS}; loops > 0u; loops--) {
     uint8_t const status = TWI_PERIPHERAL.MSTATUS;
 
     if ((status & (TWI_ARBLOST_bm | TWI_BUSERR_bm)) != 0u) {
@@ -64,7 +64,7 @@ utl::Status Twi::WaitForWrite() {
 }
 
 utl::Status Twi::WaitForRead() {
-  for (uint16_t loops = TWI_TIMEOUT_LOOPS; loops > 0u; loops--) {
+  for (uint_fast16_t loops{TWI_TIMEOUT_LOOPS}; loops > 0u; loops--) {
     uint8_t const status = TWI_PERIPHERAL.MSTATUS;
 
     if ((status & (TWI_ARBLOST_bm | TWI_BUSERR_bm)) != 0u) {
@@ -110,7 +110,7 @@ utl::Status Twi::Write(byte address, byte const* data, byte length) {
   TWI_PERIPHERAL.MADDR = static_cast<uint8_t>(address << 1u);
 
   utl::Status status{WaitForWrite()};
-  for (byte index = 0u; status.IsOk() && (index < length); index++) {
+  for (uint_fast8_t index{0u}; status.IsOk() && (index < length); index++) {
     TWI_PERIPHERAL.MDATA = data[index];
     status = WaitForWrite();
   }
@@ -129,7 +129,7 @@ utl::Status Twi::Read(byte address, byte* data, byte length) {
 
   TWI_PERIPHERAL.MADDR = static_cast<uint8_t>((static_cast<unsigned int>(address) << 1u) | 1u);
 
-  for (byte index = 0u; index < length; index++) {
+  for (uint_fast8_t index{0u}; index < length; index++) {
     utl::Status const status{WaitForRead()};
     if (!status.IsOk()) {
       Stop();

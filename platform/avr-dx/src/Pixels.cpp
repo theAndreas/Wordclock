@@ -34,7 +34,7 @@ byte frame_buffer[kFrameSize]{};
 void Pixels::FillFrameBuffer() const {
   byte* target = frame_buffer;
 
-  for (byte index = 0u; index < PIXELS_NUMBER_OF_LEDS; index++) {
+  for (uint_fast8_t index{0u}; index < PIXELS_NUMBER_OF_LEDS; index++) {
     PixelType const pixel = GetOutputPixel(index);
 
     *target++ = pixel.GetGreen();
@@ -133,7 +133,7 @@ utl::Status Pixels::SetPixel(byte index, byte red, byte green, byte blue) {
 }
 
 void Pixels::SetPixels(PixelType pixel) {
-  for (byte index = 0u; index < PIXELS_NUMBER_OF_LEDS; index++) {
+  for (uint_fast8_t index{0u}; index < PIXELS_NUMBER_OF_LEDS; index++) {
     SetPixel(index, pixel);
   }
 }

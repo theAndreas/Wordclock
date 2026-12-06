@@ -50,7 +50,7 @@ wxBoxSizer* MessageBuilder::CreateSizerAll(wxWindow* parent) {
       new wxOwnerDrawnComboBox(parent, kIdChoiceCommand, wxEmptyString, wxDefaultPosition,
                                wxDefaultSize, 0, nullptr, wxCB_READONLY);
   command_choice_->SetPopupMaxHeight(kPopupMaxHeight);
-  for (byte index = 0u; index < message_catalog::GetNumberOfCommands(); index++) {
+  for (uint_fast8_t index{0u}; index < message_catalog::GetNumberOfCommands(); index++) {
     message_catalog::CommandType const& command = message_catalog::GetCommand(index);
     command_choice_->Append(wxString::Format(wxT("%u  %s"), command.number, command.label));
   }
@@ -63,7 +63,7 @@ wxBoxSizer* MessageBuilder::CreateSizerAll(wxWindow* parent) {
    * only shown or hidden. Creating and destroying them per selection would be the same
    * widgets over and over, with more to go wrong.
    */
-  for (byte index = 0u; index < MESSAGE_CATALOG_MAX_NUMBER_OF_OPTIONS; index++) {
+  for (uint_fast8_t index{0u}; index < MESSAGE_CATALOG_MAX_NUMBER_OF_OPTIONS; index++) {
     wxBoxSizer* sizer_option = new wxBoxSizer(wxHORIZONTAL);
 
     option_rows_[index].use = new wxCheckBox(parent, kIdCheckboxOptionFirst + index, _T(""));
@@ -99,7 +99,7 @@ void MessageBuilder::FillOptionRow(OptionRowType const& row,
 
   if (option.value_names != nullptr) {
     row.choice->Clear();
-    for (byte name = 0u; name < option.number_of_value_names; name++) {
+    for (uint_fast8_t name{0u}; name < option.number_of_value_names; name++) {
       row.choice->Append(
           wxString::Format(wxT("%u  %s"), option.minimum + name, option.value_names[name]));
     }
@@ -124,7 +124,7 @@ void MessageBuilder::FillOptionRow(OptionRowType const& row,
 void MessageBuilder::ShowOptionsOfSelectedCommand() {
   message_catalog::CommandType const& command = GetSelectedCommand();
 
-  for (byte index = 0u; index < MESSAGE_CATALOG_MAX_NUMBER_OF_OPTIONS; index++) {
+  for (uint_fast8_t index{0u}; index < MESSAGE_CATALOG_MAX_NUMBER_OF_OPTIONS; index++) {
     bool const exists = index < command.number_of_options;
     /*
      * A read-only field is answered, never sent, so it gets no row of its own. Its
@@ -174,7 +174,7 @@ wxString MessageBuilder::BuildMessage() const {
   message_catalog::CommandType const& command = GetSelectedCommand();
   wxString message = wxString::Format(wxT("%u"), command.number);
 
-  for (byte index = 0u; index < command.number_of_options; index++) {
+  for (uint_fast8_t index{0u}; index < command.number_of_options; index++) {
     if (!option_rows_[index].use->IsChecked()) {
       continue;
     }
