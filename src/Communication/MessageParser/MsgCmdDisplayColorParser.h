@@ -80,8 +80,8 @@ class MsgCmdDisplayColorParser
 
   void Show() const {
     utl::Status const status{Display::GetInstance().Show()};
-    error_.CheckStatusAndSend(ErrorMessage::ApiType::kDisplayShow, status,
-                              ErrorMessage::ErrorType::kDisplayPending);
+    error_message::CheckStatusAndSend(error_message::ApiType::kDisplayShow, status,
+                                      error_message::ErrorType::kDisplayPending);
   }
 
  public:
@@ -113,7 +113,7 @@ class MsgCmdDisplayColorParser
    * \brief Completes the command once Parse() has read its options.
    *
    * It marks the display's buffer to be sent, through Display::Show(). A refusal would be
-   * answered as an error of ErrorMessage::ApiType::kDisplayShow, but no backend refuses.
+   * answered as an error of error_message::ApiType::kDisplayShow, but no backend refuses.
    */
   void Process() const { Show(); }
 };

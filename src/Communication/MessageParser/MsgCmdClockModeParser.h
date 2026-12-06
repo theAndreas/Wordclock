@@ -69,14 +69,14 @@ class MsgCmdClockModeParser
 
   void SetMode(ModeType mode) const {
     utl::Status const status{Clock::GetInstance().SetMode(mode)};
-    error_.CheckStatusAndSend(kModeOptionShortName, status,
-                              ErrorMessage::ErrorType::kValueOutOfBounds);
+    error_message::CheckStatusAndSend(kModeOptionShortName, status,
+                                      error_message::ErrorType::kValueOutOfBounds);
   }
 
   void Show() const {
     utl::Status const status{Clock::GetInstance().Show()};
-    error_.CheckStatusAndSend(ErrorMessage::ApiType::kClockShow, status,
-                              ErrorMessage::ErrorType::kDisplayPending);
+    error_message::CheckStatusAndSend(error_message::ApiType::kClockShow, status,
+                                      error_message::ErrorType::kDisplayPending);
   }
 
  public:
@@ -111,7 +111,7 @@ class MsgCmdClockModeParser
    * \brief Completes the command once Parse() has read its options.
    *
    * It marks the display's buffer to be sent, through Clock::Show(). A refusal would be answered
-   * as an error of ErrorMessage::ApiType::kClockShow, but no backend refuses.
+   * as an error of error_message::ApiType::kClockShow, but no backend refuses.
    */
   void Process() const { Show(); }
 };

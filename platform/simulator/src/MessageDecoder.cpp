@@ -25,13 +25,13 @@ char const* const MessageDecoder::kApiPrefix{"Api="};
 char const* const MessageDecoder::kRemoteProcedureIdPrefix{"RpcId="};
 char const* const MessageDecoder::kOptionLabel{"Option"};
 
-/* ErrorMessage::ErrorType */
+/* error_message::ErrorType */
 char const* const MessageDecoder::kErrorValueNames[]{
     "No error",          "Message too long",    "Wrong command",
     "Parameter unknown", "Value out of bounds", "No value given",
     "Display pending",   "Rpc id unknown",      "Unknown"};
 
-/* ErrorMessage::ApiType */
+/* error_message::ApiType */
 char const* const MessageDecoder::kApiValueNames[]{"None",
                                                    "Display show",
                                                    "Display write pixel",
@@ -171,7 +171,7 @@ wxString MessageDecoder::DescribeRemoteProcedureCall(wxString const& line) {
 
 /*
  * Reads an error line back into the names behind it, or returns an empty string if this is no
- * error line. ErrorMessage appends a space after each error, so one line can carry several;
+ * error line. error_message appends a space after each error, so one line can carry several;
  * each is read on its own and anything that is not one is passed over.
  */
 wxString MessageDecoder::DescribeError(wxString const& line) {
@@ -187,7 +187,7 @@ wxString MessageDecoder::DescribeError(wxString const& line) {
 
 /*
  * Reads one error of a line back into names, or returns an empty string if this is no error.
- * Three shapes come out of ErrorMessage: the error on its own, the error with the option it
+ * Three shapes come out of error_message: the error on its own, the error with the option it
  * belongs to appended, and the error behind the api call that failed. The api form carries an
  * error of its own after the delimiter, which is why this reaches back into itself for it - once
  * per api prefix in the line, and on the host.

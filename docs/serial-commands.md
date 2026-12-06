@@ -347,7 +347,7 @@ setting can be in that makes the next one unreachable.
 ## Error codes
 
 Returned in the `Error=<code>` field
-([`ErrorMessage::ErrorType`](../src/Communication/ErrorMessage.h)):
+([`error_message::ErrorType`](../src/Communication/error_message.h)):
 
 | code | Name | Meaning |
 |------|------|---------|

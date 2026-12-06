@@ -24,12 +24,12 @@
  * - `-P<id>`, uint8: the procedure, RpcIdType.
  *
  * The answer is `RpcId=<id> Error=<error>`, and carries no value:
- * - `Error=0`, ErrorMessage::ErrorType::kNoError: the procedure was carried out.
- * - `Error=8`, ErrorMessage::ErrorType::kUnknown: the procedure was refused. Only the procedures
+ * - `Error=0`, error_message::ErrorType::kNoError: the procedure was carried out.
+ * - `Error=8`, error_message::ErrorType::kUnknown: the procedure was refused. Only the procedures
  *   1, 2 and 22 to 33 are ever refused; each id says when.
- * - `Error=7`, ErrorMessage::ErrorType::kRpcIdUnknown: the id is not a procedure, as 0 is, and
+ * - `Error=7`, error_message::ErrorType::kRpcIdUnknown: the id is not a procedure, as 0 is, and
  *   nothing was run. A command without `-P` has the id 0.
- * - `Error=9`, ErrorMessage::ErrorType::kPowerSwitchAbsent: the procedures 20 and 21 on a clock
+ * - `Error=9`, error_message::ErrorType::kPowerSwitchAbsent: the procedures 20 and 21 on a clock
  *   whose supply switch is not fitted, which is every backend but the simulator.
  *
  * An id above 255 is refused by MsgParameterParser with `Error=4:P`, and the id stays 0: `1 -P300`
@@ -177,7 +177,7 @@ class MsgCmdRemoteProcedureCallParser
   friend class MsgParameterParser;
   RpcIdType rpc_id_{RpcIdType::kNone};
   utl::Status status_{};
-  ErrorMessage::ErrorType answer_error_{ErrorMessage::ErrorType::kNoError};
+  error_message::ErrorType answer_error_{error_message::ErrorType::kNoError};
   static constexpr char kRemoteProcedureShortName{'P'};
 
   static constexpr ParameterTableType kParameterTable PROGMEM{

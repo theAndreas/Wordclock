@@ -127,14 +127,14 @@ class MsgCmdAnimationParser
 
   void SetAnimation() const {
     utl::Status const status{Animations::GetInstance().SetAnimation(animation_id_)};
-    error_.CheckStatusAndSend(kAnimationOptionShortName, status,
-                              ErrorMessage::ErrorType::kValueOutOfBounds);
+    error_message::CheckStatusAndSend(kAnimationOptionShortName, status,
+                                      error_message::ErrorType::kValueOutOfBounds);
   }
 
   void SetMode() const {
     utl::Status const status{Animations::GetInstance().SetMode(mode_)};
-    error_.CheckStatusAndSend(kModeOptionShortName, status,
-                              ErrorMessage::ErrorType::kValueOutOfBounds);
+    error_message::CheckStatusAndSend(kModeOptionShortName, status,
+                                      error_message::ErrorType::kValueOutOfBounds);
   }
 
   static void SendAnswerFavourite(bool append_space) {
@@ -146,15 +146,15 @@ class MsgCmdAnimationParser
 
   void SetFavourite() const {
     utl::Status const status{Animations::GetInstance().SetFavourite(animation_id_, favourite_)};
-    error_.CheckStatusAndSend(kFavouriteOptionShortName, status,
-                              ErrorMessage::ErrorType::kValueOutOfBounds);
+    error_message::CheckStatusAndSend(kFavouriteOptionShortName, status,
+                                      error_message::ErrorType::kValueOutOfBounds);
   }
 
   void SetClockTaskCycle() const {
     utl::Status const status{Animations::GetInstance().SetTaskCycle(
         animation_id_, Scheduler::ConvertSpeedToTaskCycle(speed_))};
-    error_.CheckStatusAndSend(kSpeedOptionShortName, status,
-                              ErrorMessage::ErrorType::kValueOutOfBounds);
+    error_message::CheckStatusAndSend(kSpeedOptionShortName, status,
+                                      error_message::ErrorType::kValueOutOfBounds);
   }
 
  public:

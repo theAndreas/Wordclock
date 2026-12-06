@@ -157,18 +157,18 @@ class MsgCmdOverlayParser
 
   void SetPeriodInMinutes(MinuteType period_in_minutes) {
     utl::Status const status{Underlying().SetPeriodInMinutes(period_in_minutes)};
-    MsgParameterParserType::error_.CheckStatusAndSend(kPeriodOptionShortName, status,
-                                                      ErrorMessage::ErrorType::kValueOutOfBounds);
+    error_message::CheckStatusAndSend(kPeriodOptionShortName, status,
+                                      error_message::ErrorType::kValueOutOfBounds);
   }
   void SetEnduranceInSeconds(SecondType endurance_in_seconds) {
     utl::Status const status{Underlying().SetEnduranceInSeconds(endurance_in_seconds)};
-    MsgParameterParserType::error_.CheckStatusAndSend(kEnduranceOptionShortName, status,
-                                                      ErrorMessage::ErrorType::kValueOutOfBounds);
+    error_message::CheckStatusAndSend(kEnduranceOptionShortName, status,
+                                      error_message::ErrorType::kValueOutOfBounds);
   }
   void SetFont(FontType font) {
     utl::Status const status{Underlying().SetFont(font)};
-    MsgParameterParserType::error_.CheckStatusAndSend(kFontOptionShortName, status,
-                                                      ErrorMessage::ErrorType::kValueOutOfBounds);
+    error_message::CheckStatusAndSend(kFontOptionShortName, status,
+                                      error_message::ErrorType::kValueOutOfBounds);
   }
 
   void SendAnswerPeriod(bool append_space) const {

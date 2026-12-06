@@ -10,10 +10,10 @@
  * MessageCatalog, so "3 B=255 A=0" becomes the command and the option names, with named values
  * spelled out.
  *
- * Error lines are read too, in the three shapes ErrorMessage sends: "Error=<number>", the same with
- * ":<option short name>" appended, and "Api=<number>:Error=<number>". Their names are MIRRORED from
- * ErrorMessage::ErrorType and ::ApiType below and have to be kept in step with them by hand, the
- * same as MessageCatalog.
+ * Error lines are read too, in the three shapes error_message sends: "Error=<number>", the same
+ * with ":<option short name>" appended, and "Api=<number>:Error=<number>". Their names are
+ * MIRRORED from error_message::ErrorType and ::ApiType below and have to be kept in step with
+ * them by hand, the same as MessageCatalog.
  *
  * Anything that is neither — plain text — is reported as undecodable and left to be shown as it
  * came.
@@ -29,7 +29,7 @@
 
 /*!
  * \brief Reads a line the firmware printed back into the names behind it, through MessageCatalog
- *        and the names of ErrorMessage's errors and apis.
+ *        and the names of error_message's errors and apis.
  *
  * No state of its own; Describe() is all it offers.
  */
@@ -41,7 +41,7 @@ class MessageDecoder {
   // Where the delimiter sits in a "<short name>=<value>" token, and so what tells one
   // apart from anything else on the line.
   static constexpr int kDelimiterPosition{1};
-  // What ErrorMessage puts between the api and the error, and between an error and the
+  // What error_message puts between the api and the error, and between an error and the
   // option it belongs to.
   static constexpr char kErrorPartDelimiter{':'};
 

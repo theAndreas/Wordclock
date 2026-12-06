@@ -19,7 +19,7 @@ void Communication::Task() {
      */
     if (is_message_too_long_) {
       // Outside the command parser's line framing, so it is a line of its own.
-      error_.Send(ErrorMessage::ErrorType::kMessageTooLong, false);
+      error_message::Send(error_message::ErrorType::kMessageTooLong, false);
       Serial.println();
     } else {
       MsgCmdParser cmd_parser(incoming_message_);

@@ -141,8 +141,8 @@ class MsgCmdDisplayPixelParser
 
   void Show() const {
     utl::Status const status{Display::GetInstance().Show()};
-    error_.CheckStatusAndSend(ErrorMessage::ApiType::kDisplayShow, status,
-                              ErrorMessage::ErrorType::kDisplayPending);
+    error_message::CheckStatusAndSend(error_message::ApiType::kDisplayShow, status,
+                                      error_message::ErrorType::kDisplayPending);
   }
 
  public:
@@ -177,11 +177,12 @@ class MsgCmdDisplayPixelParser
    *
    * It writes the pixel as `-S` asks, or answers `Error=4:I` for an index off the display. Then
    * it marks the display's buffer to be sent, through Display::Show(). A refusal would be
-   * answered as an error of ErrorMessage::ApiType::kDisplayShow, but no backend refuses.
+   * answered as an error of error_message::ApiType::kDisplayShow, but no backend refuses.
    */
   void Process() {
     if (!Display::GetInstance().IsIndexValid(index_)) {
-      error_.Send(kIndexOptionShortName, ErrorMessage::ErrorType::kValueOutOfBounds, false);
+      error_message::Send(kIndexOptionShortName, error_message::ErrorType::kValueOutOfBounds,
+                          false);
     } else {
       SetPixel();
     }

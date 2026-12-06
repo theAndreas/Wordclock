@@ -14,7 +14,7 @@
  *        argument.
  *
  * A command parser's parameter table holds one for each option, and MsgParameterParser reads the
- * options by it. ErrorMessage takes one to name the option in an error, `Error=4:A`. The
+ * options by it. error_message takes one to name the option in an error, `Error=4:A`. The
  * constructors are constexpr, so the tables are built when the firmware is compiled.
  */
 class MsgParameter {

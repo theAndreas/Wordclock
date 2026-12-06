@@ -16,8 +16,8 @@
 
 #include "Arduino.h"
 #include "Communication.h"
+#include "Communication/error_message.h"
 #include "Communication/string_tools.h"
-#include "ErrorMessage.h"
 #include "MsgParameter.h"
 #include "utl/array.h"
 #include "utl/flash_span.h"
@@ -70,11 +70,11 @@
  *
  * An option that cannot be read is answered right away, in the middle of the answer line, with
  * the code of the error and the short name of the option, as in `Error=4:A`:
- * - `Error=3`, ErrorMessage::ErrorType::kParameterUnknown: the table has no entry for the short
+ * - `Error=3`, error_message::ErrorType::kParameterUnknown: the table has no entry for the short
  *   name.
- * - `Error=5`, ErrorMessage::ErrorType::kNoValueGiven: a number without a digit, or with a space or
- *   a plus in front, such as `-A 3` or `-A+3`.
- * - `Error=4`, ErrorMessage::ErrorType::kValueOutOfBounds: a number outside the range of its type,
+ * - `Error=5`, error_message::ErrorType::kNoValueGiven: a number without a digit, or with a space
+ * or a plus in front, such as `-A 3` or `-A+3`.
+ * - `Error=4`, error_message::ErrorType::kValueOutOfBounds: a number outside the range of its type,
  *   such as `-A256` or `-A-1` for a `uint8_t`.
  *
  * Such an option is not handed on, so the setting it was to change is left as it was; the options
@@ -120,7 +120,6 @@ class MsgParameterParser {
   /*! \brief The character between the short name and the value of an answer field, `=`. */
   static constexpr char kOptionArgumentDelimiter{'='};
   /*! \brief Sends the `Error=` fields, of the options as Parse() reads them and of the parser. */
-  ErrorMessage error_;
 
   /*!
    * \brief Makes a parser that reads `parameter` by `parameter_table`.
@@ -134,7 +133,7 @@ class MsgParameterParser {
    */
   // NOLINTNEXTLINE(bugprone-crtp-constructor-accessibility)
   constexpr MsgParameterParser(ParameterTableType const& parameter_table, char const* parameter)
-      : error_(), parameter_buffer_(parameter), parameter_table_(parameter_table) {
+      : parameter_buffer_(parameter), parameter_table_(parameter_table) {
     /*
      * Protected rather than private with the derived class as a friend, which is what
      * clang-tidy asks for: a friend would open this base's whole private side to it, where
@@ -197,7 +196,7 @@ class MsgParameterParser {
     if (GetMsgParameterByOptionShortName(option_short_name, parameter)) {
       return ParseArgument(parameter, &parameter_buffer_[position]);
     }
-    error_.Send(option_short_name, ErrorMessage::ErrorType::kParameterUnknown);
+    error_message::Send(option_short_name, error_message::ErrorType::kParameterUnknown);
     return 0u;
   }
 
@@ -313,10 +312,10 @@ class MsgParameterParser {
 
   void HandleConvertResult(MsgParameter parameter, string_tools::ResultType result) const {
     if (result == string_tools::ResultType::kNoValue) {
-      error_.Send(parameter, ErrorMessage::ErrorType::kNoValueGiven);
+      error_message::Send(parameter, error_message::ErrorType::kNoValueGiven);
     }
     if (result == string_tools::ResultType::kOverflow) {
-      error_.Send(parameter, ErrorMessage::ErrorType::kValueOutOfBounds);
+      error_message::Send(parameter, error_message::ErrorType::kValueOutOfBounds);
     }
   }
 

@@ -142,7 +142,7 @@ class MsgCmdNetworkParser
     SendAnswerParameter(kSsidShortName, stored_ssid);
     // Last field before the command parser's terminating println(), so no trailing
     // separator space.
-    error_.Send(status_, false);
+    error_message::Send(status_, false);
   }
 
   /*!
