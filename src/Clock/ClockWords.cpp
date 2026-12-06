@@ -22,6 +22,12 @@ ClockWords::WordsListType ClockWords::GetWordsList() const {
   byte clock_words_index{0};
 
   if (show_it_is_) {
+    /*
+     * Every element is written before it is returned, the last loop filling what the words
+     * left with kNone; cppcheck does not see that through utl::array's operator[]. Filling
+     * the list first, or value-initialising it, would cost 18 and 22 bytes of flash.
+     */
+    // cppcheck-suppress uninitvar
     clock_words[clock_words_index++] = DisplayWords::WordIdType::kEs;
     clock_words[clock_words_index++] = DisplayWords::WordIdType::kIst;
   }
