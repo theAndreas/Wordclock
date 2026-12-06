@@ -11,9 +11,8 @@
 
 #include <stdint.h>
 
-#include <array>
-
 #include "Arduino.h"
+#include "utl/array.h"
 
 #define PIXEL_COLOR_OFFSET_GREEN 0u /*!< The index of green in a pixel. */
 #define PIXEL_COLOR_OFFSET_RED 1u   /*!< The index of red in a pixel. */
@@ -31,7 +30,7 @@ class Pixel {
 
  private:
   static constexpr byte kNumberOfColors{3u};
-  using PixelRawType = std::array<byte, kNumberOfColors>;
+  using PixelRawType = utl::array<byte, kNumberOfColors>;
 
   PixelRawType pixel_raw_{0u, 0u, 0u};
 
@@ -39,6 +38,24 @@ class Pixel {
   static constexpr byte kColorOffsetRed{PIXEL_COLOR_OFFSET_RED};
   static constexpr byte kColorOffsetGreen{PIXEL_COLOR_OFFSET_GREEN};
   static constexpr byte kColorOffsetBlue{PIXEL_COLOR_OFFSET_BLUE};
+
+  // The colour of the three that lies at `offset` of the raw array.
+  static constexpr ColorType ToColorAt(byte offset, ColorType red, ColorType green,
+                                       ColorType blue) {
+    if (offset == kColorOffsetRed) {
+      return red;
+    }
+    if (offset == kColorOffsetGreen) {
+      return green;
+    }
+    return blue;
+  }
+
+  // The raw array of a colour, ordered by the ColorOffset constants.
+  static constexpr PixelRawType ToRaw(ColorType red, ColorType green, ColorType blue) {
+    return PixelRawType{{ToColorAt(0u, red, green, blue), ToColorAt(1u, red, green, blue),
+                         ToColorAt(2u, red, green, blue)}};
+  }
 
   static constexpr ColorType DimmColor(ColorType color, byte brightness) {
     return static_cast<ColorType>((static_cast<uint16_t>(color) * (brightness + 1u)) >> 8u);
@@ -55,18 +72,18 @@ class Pixel {
    * \param[in] color_green The green value.
    * \param[in] color_blue The blue value.
    */
-  constexpr Pixel(ColorType color_red, ColorType color_green, ColorType color_blue) {
+  constexpr Pixel(ColorType color_red, ColorType color_green, ColorType color_blue)
+      : pixel_raw_{ToRaw(color_red, color_green, color_blue)} {
     /*
-     * Goes through SetPixel() rather than initialising the array in argument order,
+     * Goes through ToRaw() rather than initialising the array in argument order,
      * which is what it used to do: the raw array is ordered by the ColorOffset
      * constants (green first, for the WS2812 wire order), so a positional initialiser
      * put red where GetRed() does not look for it. Nothing visible came of it while
      * every colour built this way was grey or black, and the simulator could not have
      * shown it either - it renders brightness, not hue. On the strip it swaps red and
-     * green. Keeping SetPixel() as the only place that knows the layout is what stops
-     * that from coming back.
+     * green. Keeping ToRaw() as the one place that lays out a whole colour, for
+     * SetPixel() too, is what stops that from coming back.
      */
-    SetPixel(color_red, color_green, color_blue);
   }
 
   /*! \brief Returns the number of colours of a pixel, three. */
@@ -109,12 +126,8 @@ class Pixel {
    * \param[in] green The green value.
    * \param[in] blue The blue value.
    */
-  constexpr void SetPixel(ColorType red, ColorType green, ColorType blue) {
-    // constexpr so the constructor can use it, and thereby be the only place in the
-    // class that maps a colour name onto a raw index.
-    pixel_raw_[kColorOffsetRed] = red;
-    pixel_raw_[kColorOffsetBlue] = blue;
-    pixel_raw_[kColorOffsetGreen] = green;
+  void SetPixel(ColorType red, ColorType green, ColorType blue) {
+    pixel_raw_ = ToRaw(red, green, blue);
   }
 
   /*! \brief Turns the pixel off: all three colours to 0. */

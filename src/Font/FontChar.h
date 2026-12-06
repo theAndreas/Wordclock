@@ -9,9 +9,8 @@
 #ifndef WORDCLOCK_SRC_FONT_FONTCHAR_H_
 #define WORDCLOCK_SRC_FONT_FONTCHAR_H_
 
-#include <array>
-
 #include "Arduino.h"
+#include "utl/array.h"
 #include "utl/index_error.h"
 #include "utl/result.h"
 
@@ -52,7 +51,7 @@ class FontChar {
 template <typename RowType, byte RowsSize>
 class FontCharHorizontal : public FontChar {
  private:
-  using RowsType = std::array<RowType, RowsSize>;
+  using RowsType = utl::array<RowType, RowsSize>;
   RowsType rows_;
 
  public:
@@ -62,7 +61,7 @@ class FontCharHorizontal : public FontChar {
    * \param[in] width The width in columns.
    * \param[in] rows The rows, from the top.
    */
-  constexpr FontCharHorizontal(byte width, std::array<RowType, RowsSize> rows)
+  constexpr FontCharHorizontal(byte width, utl::array<RowType, RowsSize> rows)
       : FontChar(width), rows_(rows) {}
 
   /*! \brief Makes an empty glyph: zero columns wide, every row cleared. */
@@ -110,7 +109,7 @@ class FontCharHorizontal : public FontChar {
 template <typename ColumnType, byte ColumnsSize>
 class FontCharVertical : public FontChar {
  private:
-  using ColumnsType = std::array<ColumnType, ColumnsSize>;
+  using ColumnsType = utl::array<ColumnType, ColumnsSize>;
   ColumnsType columns_;
 
  public:
@@ -120,7 +119,7 @@ class FontCharVertical : public FontChar {
    * \param[in] width The width in columns.
    * \param[in] columns The columns, from the left.
    */
-  constexpr FontCharVertical(byte width, std::array<ColumnType, ColumnsSize> columns)
+  constexpr FontCharVertical(byte width, utl::array<ColumnType, ColumnsSize> columns)
       : FontChar(width), columns_(columns) {}
 
   /*! \brief Makes an empty glyph: zero columns wide, every column cleared. */

@@ -12,7 +12,6 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#include <array>
 #include <type_traits>
 
 #include "Arduino.h"
@@ -20,6 +19,7 @@
 #include "ErrorMessage.h"
 #include "MsgParameter.h"
 #include "StringTools.h"
+#include "utl/array.h"
 #include "utl/flash_span.h"
 #include "utl/null_character.h"
 
@@ -110,7 +110,7 @@ class MsgParameterParser {
   /*! \brief An entry of the parameter table: one option, with the type of its argument. */
   using ParameterTableElementType = MsgParameter;
   /*! \brief The parameter table: one entry for each option of the command. */
-  using ParameterTableType = std::array<ParameterTableElementType, ParameterTableSize>;
+  using ParameterTableType = utl::array<ParameterTableElementType, ParameterTableSize>;
   /*! \brief A position in the parameter string, StringTools::PositionType. */
   using PositionType = StringTools::PositionType;
   /*! \brief The length handed on with a string argument, StringTools::LengthType. */
