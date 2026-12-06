@@ -88,14 +88,13 @@ whose clock is unreachable has nothing to show.
 What a move left as it was - onto Utl, or onto the template's coding style - each for a reason
 that holds until the thing that settles it arrives. None changes what a running clock does.
 
-**Wordclock still writes some of what Utl offers.** `std::array`, which the AVR has only
-through the shim in `platform/avr-dx/include/stl/`, has `utl::array`; the shims of `<limits>`
-and `<type_traits>` have no public counterpart there and stay, as does the floating-point reader
-of `StringTools`. The rule in [CLAUDE.md](../CLAUDE.md) asks for Utl's. What settles each is a
-build on the AVR beside the one before. The tables in `PROGMEM` are read through
-`utl::flash_span` but two, which `flash_span` would hand out by value at a cost in flash measured
-there: the clock's minute steps ([Clock.h](../src/Clock/Clock.h)) and the fonts' glyphs
-([Font.h](../src/Font/Font.h)).
+**Wordclock still writes some of what Utl offers.** The AVR's shims of `<limits>` and
+`<type_traits>` in `platform/avr-dx/include/stl/` have no public counterpart there and stay, as
+does the floating-point reader of `StringTools`. The rule in [CLAUDE.md](../CLAUDE.md) asks for
+Utl's. What settles each is a build on the AVR beside the one before. The tables in `PROGMEM`
+are read through `utl::flash_span` but two, which `flash_span` would hand out by value at a cost
+in flash measured there: the clock's minute steps ([Clock.h](../src/Clock/Clock.h)) and the
+fonts' glyphs ([Font.h](../src/Font/Font.h)).
 
 **Classes of statics, and folders too full.** The template's coding style asks for a
 namespace where functions share no state (C-18), its file named after the family in lower case

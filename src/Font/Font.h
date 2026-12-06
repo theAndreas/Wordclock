@@ -9,9 +9,8 @@
 #ifndef WORDCLOCK_SRC_FONT_FONT_H_
 #define WORDCLOCK_SRC_FONT_FONT_H_
 
-#include <array>
-
 #include "Arduino.h"
+#include "utl/array.h"
 #include "utl/index_error.h"
 #include "utl/status.h"
 
@@ -37,7 +36,7 @@ template <typename FontCharType, byte FontTableSize>
 class Font {
  public:
   /*! \brief The glyph table: one glyph per index, from 0. */
-  using FontTableType = std::array<FontCharType, FontTableSize>;
+  using FontTableType = utl::array<FontCharType, FontTableSize>;
 
   /*! \brief Not made: the class only groups the table's type and its read. */
   Font() = delete;

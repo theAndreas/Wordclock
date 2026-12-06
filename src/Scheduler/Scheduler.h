@@ -9,9 +9,8 @@
 #ifndef WORDCLOCK_SRC_SCHEDULER_SCHEDULER_H_
 #define WORDCLOCK_SRC_SCHEDULER_SCHEDULER_H_
 
-#include <array>
-
 #include "Arduino.h"
+#include "utl/array.h"
 
 /*!
  * \brief Milliseconds between two Task() calls, and thereby the unit every module's task cycle
@@ -53,7 +52,7 @@ class Scheduler {
   static constexpr byte kTaskIntervalMs{SCHEDULER_TASK_INTERVAL_MS};
 
   using RemainingTicksType = byte;
-  std::array<RemainingTicksType, kNumberOfTasks> remaining_ticks_{};
+  utl::array<RemainingTicksType, kNumberOfTasks> remaining_ticks_{};
 
   bool IsDue(TaskIdType task_id, byte cycle);
   void TriggerTasks();

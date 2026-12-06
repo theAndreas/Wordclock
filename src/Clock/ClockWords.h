@@ -9,10 +9,9 @@
 #ifndef WORDCLOCK_SRC_CLOCK_CLOCKWORDS_H_
 #define WORDCLOCK_SRC_CLOCK_CLOCKWORDS_H_
 
-#include <array>
-
 #include "Arduino.h"
 #include "DisplayWords.h"
+#include "utl/array.h"
 
 #define CLOCK_WORDS_MAX_NUMBER_OF_HOUR_WORDS 2u   /*!< The places for hour words. */
 #define CLOCK_WORDS_MAX_NUMBER_OF_MINUTE_WORDS 3u /*!< The places for minute words. */
@@ -32,12 +31,12 @@
 class ClockWords {
  public:
   /*! \brief All the words of one time in one list, as GetWordsList() makes it. */
-  using WordsListType = std::array<DisplayWords::WordIdType, CLOCK_WORDS_MAX_NUMBER_OF_WORDS>;
+  using WordsListType = utl::array<DisplayWords::WordIdType, CLOCK_WORDS_MAX_NUMBER_OF_WORDS>;
   /*! \brief The hour words of one time, such as ZWEI UHR. */
-  using HourWordsType = std::array<DisplayWords::WordIdType, CLOCK_WORDS_MAX_NUMBER_OF_HOUR_WORDS>;
+  using HourWordsType = utl::array<DisplayWords::WordIdType, CLOCK_WORDS_MAX_NUMBER_OF_HOUR_WORDS>;
   /*! \brief The minute words of one time, such as ZEHN VOR HALB. */
   using MinutesWordsType =
-      std::array<DisplayWords::WordIdType, CLOCK_WORDS_MAX_NUMBER_OF_MINUTE_WORDS>;
+      utl::array<DisplayWords::WordIdType, CLOCK_WORDS_MAX_NUMBER_OF_MINUTE_WORDS>;
 
  private:
   bool show_it_is_;

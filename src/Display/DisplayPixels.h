@@ -11,6 +11,7 @@
 
 #include "Arduino.h"
 #include "Display.h"
+#include "utl/array.h"
 #include "utl/bit.h"
 
 /*!
@@ -40,7 +41,7 @@ class DisplayPixels {
   using IndexType = Display::IndexType;
 
   /*! \brief The buffer: one set of bits per row, one bit per column. */
-  using PixelsBufferType = std::array<utl::Bit<PixelColumnType>, DISPLAY_NUMBER_OF_ROWS>;
+  using PixelsBufferType = utl::array<utl::Bit<PixelColumnType>, DISPLAY_NUMBER_OF_ROWS>;
 
  private:
   PixelsBufferType pixels_buffer_;
