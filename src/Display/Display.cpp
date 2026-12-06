@@ -8,9 +8,9 @@
 
 #include "Display.h"
 
-#include "Bit.h"
 #include "DisplayWord.h"
 #include "Pixel.h"
+#include "utl/bit.h"
 #include "utl/utility.h"
 
 void Display::Init() {
@@ -321,12 +321,12 @@ utl::Result<Display::PixelRowType> Display::GetPixelRowAt(byte row) const {
 }
 
 Display::PixelRowType Display::GetPixelRow(byte row) const {
-  Bit<PixelRowType> pixel_row;
+  utl::Bit<PixelRowType> pixel_row;
 
   for (byte column = 0; column < DISPLAY_NUMBER_OF_COLUMNS; column++) {
     pixel_row[column] = GetPixel(column, row);
   }
-  return pixel_row.GetValue();
+  return pixel_row.value();
 }
 
 utl::Result<Display::PixelColumnType> Display::GetPixelColumnAt(byte column) const {
@@ -337,12 +337,12 @@ utl::Result<Display::PixelColumnType> Display::GetPixelColumnAt(byte column) con
 }
 
 Display::PixelColumnType Display::GetPixelColumn(byte column) const {
-  Bit<PixelColumnType> pixel_column;
+  utl::Bit<PixelColumnType> pixel_column;
 
   for (byte row = 0; row < DISPLAY_NUMBER_OF_ROWS; row++) {
     pixel_column[row] = GetPixel(column, row);
   }
-  return pixel_column.GetValue();
+  return pixel_column.value();
 }
 
 utl::Status Display::SetPixelRow(byte row, PixelRowType pixel_row) {
@@ -350,7 +350,7 @@ utl::Status Display::SetPixelRow(byte row, PixelRowType pixel_row) {
     return utl::IndexError::kOutOfRange;
   }
   for (byte column = 0; column < DISPLAY_NUMBER_OF_COLUMNS; column++) {
-    WritePixel(column, row, Bit<PixelRowType>::ReadBit(pixel_row, column));
+    WritePixel(column, row, utl::Bit<PixelRowType>::ReadBit(pixel_row, column));
   }
   return utl::Status::Ok();
 }
@@ -360,7 +360,7 @@ utl::Status Display::SetPixelColumn(byte column, PixelRowType pixel_column) {
     return utl::IndexError::kOutOfRange;
   }
   for (byte row = 0; row < DISPLAY_NUMBER_OF_ROWS; row++) {
-    WritePixel(column, row, Bit<PixelRowType>::ReadBit(pixel_column, row));
+    WritePixel(column, row, utl::Bit<PixelRowType>::ReadBit(pixel_column, row));
   }
   return utl::Status::Ok();
 }
@@ -387,7 +387,7 @@ Display::Display(ColorType red, ColorType green, ColorType blue)
 byte Display::TransformToSerpentine(byte column, byte row) {
   byte index;
 
-  if (!Bit<byte>::ReadBit(row, 0u))
+  if (!utl::Bit<byte>::ReadBit(row, 0u))
     index = static_cast<byte>((row * DISPLAY_NUMBER_OF_COLUMNS) + column);
   else
     index = static_cast<byte>((row * DISPLAY_NUMBER_OF_COLUMNS) +

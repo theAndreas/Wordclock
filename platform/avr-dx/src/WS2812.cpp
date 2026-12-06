@@ -12,8 +12,8 @@
 #include <avr/io.h>
 
 #include "Arduino.h"
-#include "Bit.h"
 #include "PixelsError.h"
+#include "utl/bit.h"
 
 // Local to this file, so Doxygen leaves it out.
 /*! \cond */
@@ -60,7 +60,7 @@ ISR(USART0_DRE_vect) {
   if (frame_position >= frame_length) {
     // Disarmed rather than left to fire on an empty frame; the transmitter counts as
     // busy until the shift register has drained, which STATUS reports.
-    Bit<uint8_t>::ClearBits(USART0.CTRLA, USART_DREIE_bm);
+    utl::Bit<uint8_t>::ClearBits(USART0.CTRLA, USART_DREIE_bm);
     return;
   }
 
@@ -184,7 +184,7 @@ utl::Status WS2812::Send(byte const* frame, uint16_t length) {
   // Cleared by hand, because it is what IsBusy() reads to tell a drained shift register
   // from one that never started.
   USART0.STATUS = USART_TXCIF_bm;
-  Bit<uint8_t>::SetBits(USART0.CTRLA, USART_DREIE_bm);
+  utl::Bit<uint8_t>::SetBits(USART0.CTRLA, USART_DREIE_bm);
 
   return utl::Status::Ok();
 }

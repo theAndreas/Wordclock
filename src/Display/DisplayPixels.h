@@ -10,8 +10,8 @@
 #define WORDCLOCK_SRC_DISPLAY_DISPLAYPIXELS_H_
 
 #include "Arduino.h"
-#include "Bit.h"
 #include "Display.h"
+#include "utl/bit.h"
 
 /*!
  * \brief A buffer of the pixels of the grid, lit or not, to compose a picture in before it is
@@ -40,7 +40,7 @@ class DisplayPixels {
   using IndexType = Display::IndexType;
 
   /*! \brief The buffer: one set of bits per row, one bit per column. */
-  using PixelsBufferType = std::array<Bit<PixelColumnType>, DISPLAY_NUMBER_OF_ROWS>;
+  using PixelsBufferType = std::array<utl::Bit<PixelColumnType>, DISPLAY_NUMBER_OF_ROWS>;
 
  private:
   PixelsBufferType pixels_buffer_;

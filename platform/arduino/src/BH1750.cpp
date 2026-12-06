@@ -15,7 +15,7 @@
 #include <Wire.h>
 
 #include "BH1750.h"
-#include "Bit.h"
+#include "utl/bit.h"
 #include "I2cBus.h"
 #include "I2cError.h"
 #include "IlluminanceError.h"
@@ -69,10 +69,10 @@ utl::Status BH1750::ChangeMeasurementTime(byte mt_reg_value) {
     return IlluminanceError::kInvalidMeasurementTime;
   }
 
-  byte const high_bits = Bit<byte>::ReadBitGroup(mt_reg_value, BH1750_MT_REG_VALUE_HIGH_BITS_GM,
-                                                 BH1750_MT_REG_VALUE_HIGH_BITS_GP);
-  byte const low_bits = Bit<byte>::ReadBitGroup(mt_reg_value, BH1750_MT_REG_VALUE_LOW_BITS_GM,
-                                                BH1750_MT_REG_VALUE_LOW_BITS_GP);
+  byte const high_bits = utl::Bit<byte>::ReadBitGroup(
+      mt_reg_value, BH1750_MT_REG_VALUE_HIGH_BITS_GM, BH1750_MT_REG_VALUE_HIGH_BITS_GP);
+  byte const low_bits = utl::Bit<byte>::ReadBitGroup(mt_reg_value, BH1750_MT_REG_VALUE_LOW_BITS_GM,
+                                                     BH1750_MT_REG_VALUE_LOW_BITS_GP);
 
   /* The measurement time only takes effect with the next mode command. */
   utl::Status const status{

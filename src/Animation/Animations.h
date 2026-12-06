@@ -28,7 +28,7 @@
 #include "AnimationTeletype.h"
 #include "AnimationWipe.h"
 #include "Arduino.h"
-#include "Bit.h"
+#include "utl/bit.h"
 #include "utl/status.h"
 #include "utl/utility.h"
 #include "utl/variant.h"
@@ -240,7 +240,7 @@ class Animations {
   AnimationIdType current_animation_id_{AnimationIdType::kNone};
   ModeType mode_{ModeType::kFixed};
   /* animations the selecting modes may pick, all of them until told otherwise */
-  Bit<uint16_t> favourites_{kAllFavourites};
+  utl::Bit<uint16_t> favourites_{kAllFavourites};
   uint16_t random_state_{0u};
   AnimationsType animations_{};
 
@@ -397,7 +397,7 @@ class Animations {
    */
   void ResetToDefaults() {
     task_cycles_.fill(kTaskCycleInitValue);
-    favourites_.SetValue(kAllFavourites);
+    favourites_.set_value(kAllFavourites);
     // Both are valid by construction, so neither answer can say anything a caller of
     // ResetToDefaults() could act on.
     SetAnimation(AnimationIdType::kNone);

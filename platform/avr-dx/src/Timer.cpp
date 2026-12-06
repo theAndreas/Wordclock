@@ -14,8 +14,8 @@
 #include <avr/interrupt.h>
 #include <util/atomic.h>
 
-#include "Bit.h"
 #include "TimerError.h"
+#include "utl/bit.h"
 
 // Local to this file, so Doxygen leaves it out.
 /*! \cond */
@@ -46,12 +46,12 @@ utl::Status Timer<TimerTraits>::Init(uint32_t microseconds,
 
     // Away from the PORTA the route comes up on, before any channel can drive a pin: PA0 and
     // PA2 belong to the strip. See the traits in Timer.h.
-    Bit<uint8_t>::WriteBitGroup(PORTMUX.TCAROUTEA, TimerTraits::kRouteMask,
-                                TimerTraits::kRouteGroup);
+    utl::Bit<uint8_t>::WriteBitGroup(PORTMUX.TCAROUTEA, TimerTraits::kRouteMask,
+                                     TimerTraits::kRouteGroup);
 
     /* dual-slope PWM, overflow interrupt at BOTTOM */
-    Bit<uint8_t>::WriteBitGroup(GetTimer().CTRLB, TCA_SINGLE_WGMODE_gm,
-                                TCA_SINGLE_WGMODE_DSBOTTOM_gc);
+    utl::Bit<uint8_t>::WriteBitGroup(GetTimer().CTRLB, TCA_SINGLE_WGMODE_gm,
+                                     TCA_SINGLE_WGMODE_DSBOTTOM_gc);
 
     return_value = SetPeriod(microseconds);
     // Checked for null here, so the attach cannot fail.
@@ -194,14 +194,14 @@ utl::Status Timer<TimerTraits>::AttachInterrupt(TimerIsrCallbackFVoid timer_over
     if (!(GetTimer().INTCTRL & TCA_SINGLE_OVF_bm)) {
       GetTimer().INTFLAGS = TCA_SINGLE_OVF_bm;
     }
-    Bit<uint8_t>::SetBits(GetTimer().INTCTRL, TCA_SINGLE_OVF_bm);
+    utl::Bit<uint8_t>::SetBits(GetTimer().INTCTRL, TCA_SINGLE_OVF_bm);
   }
   return return_value;
 }
 
 template <typename TimerTraits>
 void Timer<TimerTraits>::DetachInterrupt() {
-  Bit<uint8_t>::ClearBits(GetTimer().INTCTRL, TCA_SINGLE_OVF_bm);
+  utl::Bit<uint8_t>::ClearBits(GetTimer().INTCTRL, TCA_SINGLE_OVF_bm);
   ATOMIC_BLOCK(ATOMIC_RESTORESTATE) { timer_overflow_callback_ = nullptr; }
 }
 
@@ -255,8 +255,8 @@ typename Timer<TimerTraits>::TimerCountDirection Timer<TimerTraits>::GetCounting
 
 template <typename TimerTraits>
 void Timer<TimerTraits>::SetClockSelect(TimerClockSelectType clock_select) {
-  Bit<uint8_t>::WriteBitGroup(GetTimer().CTRLA, TCA_SINGLE_CLKSEL_gm,
-                              static_cast<uint8_t>(clock_select));
+  utl::Bit<uint8_t>::WriteBitGroup(GetTimer().CTRLA, TCA_SINGLE_CLKSEL_gm,
+                                   static_cast<uint8_t>(clock_select));
 }
 
 // Where the xmega stopped its timer by selecting no clock source, this one keeps the prescaler
@@ -264,9 +264,9 @@ void Timer<TimerTraits>::SetClockSelect(TimerClockSelectType clock_select) {
 template <typename TimerTraits>
 void Timer<TimerTraits>::SetRunning(bool running) {
   if (running) {
-    Bit<uint8_t>::SetBits(GetTimer().CTRLA, TCA_SINGLE_ENABLE_bm);
+    utl::Bit<uint8_t>::SetBits(GetTimer().CTRLA, TCA_SINGLE_ENABLE_bm);
   } else {
-    Bit<uint8_t>::ClearBits(GetTimer().CTRLA, TCA_SINGLE_ENABLE_bm);
+    utl::Bit<uint8_t>::ClearBits(GetTimer().CTRLA, TCA_SINGLE_ENABLE_bm);
   }
 }
 
@@ -304,14 +304,14 @@ utl::Status Timer<TimerTraits>::EnablePwmChannel(TimerChannelType channel, uint1
 
   if (return_value.IsOk()) {
     TimerTraits::GetPort().DIRSET = ToPinMask(channel);
-    Bit<uint8_t>::SetBits(GetTimer().CTRLB, ToChannelEnableMask(channel));
+    utl::Bit<uint8_t>::SetBits(GetTimer().CTRLB, ToChannelEnableMask(channel));
   }
   return return_value;
 }
 
 template <typename TimerTraits>
 void Timer<TimerTraits>::DisablePwmChannel(TimerChannelType channel) {
-  Bit<uint8_t>::ClearBits(GetTimer().CTRLB, ToChannelEnableMask(channel));
+  utl::Bit<uint8_t>::ClearBits(GetTimer().CTRLB, ToChannelEnableMask(channel));
   /* the pin stays an output, it now shows its PORT.OUT value instead of the waveform */
 }
 

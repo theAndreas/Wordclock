@@ -9,9 +9,9 @@
 #include "AnimationSnake.h"
 
 #include "AnimationError.h"
-#include "Bit.h"
 #include "Clock.h"
 #include "Display.h"
+#include "utl/bit.h"
 
 void AnimationSnake::Init() {
   Animation::Init(StateType::kIdle);
@@ -59,7 +59,7 @@ void AnimationSnake::Reset() {
 byte AnimationSnake::TransformToSerpentine(byte column, byte row) {
   byte index;
 
-  if (!Bit<byte>::ReadBit(row, 0u))
+  if (!utl::Bit<byte>::ReadBit(row, 0u))
     index = static_cast<byte>((row * DISPLAY_NUMBER_OF_COLUMNS) + column);
   else
     index = static_cast<byte>((row * DISPLAY_NUMBER_OF_COLUMNS) +
