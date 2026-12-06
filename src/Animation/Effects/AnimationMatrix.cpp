@@ -51,11 +51,11 @@ void AnimationMatrix::Reset() {
 
 void AnimationMatrix::SetTimeTask() {
   if (frame_counter_ < kNumberOfFrames) {
-    for (byte column = 0u; column < DISPLAY_NUMBER_OF_COLUMNS; column++) {
+    for (uint_fast8_t column{0u}; column < DISPLAY_NUMBER_OF_COLUMNS; column++) {
       /* before its start frame the column still shows the previous time */
-      byte const start = StartFrame(column);
+      byte const start = StartFrame(static_cast<byte>(column));
       if (frame_counter_ >= start) {
-        DrawColumn(column, frame_counter_ - start);
+        DrawColumn(static_cast<byte>(column), frame_counter_ - start);
       }
     }
     frame_counter_++;
@@ -79,19 +79,21 @@ void AnimationMatrix::DrawColumn(byte column, byte head) {
    * with 1/step. Rows below the head are left alone, they still show the previous
    * time until the drop arrives.
    */
-  for (byte row = 0u; row < head && row < DISPLAY_NUMBER_OF_ROWS; row++) {
+  for (uint_fast8_t row{0u}; row < head && row < DISPLAY_NUMBER_OF_ROWS; row++) {
     byte const distance = static_cast<byte>(head - row);
     byte const fade_step = static_cast<byte>((distance + 1u) / 2u);
 
-    if (IsPixelPartOfClockWords(clock_words_table_, column, row) && fade_step > kRevealFadeStep) {
+    if (IsPixelPartOfClockWords(clock_words_table_, column, static_cast<byte>(row)) &&
+        fade_step > kRevealFadeStep) {
       // letter of the new time, deep enough in the trail: it stays from now on
       // because it is drawn without a brightness in every following frame
-      Display::GetInstance().SetPixel(column, row);
+      Display::GetInstance().SetPixel(column, static_cast<byte>(row));
     } else if (fade_step > kTrailFadeSteps) {
       /* end of the trail, everything above the drop is dark again */
-      Display::GetInstance().ClearPixel(column, row);
+      Display::GetInstance().ClearPixel(column, static_cast<byte>(row));
     } else {
-      Display::GetInstance().SetPixel(column, row, static_cast<byte>(kTrailBrightness / fade_step));
+      Display::GetInstance().SetPixel(column, static_cast<byte>(row),
+                                      static_cast<byte>(kTrailBrightness / fade_step));
     }
   }
 }

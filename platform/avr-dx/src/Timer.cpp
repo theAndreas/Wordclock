@@ -126,7 +126,7 @@ utl::Status Timer<TimerTraits>::SetPeriod(uint32_t microseconds) {
     ATOMIC_BLOCK(ATOMIC_RESTORESTATE) {
       top_ = static_cast<uint16_t>(timer_cycles);
       GetTimer().PERBUF = top_;
-      for (uint8_t channel = 0u; channel < TimerTraits::kNumberOfChannels; channel++) {
+      for (uint_fast8_t channel{0u}; channel < TimerTraits::kNumberOfChannels; channel++) {
         SetCompareBuffer(static_cast<TimerChannelType>(channel));
       }
     }
@@ -291,7 +291,7 @@ template <typename TimerTraits>
 void Timer<TimerTraits>::LoadPeriodAndCompare() {
   ATOMIC_BLOCK(ATOMIC_RESTORESTATE) {
     GetTimer().PER = top_;
-    for (uint8_t channel = 0u; channel < TimerTraits::kNumberOfChannels; channel++) {
+    for (uint_fast8_t channel{0u}; channel < TimerTraits::kNumberOfChannels; channel++) {
       /* CMP0..CMP2 are consecutive like their buffers, which Timer.h asserts as well */
       (&GetTimer().CMP0)[channel] = ToCompareValue(top_, pwm_duty_[channel]);
     }

@@ -31,17 +31,17 @@ ClockWords::WordsListType ClockWords::GetWordsList() const {
     clock_words[clock_words_index++] = display_words::WordIdType::kEs;
     clock_words[clock_words_index++] = display_words::WordIdType::kIst;
   }
-  for (uint8_t index = 0; index < CLOCK_WORDS_MAX_NUMBER_OF_MINUTE_WORDS; index++) {
+  for (uint_fast8_t index{0}; index < CLOCK_WORDS_MAX_NUMBER_OF_MINUTE_WORDS; index++) {
     if (minute_words_[index] != display_words::WordIdType::kNone) {
       clock_words[clock_words_index++] = minute_words_[index];
     }
   }
-  for (uint8_t index = 0; index < CLOCK_WORDS_MAX_NUMBER_OF_HOUR_WORDS; index++) {
+  for (uint_fast8_t index{0}; index < CLOCK_WORDS_MAX_NUMBER_OF_HOUR_WORDS; index++) {
     if (hour_words_[index] != display_words::WordIdType::kNone) {
       clock_words[clock_words_index++] = hour_words_[index];
     }
   }
-  for (uint8_t index = clock_words_index; index < CLOCK_WORDS_MAX_NUMBER_OF_WORDS; index++) {
+  for (uint_fast8_t index{clock_words_index}; index < CLOCK_WORDS_MAX_NUMBER_OF_WORDS; index++) {
     clock_words[index] = display_words::WordIdType::kNone;
   }
   return clock_words;

@@ -275,7 +275,8 @@ Animations::AnimationIdType Animations::CalcRandomAnimation() {
    */
   byte offset = static_cast<byte>((static_cast<uint16_t>(hash) * NumberOfFavourites()) >> 8u);
 
-  for (byte animation_id = kFirstAnimation; animation_id < kNumberOfAnimations; animation_id++) {
+  for (uint_fast8_t animation_id{kFirstAnimation}; animation_id < kNumberOfAnimations;
+       animation_id++) {
     if (IsFavourite(static_cast<AnimationIdType>(animation_id))) {
       if (offset == 0u) {
         return static_cast<AnimationIdType>(animation_id);
@@ -293,7 +294,7 @@ Animations::AnimationIdType Animations::CalcNextAnimation() const {
 
   // Walks on until it finds a favourite. It cannot loop forever, because at least
   // one favourite is always set and there are only that many animations to try.
-  for (byte tries = 0u; tries < kNumberOfSelectableAnimations; tries++) {
+  for (uint_fast8_t tries{0u}; tries < kNumberOfSelectableAnimations; tries++) {
     /* none as the running animation means nothing ran yet, so start at the first */
     if (next == utl::to_underlying(AnimationIdType::kNone) || next + 1u >= kNumberOfAnimations) {
       next = kFirstAnimation;
@@ -312,7 +313,8 @@ Animations::AnimationIdType Animations::CalcNextAnimation() const {
 byte Animations::NumberOfFavourites() const {
   byte count{0u};
 
-  for (byte animation_id = kFirstAnimation; animation_id < kNumberOfAnimations; animation_id++) {
+  for (uint_fast8_t animation_id{kFirstAnimation}; animation_id < kNumberOfAnimations;
+       animation_id++) {
     if (IsFavourite(static_cast<AnimationIdType>(animation_id))) {
       count++;
     }

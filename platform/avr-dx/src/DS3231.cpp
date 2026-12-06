@@ -87,7 +87,7 @@ utl::Status DS3231::WriteRegisters(byte register_address, byte const* values, by
   }
 
   buffer[0u] = register_address;
-  for (byte index = 0u; index < length; index++) {
+  for (uint_fast8_t index{0u}; index < length; index++) {
     buffer[index + 1u] = values[index];
   }
 

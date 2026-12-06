@@ -469,8 +469,8 @@ utl::Status WebInterface::Begin() {
    * to web/ needs no edit here. The entry is captured by reference and outlives the lambda:
    * the table has static storage duration.
    */
-  for (byte index = 0u; index < WebFrontend::GetNumberOfAssets(); index++) {
-    WebFrontend::AssetType const& asset = WebFrontend::GetAsset(index);
+  for (uint_fast8_t index{0u}; index < WebFrontend::GetNumberOfAssets(); index++) {
+    WebFrontend::AssetType const& asset = WebFrontend::GetAsset(static_cast<byte>(index));
 
     http_server.on(asset.path, HTTP_GET,
                    [&asset](AsyncWebServerRequest* request) { HandleAsset(request, asset); });

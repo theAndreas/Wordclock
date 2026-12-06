@@ -54,8 +54,8 @@ void AnimationCollapse::Reset() {
 void AnimationCollapse::ClearTimeTask() {
   bool moved{false};
 
-  for (byte row = 0u; row < DISPLAY_NUMBER_OF_ROWS; row++) {
-    if (CollapseRow(row)) {
+  for (uint_fast8_t row{0u}; row < DISPLAY_NUMBER_OF_ROWS; row++) {
+    if (CollapseRow(static_cast<byte>(row))) {
       moved = true;
     }
   }
@@ -77,10 +77,10 @@ bool AnimationCollapse::CollapseRow(byte row) {
    * instead of collapsing into a single pixel.
    */
   if (direction_ == DirectionType::kToLeft) {
-    for (byte column = 1u; column < DISPLAY_NUMBER_OF_COLUMNS; column++) {
-      if (Display::GetInstance().GetPixel(column, row) &&
+    for (uint_fast8_t column{1u}; column < DISPLAY_NUMBER_OF_COLUMNS; column++) {
+      if (Display::GetInstance().GetPixel(static_cast<byte>(column), row) &&
           !Display::GetInstance().GetPixel(static_cast<byte>(column - 1u), row)) {
-        Display::GetInstance().ClearPixel(column, row);
+        Display::GetInstance().ClearPixel(static_cast<byte>(column), row);
         Display::GetInstance().SetPixel(static_cast<byte>(column - 1u), row);
         moved = true;
       }
@@ -102,14 +102,16 @@ bool AnimationCollapse::CollapseRow(byte row) {
 void AnimationCollapse::SetTimeTask() {
   Display::GetInstance().Clear();
 
-  for (byte row = 0u; row < DISPLAY_NUMBER_OF_ROWS; row++) {
-    byte const letters_of_row = CountLettersOfRow(row);
+  for (uint_fast8_t row{0u}; row < DISPLAY_NUMBER_OF_ROWS; row++) {
+    byte const letters_of_row = CountLettersOfRow(static_cast<byte>(row));
     byte letter_index{0u};
 
-    for (byte column = 0u; column < DISPLAY_NUMBER_OF_COLUMNS; column++) {
-      if (IsPixelPartOfClockWords(clock_words_table_, column, row)) {
+    for (uint_fast8_t column{0u}; column < DISPLAY_NUMBER_OF_COLUMNS; column++) {
+      if (IsPixelPartOfClockWords(clock_words_table_, static_cast<byte>(column),
+                                  static_cast<byte>(row))) {
         Display::GetInstance().SetPixel(
-            CalcColumn(column, CalcBlockColumn(letter_index, letters_of_row)), row);
+            CalcColumn(static_cast<byte>(column), CalcBlockColumn(letter_index, letters_of_row)),
+            static_cast<byte>(row));
         letter_index++;
       }
     }
@@ -157,8 +159,8 @@ byte AnimationCollapse::CalcBlockColumn(byte letter_index, byte letters_of_row) 
 byte AnimationCollapse::CountLettersOfRow(byte row) const {
   byte letters{0u};
 
-  for (byte column = 0u; column < DISPLAY_NUMBER_OF_COLUMNS; column++) {
-    if (IsPixelPartOfClockWords(clock_words_table_, column, row)) {
+  for (uint_fast8_t column{0u}; column < DISPLAY_NUMBER_OF_COLUMNS; column++) {
+    if (IsPixelPartOfClockWords(clock_words_table_, static_cast<byte>(column), row)) {
       letters++;
     }
   }
@@ -169,15 +171,16 @@ byte AnimationCollapse::CountLettersOfRow(byte row) const {
 byte AnimationCollapse::CalcExpandSteps() const {
   byte longest_way{0u};
 
-  for (byte row = 0u; row < DISPLAY_NUMBER_OF_ROWS; row++) {
-    byte const letters_of_row = CountLettersOfRow(row);
+  for (uint_fast8_t row{0u}; row < DISPLAY_NUMBER_OF_ROWS; row++) {
+    byte const letters_of_row = CountLettersOfRow(static_cast<byte>(row));
     byte letter_index{0u};
 
-    for (byte column = 0u; column < DISPLAY_NUMBER_OF_COLUMNS; column++) {
-      if (IsPixelPartOfClockWords(clock_words_table_, column, row)) {
+    for (uint_fast8_t column{0u}; column < DISPLAY_NUMBER_OF_COLUMNS; column++) {
+      if (IsPixelPartOfClockWords(clock_words_table_, static_cast<byte>(column),
+                                  static_cast<byte>(row))) {
         byte const block_column = CalcBlockColumn(letter_index, letters_of_row);
-        byte const way =
-            (block_column > column) ? (block_column - column) : (column - block_column);
+        byte const way{static_cast<byte>((block_column > column) ? (block_column - column)
+                                                                 : (column - block_column))};
         if (way > longest_way) {
           longest_way = way;
         }

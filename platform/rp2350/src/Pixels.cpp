@@ -136,8 +136,8 @@ void Pixels::SetBrightness(byte brightness, bool /*gamma_correction*/) {
  * cannot silently swap the colours on the strip.
  */
 void Pixels::FillFrameBuffer() const {
-  for (byte index = 0u; index < PIXELS_NUMBER_OF_LEDS; index++) {
-    PixelType const pixel = GetOutputPixel(index);
+  for (uint_fast8_t index{0u}; index < PIXELS_NUMBER_OF_LEDS; index++) {
+    PixelType const pixel = GetOutputPixel(static_cast<byte>(index));
 
     /*
      * Left-aligned into the word rather than packed at the bottom: the state machine

@@ -789,8 +789,8 @@ class Display {
 
   /*! \brief Returns whether every pixel is off. */
   bool IsCleared() const {
-    for (byte index = 0; index < DISPLAY_NUMBER_OF_PIXELS; index++) {
-      if (GetPixel(index)) return false;
+    for (uint_fast8_t index{0}; index < DISPLAY_NUMBER_OF_PIXELS; index++) {
+      if (GetPixel(static_cast<IndexType>(index))) return false;
     }
     return true;
   }

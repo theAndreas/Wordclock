@@ -253,7 +253,7 @@ static_assert((sizeof(kAssets) / sizeof(kAssets[0])) <= WebFrontend::kMaxAssets,
 // The names of an option's values, as the array "values" of its object.
 void WriteValueNames(ChunkWriter& writer, message_catalog::OptionType const& option) {
   writer.Put(",\"values\":[");
-  for (byte name_index = 0u; name_index < option.number_of_value_names; name_index++) {
+  for (uint_fast8_t name_index{0u}; name_index < option.number_of_value_names; name_index++) {
     if (name_index > 0u) {
       writer.Put(',');
     }
@@ -302,8 +302,9 @@ void WebFrontend::WriteCommands(WebResponseBody& body) {
   ChunkWriter writer(body);
   writer.Put('[');
 
-  for (byte index = 0u; index < message_catalog::GetNumberOfCommands(); index++) {
-    message_catalog::CommandType const& command = message_catalog::GetCommand(index);
+  for (uint_fast8_t index{0u}; index < message_catalog::GetNumberOfCommands(); index++) {
+    message_catalog::CommandType const& command =
+        message_catalog::GetCommand(static_cast<byte>(index));
 
     if (index > 0u) {
       writer.Put(',');
@@ -314,7 +315,7 @@ void WebFrontend::WriteCommands(WebResponseBody& body) {
     writer.PutString(command.label);
     writer.Put(",\"options\":[");
 
-    for (byte option_index = 0u; option_index < command.number_of_options; option_index++) {
+    for (uint_fast8_t option_index{0u}; option_index < command.number_of_options; option_index++) {
       if (option_index > 0u) {
         writer.Put(',');
       }
@@ -336,11 +337,12 @@ void WebFrontend::WriteDisplay(WebResponseBody& body) {
   writer.PutNumber(DISPLAY_CHARACTERS_NUMBER_OF_ROWS);
   writer.Put(",\"letters\":\"");
 
-  for (byte index = 0u; index < DISPLAY_CHARACTERS_NUMBER_OF_CHARACTERS; index++) {
+  for (uint_fast8_t index{0u}; index < DISPLAY_CHARACTERS_NUMBER_OF_CHARACTERS; index++) {
     char utf8[2u];
-    byte const length = ToUtf8(static_cast<byte>(display_characters::GetCharacter(index)), utf8);
+    byte const length =
+        ToUtf8(static_cast<byte>(display_characters::GetCharacter(static_cast<byte>(index))), utf8);
 
-    for (byte position = 0u; position < length; position++) {
+    for (uint_fast8_t position{0u}; position < length; position++) {
       writer.Put(utf8[position]);
     }
   }
@@ -422,8 +424,8 @@ void WebFrontend::BroadcastFrame() {
   byte* target = frame;
   Pixels const& strip = Pixels::GetInstance();
 
-  for (byte index = 0u; index < PIXELS_NUMBER_OF_LEDS; index++) {
-    Pixel const colour = strip.GetOutputPixel(index);
+  for (uint_fast8_t index{0u}; index < PIXELS_NUMBER_OF_LEDS; index++) {
+    Pixel const colour = strip.GetOutputPixel(static_cast<byte>(index));
 
     *target++ = colour.GetGreen();
     *target++ = colour.GetRed();

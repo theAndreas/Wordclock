@@ -60,8 +60,8 @@ void AnimationSqueeze::ClearTimeTask() {
    * one row and a block at the start of the next count as one, which makes the
    * result depend on where the rows wrap.
    */
-  for (byte row = 0u; row < DISPLAY_NUMBER_OF_ROWS; row++) {
-    ClearRow(row);
+  for (uint_fast8_t row{0u}; row < DISPLAY_NUMBER_OF_ROWS; row++) {
+    ClearRow(static_cast<byte>(row));
   }
 }
 
@@ -76,13 +76,13 @@ void AnimationSqueeze::ClearRow(byte row) {
 }
 
 void AnimationSqueeze::ClearFirstLetterOfEveryBlock(byte row) {
-  for (byte column = 0u; column < DISPLAY_NUMBER_OF_COLUMNS; column++) {
-    if (Display::GetInstance().GetPixel(column, row)) {
-      Display::GetInstance().ClearPixel(column, row);
+  for (uint_fast8_t column{0u}; column < DISPLAY_NUMBER_OF_COLUMNS; column++) {
+    if (Display::GetInstance().GetPixel(static_cast<byte>(column), row)) {
+      Display::GetInstance().ClearPixel(static_cast<byte>(column), row);
 
       /* skip the rest of this block, only its first letter goes this frame */
       while ((column + 1u < DISPLAY_NUMBER_OF_COLUMNS) &&
-             Display::GetInstance().GetPixel(column + 1u, row)) {
+             Display::GetInstance().GetPixel(static_cast<byte>(column + 1u), row)) {
         column++;
       }
     }

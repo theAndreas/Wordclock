@@ -175,8 +175,9 @@ class MsgParameterParser {
   // short name the table does not hold.
   bool GetMsgParameterByOptionShortName(char option_short_name,
                                         ParameterTableElementType& parameter) const {
-    for (byte index = 0u; index < parameter_table_.size(); index++) {
-      ParameterTableElementType parameter_table_element = GetParameterTableElement(index);
+    for (uint_fast8_t index{0u}; index < parameter_table_.size(); index++) {
+      ParameterTableElementType parameter_table_element =
+          GetParameterTableElement(static_cast<byte>(index));
       if (parameter_table_element.GetOptionShortName() == option_short_name) {
         parameter = parameter_table_element;
         return true;

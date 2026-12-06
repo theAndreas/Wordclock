@@ -290,14 +290,14 @@ SettingsType Gather() {
   // every word change, and storing that would mean a write every few minutes.
   settings.animation_id = static_cast<byte>(animations.GetAnimation());
 
-  for (byte index = 0u; index < Animations::kNumberOfAnimations; index++) {
+  for (uint_fast8_t index{0u}; index < Animations::kNumberOfAnimations; index++) {
     Animations::AnimationIdType const animation_id =
         static_cast<Animations::AnimationIdType>(index);
 
     settings.animation_task_cycles[index] = animations.GetTaskCycle(animation_id);
     if (animations.IsFavourite(animation_id)) {
       settings.animation_favourites =
-          utl::Bit<uint16_t>::SetBit(settings.animation_favourites, index);
+          utl::Bit<uint16_t>::SetBit(settings.animation_favourites, static_cast<uint8_t>(index));
     }
   }
 
@@ -337,10 +337,11 @@ void Apply(SettingsType const& settings) {
 
   Animations& animations = Animations::GetInstance();
 
-  for (byte index = 0u; index < Animations::kNumberOfAnimations; index++) {
+  for (uint_fast8_t index{0u}; index < Animations::kNumberOfAnimations; index++) {
     Animations::AnimationIdType const animation_id =
         static_cast<Animations::AnimationIdType>(index);
-    bool const is_favourite = utl::Bit<uint16_t>::ReadBit(settings.animation_favourites, index);
+    bool const is_favourite =
+        utl::Bit<uint16_t>::ReadBit(settings.animation_favourites, static_cast<uint8_t>(index));
 
     animations.SetFavourite(animation_id, is_favourite);
     animations.SetTaskCycle(animation_id, settings.animation_task_cycles[index]);

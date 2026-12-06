@@ -90,40 +90,42 @@ void AnimationCube::SetTimeTask() {
 }
 
 void AnimationCube::ClearBorderPixelsWithoutClockPixels() {
-  for (byte column = border_.column_start; column <= border_.column_end; column++) {
-    if (!IsPixelPartOfClockWords(clock_words_table_, column, border_.row_start)) {
+  for (uint_fast8_t column{border_.column_start}; column <= border_.column_end; column++) {
+    if (!IsPixelPartOfClockWords(clock_words_table_, static_cast<byte>(column),
+                                 border_.row_start)) {
       // clear border top
-      Display::GetInstance().ClearPixel(column, border_.row_start);
+      Display::GetInstance().ClearPixel(static_cast<byte>(column), border_.row_start);
     }
-    if (!IsPixelPartOfClockWords(clock_words_table_, column, border_.row_end)) {
+    if (!IsPixelPartOfClockWords(clock_words_table_, static_cast<byte>(column), border_.row_end)) {
       // clear border bottom
-      Display::GetInstance().ClearPixel(column, border_.row_end);
+      Display::GetInstance().ClearPixel(static_cast<byte>(column), border_.row_end);
     }
   }
-  for (byte row = border_.row_start; row <= border_.row_end; row++) {
-    if (!IsPixelPartOfClockWords(clock_words_table_, border_.column_start, row)) {
+  for (uint_fast8_t row{border_.row_start}; row <= border_.row_end; row++) {
+    if (!IsPixelPartOfClockWords(clock_words_table_, border_.column_start,
+                                 static_cast<byte>(row))) {
       // clear border left
-      Display::GetInstance().ClearPixel(border_.column_start, row);
+      Display::GetInstance().ClearPixel(border_.column_start, static_cast<byte>(row));
     }
-    if (!IsPixelPartOfClockWords(clock_words_table_, border_.column_end, row)) {
+    if (!IsPixelPartOfClockWords(clock_words_table_, border_.column_end, static_cast<byte>(row))) {
       // clear border right
-      Display::GetInstance().ClearPixel(border_.column_end, row);
+      Display::GetInstance().ClearPixel(border_.column_end, static_cast<byte>(row));
     }
   }
 }
 
 void AnimationCube::WriteBorderPixels(bool value) const {
-  for (byte column = border_.column_start; column <= border_.column_end; column++) {
+  for (uint_fast8_t column{border_.column_start}; column <= border_.column_end; column++) {
     // set border top
-    Display::GetInstance().WritePixel(column, border_.row_start, value);
+    Display::GetInstance().WritePixel(static_cast<byte>(column), border_.row_start, value);
     // set border bottom
-    Display::GetInstance().WritePixel(column, border_.row_end, value);
+    Display::GetInstance().WritePixel(static_cast<byte>(column), border_.row_end, value);
   }
-  for (byte row = border_.row_start; row <= border_.row_end; row++) {
+  for (uint_fast8_t row{border_.row_start}; row <= border_.row_end; row++) {
     // set border left
-    Display::GetInstance().WritePixel(border_.column_start, row, value);
+    Display::GetInstance().WritePixel(border_.column_start, static_cast<byte>(row), value);
     // set border right
-    Display::GetInstance().WritePixel(border_.column_end, row, value);
+    Display::GetInstance().WritePixel(border_.column_end, static_cast<byte>(row), value);
   }
 }
 

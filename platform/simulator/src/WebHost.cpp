@@ -315,7 +315,7 @@ void WebHost::AnswerUpdate(SocketType socket, size_t received) {
 // Sends the embedded file served on `path`; false, with nothing sent, if no file is served
 // there.
 bool WebHost::SendAsset(SocketType socket, std::string const& path) {
-  for (byte index = 0u; index < WebFrontend::GetNumberOfAssets(); index++) {
+  for (uint_fast8_t index{0u}; index < WebFrontend::GetNumberOfAssets(); index++) {
     WebFrontend::AssetType const& asset = WebFrontend::GetAsset(index);
 
     if (path == asset.path) {
