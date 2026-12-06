@@ -15,7 +15,7 @@
 
 #include "Communication.h"
 #include "Communication/message_catalog.h"
-#include "DisplayCharacters.h"
+#include "Display/display_characters.h"
 #include "Pixel.h"
 #include "Pixels.h"
 /*
@@ -328,7 +328,6 @@ void WebFrontend::WriteCommands(WebResponseBody& body) {
 }
 
 void WebFrontend::WriteDisplay(WebResponseBody& body) {
-  DisplayCharacters const letters;
   ChunkWriter writer(body);
 
   writer.Put("{\"columns\":");
@@ -339,7 +338,7 @@ void WebFrontend::WriteDisplay(WebResponseBody& body) {
 
   for (byte index = 0u; index < DISPLAY_CHARACTERS_NUMBER_OF_CHARACTERS; index++) {
     char utf8[2u];
-    byte const length = ToUtf8(static_cast<byte>(letters.GetCharacter(index)), utf8);
+    byte const length = ToUtf8(static_cast<byte>(display_characters::GetCharacter(index)), utf8);
 
     for (byte position = 0u; position < length; position++) {
       writer.Put(utf8[position]);

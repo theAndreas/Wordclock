@@ -19,7 +19,7 @@
 /*!
  * \brief The words of the clock: where each word stands on the letter grid, by id.
  *
- * A word is the column and the row of its first letter, counted from 0 as in DisplayCharacters,
+ * A word is the column and the row of its first letter, counted from 0 as in display_characters,
  * and its length; it runs along its row towards the higher columns.
  *
  * Every reader comes in two forms, and the argument list says which: the one taking a reference

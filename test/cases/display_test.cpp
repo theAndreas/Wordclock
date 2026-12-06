@@ -7,7 +7,7 @@
 
 #include "Animations.h"
 #include "Clock.h"
-#include "DisplayCharacters.h"
+#include "Display/display_characters.h"
 #include "DisplayColor.h"
 #include "DisplayManager.h"
 #include "DisplayWords.h"
@@ -377,23 +377,26 @@ void TestPixelColorChannels() {
  * instead - which is the duplication this pins down as unnecessary.
  */
 void TestDisplayCharacterLookup() {
-  DisplayCharacters const characters;
-
   /* First row is "ESKISTLF" then U with an umlaut, "NF". */
-  Expect(characters.GetCharacter(0u) == 'E', "index 0 must be the first letter of the first row");
-  Expect(characters.GetCharacter(2u) == 'K', "index 2 must be the third letter of the first row");
-  Expect(characters.GetCharacter(0u, 0u) == 'E', "column 0, row 0 must be the first letter");
+  Expect(display_characters::GetCharacter(0u) == 'E',
+         "index 0 must be the first letter of the first row");
+  Expect(display_characters::GetCharacter(2u) == 'K',
+         "index 2 must be the third letter of the first row");
+  Expect(display_characters::GetCharacter(0u, 0u) == 'E',
+         "column 0, row 0 must be the first letter");
 
   /* Column 10 is the one a transposed lookup read past the end of the table for. */
-  Expect(characters.GetCharacter(10u, 0u) == 'F',
+  Expect(display_characters::GetCharacter(10u, 0u) == 'F',
          "the last column of the first row must be reachable");
-  Expect(characters.GetCharacter(10u) == 'F', "index 10 must be the last letter of the first row");
+  Expect(display_characters::GetCharacter(10u) == 'F',
+         "index 10 must be the last letter of the first row");
 
   /* Last row is "BSECHSFMUHR", so the very last letter is its R. */
   constexpr byte kLastIndex{DISPLAY_CHARACTERS_NUMBER_OF_CHARACTERS - 1u};
-  Expect(characters.GetCharacter(kLastIndex) == 'R', "the last index must be the last letter");
-  Expect(characters.GetCharacter(DISPLAY_CHARACTERS_NUMBER_OF_COLUMNS - 1u,
-                                 DISPLAY_CHARACTERS_NUMBER_OF_ROWS - 1u) == 'R',
+  Expect(display_characters::GetCharacter(kLastIndex) == 'R',
+         "the last index must be the last letter");
+  Expect(display_characters::GetCharacter(DISPLAY_CHARACTERS_NUMBER_OF_COLUMNS - 1u,
+                                          DISPLAY_CHARACTERS_NUMBER_OF_ROWS - 1u) == 'R',
          "the last column of the last row must be the last letter");
 
   // Every position has to read the same whether it is asked for by index or by column
@@ -402,21 +405,21 @@ void TestDisplayCharacterLookup() {
   for (byte index = 0u; index < DISPLAY_CHARACTERS_NUMBER_OF_CHARACTERS; index++) {
     byte column;
     byte row;
-    characters.IndexToColumnAndRow(index, column, row);
+    display_characters::IndexToColumnAndRow(index, column, row);
 
-    if (characters.GetCharacter(index) != characters.GetCharacter(column, row)) {
+    if (display_characters::GetCharacter(index) != display_characters::GetCharacter(column, row)) {
       all_agree = false;
     }
-    if (characters.ColumnAndRowToIndex(column, row) != index) {
+    if (display_characters::ColumnAndRowToIndex(column, row) != index) {
       all_agree = false;
     }
   }
   Expect(all_agree, "index and column/row lookups must agree on every position");
 
-  Expect(characters.GetCharacterAt(DISPLAY_CHARACTERS_NUMBER_OF_COLUMNS, 0u).status() ==
+  Expect(display_characters::GetCharacterAt(DISPLAY_CHARACTERS_NUMBER_OF_COLUMNS, 0u).status() ==
              utl::IndexError::kOutOfRange,
          "a column past the last one must be rejected as out of range");
-  Expect(characters.GetCharacterAt(DISPLAY_CHARACTERS_NUMBER_OF_CHARACTERS).status() ==
+  Expect(display_characters::GetCharacterAt(DISPLAY_CHARACTERS_NUMBER_OF_CHARACTERS).status() ==
              utl::IndexError::kOutOfRange,
          "an index past the last one must be rejected as out of range");
 }

@@ -204,7 +204,7 @@ class WebFrontend {
    * \brief Writes the panel's shape and its letters into `body` as JSON.
    *
    * The page draws a grid of letters and has to know which, and there is exactly one table of
-   * them - DisplayCharacters. Serving it keeps the browser from carrying a second copy, which is
+   * them - display_characters. Serving it keeps the browser from carrying a second copy, which is
    * the duplication the simulator used to have and no longer does. It takes the body a
    * backend's route handler opened, which is the only thing about it that is a backend's
    * business.

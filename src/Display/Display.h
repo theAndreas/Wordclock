@@ -12,9 +12,9 @@
 #include <stdint.h>
 
 #include "Arduino.h"
+#include "Display/display_characters.h"
 #include "Display/display_current_limit.h"
 #include "DisplayBrightness.h"
-#include "DisplayCharacters.h"
 #include "DisplayColor.h"
 #include "DisplayWords.h"
 #include "Pixels.h"
@@ -67,9 +67,9 @@
 #error "Display: Please activate Pixels dimming support"
 #endif
 
-/*! \brief The number of rows of the letter grid, as DisplayCharacters has it. */
+/*! \brief The number of rows of the letter grid, as display_characters has it. */
 #define DISPLAY_NUMBER_OF_ROWS DISPLAY_CHARACTERS_NUMBER_OF_ROWS
-/*! \brief The number of columns of the letter grid, as DisplayCharacters has it. */
+/*! \brief The number of columns of the letter grid, as display_characters has it. */
 #define DISPLAY_NUMBER_OF_COLUMNS DISPLAY_CHARACTERS_NUMBER_OF_COLUMNS
 /*! \brief The number of LEDs of the strip, as Pixels has it, which must be rows times columns. */
 #define DISPLAY_NUMBER_OF_LEDS PIXELS_NUMBER_OF_LEDS
@@ -116,7 +116,7 @@ class Display {
   using PixelValueType = bool;
 
   /*! \brief The id of a letter of the grid, which the display takes as the letter's index. */
-  using CharacterIdType = DisplayCharacters::CharacterIdType;
+  using CharacterIdType = display_characters::CharacterIdType;
 
 #if (DISPLAY_NUMBER_OF_ROWS > 16u)
 #error "Display: too many rows, please extend PixelRowType"

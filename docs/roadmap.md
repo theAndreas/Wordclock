@@ -101,8 +101,8 @@ namespace where functions share no state (C-18), its file named after the family
 (F-3), and for a folder to be split once it holds more than about a dozen files (F-13). Wordclock
 is on the template, so a class becomes a namespace when it is next touched, as
 `gamma_correction`, `transformation`, `display_current_limit`, `string_tools`,
-`error_message`, `message_catalog` and `persistence` did, and each folder is split in a change of
-its own. `DisplayWords` and `DisplayCharacters` are still made as objects that hold nothing. The fonts and the
+`error_message`, `message_catalog`, `persistence` and `display_characters` did, and each folder
+is split in a change of its own. `DisplayWords` is still made as an object that holds nothing. The fonts and the
 overlay parsers stay classes, as the rule allows for a template argument. `src/Animation/` and
 `src/Communication/MessageParser/` hold well over a dozen files each.
 
@@ -123,7 +123,7 @@ per layout with a generated file collecting them, chosen from a dropdown.
 
 What is German is deeper than the tables, though, and that is why this is an idea.
 `DisplayWords::WordIdType` names its entries `kFuenf`, which is cosmetic; the letter
-grid in `DisplayCharacters` is not, because it *is* the front plate. A second language is
+grid in `display_characters` is not, because it *is* the front plate. A second language is
 therefore a second front plate, and its size need not be 11×10 — which turns this from a
 table into a layout abstraction, with the column and row counts becoming values instead
 of the compile-time constants they are today. Worth doing when a second plate exists to
