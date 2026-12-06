@@ -6,8 +6,8 @@
  * \brief The snake animation: a short snake winds through the rows and leaves the new time behind.
  */
 
-#ifndef WORDCLOCK_SRC_ANIMATION_ANIMATIONSNAKE_H_
-#define WORDCLOCK_SRC_ANIMATION_ANIMATIONSNAKE_H_
+#ifndef WORDCLOCK_SRC_ANIMATION_EFFECTS_ANIMATIONSNAKE_H_
+#define WORDCLOCK_SRC_ANIMATION_EFFECTS_ANIMATIONSNAKE_H_
 
 #include "Animation.h"
 #include "Arduino.h"
@@ -94,4 +94,4 @@ class AnimationSnake : public Animation {
   void Task();
 };
 
-#endif  // WORDCLOCK_SRC_ANIMATION_ANIMATIONSNAKE_H_
+#endif  // WORDCLOCK_SRC_ANIMATION_EFFECTS_ANIMATIONSNAKE_H_

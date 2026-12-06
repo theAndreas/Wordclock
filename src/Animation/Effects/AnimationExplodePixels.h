@@ -6,8 +6,8 @@
  * \brief The explode-pixels animation: the old time is pulled into the centre, the new one expands.
  */
 
-#ifndef WORDCLOCK_SRC_ANIMATION_ANIMATIONEXPLODEPIXELS_H_
-#define WORDCLOCK_SRC_ANIMATION_ANIMATIONEXPLODEPIXELS_H_
+#ifndef WORDCLOCK_SRC_ANIMATION_EFFECTS_ANIMATIONEXPLODEPIXELS_H_
+#define WORDCLOCK_SRC_ANIMATION_EFFECTS_ANIMATIONEXPLODEPIXELS_H_
 
 #include <stdint.h>
 
@@ -164,4 +164,4 @@ class AnimationExplodePixels : public Animation {
   void Task();
 };
 
-#endif  // WORDCLOCK_SRC_ANIMATION_ANIMATIONEXPLODEPIXELS_H_
+#endif  // WORDCLOCK_SRC_ANIMATION_EFFECTS_ANIMATIONEXPLODEPIXELS_H_

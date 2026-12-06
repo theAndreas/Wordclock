@@ -16,8 +16,8 @@
  * src/display/display.c), which uses a yellow head and green rain regardless of the display color.
  */
 
-#ifndef WORDCLOCK_SRC_ANIMATION_ANIMATIONMATRIX_H_
-#define WORDCLOCK_SRC_ANIMATION_ANIMATIONMATRIX_H_
+#ifndef WORDCLOCK_SRC_ANIMATION_EFFECTS_ANIMATIONMATRIX_H_
+#define WORDCLOCK_SRC_ANIMATION_EFFECTS_ANIMATIONMATRIX_H_
 
 #include "Animation.h"
 #include "Arduino.h"
@@ -117,4 +117,4 @@ class AnimationMatrix : public Animation {
   void Task();
 };
 
-#endif  // WORDCLOCK_SRC_ANIMATION_ANIMATIONMATRIX_H_
+#endif  // WORDCLOCK_SRC_ANIMATION_EFFECTS_ANIMATIONMATRIX_H_

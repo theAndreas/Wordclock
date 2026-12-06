@@ -56,7 +56,7 @@ overlay is disabled at compile time.
 ### Overlay options (shared)
 
 From
-[`MsgCmdBaseOverlayParser.h`](../src/Communication/MessageParser/Base/MsgCmdBaseOverlayParser.h):
+[`MsgCmdBaseOverlayParser.h`](../src/Communication/MessageParser/Overlay/MsgCmdBaseOverlayParser.h):
 
 | Opt | Meaning |
 |-----|---------|

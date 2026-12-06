@@ -6,8 +6,8 @@
  * \brief The wipe animation: a diagonal line sweeps across the display and uncovers the new time.
  */
 
-#ifndef WORDCLOCK_SRC_ANIMATION_ANIMATIONWIPE_H_
-#define WORDCLOCK_SRC_ANIMATION_ANIMATIONWIPE_H_
+#ifndef WORDCLOCK_SRC_ANIMATION_EFFECTS_ANIMATIONWIPE_H_
+#define WORDCLOCK_SRC_ANIMATION_EFFECTS_ANIMATIONWIPE_H_
 
 #include "Animation.h"
 #include "Arduino.h"
@@ -89,4 +89,4 @@ class AnimationWipe : public Animation {
   void Task();
 };
 
-#endif  // WORDCLOCK_SRC_ANIMATION_ANIMATIONWIPE_H_
+#endif  // WORDCLOCK_SRC_ANIMATION_EFFECTS_ANIMATIONWIPE_H_

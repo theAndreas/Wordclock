@@ -6,8 +6,8 @@
  * \brief The fade animation: the display dims to dark, the time changes, and it fades back up.
  */
 
-#ifndef WORDCLOCK_SRC_ANIMATION_ANIMATIONFADE_H_
-#define WORDCLOCK_SRC_ANIMATION_ANIMATIONFADE_H_
+#ifndef WORDCLOCK_SRC_ANIMATION_EFFECTS_ANIMATIONFADE_H_
+#define WORDCLOCK_SRC_ANIMATION_EFFECTS_ANIMATIONFADE_H_
 
 #include "Animation.h"
 #include "Arduino.h"
@@ -86,4 +86,4 @@ class AnimationFade : public Animation {
   void Task();
 };
 
-#endif  // WORDCLOCK_SRC_ANIMATION_ANIMATIONFADE_H_
+#endif  // WORDCLOCK_SRC_ANIMATION_EFFECTS_ANIMATIONFADE_H_

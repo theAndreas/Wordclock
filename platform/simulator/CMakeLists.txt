@@ -115,8 +115,8 @@ target_include_directories(WordclockBuildSettings INTERFACE
     "${FIRMWARE_DIR}")
 
 # Every module directory of the core (Animation, Clock, Display, ...) and the ones nested in
-# them (Communication/MessageParser/Base), recursively, as platform/avr-dx does it: a list of the
-# nested ones had to be extended by hand whenever a module grew a subfolder.
+# them (Animation/Effects, Communication/MessageParser/Overlay), recursively, as platform/avr-dx
+# does it: a list of the nested ones had to be extended by hand whenever a module grew a subfolder.
 file(GLOB_RECURSE FIRMWARE_ENTRIES LIST_DIRECTORIES true "${FIRMWARE_DIR}/*")
 foreach(dir ${FIRMWARE_ENTRIES})
     if(IS_DIRECTORY "${dir}")

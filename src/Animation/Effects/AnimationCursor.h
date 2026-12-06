@@ -6,8 +6,8 @@
  * \brief The cursor animation: a single pixel walks across all LEDs and leaves the new time behind.
  */
 
-#ifndef WORDCLOCK_SRC_ANIMATION_ANIMATIONCURSOR_H_
-#define WORDCLOCK_SRC_ANIMATION_ANIMATIONCURSOR_H_
+#ifndef WORDCLOCK_SRC_ANIMATION_EFFECTS_ANIMATIONCURSOR_H_
+#define WORDCLOCK_SRC_ANIMATION_EFFECTS_ANIMATIONCURSOR_H_
 
 #include "Animation.h"
 #include "Arduino.h"
@@ -72,4 +72,4 @@ class AnimationCursor : public Animation {
   void Task();
 };
 
-#endif  // WORDCLOCK_SRC_ANIMATION_ANIMATIONCURSOR_H_
+#endif  // WORDCLOCK_SRC_ANIMATION_EFFECTS_ANIMATIONCURSOR_H_
