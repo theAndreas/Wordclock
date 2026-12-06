@@ -8,15 +8,6 @@
 
 #include "ClockWords.h"
 
-bool ClockWords::operator==(ClockWords const& clock_words) const {
-  return show_it_is_ == clock_words.GetShowItIs() && hour_words_ == clock_words.GetHourWords() &&
-         minute_words_ == clock_words.GetMinuteWords();
-}
-
-bool ClockWords::operator!=(ClockWords const& clock_words) const {
-  return !operator==(clock_words);
-}
-
 ClockWords::WordsListType ClockWords::GetWordsList() const {
   WordsListType clock_words;
   byte clock_words_index{0};
