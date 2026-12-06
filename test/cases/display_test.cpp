@@ -11,7 +11,7 @@
 #include "DisplayColor.h"
 #include "DisplayManager.h"
 #include "DisplayWords.h"
-#include "GammaCorrection.h"
+#include "GammaCorrection/gamma_correction.h"
 #include "Pixels.h"
 #include "RealTimeClock.h"
 #include "test/cases.h"
@@ -75,25 +75,23 @@ void TestColourDimmingAcrossByteRange() {
  * doubling below the top.
  */
 void TestGammaCorrectionCurve() {
-  Expect(GammaCorrection::CalcCorrectedValue(0u) == 0u,
-         "a setting of 0 must stay 0, not the faintest light");
-  Expect(GammaCorrection::CalcCorrectedValue(1u) == 1u,
+  Expect(gamma_correction::Correct(0u) == 0u, "a setting of 0 must stay 0, not the faintest light");
+  Expect(gamma_correction::Correct(1u) == 1u,
          "the first step above 0 must be the faintest light there is");
-  Expect(GammaCorrection::CalcCorrectedValue(255u) == 255u, "the full setting must stay full");
+  Expect(gamma_correction::Correct(255u) == 255u, "the full setting must stay full");
 
   bool rising = true;
   for (unsigned value = 1u; value <= 255u; ++value) {
-    rising = rising && GammaCorrection::CalcCorrectedValue(static_cast<byte>(value - 1u)) <=
-                           GammaCorrection::CalcCorrectedValue(static_cast<byte>(value));
+    rising = rising && gamma_correction::Correct(static_cast<byte>(value - 1u)) <=
+                           gamma_correction::Correct(static_cast<byte>(value));
   }
   Expect(rising, "the curve must never fall, not even where one doubling hands over to the next");
 
-  Expect(GammaCorrection::CalcCorrectedValue(31u) == 1u &&
-             GammaCorrection::CalcCorrectedValue(32u) == 2u,
+  Expect(gamma_correction::Correct(31u) == 1u && gamma_correction::Correct(32u) == 2u,
          "the first doubling must end at setting 31 and the second begin at 32");
-  Expect(GammaCorrection::CalcCorrectedValue(128u) == 16u,
+  Expect(gamma_correction::Correct(128u) == 16u,
          "half the setting must be 133 shifted down three doublings");
-  Expect(GammaCorrection::CalcCorrectedValue(254u) == 255u,
+  Expect(gamma_correction::Correct(254u) == 255u,
          "the last step must be the top of the stored doubling, unshifted");
 }
 

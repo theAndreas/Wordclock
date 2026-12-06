@@ -8,6 +8,16 @@
 
 #include "DisplayBrightness.h"
 
+#include "GammaCorrection/gamma_correction.h"
+
+byte DisplayBrightness::CalcBrightnessCorrected() const {
+  return gamma_correction::Correct(brightness_);
+}
+
+byte DisplayBrightness::CalcBrightnessAutomaticCorrected() const {
+  return CalcBrightnessAutomatic(gamma_correction::Correct(brightness_));
+}
+
 /*
  * The room's brightness, spread between the two calibrated bounds rather than divided
  * by the upper one alone. Dividing left the lower bound with no effect at all - the
