@@ -12,6 +12,7 @@
 #include "Clock.h"
 #include "Display.h"
 #include "DisplayWords.h"
+#include "Transformation/transformation.h"
 
 void AnimationRoll::Init() {
   Animation::Init(StateType::kIdle);
@@ -71,7 +72,7 @@ void AnimationRoll::RollHorizontal() {
    * it entered at.
    */
   if (direction_ == DirectionType::kRight) {
-    wc_transformation_.ShiftRight();
+    transformation::ShiftRight();
     for (byte row = 0u; row < DISPLAY_NUMBER_OF_ROWS; row++) {
       if (IsPixelPartOfClockWords(clock_words_table_, DISPLAY_NUMBER_OF_COLUMNS - step_ - 1u,
                                   row)) {
@@ -79,7 +80,7 @@ void AnimationRoll::RollHorizontal() {
       }
     }
   } else {
-    wc_transformation_.ShiftLeft();
+    transformation::ShiftLeft();
     for (byte row = 0u; row < DISPLAY_NUMBER_OF_ROWS; row++) {
       if (IsPixelPartOfClockWords(clock_words_table_, step_, row)) {
         Display::GetInstance().SetPixel(DISPLAY_NUMBER_OF_COLUMNS - 1u, row);
@@ -91,7 +92,7 @@ void AnimationRoll::RollHorizontal() {
 void AnimationRoll::RollVertical() {
   /* same as RollHorizontal(), with rows instead of columns */
   if (direction_ == DirectionType::kDown) {
-    wc_transformation_.ShiftDown();
+    transformation::ShiftDown();
     for (byte column = 0u; column < DISPLAY_NUMBER_OF_COLUMNS; column++) {
       if (IsPixelPartOfClockWords(clock_words_table_, column,
                                   DISPLAY_NUMBER_OF_ROWS - step_ - 1u)) {
@@ -99,7 +100,7 @@ void AnimationRoll::RollVertical() {
       }
     }
   } else {
-    wc_transformation_.ShiftUp();
+    transformation::ShiftUp();
     for (byte column = 0u; column < DISPLAY_NUMBER_OF_COLUMNS; column++) {
       if (IsPixelPartOfClockWords(clock_words_table_, column, step_)) {
         Display::GetInstance().SetPixel(column, DISPLAY_NUMBER_OF_ROWS - 1u);

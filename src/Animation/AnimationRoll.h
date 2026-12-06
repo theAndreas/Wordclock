@@ -21,7 +21,6 @@
 #include "Animation.h"
 #include "Arduino.h"
 #include "ClockWords.h"
-#include "Transformation.h"
 #include "utl/status.h"
 
 /*!
@@ -29,7 +28,7 @@
  *        direction selected for each word change.
  *
  * Each step shifts the whole display one column or one row in the direction, through
- * Transformation, and lights the column or row of the new time that comes in at the freed edge.
+ * transformation, and lights the column or row of the new time that comes in at the freed edge.
  * The previous time leaves at the opposite edge. It runs in one part, while GetState() returns
  * kSetTime.
  *
@@ -52,7 +51,6 @@ class AnimationRoll : public Animation {
   static constexpr byte kNumberOfDirections{static_cast<byte>(DirectionType::kNumberOfDirections)};
 
  private:
-  Transformation wc_transformation_;
   ClockWords::WordsListType clock_words_table_{{DisplayWords::WordIdType::kNone}};
   byte step_{0u};
   DirectionType direction_{DirectionType::kRight};
@@ -66,7 +64,7 @@ class AnimationRoll : public Animation {
 
  public:
   /*! \brief Makes the animation, with GetState() kNone until Init(). */
-  constexpr AnimationRoll() : wc_transformation_() {}
+  constexpr AnimationRoll() {}
 
   /*! \brief Destroys the animation. */
   ~AnimationRoll() = default;

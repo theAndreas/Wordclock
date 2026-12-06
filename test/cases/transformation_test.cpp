@@ -3,7 +3,7 @@
 
 // The shifts of the display, and the roll animation that is their one user in every direction.
 
-#include "Transformation.h"
+#include "Transformation/transformation.h"
 
 #include <array>
 #include <cstddef>
@@ -156,56 +156,55 @@ int NumberOfSteps(RollType roll) {
 }  // namespace
 
 void TestShiftsMoveEveryPixelByOne() {
-  Transformation transformation;
   GridType const pattern = Pattern();
 
   for (bool const rotate : {false, true}) {
     WriteGrid(pattern);
-    transformation.ShiftRight(rotate);
+    transformation::ShiftRight(rotate);
     Expect(ReadGrid() == Shifted(pattern, 0, 1, rotate),
            "a shift to the right must move every pixel one column");
     WriteGrid(pattern);
-    transformation.ShiftLeft(rotate);
+    transformation::ShiftLeft(rotate);
     Expect(ReadGrid() == Shifted(pattern, 0, -1, rotate),
            "a shift to the left must move every pixel one column");
     WriteGrid(pattern);
-    transformation.ShiftDown(rotate);
+    transformation::ShiftDown(rotate);
     Expect(ReadGrid() == Shifted(pattern, 1, 0, rotate),
            "a shift down must move every pixel one row");
     WriteGrid(pattern);
-    transformation.ShiftUp(rotate);
+    transformation::ShiftUp(rotate);
     Expect(ReadGrid() == Shifted(pattern, -1, 0, rotate),
            "a shift up must move every pixel one row");
 
     // The first and the last line, where the edge is, and one in between.
     for (byte const row : {byte{0u}, byte{4u}, byte{kRows - 1u}}) {
       WriteGrid(pattern);
-      Expect(transformation.ShiftRowRight(row, rotate).IsOk() &&
+      Expect(transformation::ShiftRowRight(row, rotate).IsOk() &&
                  ReadGrid() == ShiftedLine(pattern, row, -1, 0, 1, rotate),
              "a row must shift right on its own");
       WriteGrid(pattern);
-      Expect(transformation.ShiftRowLeft(row, rotate).IsOk() &&
+      Expect(transformation::ShiftRowLeft(row, rotate).IsOk() &&
                  ReadGrid() == ShiftedLine(pattern, row, -1, 0, -1, rotate),
              "a row must shift left on its own");
     }
     for (byte const column : {byte{0u}, byte{3u}, byte{kColumns - 1u}}) {
       WriteGrid(pattern);
-      Expect(transformation.ShiftColumnDown(column, rotate).IsOk() &&
+      Expect(transformation::ShiftColumnDown(column, rotate).IsOk() &&
                  ReadGrid() == ShiftedLine(pattern, -1, column, 1, 0, rotate),
              "a column must shift down on its own");
       WriteGrid(pattern);
-      Expect(transformation.ShiftColumnUp(column, rotate).IsOk() &&
+      Expect(transformation::ShiftColumnUp(column, rotate).IsOk() &&
                  ReadGrid() == ShiftedLine(pattern, -1, column, -1, 0, rotate),
              "a column must shift up on its own");
     }
   }
 
   WriteGrid(pattern);
-  Expect(transformation.ShiftRowRight(kRows) == utl::IndexError::kOutOfRange &&
-             transformation.ShiftRowLeft(kRows) == utl::IndexError::kOutOfRange,
+  Expect(transformation::ShiftRowRight(kRows) == utl::IndexError::kOutOfRange &&
+             transformation::ShiftRowLeft(kRows) == utl::IndexError::kOutOfRange,
          "a row off the grid must be refused");
-  Expect(transformation.ShiftColumnDown(kColumns) == utl::IndexError::kOutOfRange &&
-             transformation.ShiftColumnUp(kColumns) == utl::IndexError::kOutOfRange,
+  Expect(transformation::ShiftColumnDown(kColumns) == utl::IndexError::kOutOfRange &&
+             transformation::ShiftColumnUp(kColumns) == utl::IndexError::kOutOfRange,
          "and so must a column");
   Expect(ReadGrid() == pattern, "with nothing moved");
 
