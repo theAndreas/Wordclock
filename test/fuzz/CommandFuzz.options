@@ -1,3 +1,7 @@
 # The input is a web socket frame, which the firmware refuses above
 # WEB_FRONTEND_MAX_FRAME_LENGTH: longer ones would only test the refusal.
 -max_len=192
+# libFuzzer gives an input 1200 s before it calls it a hang, longer than the CI job's 20
+# minutes: twice the job ran out its time in silence, the logs never printed. 30 s, far
+# above what any input takes, turns such an input into a finding with its file.
+-timeout=30
