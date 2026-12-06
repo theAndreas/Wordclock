@@ -28,7 +28,7 @@
  */
 class AnimationCursor : public Animation {
  private:
-  ClockWords::WordsListType clock_words_table_{{DisplayWords::WordIdType::kNone}};
+  ClockWords::WordsListType clock_words_table_{{display_words::WordIdType::kNone}};
   byte current_pixel_index_{0u};
 
   void Reset();

@@ -14,9 +14,9 @@
 #include "Arduino.h"
 #include "Display/display_characters.h"
 #include "Display/display_current_limit.h"
+#include "Display/display_words.h"
 #include "DisplayBrightness.h"
 #include "DisplayColor.h"
-#include "DisplayWords.h"
 #include "Pixels.h"
 #include "utl/index_error.h"
 #include "utl/result.h"
@@ -141,8 +141,8 @@ class Display {
   /*! \copydoc Pixel::ColorType */
   using ColorType = Pixel::ColorType;
 
-  /*! \brief The id of a word of the clock, as DisplayWords counts it. */
-  using WordIdType = DisplayWords::WordIdType;
+  /*! \brief The id of a word of the clock, as display_words counts it. */
+  using WordIdType = display_words::WordIdType;
 
  private:
   static constexpr byte kWordLengthUnlimited{0u};
@@ -173,7 +173,6 @@ class Display {
   Pixels& pixel_stripe_;
 #endif
   DisplayColor color_;
-  DisplayWords words_;
   DisplayBrightness brightness_;
 
   explicit Display(Pixel color);

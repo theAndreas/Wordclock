@@ -11,7 +11,7 @@
 #include "AnimationError.h"
 #include "Clock.h"
 #include "Display.h"
-#include "DisplayWords.h"
+#include "Display/display_words.h"
 
 void AnimationExplodeWords::Init() {
   Animation::Init(StateType::kIdle);
@@ -43,7 +43,7 @@ void AnimationExplodeWords::Task() {
 }
 
 void AnimationExplodeWords::Reset() {
-  clock_words_table_.fill(DisplayWords::WordIdType::kNone);
+  clock_words_table_.fill(display_words::WordIdType::kNone);
   clock_words_table_index_ = 0u;
   current_word_index_ = Display::GetInstance().ColumnAndRowToIndex(0u, kRowCenter);
   current_word_length_ = 0u;
@@ -69,7 +69,7 @@ void AnimationExplodeWords::StartSetTime() {
   state_ = StateType::kSetTime;
   clock_words_table_index_ = 0u;
 
-  if (clock_words_table_[clock_words_table_index_] != DisplayWords::WordIdType::kNone) {
+  if (clock_words_table_[clock_words_table_index_] != display_words::WordIdType::kNone) {
     SetWordToSet(clock_words_table_[clock_words_table_index_]);
   } else if (!SetNextWordToSet()) {
     FinishWithClockWords(clock_words_table_);
@@ -156,7 +156,7 @@ bool AnimationExplodeWords::SetNextRowToClear() {
 
 bool AnimationExplodeWords::SetNextWordToSet() {
   for (byte index = clock_words_table_index_ + 1u; index < clock_words_table_.size(); index++) {
-    if (clock_words_table_[index] != DisplayWords::WordIdType::kNone) {
+    if (clock_words_table_[index] != display_words::WordIdType::kNone) {
       clock_words_table_index_ = index;
       SetWordToSet(clock_words_table_[clock_words_table_index_]);
       return true;
@@ -165,16 +165,16 @@ bool AnimationExplodeWords::SetNextWordToSet() {
   return false;
 }
 
-void AnimationExplodeWords::SetWordToSet(DisplayWords::WordIdType word_id) {
+void AnimationExplodeWords::SetWordToSet(display_words::WordIdType word_id) {
   SetWordIndex(word_id);
-  current_word_length_ = words_.GetDisplayWordLength(word_id);
+  current_word_length_ = display_words::GetDisplayWordLength(word_id);
   current_column_ = GetClearFinalColumn();
   current_row_ = GetClearFinalRow();
 }
 
-void AnimationExplodeWords::SetWordIndex(DisplayWords::WordIdType word_id) {
-  byte column = words_.GetDisplayWordColumn(word_id);
-  byte row = words_.GetDisplayWordRow(word_id);
+void AnimationExplodeWords::SetWordIndex(display_words::WordIdType word_id) {
+  byte column = display_words::GetDisplayWordColumn(word_id);
+  byte row = display_words::GetDisplayWordRow(word_id);
   current_word_index_ = Display::GetInstance().ColumnAndRowToIndex(column, row);
 }
 

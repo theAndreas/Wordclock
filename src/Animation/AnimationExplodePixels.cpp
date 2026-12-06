@@ -11,7 +11,7 @@
 #include "AnimationError.h"
 #include "Clock.h"
 #include "Display.h"
-#include "DisplayWords.h"
+#include "Display/display_words.h"
 
 void AnimationExplodePixels::Init() {
   Animation::Init(StateType::kIdle);
@@ -54,7 +54,7 @@ void AnimationExplodePixels::Task() {
 
 void AnimationExplodePixels::Reset() {
   shift_counter_ = 0u;
-  clock_words_table_.fill(DisplayWords::WordIdType::kNone);
+  clock_words_table_.fill(display_words::WordIdType::kNone);
 }
 
 void AnimationExplodePixels::ClearTimeTask() {

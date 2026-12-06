@@ -56,7 +56,7 @@ class AnimationCube : public Animation {
   };
 
  private:
-  ClockWords::WordsListType clock_words_table_{{DisplayWords::WordIdType::kNone}};
+  ClockWords::WordsListType clock_words_table_{{display_words::WordIdType::kNone}};
   BorderType border_{ANIMATION_CUBE_COLUMN_START_MAX_VALUE, ANIMATION_CUBE_COLUMN_END_MIN_VALUE,
                      ANIMATION_CUBE_ROW_START_MAX_VALUE, ANIMATION_CUBE_ROW_END_MIN_VALUE};
   BorderStateType border_state_{BorderStateType::kMin};

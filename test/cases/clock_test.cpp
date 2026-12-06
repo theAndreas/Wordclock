@@ -18,8 +18,8 @@ namespace {
 
 // Whether a word is part of what the clock would light for a time, which is what the
 // regional wordings differ in.
-bool WordsContain(ClockWords const& words, DisplayWords::WordIdType word) {
-  for (DisplayWords::WordIdType const id : words.GetWordsList()) {
+bool WordsContain(ClockWords const& words, display_words::WordIdType word) {
+  for (display_words::WordIdType const id : words.GetWordsList()) {
     if (id == word) {
       return true;
     }
@@ -44,42 +44,42 @@ void TestRegionalWordings() {
   // Quarter past four: named after the hour it is past, or after the one it counts
   // towards.
   clock.SetMode(Clock::ModeType::kWessi);
-  Expect(WordsContain(WordsAt(4u, 15u), DisplayWords::WordIdType::kNach),
+  Expect(WordsContain(WordsAt(4u, 15u), display_words::WordIdType::kNach),
          "Wessi says a quarter *past* four");
   clock.SetMode(Clock::ModeType::kOssi);
-  Expect(!WordsContain(WordsAt(4u, 15u), DisplayWords::WordIdType::kNach),
+  Expect(!WordsContain(WordsAt(4u, 15u), display_words::WordIdType::kNach),
          "Ossi says viertel five, with no past in it");
-  Expect(WordsContain(WordsAt(4u, 15u), DisplayWords::WordIdType::kViertel),
+  Expect(WordsContain(WordsAt(4u, 15u), display_words::WordIdType::kViertel),
          "and it is still a quarter");
 
   /* Quarter to five: the same difference, from the other side. */
   clock.SetMode(Clock::ModeType::kWessi);
-  Expect(WordsContain(WordsAt(4u, 45u), DisplayWords::WordIdType::kVor),
+  Expect(WordsContain(WordsAt(4u, 45u), display_words::WordIdType::kVor),
          "Wessi says a quarter *to* five");
   clock.SetMode(Clock::ModeType::kSchwaben);
-  Expect(WordsContain(WordsAt(4u, 45u), DisplayWords::WordIdType::kDreiviertel),
+  Expect(WordsContain(WordsAt(4u, 45u), display_words::WordIdType::kDreiviertel),
          "Schwaben says three quarters five");
-  Expect(!WordsContain(WordsAt(4u, 45u), DisplayWords::WordIdType::kVor), "which has no to in it");
+  Expect(!WordsContain(WordsAt(4u, 45u), display_words::WordIdType::kVor), "which has no to in it");
 
   /* Twenty past four: counted from the hour, or as ten before half five. */
   clock.SetMode(Clock::ModeType::kRheinRuhr);
-  Expect(WordsContain(WordsAt(4u, 20u), DisplayWords::WordIdType::kNach),
+  Expect(WordsContain(WordsAt(4u, 20u), display_words::WordIdType::kNach),
          "Rhein-Ruhr counts twenty past the hour");
-  Expect(!WordsContain(WordsAt(4u, 20u), DisplayWords::WordIdType::kHalb),
+  Expect(!WordsContain(WordsAt(4u, 20u), display_words::WordIdType::kHalb),
          "and does not reach for the half hour");
   clock.SetMode(Clock::ModeType::kWessi);
-  Expect(WordsContain(WordsAt(4u, 20u), DisplayWords::WordIdType::kHalb),
+  Expect(WordsContain(WordsAt(4u, 20u), display_words::WordIdType::kHalb),
          "Wessi counts ten before half five");
-  Expect(WordsContain(WordsAt(4u, 20u), DisplayWords::WordIdType::kVor), "which is a before");
+  Expect(WordsContain(WordsAt(4u, 20u), display_words::WordIdType::kVor), "which is a before");
 
   /* Twenty to five, the mirror of it. */
   clock.SetMode(Clock::ModeType::kRheinRuhr);
-  Expect(WordsContain(WordsAt(4u, 40u), DisplayWords::WordIdType::kVor),
+  Expect(WordsContain(WordsAt(4u, 40u), display_words::WordIdType::kVor),
          "Rhein-Ruhr counts twenty to the hour");
   clock.SetMode(Clock::ModeType::kWessi);
-  Expect(WordsContain(WordsAt(4u, 40u), DisplayWords::WordIdType::kHalb),
+  Expect(WordsContain(WordsAt(4u, 40u), display_words::WordIdType::kHalb),
          "Wessi counts ten past half five");
-  Expect(WordsContain(WordsAt(4u, 40u), DisplayWords::WordIdType::kNach), "which is a past");
+  Expect(WordsContain(WordsAt(4u, 40u), display_words::WordIdType::kNach), "which is a past");
 
   /*
    * And what none of them differ in: the full hour and the half hour always say "it is".
@@ -212,17 +212,17 @@ void TestClockWordsComparison() {
 
   ClockWords different_hour = words;
   ClockWords::HourWordsType hour_words = words.GetHourWords();
-  hour_words[0] = (hour_words[0] == DisplayWords::WordIdType::kNone)
-                      ? DisplayWords::WordIdType::kEs
-                      : DisplayWords::WordIdType::kNone;
+  hour_words[0] = (hour_words[0] == display_words::WordIdType::kNone)
+                      ? display_words::WordIdType::kEs
+                      : display_words::WordIdType::kNone;
   different_hour.SetHourWords(hour_words);
   Expect(different_hour != words, "a different hour word must compare unequal");
 
   ClockWords different_minute = words;
   ClockWords::MinutesWordsType minute_words = words.GetMinuteWords();
-  minute_words[0] = (minute_words[0] == DisplayWords::WordIdType::kNone)
-                        ? DisplayWords::WordIdType::kEs
-                        : DisplayWords::WordIdType::kNone;
+  minute_words[0] = (minute_words[0] == display_words::WordIdType::kNone)
+                        ? display_words::WordIdType::kEs
+                        : display_words::WordIdType::kNone;
   different_minute.SetMinuteWords(minute_words);
   Expect(different_minute != words, "a different minute word must compare unequal");
 }

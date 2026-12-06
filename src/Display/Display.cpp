@@ -175,7 +175,7 @@ utl::Status Display::SetWord(WordIdType word_id, byte max_length) {
   if (word_id >= WordIdType::kNumberOfWords) {
     return utl::IndexError::kOutOfRange;
   }
-  DisplayWord const word{words_.GetDisplayWord(word_id)};
+  DisplayWord const word{display_words::GetDisplayWord(word_id)};
   byte const word_length{word.GetLength()};
   bool const whole{(max_length == kWordLengthUnlimited) || (max_length >= word_length)};
   byte const length{whole ? word_length : max_length};
@@ -192,7 +192,7 @@ utl::Status Display::ClearWord(WordIdType word_id) {
   if (word_id >= WordIdType::kNumberOfWords) {
     return utl::IndexError::kOutOfRange;
   }
-  DisplayWord const word{words_.GetDisplayWord(word_id)};
+  DisplayWord const word{display_words::GetDisplayWord(word_id)};
 
   // As in SetWord(): every letter of a word lies on the grid.
   for (IndexType index = 0; index < word.GetLength(); index++) {
@@ -202,7 +202,7 @@ utl::Status Display::ClearWord(WordIdType word_id) {
 }
 
 void Display::ClearWords() {
-  for (byte i = utl::to_underlying(WordIdType::kEs); i < DisplayWords::kNumberOfWords; i++) {
+  for (byte i = utl::to_underlying(WordIdType::kEs); i < display_words::kNumberOfWords; i++) {
     ClearWord(static_cast<WordIdType>(i));
   }
 }

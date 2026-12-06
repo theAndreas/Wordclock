@@ -29,8 +29,7 @@
  */
 class AnimationDrop : public Animation {
  private:
-  DisplayWords words_;
-  ClockWords::WordsListType clock_words_table_{{DisplayWords::WordIdType::kNone}};
+  ClockWords::WordsListType clock_words_table_{{display_words::WordIdType::kNone}};
   byte row_{0u};
   byte column_{0u};
   byte current_word_index_{0u};
@@ -46,7 +45,7 @@ class AnimationDrop : public Animation {
 
  public:
   /*! \brief Makes the animation, with GetState() kNone until Init(). */
-  constexpr AnimationDrop() : words_() {}
+  constexpr AnimationDrop() {}
 
   /*! \brief Destroys the animation. */
   ~AnimationDrop() = default;

@@ -60,8 +60,8 @@ compiles every header as the only include of an empty file, by each target's com
 host's.
 
 A source may lean on what its own header includes, as Google's rule allows, and includes
-everything else it names itself: an animation that walks `DisplayWords` includes
-`DisplayWords.h` rather than taking it through `Animation.h` and `Display.h`. That is
+everything else it names itself: an animation that walks `display_words` includes
+`display_words.h` rather than taking it through `Animation.h` and `Display.h`. That is
 also why `misc-include-cleaner` stays off; `.clang-tidy` says what it would report.
 
 ### Utl before your own

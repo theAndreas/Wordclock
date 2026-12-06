@@ -11,7 +11,7 @@
 #include "AnimationError.h"
 #include "Clock.h"
 #include "Display.h"
-#include "DisplayWords.h"
+#include "Display/display_words.h"
 
 void AnimationWipe::Init() {
   Animation::Init(StateType::kIdle);
@@ -40,7 +40,7 @@ void AnimationWipe::Task() {
 }
 
 void AnimationWipe::Reset() {
-  clock_words_table_.fill(DisplayWords::WordIdType::kNone);
+  clock_words_table_.fill(display_words::WordIdType::kNone);
   index_ = 0u;
   set_pixel_state_ = SetPixelStateType::kDown;
 }

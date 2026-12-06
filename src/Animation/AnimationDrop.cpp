@@ -11,8 +11,8 @@
 #include "AnimationError.h"
 #include "Clock.h"
 #include "Display.h"
+#include "Display/display_words.h"
 #include "DisplayWord.h"
-#include "DisplayWords.h"
 
 void AnimationDrop::Init() {
   Animation::Init(StateType::kIdle);
@@ -48,7 +48,7 @@ void AnimationDrop::Task() {
 void AnimationDrop::Reset() {
   row_ = 0u;
   column_ = 0u;
-  clock_words_table_.fill(DisplayWords::WordIdType::kNone);
+  clock_words_table_.fill(display_words::WordIdType::kNone);
   current_word_index_ = static_cast<byte>(clock_words_table_.size() - 1u);
 }
 
@@ -71,10 +71,10 @@ void AnimationDrop::ClearTimeTask() {
 }
 
 void AnimationDrop::SetTimeTask() {
-  DisplayWord current_word = words_.GetDisplayWord(clock_words_table_[current_word_index_]);
-  byte const max_column =
-      static_cast<byte>(words_.GetDisplayWordColumn(clock_words_table_[current_word_index_]) +
-                        current_word.GetLength() - 1u);
+  DisplayWord current_word = display_words::GetDisplayWord(clock_words_table_[current_word_index_]);
+  byte const max_column = static_cast<byte>(
+      display_words::GetDisplayWordColumn(clock_words_table_[current_word_index_]) +
+      current_word.GetLength() - 1u);
 
   if (SetNextRow(current_word.GetRow())) {
     Display::GetInstance().ClearPixel(column_, static_cast<byte>(row_ - 1u));
@@ -107,7 +107,7 @@ bool AnimationDrop::SetNextWordIndex() {
    */
   for (int index = static_cast<int>(current_word_index_) - 1; index >= 0; index--) {
     byte const word_index = static_cast<byte>(index);
-    if (clock_words_table_[word_index] != DisplayWords::WordIdType::kNone) {
+    if (clock_words_table_[word_index] != display_words::WordIdType::kNone) {
       current_word_index_ = word_index;
       return true;
     }
@@ -117,7 +117,7 @@ bool AnimationDrop::SetNextWordIndex() {
 
 void AnimationDrop::SetStateToSetTime() {
   row_ = 0u;
-  column_ = words_.GetDisplayWordColumn(clock_words_table_[current_word_index_]);
+  column_ = display_words::GetDisplayWordColumn(clock_words_table_[current_word_index_]);
   Display::GetInstance().SetPixel(column_, row_);
   state_ = StateType::kSetTime;
 }
@@ -134,7 +134,7 @@ bool AnimationDrop::SetNextRow(byte max_row) {
 bool AnimationDrop::SetNextColumn(byte max_column) {
   if (column_ >= max_column) {
     if (SetNextWordIndex()) {
-      column_ = words_.GetDisplayWordColumn(clock_words_table_[current_word_index_]);
+      column_ = display_words::GetDisplayWordColumn(clock_words_table_[current_word_index_]);
       row_ = 0u;
       return true;
     } else {

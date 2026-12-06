@@ -65,7 +65,7 @@ class AnimationMatrix : public Animation {
    */
   static constexpr byte kTrailBrightness{255u};
 
-  ClockWords::WordsListType clock_words_table_{{DisplayWords::WordIdType::kNone}};
+  ClockWords::WordsListType clock_words_table_{{display_words::WordIdType::kNone}};
   byte frame_counter_{0u};
   /* varies the start frames from minute to minute, see StartFrame() */
   byte seed_{0u};

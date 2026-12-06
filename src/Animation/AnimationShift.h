@@ -44,7 +44,7 @@
  */
 class AnimationShift : public Animation {
  private:
-  ClockWords::WordsListType clock_words_table_{{DisplayWords::WordIdType::kNone}};
+  ClockWords::WordsListType clock_words_table_{{display_words::WordIdType::kNone}};
 
 #if ANIMATION_SHIFT_HORIZONTAL
   byte current_column_{0u};

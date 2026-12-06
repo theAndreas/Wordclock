@@ -27,7 +27,8 @@ utl::Status AnimationTeletype::SetTime(byte hour, byte minute) {
   if (return_value.IsOk()) {
     current_word_index_ = 0u;
     current_char_index_ = 0u;
-    current_word_length_ = words_.GetDisplayWordLength(clock_words_table_[current_word_index_]);
+    current_word_length_ =
+        display_words::GetDisplayWordLength(clock_words_table_[current_word_index_]);
     state_ = StateType::kSetTime;
   }
   return return_value;
@@ -41,7 +42,8 @@ void AnimationTeletype::Task() {
         return;
       }
       current_char_index_ = 0u;
-      current_word_length_ = words_.GetDisplayWordLength(clock_words_table_[current_word_index_]);
+      current_word_length_ =
+          display_words::GetDisplayWordLength(clock_words_table_[current_word_index_]);
     }
     current_char_index_++;
     Display::GetInstance().SetWord(clock_words_table_[current_word_index_], current_char_index_);
@@ -49,7 +51,7 @@ void AnimationTeletype::Task() {
 }
 
 void AnimationTeletype::Reset() {
-  clock_words_table_.fill(DisplayWords::WordIdType::kNone);
+  clock_words_table_.fill(display_words::WordIdType::kNone);
   current_word_index_ = 0u;
   current_word_length_ = 0u;
   current_char_index_ = 0u;

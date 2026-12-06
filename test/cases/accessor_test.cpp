@@ -5,7 +5,7 @@
 
 #include "Display.h"
 #include "Display/display_characters.h"
-#include "DisplayWords.h"
+#include "Display/display_words.h"
 #include "FontChar.h"
 #include "FontSprite5x8.h"
 #include "Pixels.h"
@@ -54,10 +54,9 @@ void TestReadingPastTheEndIsEmpty() {
              display_characters::kNoCharacter,
          "and so must a column past the plate");
 
-  DisplayWords const words;
-  Expect(words.GetDisplayWord(DisplayWords::WordIdType::kNumberOfWords).GetLength() == 0u,
+  Expect(display_words::GetDisplayWord(display_words::WordIdType::kNumberOfWords).GetLength() == 0u,
          "a word that is not in the table must have no length");
-  Expect(words.GetDisplayWordLength(DisplayWords::WordIdType::kNumberOfWords) == 0u,
+  Expect(display_words::GetDisplayWordLength(display_words::WordIdType::kNumberOfWords) == 0u,
          "which is what the length on its own answers too");
 }
 
@@ -82,7 +81,7 @@ void TestWritingPastTheEndIsRefused() {
          "a display pixel past the last one must be refused");
   Expect(display.SetPixel(DISPLAY_NUMBER_OF_COLUMNS, 0u) == utl::IndexError::kOutOfRange,
          "and so must a column past the last one");
-  Expect(display.SetWord(DisplayWords::WordIdType::kNumberOfWords) == utl::IndexError::kOutOfRange,
+  Expect(display.SetWord(display_words::WordIdType::kNumberOfWords) == utl::IndexError::kOutOfRange,
          "a word that is not in the table must be refused");
 
   Expect(ArePixelsEqual(before, ReadPixels()), "none of the refused writes may reach the strip");
@@ -118,41 +117,42 @@ void TestGlyphAccessorsRefusePastTheGlyph() {
  * whole table where there is one, so that a form reading the wrong field of one entry shows.
  */
 void TestWordAccessorsCheckBothWays() {
-  DisplayWords const words;
-
-  for (byte id = 0u; id < DisplayWords::kNumberOfWords; id++) {
-    auto const word_id = static_cast<DisplayWords::WordIdType>(id);
-    DisplayWord const expected = words.GetDisplayWord(word_id);
-    utl::Result<DisplayWord> const word{words.GetDisplayWordAt(word_id)};
-    utl::Result<byte> const length{words.GetDisplayWordLengthAt(word_id)};
-    utl::Result<byte> const column{words.GetDisplayWordColumnAt(word_id)};
-    utl::Result<byte> const row{words.GetDisplayWordRowAt(word_id)};
+  for (byte id = 0u; id < display_words::kNumberOfWords; id++) {
+    auto const word_id = static_cast<display_words::WordIdType>(id);
+    DisplayWord const expected = display_words::GetDisplayWord(word_id);
+    utl::Result<DisplayWord> const word{display_words::GetDisplayWordAt(word_id)};
+    utl::Result<byte> const length{display_words::GetDisplayWordLengthAt(word_id)};
+    utl::Result<byte> const column{display_words::GetDisplayWordColumnAt(word_id)};
+    utl::Result<byte> const row{display_words::GetDisplayWordRowAt(word_id)};
 
     Expect(word.IsOk() && word.value().GetColumn() == expected.GetColumn() &&
                word.value().GetRow() == expected.GetRow() &&
                word.value().GetLength() == expected.GetLength(),
            "both forms of a word must agree on every word of the table");
-    Expect(length.IsOk() && length.value() == words.GetDisplayWordLength(word_id),
+    Expect(length.IsOk() && length.value() == display_words::GetDisplayWordLength(word_id),
            "and so must both forms of its length");
-    Expect(column.IsOk() && column.value() == words.GetDisplayWordColumn(word_id), "of its column");
-    Expect(row.IsOk() && row.value() == words.GetDisplayWordRow(word_id), "and of its row");
+    Expect(column.IsOk() && column.value() == display_words::GetDisplayWordColumn(word_id),
+           "of its column");
+    Expect(row.IsOk() && row.value() == display_words::GetDisplayWordRow(word_id),
+           "and of its row");
   }
 
   // One entry by hand, so that two forms reading the same wrong field cannot agree their way
   // through: ES is the first word of the plate, two letters from its corner.
-  utl::Result<DisplayWord> const es{words.GetDisplayWordAt(DisplayWords::WordIdType::kEs)};
+  utl::Result<DisplayWord> const es{
+      display_words::GetDisplayWordAt(display_words::WordIdType::kEs)};
   Expect(es.IsOk() && es.value().GetColumn() == 0u && es.value().GetRow() == 0u &&
              es.value().GetLength() == 2u,
          "ES must stand at the top left, two letters long");
 
-  constexpr DisplayWords::WordIdType kNotAWord{DisplayWords::WordIdType::kNumberOfWords};
-  Expect(words.GetDisplayWordLengthAt(kNotAWord).status() == utl::IndexError::kOutOfRange,
+  constexpr display_words::WordIdType kNotAWord{display_words::WordIdType::kNumberOfWords};
+  Expect(display_words::GetDisplayWordLengthAt(kNotAWord).status() == utl::IndexError::kOutOfRange,
          "a word that is not in the table must be refused as out of range, for its length");
-  Expect(words.GetDisplayWordColumnAt(kNotAWord).status() == utl::IndexError::kOutOfRange,
+  Expect(display_words::GetDisplayWordColumnAt(kNotAWord).status() == utl::IndexError::kOutOfRange,
          "and the column");
-  Expect(words.GetDisplayWordRowAt(kNotAWord).status() == utl::IndexError::kOutOfRange,
+  Expect(display_words::GetDisplayWordRowAt(kNotAWord).status() == utl::IndexError::kOutOfRange,
          "and the row");
-  Expect(words.GetDisplayWordAt(kNotAWord).status() == utl::IndexError::kOutOfRange,
+  Expect(display_words::GetDisplayWordAt(kNotAWord).status() == utl::IndexError::kOutOfRange,
          "and the word");
 }
 
