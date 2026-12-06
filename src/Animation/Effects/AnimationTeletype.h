@@ -6,8 +6,8 @@
  * \brief The teletype animation: the words of the new time are written letter by letter.
  */
 
-#ifndef WORDCLOCK_SRC_ANIMATION_ANIMATIONTELETYPE_H_
-#define WORDCLOCK_SRC_ANIMATION_ANIMATIONTELETYPE_H_
+#ifndef WORDCLOCK_SRC_ANIMATION_EFFECTS_ANIMATIONTELETYPE_H_
+#define WORDCLOCK_SRC_ANIMATION_EFFECTS_ANIMATIONTELETYPE_H_
 
 #include "Animation.h"
 #include "Arduino.h"
@@ -75,4 +75,4 @@ class AnimationTeletype : public Animation {
   void Task();
 };
 
-#endif  // WORDCLOCK_SRC_ANIMATION_ANIMATIONTELETYPE_H_
+#endif  // WORDCLOCK_SRC_ANIMATION_EFFECTS_ANIMATIONTELETYPE_H_

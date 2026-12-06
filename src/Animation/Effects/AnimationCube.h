@@ -6,8 +6,8 @@
  * \brief The cube animation: a rectangle shrinks to the centre and grows back over the new time.
  */
 
-#ifndef WORDCLOCK_SRC_ANIMATION_ANIMATIONCUBE_H_
-#define WORDCLOCK_SRC_ANIMATION_ANIMATIONCUBE_H_
+#ifndef WORDCLOCK_SRC_ANIMATION_EFFECTS_ANIMATIONCUBE_H_
+#define WORDCLOCK_SRC_ANIMATION_EFFECTS_ANIMATIONCUBE_H_
 
 #include "Animation.h"
 #include "Arduino.h"
@@ -117,4 +117,4 @@ class AnimationCube : public Animation {
   void Task();
 };
 
-#endif  // WORDCLOCK_SRC_ANIMATION_ANIMATIONCUBE_H_
+#endif  // WORDCLOCK_SRC_ANIMATION_EFFECTS_ANIMATIONCUBE_H_

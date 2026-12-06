@@ -6,8 +6,8 @@
  * \brief The shift animation: the old time shifts out of the display, then the new one shifts in.
  */
 
-#ifndef WORDCLOCK_SRC_ANIMATION_ANIMATIONSHIFT_H_
-#define WORDCLOCK_SRC_ANIMATION_ANIMATIONSHIFT_H_
+#ifndef WORDCLOCK_SRC_ANIMATION_EFFECTS_ANIMATIONSHIFT_H_
+#define WORDCLOCK_SRC_ANIMATION_EFFECTS_ANIMATIONSHIFT_H_
 
 #include "Animation.h"
 #include "Arduino.h"
@@ -100,4 +100,4 @@ class AnimationShift : public Animation {
   void Task();
 };
 
-#endif  // WORDCLOCK_SRC_ANIMATION_ANIMATIONSHIFT_H_
+#endif  // WORDCLOCK_SRC_ANIMATION_EFFECTS_ANIMATIONSHIFT_H_

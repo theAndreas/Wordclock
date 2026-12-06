@@ -6,8 +6,8 @@
  * \brief The flicker animation: the display flickers a few times, then the new time is there.
  */
 
-#ifndef WORDCLOCK_SRC_ANIMATION_ANIMATIONFLICKER_H_
-#define WORDCLOCK_SRC_ANIMATION_ANIMATIONFLICKER_H_
+#ifndef WORDCLOCK_SRC_ANIMATION_EFFECTS_ANIMATIONFLICKER_H_
+#define WORDCLOCK_SRC_ANIMATION_EFFECTS_ANIMATIONFLICKER_H_
 
 #include "Animation.h"
 #include "Arduino.h"
@@ -87,4 +87,4 @@ class AnimationFlicker : public Animation {
   void Task();
 };
 
-#endif  // WORDCLOCK_SRC_ANIMATION_ANIMATIONFLICKER_H_
+#endif  // WORDCLOCK_SRC_ANIMATION_EFFECTS_ANIMATIONFLICKER_H_

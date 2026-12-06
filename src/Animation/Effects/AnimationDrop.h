@@ -6,8 +6,8 @@
  * \brief The drop animation: the letters of the new time fall down their column into place.
  */
 
-#ifndef WORDCLOCK_SRC_ANIMATION_ANIMATIONDROP_H_
-#define WORDCLOCK_SRC_ANIMATION_ANIMATIONDROP_H_
+#ifndef WORDCLOCK_SRC_ANIMATION_EFFECTS_ANIMATIONDROP_H_
+#define WORDCLOCK_SRC_ANIMATION_EFFECTS_ANIMATIONDROP_H_
 
 #include "Animation.h"
 #include "Arduino.h"
@@ -87,4 +87,4 @@ class AnimationDrop : public Animation {
   void Task();
 };
 
-#endif  // WORDCLOCK_SRC_ANIMATION_ANIMATIONDROP_H_
+#endif  // WORDCLOCK_SRC_ANIMATION_EFFECTS_ANIMATIONDROP_H_

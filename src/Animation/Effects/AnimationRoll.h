@@ -15,8 +15,8 @@
  * src/display/display.c).
  */
 
-#ifndef WORDCLOCK_SRC_ANIMATION_ANIMATIONROLL_H_
-#define WORDCLOCK_SRC_ANIMATION_ANIMATIONROLL_H_
+#ifndef WORDCLOCK_SRC_ANIMATION_EFFECTS_ANIMATIONROLL_H_
+#define WORDCLOCK_SRC_ANIMATION_EFFECTS_ANIMATIONROLL_H_
 
 #include "Animation.h"
 #include "Arduino.h"
@@ -106,4 +106,4 @@ class AnimationRoll : public Animation {
   void Task();
 };
 
-#endif  // WORDCLOCK_SRC_ANIMATION_ANIMATIONROLL_H_
+#endif  // WORDCLOCK_SRC_ANIMATION_EFFECTS_ANIMATIONROLL_H_

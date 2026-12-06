@@ -6,8 +6,8 @@
  * \brief The squeeze animation: the old words are eaten away letter by letter, the new ones grow.
  */
 
-#ifndef WORDCLOCK_SRC_ANIMATION_ANIMATIONSQUEEZE_H_
-#define WORDCLOCK_SRC_ANIMATION_ANIMATIONSQUEEZE_H_
+#ifndef WORDCLOCK_SRC_ANIMATION_EFFECTS_ANIMATIONSQUEEZE_H_
+#define WORDCLOCK_SRC_ANIMATION_EFFECTS_ANIMATIONSQUEEZE_H_
 
 #include "Animation.h"
 #include "Arduino.h"
@@ -101,4 +101,4 @@ class AnimationSqueeze : public Animation {
   void Task();
 };
 
-#endif  // WORDCLOCK_SRC_ANIMATION_ANIMATIONSQUEEZE_H_
+#endif  // WORDCLOCK_SRC_ANIMATION_EFFECTS_ANIMATIONSQUEEZE_H_
