@@ -51,7 +51,9 @@ class MsgCmdColorCycleParser
     : public MsgParameterParser<MsgCmdColorCycleParser,
                                 MSG_CMD_COLOR_CYCLE_PARSER_PARAMETER_TABLE_SIZE> {
  private:
-  friend class MsgParameterParser;
+  using Base =
+      MsgParameterParser<MsgCmdColorCycleParser, MSG_CMD_COLOR_CYCLE_PARSER_PARAMETER_TABLE_SIZE>;
+  friend Base;
 
   static constexpr char kActiveShortName{'A'};
   static constexpr char kSpeedShortName{'S'};

@@ -47,7 +47,8 @@ class MsgCmdTimeParser
   using SecondType = RealTimeClock::SecondType;
 
  private:
-  friend class MsgParameterParser;
+  using Base = MsgParameterParser<MsgCmdTimeParser, MSG_CMD_TIME_PARSER_PARAMETER_TABLE_SIZE>;
+  friend Base;
   ClockTime time_;
 
   static constexpr char kHourOptionShortName{'H'};

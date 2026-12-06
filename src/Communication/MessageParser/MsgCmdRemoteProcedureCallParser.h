@@ -174,7 +174,9 @@ class MsgCmdRemoteProcedureCallParser
   static constexpr byte kNumberOfProcedures{static_cast<byte>(RpcIdType::kNumberOfProcedures)};
 
  private:
-  friend class MsgParameterParser;
+  using Base = MsgParameterParser<MsgCmdRemoteProcedureCallParser,
+                                  MSG_CMD_REMOTE_PROCEDURE_CALL_PARSER_PARAMETER_TABLE_SIZE>;
+  friend Base;
   RpcIdType rpc_id_{RpcIdType::kNone};
   utl::Status status_{};
   error_message::ErrorType answer_error_{error_message::ErrorType::kNoError};

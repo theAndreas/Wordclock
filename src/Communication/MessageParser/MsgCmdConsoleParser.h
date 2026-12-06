@@ -56,7 +56,8 @@
 class MsgCmdConsoleParser
     : public MsgParameterParser<MsgCmdConsoleParser, MSG_CMD_CONSOLE_PARSER_PARAMETER_TABLE_SIZE> {
  private:
-  friend class MsgParameterParser;
+  using Base = MsgParameterParser<MsgCmdConsoleParser, MSG_CMD_CONSOLE_PARSER_PARAMETER_TABLE_SIZE>;
+  friend Base;
 
   static constexpr char kPasswordShortName{'P'};
   static constexpr char kProtectedShortName{'A'};

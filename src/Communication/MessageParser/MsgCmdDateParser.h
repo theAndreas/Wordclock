@@ -50,7 +50,8 @@ class MsgCmdDateParser
   using DayType = RealTimeClock::DayType;
 
  private:
-  friend class MsgParameterParser;
+  using Base = MsgParameterParser<MsgCmdDateParser, MSG_CMD_DATE_PARSER_PARAMETER_TABLE_SIZE>;
+  friend Base;
   ClockDate date_;
 
   static constexpr char kYearOptionShortName{'Y'};
