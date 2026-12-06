@@ -10,6 +10,7 @@
 #define WORDCLOCK_SRC_DISPLAY_DISPLAYCHARACTERS_H_
 
 #include "Arduino.h"
+#include "utl/flash_span.h"
 #include "utl/index_error.h"
 #include "utl/result.h"
 #include "utl/utility.h"
@@ -176,10 +177,7 @@ class DisplayCharacters {
    * table for the last column. Nothing called any of them, so nothing showed it.
    */
   static DisplayCharactersTableElementType GetDisplayCharactersTableElement(byte column, byte row) {
-    DisplayCharactersTableElementType display_characters_table_element;
-    memcpy_P(&display_characters_table_element, &kDisplayCharactersTable[row][column],
-             sizeof(DisplayCharactersTableElementType));
-    return display_characters_table_element;
+    return utl::flash_span<DisplayCharactersTableElementType>{kDisplayCharactersTable[row]}[column];
   }
   static DisplayCharactersTableElementType GetDisplayCharactersTableElement(byte index) {
     byte column;

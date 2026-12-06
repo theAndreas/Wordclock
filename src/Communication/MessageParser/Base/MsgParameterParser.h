@@ -20,6 +20,7 @@
 #include "ErrorMessage.h"
 #include "MsgParameter.h"
 #include "StringTools.h"
+#include "utl/flash_span.h"
 #include "utl/null_character.h"
 
 /*! \brief 1 reads the arguments of type MsgParameter::ArgumentTypeType::kChar. */
@@ -126,7 +127,7 @@ class MsgParameterParser {
    *
    * The parser keeps a pointer to the parameter string and a reference to the table, not
    * copies; both have to outlive it. On the AVR it reads each entry of the table out of flash
-   * with memcpy_P(), so the table has to be declared PROGMEM there.
+   * through utl::flash_span, so the table has to be declared PROGMEM there.
    *
    * \param[in] parameter_table The parameter table of the command.
    * \param[in] parameter The parameter string, terminated by a null character.
@@ -167,9 +168,8 @@ class MsgParameterParser {
   }
 
   ParameterTableElementType GetParameterTableElement(byte index) const {
-    ParameterTableElementType parameter_table_element;
-    memcpy_P(&parameter_table_element, &parameter_table_[index], sizeof(ParameterTableElementType));
-    return parameter_table_element;
+    return utl::flash_span<ParameterTableElementType>{parameter_table_.data(),
+                                                      parameter_table_.size()}[index];
   }
 
   // Finds the parameter of `option_short_name`; false, with `parameter` left as it was, for a
