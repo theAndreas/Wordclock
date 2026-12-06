@@ -35,7 +35,7 @@ class DisplayManager {
 
  private:
   static constexpr byte kTaskCycle{DISPLAY_MANAGER_TASK_CYCLE};
-  ClockWords last_clock_words_{};
+  ClockWords last_clock_words_;
   /*
    * Rather than letting a default-constructed ClockWords stand for "nothing drawn
    * yet": that only works as long as no real word set can equal it, which is a

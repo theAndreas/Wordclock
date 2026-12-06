@@ -38,7 +38,7 @@ class Communication {
   };
 
  private:
-  Communication() : incoming_message_() {}
+  Communication() = default;
   ~Communication() = default;
 
   static constexpr byte kTaskCycle{COMMUNICATION_TASK_CYCLE};

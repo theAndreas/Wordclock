@@ -243,7 +243,7 @@ class Animations {
   /* animations the selecting modes may pick, all of them until told otherwise */
   utl::Bit<uint16_t> favourites_{kAllFavourites};
   uint16_t random_state_{0u};
-  AnimationsType animations_{};
+  AnimationsType animations_;
 
   Animations() { task_cycles_.fill(kTaskCycleInitValue); }
   ~Animations() = default;
