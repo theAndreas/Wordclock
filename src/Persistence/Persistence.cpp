@@ -16,6 +16,7 @@
 #include "Animations.h"
 #include "Clock.h"
 #include "ColorCycle.h"
+#include "Communication/string_tools.h"
 #include "Display.h"
 #include "Illuminance.h"
 #include "NightSwitch.h"
@@ -23,7 +24,6 @@
 #include "Overlays.h"
 #include "PersistenceError.h"
 #include "Storage.h"
-#include "StringTools.h"
 #include "Text.h"
 #include "utl/bit.h"
 
@@ -213,7 +213,7 @@ void GatherOverlays(SettingsType& settings) {
   text.font = static_cast<byte>(overlays.GetTextFont());
   text.is_active = overlays.GetTextIsActive() ? 1u : 0u;
 
-  StringTools::StringCopy(settings.overlay_text, overlays.GetTextText(), OVERLAY_TEXT_TEXT_SIZE);
+  string_tools::StringCopy(settings.overlay_text, overlays.GetTextText(), OVERLAY_TEXT_TEXT_SIZE);
 #endif
 }
 

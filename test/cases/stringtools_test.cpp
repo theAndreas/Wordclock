@@ -1,17 +1,16 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-// The conversions of StringTools at the ends of their ranges.
-
-#include "StringTools.h"
+// The conversions of string_tools at the ends of their ranges.
 
 #include <cstring>
 #include <limits>
 
+#include "Communication/string_tools.h"
 #include "test/cases.h"
 #include "test/check.h"
 
-using ResultType = StringTools::ResultType;
+using ResultType = string_tools::ResultType;
 
 namespace {
 
@@ -22,8 +21,8 @@ namespace {
 template <typename T>
 bool Converts(char const* text, ResultType result, T expected, T start = T{42}) {
   T value{start};
-  StringTools::PositionType position{0u};
-  return (StringTools::StringTo(text, position, value) == result) && (value == expected);
+  string_tools::PositionType position{0u};
+  return (string_tools::StringTo(text, position, value) == result) && (value == expected);
 }
 
 /*
@@ -31,11 +30,11 @@ bool Converts(char const* text, ResultType result, T expected, T start = T{42}) 
  * are the ones expected; the value starts at `start`, as above.
  */
 template <typename T>
-bool Reads(char const* text, ResultType result, StringTools::PositionType read, T expected,
+bool Reads(char const* text, ResultType result, string_tools::PositionType read, T expected,
            T start = T{42}) {
   T value{start};
-  StringTools::PositionType position{0u};
-  return (StringTools::StringTo(text, position, value) == result) && (position == read) &&
+  string_tools::PositionType position{0u};
+  return (string_tools::StringTo(text, position, value) == result) && (position == read) &&
          (value == expected);
 }
 
@@ -44,10 +43,10 @@ bool Reads(char const* text, ResultType result, StringTools::PositionType read, 
 // A size of 0 has no room for the terminator, and used to write it before the buffer.
 void TestStringCopyIntoNoRoom() {
   char buffer[4]{"xyz"};
-  StringTools::StringCopy(buffer + 1, "abc", 0);
+  string_tools::StringCopy(buffer + 1, "abc", 0);
   Expect(std::strcmp(buffer, "xyz") == 0, "a copy of size 0 writes nothing");
 
-  StringTools::StringCopy(buffer, "abcdef", sizeof(buffer));
+  string_tools::StringCopy(buffer, "abcdef", sizeof(buffer));
   Expect(std::strcmp(buffer, "abc") == 0, "a copy is cut to the buffer and terminated");
 }
 
@@ -93,16 +92,16 @@ void TestIntegerConversionTakesDigitsOnly() {
 // The digits of a base above 10 are letters, of either case, and are skipped as digits too.
 void TestIntegerConversionInAnotherBase() {
   uint8_t value{42u};
-  StringTools::PositionType position{0u};
-  Expect(StringTools::StringTo("fF-", position, value, 16u) == ResultType::kOk &&
+  string_tools::PositionType position{0u};
+  Expect(string_tools::StringTo("fF-", position, value, 16u) == ResultType::kOk &&
              (value == 0xFFu) && (position == 2u),
          "ff is 255 in base 16");
   value = 42u;
-  Expect(StringTools::StringTo("1Ff", position, value, 16u) == ResultType::kOverflow &&
+  Expect(string_tools::StringTo("1Ff", position, value, 16u) == ResultType::kOverflow &&
              (value == 42u) && (position == 3u),
          "1ff is beyond a uint8_t, and its letters are read up to the last");
   Expect(
-      StringTools::StringTo("g", position, value, 16u) == ResultType::kNoValue && (position == 0u),
+      string_tools::StringTo("g", position, value, 16u) == ResultType::kNoValue && (position == 0u),
       "g is no digit of base 16");
 }
 
