@@ -183,6 +183,8 @@ class Overlay {
       }
     } else if (IsDateMatching(current_date.GetMonth(), current_date.GetDay())) {
       return SetStateToShow(current_date, current_time);
+    } else {
+      // Neither within its days nor its date: the overlay does not show today.
     }
     return show_timer_in_seconds;
   }

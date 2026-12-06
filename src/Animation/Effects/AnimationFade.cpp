@@ -41,6 +41,8 @@ void AnimationFade::Task() {
     ClearTimeTask();
   } else if (state_ == StateType::kSetTime) {
     SetTimeTask();
+  } else {
+    // Idle, or not initialised yet: there is no step to take.
   }
 }
 

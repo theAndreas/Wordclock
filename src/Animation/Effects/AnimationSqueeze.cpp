@@ -44,6 +44,8 @@ void AnimationSqueeze::Task() {
     if (current_length_ > max_word_length_) {
       FinishWithClockWords(clock_words_table_);
     }
+  } else {
+    // Idle, or not initialised yet: there is no step to take.
   }
 }
 
