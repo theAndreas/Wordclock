@@ -61,20 +61,27 @@ class ClockWords {
       : show_it_is_(show_it_is), hour_words_(hour_words), minute_words_(minute_words) {}
 
   /*!
-   * \brief Returns whether `clock_words` holds the same words.
+   * \brief Returns whether `left` and `right` hold the same words.
    *
-   * \param[in] clock_words The words to compare with.
+   * \param[in] left The one words.
+   * \param[in] right The other words.
    * \return True if ES IST, the hour words and the minute words are all the same.
    */
-  bool operator==(ClockWords const& clock_words) const;
+  friend bool operator==(ClockWords const& left, ClockWords const& right) {
+    return (left.show_it_is_ == right.show_it_is_) && (left.hour_words_ == right.hour_words_) &&
+           (left.minute_words_ == right.minute_words_);
+  }
 
   /*!
-   * \brief Returns whether `clock_words` holds other words.
+   * \brief Returns whether `left` and `right` hold other words.
    *
-   * \param[in] clock_words The words to compare with.
+   * \param[in] left The one words.
+   * \param[in] right The other words.
    * \return True if ES IST, the hour words or the minute words differ.
    */
-  bool operator!=(ClockWords const& clock_words) const;
+  friend bool operator!=(ClockWords const& left, ClockWords const& right) {
+    return !(left == right);
+  }
 
   /*! \brief Returns whether ES IST stands. */
   bool GetShowItIs() const { return show_it_is_; }

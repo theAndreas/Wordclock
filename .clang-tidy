@@ -100,8 +100,7 @@ Checks: >
   -house-bitwise-in-bit-class,
   -bugprone-unsafe-functions,
   -house-no-friend,
-  -house-else-if-without-else,
-  -house-operator-form
+  -house-else-if-without-else
 # house-*: the checks of our own, in tools/lib/tidy/tidy_module/; tools/tidy.sh loads them. Without
 #   the module, as in clangd, the name matches nothing. house-bitwise-in-bit-class takes the
 #   bit class to be any class named Bit (docs/CodingStyle.md H-9); a project whose class has
@@ -256,7 +255,6 @@ Checks: >
 #     121 bugprone-unsafe-functions
 #      23 house-no-friend
 #      12 house-else-if-without-else
-#       6 house-operator-form
 WarningsAsErrors: '*'
 # clang's warnings beyond -Wall -Wextra, which tools/tidy.sh passes: what an IDE such as CLion
 # finds with its own analysis of the code, reported here by clang-tidy as clang-diagnostic-*
