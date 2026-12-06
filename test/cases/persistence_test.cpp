@@ -3,7 +3,7 @@
 
 // What survives a restart, and what a reset puts back.
 
-#include "Persistence.h"
+#include "Persistence/persistence.h"
 
 #include <array>
 #include <cstdio>
@@ -71,12 +71,11 @@ bool DamageStoredChecksum() {
  */
 void TestPersistence() {
   Storage& storage = Storage::GetInstance();
-  Persistence& persistence = Persistence::GetInstance();
   Display& display = Display::GetInstance();
   Clock& clock = Clock::GetInstance();
 
   Expect(storage.Clear().IsOk(), "clearing an empty store must succeed");
-  Expect(persistence.Load() == StorageError::kNotFound,
+  Expect(persistence::Load() == StorageError::kNotFound,
          "an empty store must report that nothing was restored");
 
   /* What the store refuses before it opens anything. */
@@ -88,7 +87,7 @@ void TestPersistence() {
   Expect(storage.Read(nullptr, 1u) == StorageError::kInvalidBlob &&
              storage.Read(blob.data(), blob.size()) == StorageError::kInvalidBlob,
          "nor be read");
-  Expect(persistence.Load() == StorageError::kNotFound,
+  Expect(persistence::Load() == StorageError::kNotFound,
          "and none of it may have reached the store");
 
   // A directory where the file goes is a store that will not open for writing, on every host.
@@ -104,7 +103,7 @@ void TestPersistence() {
   Animations::GetInstance().SetTaskCycle(Animations::AnimationIdType::kNone, 42u);
   Illuminance::GetInstance().SetCalibrationValuesMaxValue(4321u);
 
-  persistence.Task();
+  persistence::Task();
 
   /* Away from every stored value, so a restore that did nothing cannot pass. */
   display.SetColor(1u, 2u, 3u);
@@ -114,7 +113,7 @@ void TestPersistence() {
   Animations::GetInstance().SetTaskCycle(Animations::AnimationIdType::kNone, 1u);
   Illuminance::GetInstance().SetCalibrationValuesMaxValue(1u);
 
-  Expect(persistence.Load().IsOk(), "a stored configuration must be restored");
+  Expect(persistence::Load().IsOk(), "a stored configuration must be restored");
   Expect(display.GetColorRed() == 10u && display.GetColorGreen() == 20u &&
              display.GetColorBlue() == 30u,
          "the colour must come back");
@@ -129,16 +128,16 @@ void TestPersistence() {
   // Nothing changed since that restore, so nothing may be written - which is the whole
   // reason there is no dirty flag to forget.
   Expect(storage.Clear().IsOk(), "clearing a written store must succeed");
-  persistence.Task();
-  Expect(persistence.Load() == StorageError::kNotFound,
+  persistence::Task();
+  Expect(persistence::Load() == StorageError::kNotFound,
          "an unchanged configuration must not have been written");
 
   /* And a blob whose checksum no longer fits must be refused rather than applied. */
   display.SetColor(11u, 22u, 33u);
-  persistence.Task();
+  persistence::Task();
   Expect(DamageStoredChecksum(), "the test must be able to damage the stored blob");
   display.SetColor(4u, 5u, 6u);
-  Expect(persistence.Load() == PersistenceError::kInvalidFormat,
+  Expect(persistence::Load() == PersistenceError::kInvalidFormat,
          "a blob with a wrong checksum must be refused as not of the format");
   Expect(display.GetColorRed() == 4u, "a refused blob must leave the settings alone");
 
@@ -152,18 +151,17 @@ void TestPersistence() {
  */
 void TestPersistenceSaveAndReset() {
   Storage& storage = Storage::GetInstance();
-  Persistence& persistence = Persistence::GetInstance();
   Display& display = Display::GetInstance();
   Clock& clock = Clock::GetInstance();
 
   display.SetColor(1u, 2u, 3u);
   clock.SetMode(Clock::ModeType::kOssi);
   clock.SetShowItIsPermanently(false);
-  Expect(persistence.Save().IsOk(), "saving must write the configuration");
+  Expect(persistence::Save().IsOk(), "saving must write the configuration");
 
   display.SetColor(9u, 9u, 9u);
   clock.SetShowItIsPermanently(true);
-  Expect(persistence.Load().IsOk(), "what was saved must come back");
+  Expect(persistence::Load().IsOk(), "what was saved must come back");
   Expect(display.GetColorRed() == 1u, "and it must be what was saved");
   Expect(!clock.GetShowItIsPermanently(), "including the it is rule");
 
@@ -186,7 +184,7 @@ void TestPersistenceSaveAndReset() {
   (void)overlays.SetDatePeriodInMinutes(5u);
   overlays.SetDateIsActive(true);
 
-  Expect(persistence.Save().IsOk(), "saving must write the overlays too");
+  Expect(persistence::Save().IsOk(), "saving must write the overlays too");
 
   overlays.SetTextText("x", 2u);
   (void)overlays.SetTextPeriodInMinutes(1u);
@@ -196,7 +194,7 @@ void TestPersistenceSaveAndReset() {
   overlays.SetTextIsActive(false);
   overlays.SetDateIsActive(false);
 
-  Expect(persistence.Load().IsOk(), "the stored overlays must come back");
+  Expect(persistence::Load().IsOk(), "the stored overlays must come back");
   Expect(strcmp(overlays.GetTextText(), "Herzlichen Glueckwunsch") == 0,
          "the overlay text must come back whole");
   Expect(overlays.GetTextPeriodInMinutes() == 17u, "and its period");
@@ -209,7 +207,7 @@ void TestPersistenceSaveAndReset() {
   Expect(overlays.GetDatePeriodInMinutes() == 5u && overlays.GetDateIsActive(),
          "a second overlay must not have been read out of the first one's slot");
 
-  Expect(persistence.Reset().IsOk(), "resetting must empty the store");
+  Expect(persistence::Reset().IsOk(), "resetting must empty the store");
   Expect(overlays.GetTextText()[0] == '\0', "the reset must empty the overlay text");
   Expect(overlays.GetTextPeriodInMinutes() == 1u && overlays.GetTextSpeed() == 1u,
          "the reset must put the overlay settings back");
@@ -227,8 +225,8 @@ void TestPersistenceSaveAndReset() {
 
   // The store stays empty rather than being refilled with the defaults on the next
   // period - an empty store is what a clock that was never configured has.
-  persistence.Task();
-  Expect(persistence.Load() == StorageError::kNotFound,
+  persistence::Task();
+  Expect(persistence::Load() == StorageError::kNotFound,
          "the task after a reset must leave the store empty");
 
   Expect(storage.Clear().IsOk(), "the test must leave the store as it found it");

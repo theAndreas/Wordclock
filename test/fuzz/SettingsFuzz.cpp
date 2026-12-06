@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 /*
- * Fuzzes what Persistence::Load() makes of a stored blob that passes its own checks.
+ * Fuzzes what persistence::Load() makes of a stored blob that passes its own checks.
  *
  * A blob that fails them is thrown away whole, so fuzzing the bytes as they come would test
  * little more than a checksum: nearly every input would be refused at the door. What is worth
@@ -66,7 +66,7 @@ bool IsAcceptedWithChecksumAt(BlobType blob, size_t checksum_offset) {
   blob[kVersionOffset + 1u] = static_cast<byte>(blob[kVersionOffset + 1u] + 1u);
   blob[checksum_offset] = SumAllBut(blob, checksum_offset);
   return Storage::GetInstance().Write(blob.data(), blob.size()).IsOk() &&
-         Persistence::Load().IsOk();
+         persistence::Load().IsOk();
 }
 
 struct LayoutType {
@@ -80,7 +80,7 @@ struct LayoutType {
  */
 LayoutType FindLayout() {
   StartFromANewClock();
-  if (!Persistence::Save().IsOk()) {
+  if (!persistence::Save().IsOk()) {
     (void)std::fputs("SettingsFuzz: the store took no blob\n", stderr);
     std::abort();
   }
@@ -146,7 +146,7 @@ extern "C" int LLVMFuzzerTestOneInput(uint8_t const* data, size_t size) {
   if (!Storage::GetInstance().Write(blob.data(), blob.size()).IsOk()) {
     return 0;
   }
-  if (!Persistence::Load().IsOk()) {
+  if (!persistence::Load().IsOk()) {
     (void)std::fputs("SettingsFuzz: a blob with the right header and checksum was refused\n",
                      stderr);
     std::abort();

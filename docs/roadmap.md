@@ -101,9 +101,8 @@ namespace where functions share no state (C-18), its file named after the family
 (F-3), and for a folder to be split once it holds more than about a dozen files (F-13). Wordclock
 is on the template, so a class becomes a namespace when it is next touched, as
 `gamma_correction`, `transformation`, `display_current_limit`, `string_tools`,
-`error_message` and `message_catalog` did, and each folder is split in a change of its own.
-`Persistence` is still a singleton with nothing in it, and `DisplayWords` and
-`DisplayCharacters` are made as objects that hold nothing. The fonts and the
+`error_message`, `message_catalog` and `persistence` did, and each folder is split in a change of
+its own. `DisplayWords` and `DisplayCharacters` are still made as objects that hold nothing. The fonts and the
 overlay parsers stay classes, as the rule allows for a template argument. `src/Animation/` and
 `src/Communication/MessageParser/` hold well over a dozen files each.
 
@@ -162,7 +161,7 @@ it happened in.
 | **OTA update** on both networked backends, `POST /update`, and command 16's password in front of every route | the two backends' READMEs |
 | **An RTC with a battery**, keeping UTC and never overwriting a clock SNTP has set | [RealTimeClock.cpp](../platform/arduino/src/RealTimeClock.cpp) |
 | **Colour animations** — a hue cycle that is a level of its own rather than a write to the colour | [ColorCycle.h](../src/ColorCycle/ColorCycle.h) |
-| **The overlay configuration is stored**, all three slots, the text as a fixed field | [Persistence.h](../src/Persistence/Persistence.h) |
+| **The overlay configuration is stored**, all three slots, the text as a fixed field | [persistence.h](../src/Persistence/persistence.h) |
 | **An installable console**, with the limit above as the more interesting half of the answer | [manifest.webmanifest](../web/manifest.webmanifest), [web/README.md](../web/README.md) |
 | **One accessor per operation, and both check** — the `*Fast` twins are gone | the [platform contract](../platform/avr-dx/README.md), measured in [decisions.md](decisions.md#the-fast-accessor-pair) |
 | **A coverage report** on every pull request, all three test suites together; a minimum since Wordclock came onto the template | [coverage.sh](../tools/coverage.sh) |

@@ -15,7 +15,7 @@
 #include "Illuminance.h"
 #include "NightSwitch.h"
 #include "Overlays.h"
-#include "Persistence.h"
+#include "Persistence/persistence.h"
 #include "Power.h"
 #include "Temperature.h"
 #include "Text.h"
@@ -73,8 +73,8 @@ void Scheduler::TriggerTasks() {
   }
   // last, so what it compares against the store is a settled state rather than one from
   // the middle of this tick's pass
-  if (IsDue(TaskIdType::kPersistence, Persistence::GetInstance().GetTaskCycle())) {
-    Persistence::GetInstance().Task();
+  if (IsDue(TaskIdType::kPersistence, persistence::GetTaskCycle())) {
+    persistence::Task();
   }
   if (IsDue(TaskIdType::kUptime, Uptime::GetInstance().GetTaskCycle())) {
     Uptime::GetInstance().Task();

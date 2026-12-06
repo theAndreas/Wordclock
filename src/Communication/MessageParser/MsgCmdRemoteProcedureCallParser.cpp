@@ -15,7 +15,7 @@
 #include "DisplayManager.h"
 #include "Illuminance.h"
 #include "Overlays.h"
-#include "Persistence.h"
+#include "Persistence/persistence.h"
 #include "Power.h"
 #include "System.h"
 #include "utl/utility.h"
@@ -153,10 +153,10 @@ void MsgCmdRemoteProcedureCallParser::Process() {
       status_ = Overlays::GetInstance().Abort();
       break;
     case RpcIdType::kSettingsSave:
-      status_ = Persistence::GetInstance().Save();
+      status_ = persistence::Save();
       break;
     case RpcIdType::kSettingsReset:
-      status_ = Persistence::GetInstance().Reset();
+      status_ = persistence::Reset();
       break;
     /*
      * Asks for a restart rather than carrying one out: the answer to this command

@@ -9,7 +9,7 @@
  * does not belong to this build is recognised.
  */
 
-#include "Persistence.h"
+#include "Persistence/persistence.h"
 
 #include <string.h>
 
@@ -27,6 +27,7 @@
 #include "Text.h"
 #include "utl/bit.h"
 
+namespace persistence {
 namespace {
 /*
  * What one overlay carries, which is the same set for all three - the base class owns it,
@@ -378,7 +379,7 @@ void Apply(SettingsType const& settings) {
 
 }  // namespace
 
-utl::Status Persistence::Load() {
+utl::Status Load() {
   SettingsType settings{};
   utl::Status return_value{
       Storage::GetInstance().Read(reinterpret_cast<byte*>(&settings), sizeof(settings))};
@@ -397,7 +398,7 @@ utl::Status Persistence::Load() {
   return return_value;
 }
 
-void Persistence::Task() {
+void Task() {
   SettingsType const current = Gather();
 
   /*
@@ -424,7 +425,7 @@ void Persistence::Task() {
   }
 }
 
-utl::Status Persistence::Save() {
+utl::Status Save() {
   SettingsType const current = Gather();
   utl::Status const status{
       Storage::GetInstance().Write(reinterpret_cast<byte const*>(&current), sizeof(current))};
@@ -435,7 +436,7 @@ utl::Status Persistence::Save() {
   return status;
 }
 
-utl::Status Persistence::Reset() {
+utl::Status Reset() {
   Display::GetInstance().ResetToDefaults();
   Clock::GetInstance().ResetToDefaults();
   Animations::GetInstance().ResetToDefaults();
@@ -449,3 +450,5 @@ utl::Status Persistence::Reset() {
   last_saved = Gather();
   return return_value;
 }
+
+}  // namespace persistence
