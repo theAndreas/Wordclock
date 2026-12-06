@@ -20,7 +20,7 @@
 #include <avr/interrupt.h>
 #include <avr/io.h>
 
-#include "Bit.h"
+#include "utl/bit.h"
 
 // Local to this file, so Doxygen leaves it out.
 /*! \cond */
@@ -109,7 +109,7 @@ ISR(TCB0_INT_vect) {
 // runs dry, rather than firing on into an empty buffer.
 ISR(USART1_DRE_vect) {
   if (transmit_head == transmit_tail) {
-    Bit<uint8_t>::ClearBits(ARDUINO_SERIAL_USART.CTRLA, USART_DREIE_bm);
+    utl::Bit<uint8_t>::ClearBits(ARDUINO_SERIAL_USART.CTRLA, USART_DREIE_bm);
     return;
   }
 
@@ -204,7 +204,7 @@ void SerialPort::write(char character) {
   transmit_buffer[transmit_head] = character;
   transmit_head = next_head;
 
-  Bit<uint8_t>::SetBits(ARDUINO_SERIAL_USART.CTRLA, USART_DREIE_bm);
+  utl::Bit<uint8_t>::SetBits(ARDUINO_SERIAL_USART.CTRLA, USART_DREIE_bm);
 }
 
 void SerialPort::print(char const* text) {

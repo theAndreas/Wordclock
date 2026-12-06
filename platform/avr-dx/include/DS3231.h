@@ -19,9 +19,9 @@
 #include <stdint.h>
 
 #include "Arduino.h"
-#include "Bit.h"
 #include "ClockDateTime.h"
 #include "TemperatureError.h"
+#include "utl/bit.h"
 #include "utl/result.h"
 #include "utl/status.h"
 
@@ -144,8 +144,8 @@ class DS3231 {
   static constexpr TemperatureType ToTenths(int8_t degrees, byte fraction_register) {
     TemperatureType const quarters =
         static_cast<TemperatureType>(degrees * kQuartersPerDegree) +
-        Bit<byte>::ReadBitGroup(fraction_register, DS3231_TEMPERATURE_FRACTION_GM,
-                                DS3231_TEMPERATURE_FRACTION_GP);
+        utl::Bit<byte>::ReadBitGroup(fraction_register, DS3231_TEMPERATURE_FRACTION_GM,
+                                     DS3231_TEMPERATURE_FRACTION_GP);
     return static_cast<TemperatureType>((quarters * kTenthsPerDegree) / kQuartersPerDegree);
   }
 

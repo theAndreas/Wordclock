@@ -13,11 +13,6 @@
 #define WORDCLOCK_TEST_CASES_H_
 
 /* display_test.cpp */
-void TestSingleBits();
-void TestBitGroups();
-void TestHeldBits();
-void TestBitsChangedInPlace();
-
 void TestColourDimmingAcrossByteRange();
 void TestGammaCorrectionCurve();
 void TestDisplayManagerLatch();

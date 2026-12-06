@@ -14,7 +14,6 @@
 #include <string.h>
 
 #include "Animations.h"
-#include "Bit.h"
 #include "Clock.h"
 #include "ColorCycle.h"
 #include "Display.h"
@@ -26,6 +25,7 @@
 #include "Storage.h"
 #include "StringTools.h"
 #include "Text.h"
+#include "utl/bit.h"
 
 namespace {
 /*
@@ -295,7 +295,8 @@ SettingsType Gather() {
 
     settings.animation_task_cycles[index] = animations.GetTaskCycle(animation_id);
     if (animations.IsFavourite(animation_id)) {
-      settings.animation_favourites = Bit<uint16_t>::SetBit(settings.animation_favourites, index);
+      settings.animation_favourites =
+          utl::Bit<uint16_t>::SetBit(settings.animation_favourites, index);
     }
   }
 
@@ -338,7 +339,7 @@ void Apply(SettingsType const& settings) {
   for (byte index = 0u; index < Animations::kNumberOfAnimations; index++) {
     Animations::AnimationIdType const animation_id =
         static_cast<Animations::AnimationIdType>(index);
-    bool const is_favourite = Bit<uint16_t>::ReadBit(settings.animation_favourites, index);
+    bool const is_favourite = utl::Bit<uint16_t>::ReadBit(settings.animation_favourites, index);
 
     animations.SetFavourite(animation_id, is_favourite);
     animations.SetTaskCycle(animation_id, settings.animation_task_cycles[index]);
