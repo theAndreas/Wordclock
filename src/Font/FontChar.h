@@ -68,26 +68,33 @@ class FontCharHorizontal : public FontChar {
   /*! \brief Makes an empty glyph: zero columns wide, every row cleared. */
   constexpr FontCharHorizontal() : FontChar(0u), rows_{} {}
 
+  /*! \brief Returns the number of rows, RowsSize: the height of the font. */
+  static constexpr byte GetNumberOfRows() { return RowsSize; }
+
   /*!
-   * \brief Returns the row at `index`.
+   * \brief Returns the row at `index`, unchecked.
+   *
+   * A horizontal font is as high as its glyphs have rows, so a glyph drawn row by row up to
+   * GetNumberOfRows() has nothing to check.
+   *
+   * \param[in] index The row, counted from 0 at the top.
+   * \return The row.
+   * \pre `index` < RowsSize.
+   */
+  RowType GetRow(byte index) const { return rows_[index]; }
+
+  /*!
+   * \brief Returns the row at `index`, checked.
    *
    * \param[in] index The row, counted from 0 at the top.
    * \return The row, or utl::IndexError::kOutOfRange if `index` lies past the last row.
    */
-  utl::Result<RowType> GetRow(byte index) const {
-    if (!IsIndexValid(index)) {
+  utl::Result<RowType> GetRowAt(byte index) const {
+    if (index >= RowsSize) {
       return utl::IndexError::kOutOfRange;
     }
-    return rows_[index];
+    return GetRow(index);
   }
-
-  /*!
-   * \brief Returns whether `index` is a row of the glyph.
-   *
-   * \param[in] index The row.
-   * \return True if `index` lies below RowsSize.
-   */
-  static constexpr bool IsIndexValid(byte index) { return index < RowsSize; }
 };
 
 /*!
