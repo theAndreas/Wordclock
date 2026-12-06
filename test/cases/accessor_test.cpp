@@ -90,16 +90,19 @@ void TestWritingPastTheEndIsRefused() {
 }
 
 /*
- * A glyph's row and column, read the one way there is: a row or column past the glyph is
- * refused with the index error, so a caller cannot miss that it read nothing.
+ * A glyph's row and column, read the checked way: a row or column past the glyph is refused
+ * with the index error, so a caller cannot miss that it read nothing. The unchecked row reads
+ * the same bytes, for the text that walks the rows up to the font's height.
  */
 void TestGlyphAccessorsRefusePastTheGlyph() {
   FontCharHorizontal<uint16_t, 3u> const rows(2u, {0b11u, 0b01u, 0b10u});
-  utl::Result<uint16_t> const row{rows.GetRow(0u)};
+  utl::Result<uint16_t> const row{rows.GetRowAt(0u)};
 
   Expect(row.IsOk() && row.value() == 0b11u, "a row of the glyph must read back");
-  Expect(rows.GetRow(3u).status() == utl::IndexError::kOutOfRange,
+  Expect(rows.GetRowAt(3u).status() == utl::IndexError::kOutOfRange,
          "a row past the glyph must be refused as out of range");
+  Expect(rows.GetNumberOfRows() == 3u && rows.GetRow(2u) == 0b10u,
+         "the unchecked row must read the same as the checked one");
 
   FontCharVertical<uint16_t, 3u> const columns(2u, {0b11u, 0b01u, 0b10u});
   utl::Result<uint16_t> const column{columns.GetColumn(2u)};

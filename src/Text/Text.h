@@ -113,9 +113,8 @@ class Text {
   // The glyph at `font_index` of `font`, drawn with its top left corner at `column` and `row`.
   utl::Status SetFontIndex(byte column, byte row, byte font_index, FontType font);
   template <typename RowType, byte RowsSize>
-  utl::Status SetCharFontHorizontal(byte column, byte row,
-                                    FontCharHorizontal<RowType, RowsSize> const& font_char,
-                                    byte font_height);
+  void SetCharFontHorizontal(byte column, byte row,
+                             FontCharHorizontal<RowType, RowsSize> const& font_char);
   template <typename RowType>
   static void SetCharRow(RowType char_row, byte column, byte row_abs, byte font_width);
 

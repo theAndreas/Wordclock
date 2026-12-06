@@ -88,14 +88,6 @@ whose clock is unreachable has nothing to show.
 What a move left as it was - onto Utl, or onto the template's coding style - each for a reason
 that holds until the thing that settles it arrives. None changes what a running clock does.
 
-**The horizontal fonts' rows are asked one by one.** Text writes a horizontal glyph
-row by row through the glyph's checked row access, though every horizontal font is as high
-as its glyphs have rows, so none of those reads can fail - the collecting that the error
-rule in [CLAUDE.md](../CLAUDE.md) asks to drop. The vertical fonts check for real, the
-glyph's width against its columns. What settles it is an unchecked row access on the glyph
-beside the checked one, named as the rule names such a pair; the horizontal path then asks
-nothing. It is a change to the font's interface, which is why it did not ride along.
-
 **Wordclock still writes some of what Utl offers.** `std::array`, which the AVR has only
 through the shim in `platform/avr-dx/include/stl/`, has `utl::array`; the shims of `<limits>`
 and `<type_traits>` have no public counterpart there and stay, as does the floating-point reader

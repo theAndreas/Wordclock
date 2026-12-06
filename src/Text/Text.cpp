@@ -42,7 +42,8 @@ utl::Status Text::SetFontIndex(byte column, byte row, byte font_index, FontType 
     if (!status.IsOk()) {
       return status;
     }
-    return SetCharFontHorizontal(column, row, font_char, FontCourierNew7x9::kHeight);
+    SetCharFontHorizontal(column, row, font_char);
+    return utl::Status::Ok();
   }
 #endif
 #if TEXT_SUPPORT_FONT_7X10
@@ -52,7 +53,8 @@ utl::Status Text::SetFontIndex(byte column, byte row, byte font_index, FontType 
     if (!status.IsOk()) {
       return status;
     }
-    return SetCharFontHorizontal(column, row, font_char, FontCourierNew7x10::kHeight);
+    SetCharFontHorizontal(column, row, font_char);
+    return utl::Status::Ok();
   }
 #endif
 #if TEXT_SUPPORT_FONT_9X10
@@ -72,7 +74,8 @@ utl::Status Text::SetFontIndex(byte column, byte row, byte font_index, FontType 
     if (!status.IsOk()) {
       return status;
     }
-    return SetCharFontHorizontal(column, row, font_char, FontTahoma10x10::kHeight);
+    SetCharFontHorizontal(column, row, font_char);
+    return utl::Status::Ok();
   }
 #endif
   return TextError::kFontNotBuiltIn;
@@ -247,18 +250,13 @@ void Text::CharShiftTask() {
 }
 
 template <typename RowType, byte RowsSize>
-utl::Status Text::SetCharFontHorizontal(byte column, byte row,
-                                        FontCharHorizontal<RowType, RowsSize> const& font_char,
-                                        byte font_height) {
-  for (byte font_row = 0u; font_row < font_height; font_row++) {
-    utl::Result<RowType> const char_row{font_char.GetRow(font_row)};
+void Text::SetCharFontHorizontal(byte column, byte row,
+                                 FontCharHorizontal<RowType, RowsSize> const& font_char) {
+  // Up to the glyph's own rows, which are the font's height: no row read can fail.
+  for (byte font_row = 0u; font_row < font_char.GetNumberOfRows(); font_row++) {
     byte row_abs = row + font_row;
-    if (!char_row.IsOk()) {
-      return char_row.status();
-    }
-    SetCharRow(char_row.value(), column, row_abs, font_char.GetWidth());
+    SetCharRow(font_char.GetRow(font_row), column, row_abs, font_char.GetWidth());
   }
-  return utl::Status::Ok();
 }
 
 template <typename RowType>
