@@ -52,6 +52,8 @@ void TestLeavingAFadeUndimsTheDisplay();
 void TestLeavingAFlickerSwitchesTheDisplayBackOn();
 void TestAWordChangeRunsAFadeOrFlickerOn();
 void TestExplodeWordsLightsItsFirstWordOnADarkDisplay();
+void TestExplodeWordsTakesAWordToTheEndOfItsRow();
+void TestExplodeWordsClearsADisplayWithEveryPixelLit();
 
 /* transformation_test.cpp */
 void TestShiftsMoveEveryPixelByOne();

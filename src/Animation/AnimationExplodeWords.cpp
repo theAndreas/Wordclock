@@ -178,14 +178,22 @@ void AnimationExplodeWords::SetWordIndex(DisplayWords::WordIdType word_id) {
   current_word_index_ = Display::GetInstance().ColumnAndRowToIndex(column, row);
 }
 
+/*
+ * The lit pixels from the word's first one to the end of its row, and no further. It used to
+ * count on by index into the next row, so with every pixel lit the first word, from the start of
+ * the centre row, was 55: its centre column, GetClearFinalColumn(), wrapped below 0 to 234 in a
+ * byte, and once the word had travelled to column 201, ToggleWordOnDisplay() counted a byte
+ * towards 256, which it never reaches. Within a row a word is DISPLAY_NUMBER_OF_COLUMNS at most,
+ * which keeps both in range. Its first pixel is where SetNextWordToClearInColumn(), the one
+ * caller, left current_column_ and current_row_.
+ */
 void AnimationExplodeWords::SetWordLength() {
   current_word_length_ = 1u;
-
-  for (byte index = current_word_index_ + 1u; index < DISPLAY_NUMBER_OF_PIXELS; index++) {
-    if (Display::GetInstance().GetPixel(index)) {
-      current_word_length_++;
-    } else {
+  for (byte column{static_cast<byte>(current_column_ + 1u)}; column < DISPLAY_NUMBER_OF_COLUMNS;
+       column++) {
+    if (!Display::GetInstance().GetPixel(column, current_row_)) {
       break;
     }
+    current_word_length_++;
   }
 }

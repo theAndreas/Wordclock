@@ -73,6 +73,8 @@ int main() {
   TestLeavingAFlickerSwitchesTheDisplayBackOn();
   TestAWordChangeRunsAFadeOrFlickerOn();
   TestExplodeWordsLightsItsFirstWordOnADarkDisplay();
+  TestExplodeWordsTakesAWordToTheEndOfItsRow();
+  TestExplodeWordsClearsADisplayWithEveryPixelLit();
   TestShiftsMoveEveryPixelByOne();
   TestRollAnimationRollsEveryWay();
   TestDisplayOffAndOnAgain();
