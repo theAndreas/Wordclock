@@ -96,12 +96,14 @@ are read through `utl::flash_span` but two, which `flash_span` would hand out by
 in flash measured there: the clock's minute steps ([Clock.h](../src/Clock/Clock.h)) and the
 fonts' glyphs ([Font.h](../src/Font/Font.h)).
 
-**Folders too full.** The template's coding style asks for a folder to be split once it holds
-more than about a dozen files, or files of more than one module (F-13). `src/Animation/` and
-`src/Communication/MessageParser/` hold well over a dozen files each; each is split in a change of
-its own. The classes of static functions are namespaces since the move onto the template, as C-18
-asks, but the fonts and the overlay parsers, which stay classes as the rule allows for a template
-argument.
+**One folder still holds more than a dozen.** The template's coding style asks for a folder to be
+split once it holds more than about a dozen files, or files of more than one module (F-13). The
+animations' effects have a folder of their own, `src/Animation/Effects/`, and so have the overlay
+parsers, `src/Communication/MessageParser/Overlay/`. `src/Communication/MessageParser/` itself still
+holds seventeen files: a parser for each command beside the dispatcher, all of one module, so a
+further cut would go by number rather than by kind. The classes of static functions are namespaces
+since the move onto the template, as C-18 asks, but the fonts and the overlay parsers, which stay
+classes as the rule allows for a template argument.
 
 **The web hosts refuse with the platform's error.** When the framework does not start the
 web server, the ESP32's and the simulator's answer `SystemError::kRefused`; the RP2350's
