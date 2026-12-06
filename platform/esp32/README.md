@@ -360,7 +360,7 @@ and why it takes two ticks, is in [`Power.h`](../../src/Power/Power.h).
   6.6 A rather than for the display — 5 V / 10 A puts a supply at two thirds of its rating,
   which is where it belongs once it has aged and warmed up.
 - **What the firmware will not let it draw.**
-  [DisplayCurrentLimit](../../src/Display/DisplayCurrentLimit.h) holds the display to
+  [display_current_limit](../../src/Display/display_current_limit.h) holds the display to
   `DISPLAY_CURRENT_LIMIT_BUDGET_MILLI_AMPS`, which defaults to the 2500 mA a 5 V / 3 A supply
   can be asked for. It estimates from the number of lit letters and the colour — 20 mA per
   channel at full and 1 mA idle per LED, the numbers the 6.6 A above is itself made of — and

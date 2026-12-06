@@ -7,7 +7,7 @@
 
 #include "Clock.h"
 #include "Display.h"
-#include "DisplayCurrentLimit.h"
+#include "Display/display_current_limit.h"
 #include "Pixels.h"
 #include "test/cases.h"
 #include "test/check.h"
@@ -195,7 +195,8 @@ void TestColourCycleBudgetsTheColourItShows() {
    */
   display.SetColor(25u, 0u, 0u);
   display.Test();
-  Expect(GetMaster() == DisplayCurrentLimit::kNoLimit, "a tenth of one channel must run uncapped");
+  Expect(GetMaster() == display_current_limit::kNoLimit,
+         "a tenth of one channel must run uncapped");
 
   /*
    * Stepped to a corner of the wheel rather than to a chosen hue: two channels near full is
@@ -206,7 +207,7 @@ void TestColourCycleBudgetsTheColourItShows() {
   for (uint16_t step = 0u; step < 256u; step++) {
     Pixel const shown = display.GetColorCycle();
 
-    if (DisplayCurrentLimit::ToChannelSum(shown.GetRed(), shown.GetGreen(), shown.GetBlue()) >=
+    if (display_current_limit::ToChannelSum(shown.GetRed(), shown.GetGreen(), shown.GetBlue()) >=
         500u) {
       break;
     }
@@ -215,21 +216,21 @@ void TestColourCycleBudgetsTheColourItShows() {
 
   Pixel const shown = display.GetColorCycle();
   uint16_t const shown_sum =
-      DisplayCurrentLimit::ToChannelSum(shown.GetRed(), shown.GetGreen(), shown.GetBlue());
-  byte const shown_limit = DisplayCurrentLimit::ToBrightnessLimit(PIXELS_NUMBER_OF_LEDS,
-                                                                  PIXELS_NUMBER_OF_LEDS, shown_sum);
+      display_current_limit::ToChannelSum(shown.GetRed(), shown.GetGreen(), shown.GetBlue());
+  byte const shown_limit = display_current_limit::ToBrightnessLimit(
+      PIXELS_NUMBER_OF_LEDS, PIXELS_NUMBER_OF_LEDS, shown_sum);
 
   Expect(shown_sum >= 500u, "the wheel must reach a colour with two channels near full");
-  Expect(shown_limit < DisplayCurrentLimit::kNoLimit,
+  Expect(shown_limit < display_current_limit::kNoLimit,
          "which on a full display is more than the budget allows");
   Expect(GetMaster() == shown_limit, "so the cap must follow the colour the cycle is showing");
   // The failure this guards: budgeting the stored colour would leave the strip uncapped
   // while it draws twenty times what that colour would.
-  Expect(GetMaster() != DisplayCurrentLimit::kNoLimit,
+  Expect(GetMaster() != display_current_limit::kNoLimit,
          "rather than the tenth of a channel that is merely set");
 
   color_cycle.SetIsActive(false);
-  Expect(GetMaster() == DisplayCurrentLimit::kNoLimit, "and lift again when the cycle stops");
+  Expect(GetMaster() == display_current_limit::kNoLimit, "and lift again when the cycle stops");
 
   StartFromWhiteClockFace();
 }

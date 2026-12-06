@@ -12,10 +12,10 @@
 #include <stdint.h>
 
 #include "Arduino.h"
+#include "Display/display_current_limit.h"
 #include "DisplayBrightness.h"
 #include "DisplayCharacters.h"
 #include "DisplayColor.h"
-#include "DisplayCurrentLimit.h"
 #include "DisplayWords.h"
 #include "Pixels.h"
 #include "utl/index_error.h"
@@ -98,7 +98,7 @@
  *
  * Where DisplayColor does the dimming, as by default, a lit pixel is written in the colour dimmed
  * to the brightness, and the strip's master brightness carries the current limit: the largest
- * brightness DisplayCurrentLimit allows for the number of lit pixels and the colour shown. Under
+ * brightness display_current_limit allows for the number of lit pixels and the colour shown. Under
  * DISPLAY_USE_PIXELS_DIMMING a lit pixel is written in the plain colour, and the master carries
  * the brightness as well. ApplyBrightness() keeps both up to date.
  */
@@ -166,7 +166,7 @@ class Display {
    * because writing it marks the frame dirty, so this exists to write it only when the cap
    * has actually moved rather than on every task run.
    */
-  byte applied_current_limit_{DisplayCurrentLimit::kNoLimit};
+  byte applied_current_limit_{display_current_limit::kNoLimit};
 #if !PIXELS_IS_SINGLETON
   Pixels pixel_stripe_;
 #else
