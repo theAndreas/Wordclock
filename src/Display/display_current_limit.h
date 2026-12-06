@@ -55,6 +55,7 @@ constexpr byte kNoLimit{255u};
 /*! \brief What the functions of the namespace are built from, not part of its interface. */
 namespace internal {
 
+/*! \brief DISPLAY_CURRENT_LIMIT_BUDGET_MILLI_AMPS, in microamps. */
 constexpr CurrentType kBudgetMicroAmps{
     static_cast<CurrentType>(DISPLAY_CURRENT_LIMIT_BUDGET_MILLI_AMPS) * 1000u};
 
@@ -65,9 +66,12 @@ constexpr CurrentType kBudgetMicroAmps{
  * current is what a dark strip still draws - some 1 mA each, so a tenth of an amp for
  * this display before a single letter is lit.
  */
+/*! \brief What one channel of a lit LED draws at full, 20 mA, in microamps. */
 constexpr CurrentType kChannelCurrentAtFullMicroAmps{20000u};
+/*! \brief What every LED draws, lit or not, 1 mA, in microamps. */
 constexpr CurrentType kIdleCurrentPerLedMicroAmps{1000u};
 
+/*! \brief The value of a channel at full, 255. */
 constexpr byte kChannelValueAtFull{255u};
 
 /*
@@ -75,8 +79,16 @@ constexpr byte kChannelValueAtFull{255u};
  * stands for is over 256 rather than over 255. Reproduced here rather than assumed,
  * because an estimate that used 255 would run one part in 256 low.
  */
+/*! \brief What a brightness is a factor over, 256. */
 constexpr CurrentType kBrightnessScale{256u};
 
+/*!
+ * \brief Returns what the lit pixels draw at full brightness, idle current excluded.
+ *
+ * \param[in] lit_pixels The number of lit pixels.
+ * \param[in] channel_sum The colour of the lit pixels, as ToChannelSum() gives it.
+ * \return The current, in microamps, rounded down.
+ */
 // Bounded by 255 * 765 * 20000, which stays inside 32 bits with room to spare - so no
 // display this code could be built for overflows it.
 constexpr CurrentType GetLitCurrentAtFullMicroAmps(byte lit_pixels, uint16_t channel_sum) {
@@ -102,6 +114,12 @@ constexpr CurrentType GetIdleCurrentMicroAmps(byte led_count) {
 
 namespace internal {
 
+/*!
+ * \brief Returns what the budget leaves once the idle current of `led_count` LEDs is taken off.
+ *
+ * \param[in] led_count The number of LEDs of the strip.
+ * \return The current, in microamps, or 0 if the idle current takes up the whole budget.
+ */
 constexpr CurrentType GetAvailableMicroAmps(byte led_count) {
   CurrentType const idle{GetIdleCurrentMicroAmps(led_count)};
 
