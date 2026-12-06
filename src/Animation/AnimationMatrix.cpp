@@ -11,7 +11,7 @@
 #include "AnimationError.h"
 #include "Clock.h"
 #include "Display.h"
-#include "DisplayWords.h"
+#include "Display/display_words.h"
 
 void AnimationMatrix::Init() {
   Animation::Init(StateType::kIdle);
@@ -44,7 +44,7 @@ void AnimationMatrix::Task() {
 }
 
 void AnimationMatrix::Reset() {
-  clock_words_table_.fill(DisplayWords::WordIdType::kNone);
+  clock_words_table_.fill(display_words::WordIdType::kNone);
   frame_counter_ = 0u;
   seed_ = 0u;
 }

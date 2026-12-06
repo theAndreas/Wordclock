@@ -45,7 +45,7 @@ class AnimationSnake : public Animation {
 
  private:
   SnakeStateType snake_state_{SnakeStateType::kToRight};
-  ClockWords::WordsListType clock_words_table_{{DisplayWords::WordIdType::kNone}};
+  ClockWords::WordsListType clock_words_table_{{display_words::WordIdType::kNone}};
   byte snake_begin_index_{0u};
   byte snake_end_index_{0u};
 

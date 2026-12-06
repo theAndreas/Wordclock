@@ -96,15 +96,12 @@ are read through `utl::flash_span` but two, which `flash_span` would hand out by
 in flash measured there: the clock's minute steps ([Clock.h](../src/Clock/Clock.h)) and the
 fonts' glyphs ([Font.h](../src/Font/Font.h)).
 
-**Classes of statics, and folders too full.** The template's coding style asks for a
-namespace where functions share no state (C-18), its file named after the family in lower case
-(F-3), and for a folder to be split once it holds more than about a dozen files (F-13). Wordclock
-is on the template, so a class becomes a namespace when it is next touched, as
-`gamma_correction`, `transformation`, `display_current_limit`, `string_tools`,
-`error_message`, `message_catalog`, `persistence` and `display_characters` did, and each folder
-is split in a change of its own. `DisplayWords` is still made as an object that holds nothing. The fonts and the
-overlay parsers stay classes, as the rule allows for a template argument. `src/Animation/` and
-`src/Communication/MessageParser/` hold well over a dozen files each.
+**Folders too full.** The template's coding style asks for a folder to be split once it holds
+more than about a dozen files, or files of more than one module (F-13). `src/Animation/` and
+`src/Communication/MessageParser/` hold well over a dozen files each; each is split in a change of
+its own. The classes of static functions are namespaces since the move onto the template, as C-18
+asks, but the fonts and the overlay parsers, which stay classes as the rule allows for a template
+argument.
 
 **The web hosts refuse with the platform's error.** When the framework does not start the
 web server, the ESP32's and the simulator's answer `SystemError::kRefused`; the RP2350's
@@ -122,7 +119,7 @@ while running" is a solved problem. ESPWortuhr's shape is the one to copy — on
 per layout with a generated file collecting them, chosen from a dropdown.
 
 What is German is deeper than the tables, though, and that is why this is an idea.
-`DisplayWords::WordIdType` names its entries `kFuenf`, which is cosmetic; the letter
+`display_words::WordIdType` names its entries `kFuenf`, which is cosmetic; the letter
 grid in `display_characters` is not, because it *is* the front plate. A second language is
 therefore a second front plate, and its size need not be 11×10 — which turns this from a
 table into a layout abstraction, with the column and row counts becoming values instead

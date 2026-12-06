@@ -37,7 +37,7 @@ class AnimationWipe : public Animation {
   };
 
  private:
-  ClockWords::WordsListType clock_words_table_{{DisplayWords::WordIdType::kNone}};
+  ClockWords::WordsListType clock_words_table_{{display_words::WordIdType::kNone}};
   byte index_{0u};
   SetPixelStateType set_pixel_state_{SetPixelStateType::kDown};
 

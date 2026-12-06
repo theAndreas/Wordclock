@@ -11,7 +11,7 @@
 #include "AnimationError.h"
 #include "Clock.h"
 #include "Display.h"
-#include "DisplayWords.h"
+#include "Display/display_words.h"
 
 void AnimationCursor::Init() {
   Animation::Init(StateType::kIdle);
@@ -57,6 +57,6 @@ void AnimationCursor::Task() {
 }
 
 void AnimationCursor::Reset() {
-  clock_words_table_.fill(DisplayWords::WordIdType::kNone);
+  clock_words_table_.fill(display_words::WordIdType::kNone);
   current_pixel_index_ = 0u;
 }

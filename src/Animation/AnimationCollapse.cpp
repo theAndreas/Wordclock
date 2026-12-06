@@ -11,7 +11,7 @@
 #include "AnimationError.h"
 #include "Clock.h"
 #include "Display.h"
-#include "DisplayWords.h"
+#include "Display/display_words.h"
 
 void AnimationCollapse::Init() {
   Animation::Init(StateType::kIdle);
@@ -45,7 +45,7 @@ void AnimationCollapse::Task() {
 }
 
 void AnimationCollapse::Reset() {
-  clock_words_table_.fill(DisplayWords::WordIdType::kNone);
+  clock_words_table_.fill(display_words::WordIdType::kNone);
   step_ = 0u;
   expand_steps_ = 1u;
   direction_ = DirectionType::kToLeft;

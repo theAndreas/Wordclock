@@ -11,7 +11,7 @@
 #include "AnimationError.h"
 #include "Clock.h"
 #include "Display.h"
-#include "DisplayWords.h"
+#include "Display/display_words.h"
 
 void AnimationSqueeze::Init() {
   Animation::Init(StateType::kIdle);
@@ -48,7 +48,7 @@ void AnimationSqueeze::Task() {
 }
 
 void AnimationSqueeze::Reset() {
-  clock_words_table_.fill(DisplayWords::WordIdType::kNone);
+  clock_words_table_.fill(display_words::WordIdType::kNone);
   max_word_length_ = 0u;
   current_length_ = 1u;
   direction_ = DirectionType::kFromLeft;
@@ -108,8 +108,8 @@ void AnimationSqueeze::SetTimeTask() {
 }
 
 void AnimationSqueeze::SetMaxWordLength() {
-  for (DisplayWords::WordIdType const word_id : clock_words_table_) {
-    byte current_word_length = words_.GetDisplayWordLength(word_id);
+  for (display_words::WordIdType const word_id : clock_words_table_) {
+    byte current_word_length = display_words::GetDisplayWordLength(word_id);
     if (current_word_length > max_word_length_) {
       max_word_length_ = current_word_length;
     }

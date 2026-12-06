@@ -10,7 +10,7 @@
 #define WORDCLOCK_SRC_CLOCK_CLOCKWORDS_H_
 
 #include "Arduino.h"
-#include "DisplayWords.h"
+#include "Display/display_words.h"
 #include "utl/array.h"
 
 #define CLOCK_WORDS_MAX_NUMBER_OF_HOUR_WORDS 2u   /*!< The places for hour words. */
@@ -25,18 +25,18 @@
 /*!
  * \brief The words that tell one time: whether ES IST stands, the hour words and the minute words.
  *
- * A place without a word holds `DisplayWords::WordIdType::kNone`. Clock::GetClockWords() fills in
+ * A place without a word holds `display_words::WordIdType::kNone`. Clock::GetClockWords() fills in
  * the words of a time.
  */
 class ClockWords {
  public:
   /*! \brief All the words of one time in one list, as GetWordsList() makes it. */
-  using WordsListType = utl::array<DisplayWords::WordIdType, CLOCK_WORDS_MAX_NUMBER_OF_WORDS>;
+  using WordsListType = utl::array<display_words::WordIdType, CLOCK_WORDS_MAX_NUMBER_OF_WORDS>;
   /*! \brief The hour words of one time, such as ZWEI UHR. */
-  using HourWordsType = utl::array<DisplayWords::WordIdType, CLOCK_WORDS_MAX_NUMBER_OF_HOUR_WORDS>;
+  using HourWordsType = utl::array<display_words::WordIdType, CLOCK_WORDS_MAX_NUMBER_OF_HOUR_WORDS>;
   /*! \brief The minute words of one time, such as ZEHN VOR HALB. */
   using MinutesWordsType =
-      utl::array<DisplayWords::WordIdType, CLOCK_WORDS_MAX_NUMBER_OF_MINUTE_WORDS>;
+      utl::array<display_words::WordIdType, CLOCK_WORDS_MAX_NUMBER_OF_MINUTE_WORDS>;
 
  private:
   bool show_it_is_;
@@ -47,8 +47,8 @@ class ClockWords {
   /*! \brief Makes the words of no time: without ES IST, and `kNone` in every place. */
   constexpr ClockWords()
       : show_it_is_(false),
-        hour_words_{DisplayWords::WordIdType::kNone},
-        minute_words_{DisplayWords::WordIdType::kNone} {}
+        hour_words_{display_words::WordIdType::kNone},
+        minute_words_{display_words::WordIdType::kNone} {}
 
   /*!
    * \brief Makes the words of one time.
@@ -89,7 +89,7 @@ class ClockWords {
    *                  checked.
    * \return The word, or `kNone` if the place holds none.
    */
-  DisplayWords::WordIdType GetHourWord(byte index) const { return hour_words_[index]; }
+  display_words::WordIdType GetHourWord(byte index) const { return hour_words_[index]; }
 
   /*! \brief Returns the minute words. */
   MinutesWordsType GetMinuteWords() const { return minute_words_; }
@@ -101,7 +101,7 @@ class ClockWords {
    *                  checked.
    * \return The word, or `kNone` if the place holds none.
    */
-  DisplayWords::WordIdType GetMinuteWord(byte index) const { return minute_words_[index]; }
+  display_words::WordIdType GetMinuteWord(byte index) const { return minute_words_[index]; }
 
   /*!
    * \brief Returns the words as one list, in the order they are read.

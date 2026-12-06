@@ -34,8 +34,8 @@ class DisplayPixels {
   /*! \brief The pixels of one column as bits, as Display has it. */
   using PixelColumnType = Display::PixelColumnType;
 
-  /*! \brief The id of a word, as DisplayWords has it. */
-  using WordIdType = DisplayWords::WordIdType;
+  /*! \brief The id of a word, as display_words has it. */
+  using WordIdType = display_words::WordIdType;
 
   /*! \brief The index of a pixel, as Display has it. */
   using IndexType = Display::IndexType;
@@ -45,7 +45,6 @@ class DisplayPixels {
 
  private:
   PixelsBufferType pixels_buffer_;
-  DisplayWords words_;
 
  public:
   /*! \brief Makes a buffer with every pixel unlit. */
@@ -109,7 +108,7 @@ class DisplayPixels {
    * \param[in] word_id The id of the word.
    */
   void SetWord(WordIdType word_id) {
-    DisplayWord word = words_.GetDisplayWord(word_id);
+    DisplayWord word = display_words::GetDisplayWord(word_id);
     for (IndexType index = 0u; index < word.GetLength(); index++) {
       SetPixel(word.GetColumn() + index, word.GetRow());
     }

@@ -48,7 +48,7 @@ class AnimationCollapse : public Animation {
   static constexpr byte kNumberOfDirections{static_cast<byte>(DirectionType::kNumberOfDirections)};
 
  private:
-  ClockWords::WordsListType clock_words_table_{{DisplayWords::WordIdType::kNone}};
+  ClockWords::WordsListType clock_words_table_{{display_words::WordIdType::kNone}};
   byte step_{0u};
   DirectionType direction_{DirectionType::kToLeft};
   /*

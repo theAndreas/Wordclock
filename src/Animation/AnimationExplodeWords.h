@@ -40,8 +40,7 @@ class AnimationExplodeWords : public Animation {
   static constexpr byte kRowCenter{DISPLAY_NUMBER_OF_ROWS / 2u};
 
  private:
-  DisplayWords words_;
-  ClockWords::WordsListType clock_words_table_{{DisplayWords::WordIdType::kNone}};
+  ClockWords::WordsListType clock_words_table_{{display_words::WordIdType::kNone}};
   byte clock_words_table_index_{0u};
   byte current_word_index_{0u};
   byte current_word_length_{0u};
@@ -52,12 +51,12 @@ class AnimationExplodeWords : public Animation {
   void ClearTimeTask();
   void StartSetTime();
   void SetTimeTask();
-  void SetWordToSet(DisplayWords::WordIdType word_id);
+  void SetWordToSet(display_words::WordIdType word_id);
   bool SetNextWordToClear();
   bool SetNextWordToClearInColumn();
   bool SetNextRowToClear();
   bool SetNextWordToSet();
-  void SetWordIndex(DisplayWords::WordIdType word_id);
+  void SetWordIndex(display_words::WordIdType word_id);
   void SetWordLength();
   bool ShiftWord(byte final_colum, byte final_row);
   void ToggleWordOnDisplay() const;
@@ -96,7 +95,7 @@ class AnimationExplodeWords : public Animation {
 
  public:
   /*! \brief Makes the animation, with GetState() kNone until Init(). */
-  constexpr AnimationExplodeWords() : words_() {}
+  constexpr AnimationExplodeWords() {}
 
   /*! \brief Destroys the animation. */
   ~AnimationExplodeWords() = default;

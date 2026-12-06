@@ -15,8 +15,8 @@
 #include "Arduino.h"
 #include "ClockWords.h"
 #include "Display.h"
+#include "Display/display_words.h"
 #include "DisplayPixels.h"
-#include "DisplayWords.h"
 #include "utl/status.h"
 
 /*!
@@ -45,8 +45,7 @@ class AnimationExplodePixels : public Animation {
   static constexpr byte kRowCenter{DISPLAY_NUMBER_OF_ROWS / 2u};
 
  private:
-  ClockWords::WordsListType clock_words_table_{{DisplayWords::WordIdType::kNone}};
-  DisplayWords words_;
+  ClockWords::WordsListType clock_words_table_{{display_words::WordIdType::kNone}};
   byte shift_counter_{0u};
 
   void Reset();
@@ -119,14 +118,14 @@ class AnimationExplodePixels : public Animation {
   }
 
   void SetTime(DisplayPixels& pixels) {
-    for (DisplayWords::WordIdType const word_id : clock_words_table_) {
+    for (display_words::WordIdType const word_id : clock_words_table_) {
       pixels.SetWord(word_id);
     }
   }
 
  public:
   /*! \brief Makes the animation, with GetState() kNone until Init(). */
-  constexpr AnimationExplodePixels() : words_() {}
+  constexpr AnimationExplodePixels() {}
 
   /*! \brief Destroys the animation. */
   ~AnimationExplodePixels() = default;

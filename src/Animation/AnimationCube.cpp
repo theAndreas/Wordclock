@@ -11,7 +11,7 @@
 #include "AnimationError.h"
 #include "Clock.h"
 #include "Display.h"
-#include "DisplayWords.h"
+#include "Display/display_words.h"
 
 void AnimationCube::Init() {
   Animation::Init(StateType::kIdle);
@@ -41,7 +41,7 @@ void AnimationCube::Task() {
 }
 
 void AnimationCube::Reset() {
-  clock_words_table_.fill(DisplayWords::WordIdType::kNone);
+  clock_words_table_.fill(display_words::WordIdType::kNone);
   SetMinBorder();
 }
 

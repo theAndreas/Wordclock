@@ -11,7 +11,7 @@
  *
  * This is the one table of the front panel's letters. It has to stay in step with the
  * CharacterIdType enumeration in the header, which names the same 110 positions, and with the word
- * positions in DisplayWords.
+ * positions in display_words.
  */
 
 #include "Display/display_characters.h"

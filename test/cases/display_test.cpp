@@ -8,9 +8,9 @@
 #include "Animations.h"
 #include "Clock.h"
 #include "Display/display_characters.h"
+#include "Display/display_words.h"
 #include "DisplayColor.h"
 #include "DisplayManager.h"
-#include "DisplayWords.h"
 #include "GammaCorrection/gamma_correction.h"
 #include "Pixels.h"
 #include "RealTimeClock.h"
@@ -429,11 +429,10 @@ namespace {
 // Whether the pixel at `column` and `row` is a letter of some word, which is what ClearWords()
 // turns off and what it has to leave alone otherwise.
 bool IsPixelOfAWord(byte column, byte row) {
-  DisplayWords const words;
-
-  for (byte id = utl::to_underlying(DisplayWords::WordIdType::kEs);
-       id < DisplayWords::kNumberOfWords; id++) {
-    DisplayWord const word = words.GetDisplayWord(static_cast<DisplayWords::WordIdType>(id));
+  for (byte id = utl::to_underlying(display_words::WordIdType::kEs);
+       id < display_words::kNumberOfWords; id++) {
+    DisplayWord const word =
+        display_words::GetDisplayWord(static_cast<display_words::WordIdType>(id));
     if (word.GetRow() == row && column >= word.GetColumn() &&
         column < word.GetColumn() + word.GetLength()) {
       return true;
@@ -444,8 +443,8 @@ bool IsPixelOfAWord(byte column, byte row) {
 
 // How many letters of the word are lit: all of them for a word that is shown, none for one
 // that is cleared, and anything in between for a clear that stopped half-way.
-byte LitLettersOf(DisplayWords::WordIdType word_id) {
-  DisplayWord const word = DisplayWords::GetDisplayWord(word_id);
+byte LitLettersOf(display_words::WordIdType word_id) {
+  DisplayWord const word = display_words::GetDisplayWord(word_id);
   byte lit = 0u;
 
   for (byte letter = 0u; letter < word.GetLength(); letter++) {
@@ -478,26 +477,26 @@ void TestWordsAreClearedOneOrAll() {
   Expect(stray_row < DISPLAY_NUMBER_OF_ROWS, "the plate must have a letter that is in no word");
 
   display.Clear();
-  display.SetWord(DisplayWords::WordIdType::kEs);
-  display.SetWord(DisplayWords::WordIdType::kIst);
+  display.SetWord(display_words::WordIdType::kEs);
+  display.SetWord(display_words::WordIdType::kIst);
   display.SetPixel(stray_column, stray_row);
 
-  Expect(display.ClearWord(DisplayWords::WordIdType::kEs).IsOk(), "a word must be cleared");
-  Expect(LitLettersOf(DisplayWords::WordIdType::kEs) == 0u, "every letter of it");
-  Expect(LitLettersOf(DisplayWords::WordIdType::kIst) ==
-             DisplayWords::GetDisplayWordLength(DisplayWords::WordIdType::kIst),
+  Expect(display.ClearWord(display_words::WordIdType::kEs).IsOk(), "a word must be cleared");
+  Expect(LitLettersOf(display_words::WordIdType::kEs) == 0u, "every letter of it");
+  Expect(LitLettersOf(display_words::WordIdType::kIst) ==
+             display_words::GetDisplayWordLength(display_words::WordIdType::kIst),
          "and nothing of the word beside it");
 
   PixelBufferType const before = ReadPixels();
   Expect(
-      display.ClearWord(DisplayWords::WordIdType::kNumberOfWords) == utl::IndexError::kOutOfRange,
+      display.ClearWord(display_words::WordIdType::kNumberOfWords) == utl::IndexError::kOutOfRange,
       "a word not in the table must be refused");
-  Expect(display.ClearWord(DisplayWords::WordIdType::kNone).IsOk(),
+  Expect(display.ClearWord(display_words::WordIdType::kNone).IsOk(),
          "and no word cleared as nothing");
   Expect(ArePixelsEqual(before, ReadPixels()), "neither of them turning anything off");
 
   display.ClearWords();
-  Expect(LitLettersOf(DisplayWords::WordIdType::kIst) == 0u, "the one left among them");
+  Expect(LitLettersOf(display_words::WordIdType::kIst) == 0u, "the one left among them");
   Expect(display.GetPixel(stray_column, stray_row), "while a letter of no word stays lit");
 
   display.Clear();
@@ -561,9 +560,10 @@ void TestPixelByIndexTogglesAndReads() {
 void TestEveryWordLiesOnTheGrid() {
   // SetWord() and ClearWord() write the letters of a word without asking whether each lies on
   // the grid; this is what lets them.
-  for (byte id = utl::to_underlying(DisplayWords::WordIdType::kEs);
-       id < DisplayWords::kNumberOfWords; id++) {
-    DisplayWord const word{DisplayWords::GetDisplayWord(static_cast<DisplayWords::WordIdType>(id))};
+  for (byte id = utl::to_underlying(display_words::WordIdType::kEs);
+       id < display_words::kNumberOfWords; id++) {
+    DisplayWord const word{
+        display_words::GetDisplayWord(static_cast<display_words::WordIdType>(id))};
     Expect((word.GetRow() < DISPLAY_NUMBER_OF_ROWS) &&
                (word.GetColumn() + word.GetLength() <= DISPLAY_NUMBER_OF_COLUMNS),
            "every letter of every word must lie on the grid");
@@ -573,7 +573,7 @@ void TestEveryWordLiesOnTheGrid() {
 void TestInitTurnsEveryPixelOff() {
   Display& display = Display::GetInstance();
 
-  display.SetWord(DisplayWords::WordIdType::kEs);
+  display.SetWord(display_words::WordIdType::kEs);
   display.Init();
   Expect(display.IsCleared(), "the display must be dark after Init()");
   Expect(display.GetState() == Display::StateType::kInit, "and initialised");

@@ -28,21 +28,21 @@ ClockWords::WordsListType ClockWords::GetWordsList() const {
      * the list first, or value-initialising it, would cost 18 and 22 bytes of flash.
      */
     // cppcheck-suppress uninitvar
-    clock_words[clock_words_index++] = DisplayWords::WordIdType::kEs;
-    clock_words[clock_words_index++] = DisplayWords::WordIdType::kIst;
+    clock_words[clock_words_index++] = display_words::WordIdType::kEs;
+    clock_words[clock_words_index++] = display_words::WordIdType::kIst;
   }
   for (uint8_t index = 0; index < CLOCK_WORDS_MAX_NUMBER_OF_MINUTE_WORDS; index++) {
-    if (minute_words_[index] != DisplayWords::WordIdType::kNone) {
+    if (minute_words_[index] != display_words::WordIdType::kNone) {
       clock_words[clock_words_index++] = minute_words_[index];
     }
   }
   for (uint8_t index = 0; index < CLOCK_WORDS_MAX_NUMBER_OF_HOUR_WORDS; index++) {
-    if (hour_words_[index] != DisplayWords::WordIdType::kNone) {
+    if (hour_words_[index] != display_words::WordIdType::kNone) {
       clock_words[clock_words_index++] = hour_words_[index];
     }
   }
   for (uint8_t index = clock_words_index; index < CLOCK_WORDS_MAX_NUMBER_OF_WORDS; index++) {
-    clock_words[index] = DisplayWords::WordIdType::kNone;
+    clock_words[index] = display_words::WordIdType::kNone;
   }
   return clock_words;
 }

@@ -6,8 +6,10 @@
  * \brief The table of words and where each sits on the letter grid.
  */
 
-#include "DisplayWords.h"
+#include "Display/display_words.h"
 
+#include "utl/flash_span.h"
+#include "utl/index_error.h"
 #include "utl/utility.h"
 
 /*
@@ -15,9 +17,12 @@
  * length, as DisplayWord takes them. It has to stay in step with WordIdType and with the letters
  * of display_characters by hand, as nothing checks either.
  */
-DisplayWord const DisplayWords::kDisplayWordsTable[] PROGMEM{
+namespace display_words {
+namespace {
+
+DisplayWord const kDisplayWordsTable[] PROGMEM{
     DisplayWord(0, 0, 0),   //  0 = DISPLAY_WORD_NONE           = ""
-    DisplayWord(0, 0, 2),   //  1 = DisplayWords::WordIdType::kEs       = "ES"
+    DisplayWord(0, 0, 2),   //  1 = display_words::WordIdType::kEs       = "ES"
     DisplayWord(3, 0, 3),   //  2 = DISPLAY_WORD_IST            = "IST"
     DisplayWord(7, 0, 4),   //  3 = DISPLAY_WORD_FUENF          = "FÜNF"
     DisplayWord(0, 1, 4),   //  4 = DISPLAY_WORD_ZEHN           = "ZEHN"
@@ -45,30 +50,52 @@ DisplayWord const DisplayWords::kDisplayWordsTable[] PROGMEM{
     DisplayWord(8, 9, 3),   // 26 = DISPLAY_WORD_UHR            = "UHR"
 };
 
-utl::Result<DisplayWord> DisplayWords::GetDisplayWordAt(WordIdType word_id) {
+// The unchecked read. The public readers check the id and then call this.
+DisplayWordsTableElementType GetDisplayWordsTableElement(byte word_id) {
+  return utl::flash_span<DisplayWordsTableElementType>{kDisplayWordsTable, kNumberOfWords}[word_id];
+}
+
+}  // namespace
+
+DisplayWord GetDisplayWord(WordIdType word_id) {
+  if (!IsWordIdValid(word_id)) {
+    return DisplayWord{};
+  }
+  return GetDisplayWordsTableElement(utl::to_underlying(word_id));
+}
+
+byte GetDisplayWordRow(WordIdType word_id) { return GetDisplayWord(word_id).GetRow(); }
+
+byte GetDisplayWordColumn(WordIdType word_id) { return GetDisplayWord(word_id).GetColumn(); }
+
+byte GetDisplayWordLength(WordIdType word_id) { return GetDisplayWord(word_id).GetLength(); }
+
+utl::Result<DisplayWord> GetDisplayWordAt(WordIdType word_id) {
   if (!IsWordIdValid(word_id)) {
     return utl::IndexError::kOutOfRange;
   }
   return GetDisplayWordsTableElement(utl::to_underlying(word_id));
 }
 
-utl::Result<byte> DisplayWords::GetDisplayWordLengthAt(WordIdType word_id) {
+utl::Result<byte> GetDisplayWordLengthAt(WordIdType word_id) {
   if (!IsWordIdValid(word_id)) {
     return utl::IndexError::kOutOfRange;
   }
   return GetDisplayWordsTableElement(utl::to_underlying(word_id)).GetLength();
 }
 
-utl::Result<byte> DisplayWords::GetDisplayWordColumnAt(WordIdType word_id) {
+utl::Result<byte> GetDisplayWordColumnAt(WordIdType word_id) {
   if (!IsWordIdValid(word_id)) {
     return utl::IndexError::kOutOfRange;
   }
   return GetDisplayWordsTableElement(utl::to_underlying(word_id)).GetColumn();
 }
 
-utl::Result<byte> DisplayWords::GetDisplayWordRowAt(WordIdType word_id) {
+utl::Result<byte> GetDisplayWordRowAt(WordIdType word_id) {
   if (!IsWordIdValid(word_id)) {
     return utl::IndexError::kOutOfRange;
   }
   return GetDisplayWordsTableElement(utl::to_underlying(word_id)).GetRow();
 }
+
+}  // namespace display_words

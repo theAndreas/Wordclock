@@ -28,8 +28,7 @@
  */
 class AnimationTeletype : public Animation {
  private:
-  DisplayWords words_;
-  ClockWords::WordsListType clock_words_table_{{DisplayWords::WordIdType::kNone}};
+  ClockWords::WordsListType clock_words_table_{{display_words::WordIdType::kNone}};
   byte current_word_index_{0u};
   byte current_word_length_{0u};
   byte current_char_index_{0u};
@@ -39,7 +38,7 @@ class AnimationTeletype : public Animation {
 
  public:
   /*! \brief Makes the animation, with GetState() kNone until Init(). */
-  constexpr AnimationTeletype() : words_() {}
+  constexpr AnimationTeletype() {}
 
   /*! \brief Destroys the animation. */
   ~AnimationTeletype() = default;

@@ -46,8 +46,7 @@ class AnimationSqueeze : public Animation {
   static constexpr byte kNumberOfDirections{static_cast<byte>(DirectionType::kNumberOfDirections)};
 
  private:
-  DisplayWords words_;
-  ClockWords::WordsListType clock_words_table_{{DisplayWords::WordIdType::kNone}};
+  ClockWords::WordsListType clock_words_table_{{display_words::WordIdType::kNone}};
   byte max_word_length_{0u};
   byte current_length_{1u};
   DirectionType direction_{DirectionType::kFromLeft};
@@ -63,7 +62,7 @@ class AnimationSqueeze : public Animation {
 
  public:
   /*! \brief Makes the animation, with GetState() kNone until Init(). */
-  constexpr AnimationSqueeze() : words_() {}
+  constexpr AnimationSqueeze() {}
 
   /*! \brief Destroys the animation. */
   ~AnimationSqueeze() = default;

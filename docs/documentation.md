@@ -91,7 +91,7 @@ the paragraphs after the brief.
   matters, its limits, what it does at the edges, what it writes to the strip and when.
 - An example in `\code{.cpp} ... \endcode` where a call is clearer than a sentence. Keep it short
   and make it compile.
-- Names in backticks: parameters as `column`, entities as `DisplayWords`. Doxygen links an entity
+- Names in backticks: parameters as `column`, entities as `display_words`. Doxygen links an entity
   by its name; write `Display::SetPixel()` to link a member.
 - A size that describes the code as it is now needs a check in `tools/documented-sizes.py`, as any
   other size in this repository does; see CLAUDE.md.
