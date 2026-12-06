@@ -11,6 +11,7 @@
 
 #include "Arduino.h"
 #include "ClockWords.h"
+#include "utl/flash_span.h"
 #include "utl/status.h"
 #include "utl/utility.h"
 
@@ -106,6 +107,12 @@ class Clock {
   explicit constexpr Clock(ModeType mode) : mode_(mode) {}
   ~Clock() = default;
 
+  /*
+   * memcpy_P() rather than utl::flash_span, which hands an element out by value through a union of
+   * its bytes and so copies it once more. A step is six bytes on the AVR, which no single read
+   * covers, and cost 54 bytes of flash that way; an hour, two bytes and one pgm_read_word(), saved
+   * 12.
+   */
   MinuteTableElementType GetMinutesTableElement(byte minute) const {
     MinuteTableElementType minutes_table_element;
     memcpy_P(&minutes_table_element,
@@ -115,10 +122,7 @@ class Clock {
   }
 
   static HourTableElementType GetHoursTableElement(HourModeType hour_mode, byte hour) {
-    HourTableElementType hours_table_element;
-    memcpy_P(&hours_table_element, &kHoursTable[utl::to_underlying(hour_mode)][hour],
-             sizeof(HourTableElementType));
-    return hours_table_element;
+    return utl::flash_span<HourTableElementType>{kHoursTable[utl::to_underlying(hour_mode)]}[hour];
   }
 
   static bool CalculateItIs(byte minute);
