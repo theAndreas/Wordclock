@@ -42,7 +42,9 @@ class MsgCmdDisplayBrightnessParser
                                 MSG_CMD_DISPLAY_BRIGHTNESS_PARSER_PARAMETER_TABLE_SIZE> {
  public:
  private:
-  friend class MsgParameterParser;
+  using Base = MsgParameterParser<MsgCmdDisplayBrightnessParser,
+                                  MSG_CMD_DISPLAY_BRIGHTNESS_PARSER_PARAMETER_TABLE_SIZE>;
+  friend Base;
   static constexpr char kBrightnessOptionShortName{'B'};
   static constexpr char kUseAutomaticOptionShortName{'A'};
   static constexpr char kUseGammaCorrectionOptionShortName{'G'};

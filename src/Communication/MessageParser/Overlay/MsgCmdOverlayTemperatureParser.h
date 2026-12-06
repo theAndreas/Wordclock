@@ -28,7 +28,8 @@
  */
 class MsgCmdOverlayTemperatureParser : public MsgCmdOverlayParser<MsgCmdOverlayTemperatureParser> {
  private:
-  friend class MsgCmdOverlayParser;
+  using Base = MsgCmdOverlayParser<MsgCmdOverlayTemperatureParser>;
+  friend Base;
 
  public:
   /*!

@@ -64,7 +64,9 @@ class MsgCmdDisplayPixelParser
   using IndexType = Display::IndexType;
 
  private:
-  friend class MsgParameterParser;
+  using Base = MsgParameterParser<MsgCmdDisplayPixelParser,
+                                  MSG_CMD_DISPLAY_PIXEL_PARSER_PARAMETER_TABLE_SIZE>;
+  friend Base;
   byte index_{0u};
   // Whether an -I was taken; -S sets a pixel only then.
   bool index_given_{false};
