@@ -99,13 +99,11 @@ nothing. It is a change to the font's interface, which is why it did not ride al
 **Wordclock still writes some of what Utl offers.** `std::array`, which the AVR has only
 through the shim in `platform/avr-dx/include/stl/`, has `utl::array`; the shims of `<limits>`
 and `<type_traits>` have no public counterpart there and stay, as does the floating-point reader
-of `StringTools`. And seven readers of tables in
-`PROGMEM` - the words, the letters, the clock's hours and minutes, the gamma table, the
-parameter table and the fonts - copy their element out with `memcpy_P()` and a `sizeof` each,
-where `utl::flash_span` reads it by its size, a byte with `pgm_read_byte()` rather than a call.
-The rule in [CLAUDE.md](../CLAUDE.md) asks for Utl's. What settles each is a build on the AVR
-beside the one before. The glyphs come last: `flash_span` hands an element out by value, and a
-glyph by value cost flash there ([Font.h](../src/Font/Font.h)).
+of `StringTools`. The rule in [CLAUDE.md](../CLAUDE.md) asks for Utl's. What settles each is a
+build on the AVR beside the one before. The tables in `PROGMEM` are read through
+`utl::flash_span` but two, which `flash_span` would hand out by value at a cost in flash measured
+there: the clock's minute steps ([Clock.h](../src/Clock/Clock.h)) and the fonts' glyphs
+([Font.h](../src/Font/Font.h)).
 
 **Classes of statics, and folders too full.** The template's coding style asks for a
 namespace where functions share no state (C-18), and for a folder to be split once it holds more
