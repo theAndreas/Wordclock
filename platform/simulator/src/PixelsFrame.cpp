@@ -8,7 +8,7 @@
 
 #include "sim/PixelsFrame.h"
 
-#include "DisplayCharacters.h"
+#include "Display/display_characters.h"
 #include "sim/MessageBuilder.h"
 #include "sim/SerialShim.h"
 #include "sim/Settings.h"
@@ -118,11 +118,9 @@ wxBoxSizer* PixelsFrame::CreateSizerCharacter(wxWindow* parent, int row) {
   // matrix instead of vertically-stretched columns.
   static constexpr int kCellSize = 44;
 
-  DisplayCharacters const letters;
-
   for (unsigned int column = 0; column < PIXELS_DISPLAY_NUMBER_OF_COLUMNS; column++) {
-    wxString const label =
-        ToCharacterLabel(letters.GetCharacter(static_cast<byte>(column), static_cast<byte>(row)));
+    wxString const label = ToCharacterLabel(
+        display_characters::GetCharacter(static_cast<byte>(column), static_cast<byte>(row)));
 
     characters_[row][column] =
         new wxStaticText(parent, wxID_ANY, label, wxDefaultPosition, wxSize(kCellSize, kCellSize),

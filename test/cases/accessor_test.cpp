@@ -4,7 +4,7 @@
 // What an accessor answers for an index that is not there, now that each one has a single form.
 
 #include "Display.h"
-#include "DisplayCharacters.h"
+#include "Display/display_characters.h"
 #include "DisplayWords.h"
 #include "FontChar.h"
 #include "FontSprite5x8.h"
@@ -47,12 +47,11 @@ void TestReadingPastTheEndIsEmpty() {
   Expect(!display.GetPixel(DISPLAY_NUMBER_OF_COLUMNS, 0u),
          "and so must a column past the last one");
 
-  DisplayCharacters const characters;
-  Expect(characters.GetCharacter(DISPLAY_CHARACTERS_NUMBER_OF_CHARACTERS) ==
-             DisplayCharacters::kNoCharacter,
+  Expect(display_characters::GetCharacter(DISPLAY_CHARACTERS_NUMBER_OF_CHARACTERS) ==
+             display_characters::kNoCharacter,
          "an index past the letter table must read as no character");
-  Expect(characters.GetCharacter(DISPLAY_CHARACTERS_NUMBER_OF_COLUMNS, 0u) ==
-             DisplayCharacters::kNoCharacter,
+  Expect(display_characters::GetCharacter(DISPLAY_CHARACTERS_NUMBER_OF_COLUMNS, 0u) ==
+             display_characters::kNoCharacter,
          "and so must a column past the plate");
 
   DisplayWords const words;

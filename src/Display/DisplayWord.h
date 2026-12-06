@@ -16,7 +16,7 @@
  *        its length.
  *
  * The word runs along its row towards the higher columns. Columns and rows count from 0, as in
- * DisplayCharacters. Nothing here checks that the word fits the grid.
+ * display_characters. Nothing here checks that the word fits the grid.
  */
 class DisplayWord {
  private:
