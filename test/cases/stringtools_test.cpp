@@ -10,7 +10,7 @@
 #include "test/cases.h"
 #include "test/check.h"
 
-using ResultType = string_tools::ResultType;
+using string_tools::ResultType;
 
 namespace {
 
