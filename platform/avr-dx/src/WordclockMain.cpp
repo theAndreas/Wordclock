@@ -10,7 +10,7 @@
 
 #include "Arduino.h"
 #include "Display.h"
-#include "Persistence.h"
+#include "Persistence/persistence.h"
 #include "PowerSwitch.h"
 #include "RealTimeClock.h"
 
@@ -24,7 +24,7 @@
 void WordclockMain::Init() {
   PowerSwitch::GetInstance().Init();
   Display::GetInstance().Init();
-  Persistence::GetInstance().Load();
+  persistence::Load();
 }
 // NOLINTEND(readability-convert-member-functions-to-static)
 

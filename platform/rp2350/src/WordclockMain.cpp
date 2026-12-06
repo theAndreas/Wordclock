@@ -9,7 +9,7 @@
 #include "WordclockMain.h"
 
 #include "Display.h"
-#include "Persistence.h"
+#include "Persistence/persistence.h"
 #include "PowerSwitch.h"
 #include "RealTimeClock.h"
 
@@ -35,7 +35,7 @@ void WordclockMain::Init() {
    * LEDs, and before the first task, so the strip's first frame already carries the
    * stored colour.
    */
-  Persistence::GetInstance().Load();
+  persistence::Load();
 }
 // NOLINTEND(readability-convert-member-functions-to-static)
 

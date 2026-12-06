@@ -20,7 +20,7 @@
 #include "MsgCmdRemoteProcedureCallParser.h"
 #include "NightSwitch.h"
 #include "Overlays.h"
-#include "Persistence.h"
+#include "Persistence/persistence.h"
 #include "Pixels.h"
 #include "Power.h"
 #include "RealTimeClock.h"
@@ -736,11 +736,11 @@ void TestProceduresReachTheirTargets() {
   display.SetBrightness(77u);
   Call(RpcIdType::kSettingsSave);
   display.SetBrightness(10u);
-  Expect(Persistence::Load().IsOk() && display.GetBrightness() == 77u,
+  Expect(persistence::Load().IsOk() && display.GetBrightness() == 77u,
          "the save writes the settings to the store");
   Call(RpcIdType::kSettingsReset);
   Expect(display.GetBrightness() == 255u, "the reset puts the settings back to a new clock's");
-  Expect(Persistence::Load() == StorageError::kNotFound, "and empties the store");
+  Expect(persistence::Load() == StorageError::kNotFound, "and empties the store");
   display.SetBrightness(brightness_before);
   display.Clear();
 

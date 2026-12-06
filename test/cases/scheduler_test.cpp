@@ -12,7 +12,7 @@
 #include "Display.h"
 #include "Illuminance.h"
 #include "NightSwitch.h"
-#include "Persistence.h"
+#include "Persistence/persistence.h"
 #include "Pixels.h"
 #include "Power.h"
 #include "Uptime.h"
@@ -300,7 +300,7 @@ void TestSchedulerSavesWhatATickChanged() {
   Expect(display.GetBrightness() == 77u, "the command must have been carried out");
 
   display.SetBrightness(10u);
-  Expect(Persistence::Load().IsOk() && display.GetBrightness() == 77u,
+  Expect(persistence::Load().IsOk() && display.GetBrightness() == 77u,
          "and the store must hold what it set by the end of that tick");
 
   display.SetBrightness(brightness_before);

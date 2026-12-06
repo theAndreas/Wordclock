@@ -518,7 +518,7 @@ class Overlays {
    *        Text::FontType::kFont10x10, and an empty text.
    *
    * Every overlay back to what it starts with, the same way Display, Clock, Animations and
-   * Illuminance answer Persistence::Reset(). Here since the overlays are stored - before that a
+   * Illuminance answer persistence::Reset(). Here since the overlays are stored - before that a
    * reset had nothing of theirs to undo.
    *
    * An overlay that shows ends its show first, as Abort() would end it.

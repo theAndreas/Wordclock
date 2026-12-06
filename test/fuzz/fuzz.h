@@ -8,7 +8,7 @@
  * Back to a known state because a fuzzer runs millions of inputs in one process, against
  * singletons that keep whatever the previous input left. A crash that needs a hundred inputs
  * before it cannot be replayed from the one file libFuzzer saves, so every input starts from
- * the settings a new clock has and from the same date and time. What Persistence::Reset() does
+ * the settings a new clock has and from the same date and time. What persistence::Reset() does
  * not reach - an animation that is half way through, an overlay that is showing - still carries
  * over, and is ended here as well.
  *
@@ -23,7 +23,7 @@
 #include "ClockDateTime.h"
 #include "DisplayManager.h"
 #include "Overlays.h"
-#include "Persistence.h"
+#include "Persistence/persistence.h"
 #include "RealTimeClock.h"
 #include "Scheduler.h"
 
@@ -46,7 +46,7 @@ inline ClockDateTime GetFixedDateTime() {
 inline void StartFromANewClock() {
   (void)Overlays::GetInstance().Abort();
   (void)DisplayManager::GetInstance().AbortAnimation();
-  (void)Persistence::Reset();
+  (void)persistence::Reset();
   RealTimeClock::GetInstance().SetDateTime(GetFixedDateTime());
 }
 

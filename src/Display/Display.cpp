@@ -96,7 +96,7 @@ void Display::ApplyColorAndCurrentLimit() {
 /*
  * Counted from the strip's buffer rather than kept as a running total beside it. The
  * animations and SetPixel() write there directly, so a counter would be the copy that
- * falls behind - the same argument Persistence::Gather() is built on. One pass over the
+ * falls behind - the same argument persistence::Gather() is built on. One pass over the
  * display per task run, next to the pass ApplyColor() already makes.
  */
 byte Display::GetNumberOfLitPixels() const {

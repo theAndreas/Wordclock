@@ -8,7 +8,7 @@
 
 #include "WordclockMain.h"
 
-#include "Persistence.h"
+#include "Persistence/persistence.h"
 #include "sim/PowerSwitch.h"
 #include "sim/RealTimeClock.h"
 
@@ -22,7 +22,7 @@ WordclockMain::WordclockMain() {
   PowerSwitch::GetInstance().Init();
   // Before the first task, so the window's first paint already shows the restored
   // colour and mode rather than the defaults for a tick.
-  Persistence::GetInstance().Load();
+  persistence::Load();
 }
 
 WordclockMain::~WordclockMain() {}
