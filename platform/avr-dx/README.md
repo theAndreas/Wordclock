@@ -124,7 +124,7 @@ reason this part was chosen at all — currently, of 128 KiB flash and 16 KiB RA
 
 ```
 Program:   43230 bytes (33%)
-Data:       1622 bytes (10%)
+Data:       1621 bytes (10%)
 ```
 
 That is what the toolchain in the dev container prints, and it is a sample rather than a

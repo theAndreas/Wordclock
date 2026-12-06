@@ -12,7 +12,6 @@
 #include <stdint.h>
 
 #include "Arduino.h"
-#include "GammaCorrection.h"
 #include "Illuminance.h"
 
 /*!
@@ -54,7 +53,6 @@ class DisplayBrightness {
   byte night_level_{kFadeLevelFull};
   bool use_automatic_{kUseAutomaticInitValue};
   bool use_gamma_correction_{kUseGammaCorrectionInitValue};
-  GammaCorrection g_correction_;
 
   static constexpr float kAutomaticCorrectionFactor{1.0f};
   static constexpr byte kBrightnessMaxValue{255};
@@ -96,11 +94,9 @@ class DisplayBrightness {
     return static_cast<byte>((static_cast<uint16_t>(value) * (level + 1u)) >> 8u);
   }
 
-  byte CalcBrightnessCorrected() const { return g_correction_.CalcCorrectedValue(brightness_); }
+  byte CalcBrightnessCorrected() const;
   byte CalcBrightnessAutomatic() const { return CalcBrightnessAutomatic(brightness_); }
-  byte CalcBrightnessAutomaticCorrected() const {
-    return CalcBrightnessAutomatic(g_correction_.CalcCorrectedValue(brightness_));
-  }
+  byte CalcBrightnessAutomaticCorrected() const;
 
  public:
   /*!
