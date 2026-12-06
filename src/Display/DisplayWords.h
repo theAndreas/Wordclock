@@ -11,6 +11,7 @@
 
 #include "Arduino.h"
 #include "DisplayWord.h"
+#include "utl/flash_span.h"
 #include "utl/index_error.h"
 #include "utl/result.h"
 #include "utl/utility.h"
@@ -71,10 +72,8 @@ class DisplayWords {
 
   // The unchecked read. The public readers check the id and then call this.
   static DisplayWordsTableElementType GetDisplayWordsTableElement(byte word_id) {
-    DisplayWordsTableElementType display_words_table_element;
-    memcpy_P(&display_words_table_element, &kDisplayWordsTable[word_id],
-             sizeof(DisplayWordsTableElementType));
-    return display_words_table_element;
+    return utl::flash_span<DisplayWordsTableElementType>{kDisplayWordsTable,
+                                                         kNumberOfWords}[word_id];
   }
 
  public:
