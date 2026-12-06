@@ -28,8 +28,6 @@
 #define PIXELS_NUMBER_OF_LEDS 110
 /*! \brief 1: the strip has a master brightness, which Display can dim the display with. */
 #define PIXELS_SUPPORT_DIMMING 1
-/*! \brief 1: Display holds a reference to the one Pixels, Pixels::GetInstance(). */
-#define PIXELS_IS_SINGLETON 1
 
 /*! \brief The number of rows of the buffer. */
 #define PIXELS_DISPLAY_NUMBER_OF_ROWS 10u

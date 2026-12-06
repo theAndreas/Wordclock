@@ -25,6 +25,7 @@
  */
 #include "WebPage.h"
 #include "WordclockSerial.h"
+#include "utl/reference_wrapper.h"
 #include "utl/status.h"
 
 namespace {
@@ -146,7 +147,7 @@ class ChunkWriter {
  private:
   static constexpr size_t kCapacity{256u};
 
-  WebResponseBody& body_;
+  utl::reference_wrapper<WebResponseBody> body_;
   char buffer_[kCapacity]{};
   size_t used_{0u};
 
@@ -155,7 +156,7 @@ class ChunkWriter {
       return;
     }
 
-    body_.Write(buffer_, used_);
+    body_.get().Write(buffer_, used_);
     used_ = 0u;
   }
 
@@ -215,7 +216,7 @@ class ChunkWriter {
   // for another.
   void Finish() {
     Flush();
-    body_.Finish();
+    body_.get().Finish();
   }
 };
 

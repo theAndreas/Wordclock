@@ -19,6 +19,7 @@
 #include "DisplayColor.h"
 #include "Pixels.h"
 #include "utl/index_error.h"
+#include "utl/reference_wrapper.h"
 #include "utl/result.h"
 #include "utl/status.h"
 #include "utl/utility.h"
@@ -167,11 +168,7 @@ class Display {
    * has actually moved rather than on every task run.
    */
   byte applied_current_limit_{display_current_limit::kNoLimit};
-#if !PIXELS_IS_SINGLETON
-  Pixels pixel_stripe_;
-#else
-  Pixels& pixel_stripe_;
-#endif
+  utl::reference_wrapper<Pixels> pixel_stripe_;
   DisplayColor color_;
   DisplayBrightness brightness_;
 
@@ -631,7 +628,7 @@ class Display {
    * \param[in] index The index.
    * \return True if `index` lies below the number of pixels of the strip.
    */
-  bool IsIndexValid(IndexType index) const { return pixel_stripe_.IsIndexValid(index); }
+  bool IsIndexValid(IndexType index) const { return pixel_stripe_.get().IsIndexValid(index); }
 
   /*!
    * \brief Returns whether `column` and `row` lie on the grid.
@@ -665,7 +662,7 @@ class Display {
    *
    * \return Ok, on every backend.
    */
-  utl::Status Show() { return pixel_stripe_.Show(); }
+  utl::Status Show() { return pixel_stripe_.get().Show(); }
 
   /*!
    * \brief Enables the display: sets the strip's master brightness back to the current limit.
@@ -689,7 +686,7 @@ class Display {
    */
   void Disable() {
     enabled_ = false;
-    pixel_stripe_.DisablePixels();
+    pixel_stripe_.get().DisablePixels();
   }
 
   /*! \brief Returns whether the display was last enabled rather than disabled; true at first. */
@@ -727,22 +724,22 @@ class Display {
    * \return True while the buffer is marked: from Show(), or a write that marks it, until the
    *         application's tick has sent it.
    */
-  bool IsDirty() const { return pixel_stripe_.IsDirty(); }
+  bool IsDirty() const { return pixel_stripe_.get().IsDirty(); }
 
   /*!
    * \brief Returns whether a frame is still going out on the strip's data line; always false in the
    *        simulator.
    */
-  bool IsFrameOnTheWire() const { return pixel_stripe_.IsFrameOnTheWire(); }
+  bool IsFrameOnTheWire() const { return pixel_stripe_.get().IsFrameOnTheWire(); }
 
   /*! \brief Returns whether the output to the strip is suspended. */
-  bool IsOutputSuspended() const { return pixel_stripe_.IsOutputSuspended(); }
+  bool IsOutputSuspended() const { return pixel_stripe_.get().IsOutputSuspended(); }
 
   /*! \brief Stops every frame from going out to the strip, until ResumeOutput(). */
-  void SuspendOutput() { pixel_stripe_.SuspendOutput(); }
+  void SuspendOutput() { pixel_stripe_.get().SuspendOutput(); }
 
   /*! \brief Lets frames go out to the strip again, and marks the buffer to be sent. */
-  void ResumeOutput() { pixel_stripe_.ResumeOutput(); }
+  void ResumeOutput() { pixel_stripe_.get().ResumeOutput(); }
 
   /*! \brief Has the brightness follow the light sensor, from the next ApplyBrightness(). */
   void EnableBrightnessAutomatic() { brightness_.EnableAutomatic(); }
@@ -780,12 +777,12 @@ class Display {
    * sizes a supply. So it asks for the cap itself rather than leaving a task to notice.
    */
   void Test() {
-    pixel_stripe_.SetPixels(GetColorToWrite());
+    pixel_stripe_.get().SetPixels(GetColorToWrite());
     ApplyCurrentLimit();
   }
 
   /*! \brief Turns every pixel off. */
-  void Clear() { pixel_stripe_.ClearPixels(); }
+  void Clear() { pixel_stripe_.get().ClearPixels(); }
 
   /*! \brief Returns whether every pixel is off. */
   bool IsCleared() const {
