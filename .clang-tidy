@@ -96,8 +96,7 @@ Checks: >
   -readability-math-missing-parentheses,
   -house-operator-precedence,
   -house-bitwise-in-bit-class,
-  -bugprone-unsafe-functions,
-  -house-else-if-without-else
+  -bugprone-unsafe-functions
 # house-*: the checks of our own, in tools/lib/tidy/tidy_module/; tools/tidy.sh loads them. Without
 #   the module, as in clangd, the name matches nothing. house-bitwise-in-bit-class takes the
 #   bit class to be any class named Bit (docs/CodingStyle.md H-9); a project whose class has
@@ -248,7 +247,6 @@ Checks: >
 #     255 house-operator-precedence
 #     169 house-bitwise-in-bit-class
 #     121 bugprone-unsafe-functions
-#      12 house-else-if-without-else
 WarningsAsErrors: '*'
 # clang's warnings beyond -Wall -Wextra, which tools/tidy.sh passes: what an IDE such as CLion
 # finds with its own analysis of the code, reported here by clang-tidy as clang-diagnostic-*

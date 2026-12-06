@@ -36,10 +36,13 @@ utl::Status AnimationExplodeWords::SetTime(byte hour, byte minute) {
 }
 
 void AnimationExplodeWords::Task() {
-  if (state_ == StateType::kClearTime)
+  if (state_ == StateType::kClearTime) {
     ClearTimeTask();
-  else if (state_ == StateType::kSetTime)
+  } else if (state_ == StateType::kSetTime) {
     SetTimeTask();
+  } else {
+    // Idle, or not initialised yet: there is no step to take.
+  }
 }
 
 void AnimationExplodeWords::Reset() {
@@ -74,6 +77,8 @@ void AnimationExplodeWords::StartSetTime() {
   } else if (!SetNextWordToSet()) {
     FinishWithClockWords(clock_words_table_);
     return;
+  } else {
+    // SetNextWordToSet() found a word further down the list and took it.
   }
   SetWordOnDisplay();
 }
