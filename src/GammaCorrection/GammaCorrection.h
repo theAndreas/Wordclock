@@ -50,6 +50,7 @@
 #include <limits.h>
 
 #include "Arduino.h"
+#include "utl/flash_span.h"
 
 /*!
  * \brief The brightness curve: maps a linear brightness setting onto an exponential curve, so that
@@ -79,9 +80,7 @@ class GammaCorrection {
       188u, 196u, 205u, 214u, 224u, 234u, 244u, 255u};
 
   static TopDoublingElementType GetTopDoublingElement(byte index) {
-    TopDoublingElementType element;
-    memcpy_P(&element, &kTopDoublingTable[index], sizeof(TopDoublingElementType));
-    return element;
+    return utl::flash_span<TopDoublingElementType>{kTopDoublingTable}[index];
   }
 
   // The top doubling needs no shift, each one below it one bit more.
