@@ -18,6 +18,9 @@
 #include <limits>
 #include <type_traits>
 
+#include "utl/charconv.h"
+#include "utl/result.h"
+
 /*!
  * \brief The conversions between strings and numbers that the command parsers use, and a copy of a
  *        string into a buffer of a given size.
@@ -52,10 +55,44 @@ class StringTools {
   using LengthType = uint8_t;                 /*!< A length of a string, in characters. */
 
  private:
+  static constexpr uint8_t kDecimalDigits{10u};
+  static constexpr uint8_t kNoDigit{36u};
+
   // A position is a byte because what is read here is one line of a command, which is far
   // shorter than 256 characters; a longer string would have its position cut short here.
   static PositionType ToPosition(char const* string, char const* end) {
     return static_cast<PositionType>(end - string);
+  }
+
+  static constexpr bool IsDigit(char character, uint8_t base) {
+    return ToDigitValue(character) < base;
+  }
+
+  // The value of a digit of any base up to 36, and 36 for a character that is none.
+  static constexpr uint8_t ToDigitValue(char character) {
+    if ((character >= '0') && (character <= '9')) {
+      return static_cast<uint8_t>(character - '0');
+    }
+    if ((character >= 'a') && (character <= 'z')) {
+      return static_cast<uint8_t>(character - 'a' + kDecimalDigits);
+    }
+    if ((character >= 'A') && (character <= 'Z')) {
+      return static_cast<uint8_t>(character - 'A' + kDecimalDigits);
+    }
+    return kNoDigit;
+  }
+
+  // Behind a minus and the digits of `base` that follow it, or `string` when no digit does.
+  static char const* SkipNumber(char const* string, char const* last, uint8_t base) {
+    char const* digits{string};
+    if ((digits != last) && (*digits == '-')) {
+      digits++;
+    }
+    char const* end{digits};
+    while ((end != last) && IsDigit(*end, base)) {
+      end++;
+    }
+    return (end == digits) ? string : end;
   }
 
  public:
@@ -85,76 +122,43 @@ class StringTools {
   }
 
   /*!
-   * \brief Converts the number at the start of `string` into `value`, in the base `base`.
+   * \brief Converts the number at the start of `string` into the integer `value`, in the base
+   *        `base`.
    *
-   * The number is read by strtoul() for an unsigned type of `value` and by strtol() for a
-   * signed one. Both skip leading white space, take a plus or a minus sign, and stop at the
-   * first character that is not a digit of `base`.
+   * The number is read by utl::from_chars(), as std::from_chars() reads it: the digits of `base`,
+   * behind a minus for a signed type, and nothing else; no white space, no plus. It ends at the
+   * first character that is not one of its digits.
    *
-   * A number beyond the range of the type of `value` comes back as ResultType::kOverflow, with
-   * `value` set to the limit of the type on that side: 200 into an `int8_t` is 127, and a
-   * negative number into an unsigned type is 0. Only `-0` is taken by an unsigned type. The
-   * number is read as a `long` or an `unsigned long`, so for a type wider than that, as a
-   * 64-bit type on the AVR, a number beyond the `long` is out of range too.
+   * A number beyond the range of the type of `value`, or one with a minus for an unsigned type,
+   * comes back as ResultType::kOverflow, with `value` left as it was and `position` behind its
+   * digits: `-1` into a `uint8_t` is out of range rather than missing.
    *
-   * \param[in] string The string, with the number at its start.
-   * \param[out] position The number of characters read, white space and sign included, or 0 if
-   *                      there is no number.
-   * \param[out] value The number, of an unsigned or a signed integer type.
-   * \param[in] base The base, as strtoul() and strtol() take it.
+   * \param[in] string The string, with the number at its start, terminated.
+   * \param[out] position The number of characters read, the minus included, or 0 if there is no
+   *                      number.
+   * \param[out] value The number, of an integer type.
+   * \param[in] base The base, 2 to 36.
    * \return ResultType::kOk if the number was stored in `value`, ResultType::kOverflow as above, or
-   *         ResultType::kNoValue if `string` does not start with a number; `value` is then left as
-   *         it was.
+   *         ResultType::kNoValue if `string` does not start with a number; `value` is left as it
+   *         was but for ResultType::kOk.
    */
-  template <typename Unsigned, std::enable_if_t<std::is_unsigned_v<Unsigned>>* = nullptr,
-            std::enable_if_t<std::is_integral_v<Unsigned>>* = nullptr>
-  static ResultType StringTo(char const* string, PositionType& position, Unsigned& value,
+  template <typename Integer, std::enable_if_t<std::is_integral_v<Integer>>* = nullptr>
+  static ResultType StringTo(char const* string, PositionType& position, Integer& value,
                              uint8_t base = 10u) {
-    char* end = nullptr;
-    errno = 0;
-    auto const value_big = strtoul(string, &end, base);
-    position = ToPosition(string, end);
-
-    if (string == end) {
-      return ResultType::kNoValue;
-    } else if ((value_big != 0u) &&
-               (memchr(string, '-', static_cast<size_t>(end - string)) != nullptr)) {
-      // strtoul() takes a minus sign and negates the number as an unsigned long, which
-      // turns -1 into a number that fits a uint32_t on the AVR and none on the host. A minus
-      // among the characters read can only be that sign: no digit of any base is one.
-      value = 0u;
-      return ResultType::kOverflow;
-    } else if (errno == ERANGE || value_big > std::numeric_limits<Unsigned>::max()) {
-      value = std::numeric_limits<Unsigned>::max();
-      return ResultType::kOverflow;
-    } else {
-      value = static_cast<Unsigned>(value_big);
+    char const* const last{string + strlen(string)};
+    utl::Result<char const*> const end{utl::from_chars(string, last, value, base)};
+    if (end.IsOk()) {
+      position = ToPosition(string, end.value());
       return ResultType::kOk;
     }
-  }
-
-  /*! \copydoc StringTools::StringTo(const char*, PositionType&, Unsigned&, uint8_t) */
-  template <typename Signed, std::enable_if_t<std::is_signed_v<Signed>>* = nullptr,
-            std::enable_if_t<std::is_integral_v<Signed>>* = nullptr>
-  static ResultType StringTo(char const* string, PositionType& position, Signed& value,
-                             uint8_t base = 10u) {
-    char* end = nullptr;
-    errno = 0;
-    auto const value_big = strtol(string, &end, base);
-    position = ToPosition(string, end);
-
-    if (string == end) {
-      return ResultType::kNoValue;
-    } else if (errno == ERANGE || value_big > std::numeric_limits<Signed>::max() ||
-               value_big < std::numeric_limits<Signed>::min()) {
-      // On ERANGE strtol() returns LONG_MAX or LONG_MIN, so the sign still tells the side.
-      value =
-          (value_big > 0) ? std::numeric_limits<Signed>::max() : std::numeric_limits<Signed>::min();
-      return ResultType::kOverflow;
-    } else {
-      value = static_cast<Signed>(value_big);
-      return ResultType::kOk;
-    }
+    /*
+     * from_chars() gives no end with an error, as std::from_chars() does for a number out of
+     * range; the parser needs it to go on behind the digits rather than read them as the next
+     * option. A minus for an unsigned type is refused as no number, which here is one too big.
+     */
+    char const* const number_end{SkipNumber(string, last, base)};
+    position = ToPosition(string, number_end);
+    return (number_end == string) ? ResultType::kNoValue : ResultType::kOverflow;
   }
 
   /*!

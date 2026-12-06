@@ -59,6 +59,8 @@ int main() {
   TestStringCopyIntoNoRoom();
   TestSignedConversionKeepsToTheType();
   TestUnsignedConversionRefusesANegativeNumber();
+  TestIntegerConversionTakesDigitsOnly();
+  TestIntegerConversionInAnotherBase();
   TestFloatConversionKeepsToTheType();
   TestSerialShimSpeaksLatin1();
   TestAnimationStepsThroughEveryOne();

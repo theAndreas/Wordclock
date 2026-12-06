@@ -155,6 +155,8 @@ void TestWebSocketDecodesWhatABrowserSends();
 void TestStringCopyIntoNoRoom();
 void TestSignedConversionKeepsToTheType();
 void TestUnsignedConversionRefusesANegativeNumber();
+void TestIntegerConversionTakesDigitsOnly();
+void TestIntegerConversionInAnotherBase();
 void TestFloatConversionKeepsToTheType();
 
 /* webhost_test.cpp */

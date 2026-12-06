@@ -56,8 +56,9 @@
  * option. An option is a `-`, its short name, one character, and its argument right behind the
  * short name. The entry of the short name in the parameter table says the type of the argument,
  * and with it how the argument is read:
- * - A number is read in base 10 by StringTools::StringTo(). It ends at the first character that
- *   is not part of it; what follows it up to the next `-` is skipped.
+ * - A number is read in base 10 by StringTools::StringTo(): its digits, behind a minus for a
+ *   signed type, and no space or plus in front. It ends at the first character that is not part
+ *   of it; what follows it up to the next `-` is skipped.
  * - A string runs up to the next `-` or the end of the parameter string, so it cannot hold a `-`.
  *   It keeps the spaces before and behind it, the one before the next option included.
  *
@@ -70,7 +71,8 @@
  * the code of the error and the short name of the option, as in `Error=4:A`:
  * - `Error=3`, ErrorMessage::ErrorType::kParameterUnknown: the table has no entry for the short
  *   name.
- * - `Error=5`, ErrorMessage::ErrorType::kNoValueGiven: a number without a digit.
+ * - `Error=5`, ErrorMessage::ErrorType::kNoValueGiven: a number without a digit, or with a space or
+ *   a plus in front, such as `-A 3` or `-A+3`.
  * - `Error=4`, ErrorMessage::ErrorType::kValueOutOfBounds: a number outside the range of its type,
  *   such as `-A256` or `-A-1` for a `uint8_t`.
  *
