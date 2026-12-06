@@ -180,7 +180,7 @@ class WebFrontend {
    * \brief Writes the command catalog into `body` as JSON, so a page can build its own form from
    *        it.
    *
-   * Generated from MessageCatalog rather than written out a second time. That table is what the
+   * Generated from message_catalog rather than written out a second time. That table is what the
    * simulator's message builder derives its whole dialog from, down to the input hints; serving
    * it makes the browser a second renderer of the same description, so a command added to the
    * catalog shows up in both front ends and on the wire at once.
@@ -191,8 +191,8 @@ class WebFrontend {
    * business.
    *
    * The document is an array with an object per command, in the order of
-   * MessageCatalog::GetCommand(), of `number`, `label` and `options`. An option is an object of
-   * `short`, `label`, `type`, the number of its MessageCatalog::ArgumentType, `min` and `max`,
+   * message_catalog::GetCommand(), of `number`, `label` and `options`. An option is an object of
+   * `short`, `label`, `type`, the number of its message_catalog::ArgumentType, `min` and `max`,
    * followed by `"readonly":true` if it is read-only and by `values`, the names of its values,
    * if it has any. A quote or a backslash in a label or a name is escaped.
    *

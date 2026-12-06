@@ -100,10 +100,10 @@ fonts' glyphs ([Font.h](../src/Font/Font.h)).
 namespace where functions share no state (C-18), its file named after the family in lower case
 (F-3), and for a folder to be split once it holds more than about a dozen files (F-13). Wordclock
 is on the template, so a class becomes a namespace when it is next touched, as
-`gamma_correction`, `transformation`, `display_current_limit`, `string_tools` and
-`error_message` did, and each folder is split in a change of its own. `MessageCatalog` still
-holds no state and only static functions, `Persistence` is a singleton with nothing in it, and
-`DisplayWords` and `DisplayCharacters` are made as objects that hold nothing. The fonts and the
+`gamma_correction`, `transformation`, `display_current_limit`, `string_tools`,
+`error_message` and `message_catalog` did, and each folder is split in a change of its own.
+`Persistence` is still a singleton with nothing in it, and `DisplayWords` and
+`DisplayCharacters` are made as objects that hold nothing. The fonts and the
 overlay parsers stay classes, as the rule allows for a template argument. `src/Animation/` and
 `src/Communication/MessageParser/` hold well over a dozen files each.
 
@@ -152,7 +152,7 @@ it happened in.
 | **RPCs 22 to 30** — clock refresh, animation start and abort, the three overlays on demand, overlay abort, save and reset the settings | the RPC table in [serial-commands.md](serial-commands.md); the per-module `ResetToDefaults()` in [Animations.h](../src/Animation/Animations.h) and its siblings |
 | **The temperature overlay**, reading a DS3231 on the bus the light sensor already runs | [OverlayTemperature.h](../src/Overlay/OverlayTemperature.h), [Temperature.h](../src/Temperature/Temperature.h) |
 | **The degree sign**, appended by hand as glyph 102 and sent to the display only | *Adding a single glyph* in [fonts.md](fonts.md) |
-| **Status command 12** — version, uptime, illuminance, temperature, address, link quality, free memory | the `read_only` flag in [MessageCatalog.h](../src/Communication/MessageCatalog.h), [Version.h](../src/Version/Version.h) |
+| **Status command 12** — version, uptime, illuminance, temperature, address, link quality, free memory | the `read_only` flag in [message_catalog.h](../src/Communication/message_catalog.h), [Version.h](../src/Version/Version.h) |
 | **RPCs 34 to 40** for a control with no display — animation next and previous, clock mode next, three toggles, colour reset | [Animations.h](../src/Animation/Animations.h), [DisplayManager.h](../src/DisplayManager/DisplayManager.h) |
 | **Platform hooks** — `System.h`, procedures 31 to 33, and the four fields only a backend knows | the [platform contract](../platform/avr-dx/README.md) |
 | **Cutting the strip's supply**, ids 20 and 21 against the WC MiniDev Shield v5 | [Power.h](../src/Power/Power.h), and the hardware end in the [ESP32 notes](../platform/esp32/README.md#switching-the-strips-supply) |

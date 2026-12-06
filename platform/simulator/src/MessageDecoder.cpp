@@ -74,8 +74,8 @@ wxString MessageDecoder::DescribeAnswer(wxString const& line) {
     return wxEmptyString;
   }
 
-  MessageCatalog::CommandType const* command =
-      MessageCatalog::FindCommandByNumber(static_cast<byte>(number));
+  message_catalog::CommandType const* command =
+      message_catalog::FindCommandByNumber(static_cast<byte>(number));
   if (command == nullptr) {
     return wxEmptyString;
   }
@@ -104,7 +104,7 @@ wxString MessageDecoder::DescribeAnswer(wxString const& line) {
  * than dropped: it means this table has fallen behind the parser, and hiding that would be the
  * wrong way round.
  */
-wxString MessageDecoder::DescribeArgument(MessageCatalog::CommandType const& command,
+wxString MessageDecoder::DescribeArgument(message_catalog::CommandType const& command,
                                           wxString const& token) {
   if (token.Find(kOptionArgumentDelimiter) != kDelimiterPosition) {
     return wxEmptyString;
@@ -112,7 +112,7 @@ wxString MessageDecoder::DescribeArgument(MessageCatalog::CommandType const& com
 
   char const short_name = static_cast<char>(token[0]);
   wxString const value = token.Mid(kDelimiterPosition + 1);
-  MessageCatalog::OptionType const* option = MessageCatalog::FindOption(command, short_name);
+  message_catalog::OptionType const* option = message_catalog::FindOption(command, short_name);
 
   if (option == nullptr) {
     return token;
@@ -150,13 +150,13 @@ wxString MessageDecoder::DescribeRemoteProcedureCall(wxString const& line) {
     return wxEmptyString;
   }
 
-  MessageCatalog::CommandType const* command = MessageCatalog::FindRemoteProcedureCallCommand();
+  message_catalog::CommandType const* command = message_catalog::FindRemoteProcedureCallCommand();
   if ((command == nullptr) || (command->number_of_options == 0u)) {
     return wxEmptyString;
   }
 
   /* The procedure is the command's only option. */
-  MessageCatalog::OptionType const& option = command->options[0];
+  message_catalog::OptionType const& option = command->options[0];
   wxString described = kCommandIndent + wxString(command->label) + _T("\n") + kArgumentIndent +
                        DescribeValue(option.label, number, option.value_names,
                                      option.number_of_value_names, option.minimum) +

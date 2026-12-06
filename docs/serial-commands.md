@@ -238,7 +238,7 @@ a host's free heap says nothing about the firmware.
 The command takes no options. Its parameter table is empty, so `12 -V1` is answered with
 `Error=3:V` (`ErrorType::kParameterUnknown`) rather than silently accepted. The field names are
 still described in the
-[message catalog](../src/Communication/MessageCatalog.h), marked read-only, which
+[message catalog](../src/Communication/message_catalog.h), marked read-only, which
 is how the simulator dialog and the web console put labels on an answer without offering
 the fields as inputs.
 
@@ -382,7 +382,7 @@ Three places have to move together:
 1. `RpcIdType` and the `switch` in
    [MsgCmdRemoteProcedureCallParser.h](../src/Communication/MessageParser/MsgCmdRemoteProcedureCallParser.h)
 2. `kRemoteProcedureValueNames` in
-   [MessageCatalog.cpp](../src/Communication/MessageCatalog.cpp) — written
+   [message_catalog.cpp](../src/Communication/message_catalog.cpp) — written
    beside the firmware rather than derived from it, and read positionally, so the order
    is the contract. A `static_assert` counts the names against `RpcIdType`, so a missing
    one does not compile; a *misordered* one still does.

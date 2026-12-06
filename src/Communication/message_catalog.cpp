@@ -8,7 +8,7 @@
  * See the header on why this table is here and what it mirrors.
  */
 
-#include "MessageCatalog.h"
+#include "Communication/message_catalog.h"
 
 #include <stdint.h>
 
@@ -37,7 +37,9 @@
 #include "ClockTime.h"
 #include "Display.h"
 
-// Everything up to the member functions is local to this file, so Doxygen leaves it out.
+namespace message_catalog {
+
+// Everything up to the functions of the interface is local to this file, so Doxygen leaves it out.
 /*! \cond */
 
 // For the options the firmware bounds only by the width of the argument: the overlay
@@ -52,14 +54,7 @@
 #define MEASURED(ValueType, IsValid) \
   FindMinimum<ValueType>(IsValid), FindMaximum<ValueType>(IsValid)
 
-/*
- * The tables below sit outside the class, so that they can be constexpr and be checked at
- * compile time. This brings the argument types back within reach without the class's name,
- * which keeps the tables readable.
- */
 namespace {
-
-using ArgumentType = MessageCatalog::ArgumentType;
 
 /*
  * Walk the whole range of the value's own type and ask the firmware which values it
@@ -235,24 +230,23 @@ constexpr char const* const kFontValueNames[]{
   (Minimum), static_cast<uint16_t>((Minimum) + NUMBER_OF(Names) - 1u), Names, NUMBER_OF(Names)
 
 // The options of MsgCmdRemoteProcedureCallParser. Starts at one, RpcIdType::kNone being left out.
-constexpr MessageCatalog::OptionType kRemoteProcedureCallOptions[]{
+constexpr OptionType kRemoteProcedureCallOptions[]{
     {'P', "Procedure", ArgumentType::kUint8, NAMED(1u, kRemoteProcedureValueNames)}};
 
 // The options of MsgCmdDisplayColorParser.
-constexpr MessageCatalog::OptionType kDisplayColorOptions[]{
-    {'R', "Red", ArgumentType::kUint8, 0u, BYTE_MAX},
-    {'G', "Green", ArgumentType::kUint8, 0u, BYTE_MAX},
-    {'B', "Blue", ArgumentType::kUint8, 0u, BYTE_MAX}};
+constexpr OptionType kDisplayColorOptions[]{{'R', "Red", ArgumentType::kUint8, 0u, BYTE_MAX},
+                                            {'G', "Green", ArgumentType::kUint8, 0u, BYTE_MAX},
+                                            {'B', "Blue", ArgumentType::kUint8, 0u, BYTE_MAX}};
 
 // The options of MsgCmdDisplayBrightnessParser.
-constexpr MessageCatalog::OptionType kDisplayBrightnessOptions[]{
+constexpr OptionType kDisplayBrightnessOptions[]{
     {'B', "Brightness", ArgumentType::kUint8, 0u, BYTE_MAX},
     {'A', "Automatic", ArgumentType::kUint8, NAMED(0u, kBooleanValueNames)},
     {'G', "Gamma correction", ArgumentType::kUint8, NAMED(0u, kBooleanValueNames)}};
 
 // MsgCmdDisplayPixelParser. The index is a uint16 as soon as the display has more than
 // 255 pixels; 110 here, so the parser compiles it as a uint8.
-constexpr MessageCatalog::OptionType kDisplayPixelOptions[]{
+constexpr OptionType kDisplayPixelOptions[]{
     {'I', "Index", ArgumentType::kUint8, 0u, DISPLAY_NUMBER_OF_PIXELS - 1u},
     {'S', "State", ArgumentType::kUint8, NAMED(0u, kBooleanValueNames)}};
 
@@ -263,7 +257,7 @@ constexpr MessageCatalog::OptionType kDisplayPixelOptions[]{
  * never answered. It is therefore the last entry rather than one in the middle, which
  * lets those two share this table and simply stop one option short of it.
  */
-constexpr MessageCatalog::OptionType kOverlayOptions[]{
+constexpr OptionType kOverlayOptions[]{
     {'P', "Period (minutes)", ArgumentType::kUint8, 1u, BYTE_MAX},
     {'E', "Endurance (s)", ArgumentType::kUint8, 1u, BYTE_MAX},
     {'M', "Month", ArgumentType::kUint8, 0u, 12u},
@@ -297,7 +291,7 @@ static_assert(
  */
 #define READ_ONLY 0u, 0u, nullptr, 0u, true
 
-constexpr MessageCatalog::OptionType kStatusOptions[]{
+constexpr OptionType kStatusOptions[]{
     {'V', "Firmware version", ArgumentType::kString, READ_ONLY},
     /*
      * Three fields rather than one count. A single number has to be in some unit, and
@@ -316,7 +310,7 @@ constexpr MessageCatalog::OptionType kStatusOptions[]{
 
 // MsgCmdNightSwitchParser. Brightness zero is the display switched off rather than a
 // dimming of nothing, which is what lets one field carry both wishes.
-constexpr MessageCatalog::OptionType kNightSwitchOptions[]{
+constexpr OptionType kNightSwitchOptions[]{
     {'A', "Active", ArgumentType::kUint8, NAMED(0u, kBooleanValueNames)},
     {'H', "Start hour", ArgumentType::kUint8, 0u, 23u},
     {'M', "Start minute", ArgumentType::kUint8, 0u, 59u},
@@ -330,7 +324,7 @@ constexpr MessageCatalog::OptionType kNightSwitchOptions[]{
  * kind of number as the animation speed above, scheduler ticks per step, and zero there is a
  * cycle standing still rather than a value to refuse.
  */
-constexpr MessageCatalog::OptionType kColorCycleOptions[]{
+constexpr OptionType kColorCycleOptions[]{
     {'A', "Active", ArgumentType::kUint8, NAMED(0u, kBooleanValueNames)},
     {'S', "Speed", ArgumentType::kUint8, 0u, BYTE_MAX},
     {'H', "Hue", ArgumentType::kUint8, READ_ONLY}};
@@ -340,30 +334,28 @@ constexpr MessageCatalog::OptionType kColorCycleOptions[]{
  * phrase below; what is read back is whether one is set. Sending the command with no password
  * at all clears it, which is the way back for a clock nobody can log into any more.
  */
-constexpr MessageCatalog::OptionType kConsoleOptions[]{
-    {'P', "Console password", ArgumentType::kString, 0u, 0u},
-    {'A', "Protected", ArgumentType::kUint8, READ_ONLY}};
+constexpr OptionType kConsoleOptions[]{{'P', "Console password", ArgumentType::kString, 0u, 0u},
+                                       {'A', "Protected", ArgumentType::kUint8, READ_ONLY}};
 
 // MsgCmdNetworkParser. The pass phrase is an input and never an answer, so it carries no
 // range and is never read back - see the parser for why.
-constexpr MessageCatalog::OptionType kNetworkOptions[]{
-    {'S', "Network name", ArgumentType::kString, 0u, 0u},
-    {'P', "Pass phrase", ArgumentType::kString, 0u, 0u}};
+constexpr OptionType kNetworkOptions[]{{'S', "Network name", ArgumentType::kString, 0u, 0u},
+                                       {'P', "Pass phrase", ArgumentType::kString, 0u, 0u}};
 
 // The options of MsgCmdClockModeParser.
-constexpr MessageCatalog::OptionType kClockModeOptions[]{
+constexpr OptionType kClockModeOptions[]{
     {'M', "Mode", ArgumentType::kUint8, NAMED(0u, kClockModeValueNames)},
     {'I', "It is permanently", ArgumentType::kUint8, NAMED(0u, kBooleanValueNames)}};
 
 // The options of MsgCmdAnimationParser.
-constexpr MessageCatalog::OptionType kAnimationOptions[]{
+constexpr OptionType kAnimationOptions[]{
     {'A', "Animation", ArgumentType::kUint8, NAMED(0u, kAnimationValueNames)},
     {'M', "Mode", ArgumentType::kUint8, NAMED(0u, kAnimationModeValueNames)},
     {'S', "Speed", ArgumentType::kUint8, 0u, BYTE_MAX},
     {'F', "Favourite", ArgumentType::kUint8, 0u, BYTE_MAX}};
 
 // The options of MsgCmdTimeParser.
-constexpr MessageCatalog::OptionType kTimeOptions[]{
+constexpr OptionType kTimeOptions[]{
     {'H', "Hour", ArgumentType::kUint8, MEASURED(ClockTime::HourType, ClockTime::IsHourValid)},
     {'M', "Minute", ArgumentType::kUint8,
      MEASURED(ClockTime::MinuteType, ClockTime::IsMinuteValid)},
@@ -371,7 +363,7 @@ constexpr MessageCatalog::OptionType kTimeOptions[]{
      MEASURED(ClockTime::SecondType, ClockTime::IsSecondValid)}};
 
 // The options of MsgCmdDateParser.
-constexpr MessageCatalog::OptionType kDateOptions[]{
+constexpr OptionType kDateOptions[]{
     {'Y', "Year", ArgumentType::kUint16, MEASURED(ClockDate::YearType, ClockDate::IsYearValid)},
     {'M', "Month", ArgumentType::kUint8, MEASURED(ClockDate::MonthType, ClockDate::IsMonthValid)},
     {'D', "Day", ArgumentType::kUint8, MEASURED(ClockDate::DayType, ClockDate::IsDayValid)}};
@@ -383,7 +375,7 @@ constexpr MessageCatalog::OptionType kDateOptions[]{
  * is not a command that can be sent. Sending a command with no option at all asks the
  * firmware for its current settings, which is why every entry is useful on its own.
  */
-constexpr MessageCatalog::CommandType kCommands[]{
+constexpr CommandType kCommands[]{
     {utl::to_underlying(MsgCmdParser::CommandType::kRemoteProcedureCall), "Remote procedure call",
      kRemoteProcedureCallOptions, NUMBER_OF(kRemoteProcedureCallOptions)},
     {utl::to_underlying(MsgCmdParser::CommandType::kDisplayColor), "Display colour",
@@ -431,7 +423,7 @@ constexpr byte kNumberOfCommands{NUMBER_OF(kCommands)};
  * Checked here rather than trusted, because the two live in different files.
  */
 constexpr bool AreOptionCountsWithinBounds() {
-  for (MessageCatalog::CommandType const& command : kCommands) {
+  for (CommandType const& command : kCommands) {
     if (command.number_of_options > MESSAGE_CATALOG_MAX_NUMBER_OF_OPTIONS) {
       return false;
     }
@@ -452,9 +444,9 @@ static_assert(
  * getting it wrong.
  */
 constexpr bool AreNamedRangesConsistent() {
-  for (MessageCatalog::CommandType const& command : kCommands) {
+  for (CommandType const& command : kCommands) {
     for (byte index = 0u; index < command.number_of_options; index++) {
-      MessageCatalog::OptionType const& option = command.options[index];
+      OptionType const& option = command.options[index];
 
       if (option.value_names == nullptr) {
         continue;
@@ -475,14 +467,12 @@ static_assert(AreNamedRangesConsistent(),
 
 /*! \endcond */
 // The tables live in the source, where they can be constexpr and checked against the
-// firmware at compile time. Hence out of line rather than inline in the header.
-byte MessageCatalog::GetNumberOfCommands() { return kNumberOfCommands; }
+// firmware at compile time. Hence these are defined here rather than in the header.
+byte GetNumberOfCommands() { return kNumberOfCommands; }
 
-MessageCatalog::CommandType const& MessageCatalog::GetCommand(byte index) {
-  return kCommands[index];
-}
+CommandType const& GetCommand(byte index) { return kCommands[index]; }
 
-MessageCatalog::CommandType const* MessageCatalog::FindCommandByNumber(byte number) {
+CommandType const* FindCommandByNumber(byte number) {
   for (CommandType const& command : kCommands) {
     if (command.number == number) {
       return &command;
@@ -492,12 +482,11 @@ MessageCatalog::CommandType const* MessageCatalog::FindCommandByNumber(byte numb
   return nullptr;
 }
 
-MessageCatalog::CommandType const* MessageCatalog::FindRemoteProcedureCallCommand() {
+CommandType const* FindRemoteProcedureCallCommand() {
   return FindCommandByNumber(utl::to_underlying(MsgCmdParser::CommandType::kRemoteProcedureCall));
 }
 
-MessageCatalog::OptionType const* MessageCatalog::FindOption(CommandType const& command,
-                                                             char short_name) {
+OptionType const* FindOption(CommandType const& command, char short_name) {
   for (byte index = 0u; index < command.number_of_options; index++) {
     if (command.options[index].short_name == short_name) {
       return &command.options[index];
@@ -506,3 +495,5 @@ MessageCatalog::OptionType const* MessageCatalog::FindOption(CommandType const& 
 
   return nullptr;
 }
+
+}  // namespace message_catalog

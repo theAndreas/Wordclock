@@ -62,5 +62,5 @@ Worth writing down, because it is what the roadmap's items must not break.
   an ADC pin.
 - One command set for the serial line, the browser console and the simulator dialog,
   machine-readable in the
-  [MessageCatalog](../src/Communication/MessageCatalog.h) — a command added
+  [message_catalog](../src/Communication/message_catalog.h) — a command added
   once appears in all three.
