@@ -56,8 +56,6 @@ int main() {
   TestClockWordsComparison();
   TestWeekdayOfEveryDate();
   TestTimeAndDateRefuseWhatTheyCannotHold();
-  TestItoaWritesEveryInt32();
-  TestStringReverseTakesAnyLength();
   TestStringCopyIntoNoRoom();
   TestSignedConversionKeepsToTheType();
   TestUnsignedConversionRefusesANegativeNumber();

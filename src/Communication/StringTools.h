@@ -85,53 +85,6 @@ class StringTools {
   }
 
   /*!
-   * \brief Writes `number` into `string` as decimal digits, behind a minus sign if it is negative,
-   *        and terminates it.
-   *
-   * \param[in] number The number.
-   * \param[out] string The buffer, with room for the digits, the sign and the terminator: up to 11
-   *                    characters and the terminator.
-   * \return A pointer to the terminator in `string`.
-   */
-  // Named after itoa(), which it stands in for; that it reads like ltoa() is the C library's doing.
-  static char* Itoa(int32_t number, char* string) {  // NOLINT(misc-confusable-identifiers)
-    // The magnitude in an unsigned type, where negating INT32_MIN is defined; in an int32_t
-    // it overflows.
-    uint32_t magnitude{static_cast<uint32_t>(number)};
-    if (number < 0) {
-      magnitude = 0u - magnitude;
-    }
-
-    size_t length{0u};
-    do {
-      string[length++] = static_cast<char>('0' + (magnitude % 10u));
-      magnitude /= 10u;
-    } while (magnitude > 0u);
-    if (number < 0) {
-      string[length++] = '-';
-    }
-    string[length] = kNullCharacter;
-
-    // The digits came out last first.
-    StringReverse(string);
-    return &string[length];
-  }
-
-  /*!
-   * \brief Reverses the characters of `string` in place, up to its terminator.
-   *
-   * \param[in,out] string The string, terminated; an empty one is left as it is.
-   */
-  static void StringReverse(char* string) {
-    // `end` is one past the character swapped, so that an empty string needs no 0 - 1.
-    for (size_t begin = 0u, end = strlen(string); begin + 1u < end; begin++, end--) {
-      char const character{string[begin]};
-      string[begin] = string[end - 1u];
-      string[end - 1u] = character;
-    }
-  }
-
-  /*!
    * \brief Converts the number at the start of `string` into `value`, in the base `base`.
    *
    * The number is read by strtoul() for an unsigned type of `value` and by strtol() for a

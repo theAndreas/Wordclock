@@ -152,8 +152,6 @@ void TestWebSocketEncodesBothLengths();
 void TestWebSocketDecodesWhatABrowserSends();
 
 /* stringtools_test.cpp */
-void TestItoaWritesEveryInt32();
-void TestStringReverseTakesAnyLength();
 void TestStringCopyIntoNoRoom();
 void TestSignedConversionKeepsToTheType();
 void TestUnsignedConversionRefusesANegativeNumber();

@@ -28,42 +28,6 @@ bool Converts(char const* text, ResultType result, T expected, T start = T{42}) 
 
 }  // namespace
 
-// The one number whose magnitude an int32_t cannot hold: it used to be negated as an int32_t.
-void TestItoaWritesEveryInt32() {
-  char text[12];
-
-  char* end = StringTools::Itoa(std::numeric_limits<int32_t>::min(), text);
-  Expect(std::strcmp(text, "-2147483648") == 0, "Itoa writes INT32_MIN");
-  Expect(end == text + 11, "Itoa returns the terminator after INT32_MIN");
-
-  StringTools::Itoa(std::numeric_limits<int32_t>::max(), text);
-  Expect(std::strcmp(text, "2147483647") == 0, "Itoa writes INT32_MAX");
-  StringTools::Itoa(0, text);
-  Expect(std::strcmp(text, "0") == 0, "Itoa writes 0");
-  StringTools::Itoa(-7, text);
-  Expect(std::strcmp(text, "-7") == 0, "Itoa writes a negative digit");
-}
-
-// An empty string used to make the index of its last character wrap to the largest unsigned.
-void TestStringReverseTakesAnyLength() {
-  char empty[4]{"\0xy"};
-  StringTools::StringReverse(empty);
-  Expect(std::memcmp(empty, "\0xy", 4) == 0,
-         "an empty string reverses to itself, nothing after it moves");
-
-  char one[]{"a"};
-  StringTools::StringReverse(one);
-  Expect(std::strcmp(one, "a") == 0, "one character reverses to itself");
-
-  char even[]{"abcd"};
-  StringTools::StringReverse(even);
-  Expect(std::strcmp(even, "dcba") == 0, "an even length reverses");
-
-  char odd[]{"abc"};
-  StringTools::StringReverse(odd);
-  Expect(std::strcmp(odd, "cba") == 0, "an odd length reverses");
-}
-
 // A size of 0 has no room for the terminator, and used to write it before the buffer.
 void TestStringCopyIntoNoRoom() {
   char buffer[4]{"xyz"};
