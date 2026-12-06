@@ -88,10 +88,10 @@ target_link_options(Wordclock PRIVATE
     "$<$<CONFIG:Debug>:${AVR_OPTIONS_DEBUG}>"
     "$<$<NOT:$<CONFIG:Debug>>:${AVR_OPTIONS_RELEASE}>")
 
-# programs/ of the build, which the template's tools/lib/cmake.sh reads the image from, and
-# programs.txt beside it, which names it: tools/compile_examples.sh, stack.sh and the rest build
-# the target avr128da48 of tools/project.sh this way. The call graph of its link lands beside it,
-# Wordclock.elf.ltrans0.ltrans.ci, where cmake_graphs() looks for it.
+# programs/ of the build, which the template's tools/lib/build_systems/cmake.sh reads the image
+# from, and programs.txt beside it, which names it: tools/compile_examples.sh, stack.sh and the
+# rest build the target avr128da48 of tools/project.sh this way. The call graph of its link lands
+# beside it, Wordclock.elf.ltrans0.ltrans.ci, where cmake_graphs() looks for it.
 set_target_properties(Wordclock PROPERTIES
     CXX_STANDARD 17
     CXX_STANDARD_REQUIRED ON

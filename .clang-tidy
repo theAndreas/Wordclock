@@ -102,7 +102,7 @@ Checks: >
   -house-no-friend,
   -house-else-if-without-else,
   -house-operator-form
-# house-*: the checks of our own, in tools/lib/tidy_module/; tools/tidy.sh loads them. Without
+# house-*: the checks of our own, in tools/lib/tidy/tidy_module/; tools/tidy.sh loads them. Without
 #   the module, as in clangd, the name matches nothing. house-bitwise-in-bit-class takes the
 #   bit class to be any class named Bit (docs/CodingStyle.md H-9); a project whose class has
 #   another name sets house-bitwise-in-bit-class.BitClasses below, names separated by `;`.

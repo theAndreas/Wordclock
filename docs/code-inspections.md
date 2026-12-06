@@ -16,7 +16,7 @@ every pull request. Functions that need no instance state can be static, and fun
 that only read it can be const.
 
 CI reads four builds with the same checks: the simulator's, and each hardware backend's
-through the template's `tools/lib/clang_database.py`, which rewrites a GCC cross build's compile
+through the template's `tools/lib/build_systems/clang_database.py`, which rewrites a GCC cross build's compile
 database so that clang can follow it. The firmware core is read in every one of them, as each
 compiler sees it.
 

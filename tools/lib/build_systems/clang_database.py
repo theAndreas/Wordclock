@@ -30,7 +30,7 @@ declared in a header it did not read is "infinite", branches whose types it neve
 Out of Wordclock's tools/cross-clang-tidy.py, which reads the same three kinds of build.
 
 Usage:
-    tools/lib/clang_database.py BUILD OUTPUT
+    tools/lib/build_systems/clang_database.py BUILD OUTPUT
 """
 
 import argparse
