@@ -22,6 +22,7 @@
 #include "utl/array.h"
 #include "utl/flash_span.h"
 #include "utl/null_character.h"
+#include "utl/reference_wrapper.h"
 
 /*! \brief 1 reads the arguments of type MsgParameter::ArgumentTypeType::kChar. */
 #define MSG_PARAMETER_PARSER_ARGUMENT_TYPE_CHAR 0
@@ -156,7 +157,7 @@ class MsgParameterParser {
   static constexpr byte kArgumentNumberBase{10u};
 
   char const* parameter_buffer_{nullptr};
-  ParameterTableType const& parameter_table_;
+  utl::reference_wrapper<ParameterTableType const> parameter_table_;
 
   Derived& Underlying() { return static_cast<Derived&>(*this); }
   Derived const& Underlying() const { return static_cast<Derived const&>(*this); }
@@ -167,15 +168,15 @@ class MsgParameterParser {
   }
 
   ParameterTableElementType GetParameterTableElement(byte index) const {
-    return utl::flash_span<ParameterTableElementType>{parameter_table_.data(),
-                                                      parameter_table_.size()}[index];
+    return utl::flash_span<ParameterTableElementType>{parameter_table_.get().data(),
+                                                      parameter_table_.get().size()}[index];
   }
 
   // Finds the parameter of `option_short_name`; false, with `parameter` left as it was, for a
   // short name the table does not hold.
   bool GetMsgParameterByOptionShortName(char option_short_name,
                                         ParameterTableElementType& parameter) const {
-    for (uint_fast8_t index{0u}; index < parameter_table_.size(); index++) {
+    for (uint_fast8_t index{0u}; index < parameter_table_.get().size(); index++) {
       ParameterTableElementType parameter_table_element =
           GetParameterTableElement(static_cast<byte>(index));
       if (parameter_table_element.GetOptionShortName() == option_short_name) {
@@ -324,7 +325,7 @@ class MsgParameterParser {
   /*! \brief Returns the parameter string the parser reads. */
   char const* GetParameter() const { return parameter_buffer_; }
   /*! \brief Returns the parameter table the parser reads the options by. */
-  ParameterTableType const& GetParameterTable() const { return parameter_table_; }
+  ParameterTableType const& GetParameterTable() const { return parameter_table_.get(); }
 
   /*!
    * \brief Reads the options of the parameter string, answers those it cannot read, and hands the

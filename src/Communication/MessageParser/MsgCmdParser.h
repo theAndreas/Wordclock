@@ -16,6 +16,7 @@
 #include "Communication/error_message.h"
 #include "Message.h"
 #include "Overlays.h"
+#include "utl/reference_wrapper.h"
 #include "utl/utility.h"
 
 /*! \brief The number of MsgCmdParser::CommandType::kNone, 0, which names no command. */
@@ -66,7 +67,7 @@ class MsgCmdParser {
 
  private:
   static char const kCommandParameterDelimiter{' '};
-  Message const& incoming_message_;
+  utl::reference_wrapper<Message const> incoming_message_;
 
   static void SendAnswer(CommandType command) {
     Serial.print(utl::to_underlying(command));
@@ -103,7 +104,7 @@ class MsgCmdParser {
     return static_cast<CommandType>(number);
   }
 
-  CommandType GetCommand() const { return ToCommand(incoming_message_.GetMessage()); }
+  CommandType GetCommand() const { return ToCommand(incoming_message_.get().GetMessage()); }
 
   /*
    * A command without a delimiter has no parameter, and the terminator is where that
@@ -112,11 +113,11 @@ class MsgCmdParser {
    * index Length() - 1, which is a strlen of zero minus one and not a position at all.
    */
   char const* GetParameter() const {
-    char const* message = incoming_message_.GetMessage();
-    size_t value_pos = incoming_message_.Find(kCommandParameterDelimiter);
+    char const* message = incoming_message_.get().GetMessage();
+    size_t value_pos = incoming_message_.get().Find(kCommandParameterDelimiter);
 
     if (value_pos == Message::npos) {
-      return &message[incoming_message_.Length()];
+      return &message[incoming_message_.get().Length()];
     } else {
       return &message[value_pos];
     }

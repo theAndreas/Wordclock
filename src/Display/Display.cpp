@@ -15,7 +15,7 @@
 
 void Display::Init() {
   Clear();
-  pixel_stripe_.Init(DISPLAY_DATA_PIN);
+  pixel_stripe_.get().Init(DISPLAY_DATA_PIN);
   state_ = StateType::kInit;
 }
 
@@ -52,7 +52,7 @@ void Display::ApplyBrightness() {
    * for the other path.
    */
   byte const limit = GetCurrentLimit();
-  pixel_stripe_.SetBrightness((brightness < limit) ? brightness : limit);
+  pixel_stripe_.get().SetBrightness((brightness < limit) ? brightness : limit);
   applied_current_limit_ = limit;
 #else
   ApplyColor();
@@ -158,7 +158,7 @@ void Display::ApplyCurrentLimit() {
     return;
   }
   applied_current_limit_ = limit;
-  pixel_stripe_.SetBrightness(limit);
+  pixel_stripe_.get().SetBrightness(limit);
 }
 
 /*
@@ -168,7 +168,7 @@ void Display::ApplyCurrentLimit() {
  */
 void Display::ResumeAtCurrentLimit() {
   applied_current_limit_ = GetCurrentLimit();
-  pixel_stripe_.SetBrightness(applied_current_limit_);
+  pixel_stripe_.get().SetBrightness(applied_current_limit_);
 }
 
 utl::Status Display::SetWord(WordIdType word_id, byte max_length) {
@@ -234,7 +234,7 @@ Display::PixelValueType Display::GetPixel(byte column, byte row) const {
     return false;
   }
 
-  Pixel const pixel = pixel_stripe_.GetPixel(ToIndex(column, row));
+  Pixel const pixel = pixel_stripe_.get().GetPixel(ToIndex(column, row));
 
   /* Pixel is only off when all colors are zero */
   return pixel.GetRed() != 0u || pixel.GetGreen() != 0u || pixel.GetBlue() != 0u;
@@ -245,7 +245,7 @@ utl::Status Display::SetPixel(byte column, byte row) {
     return utl::IndexError::kOutOfRange;
   }
 
-  return pixel_stripe_.SetPixel(ToIndex(column, row), GetColorToWrite());
+  return pixel_stripe_.get().SetPixel(ToIndex(column, row), GetColorToWrite());
 }
 
 Pixel Display::GetColorDimmed(byte brightness) const {
@@ -262,7 +262,7 @@ utl::Status Display::SetPixel(byte column, byte row, byte brightness) {
     return utl::IndexError::kOutOfRange;
   }
 
-  return pixel_stripe_.SetPixel(ToIndex(column, row), GetColorDimmed(brightness));
+  return pixel_stripe_.get().SetPixel(ToIndex(column, row), GetColorDimmed(brightness));
 }
 
 utl::Status Display::SetPixel(IndexType index) {
@@ -277,7 +277,7 @@ utl::Status Display::ClearPixel(byte column, byte row) {
     return utl::IndexError::kOutOfRange;
   }
 
-  return pixel_stripe_.ClearPixel(ToIndex(column, row));
+  return pixel_stripe_.get().ClearPixel(ToIndex(column, row));
 }
 
 utl::Status Display::ClearPixel(IndexType index) {
