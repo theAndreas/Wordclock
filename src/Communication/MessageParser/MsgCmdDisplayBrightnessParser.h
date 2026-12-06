@@ -79,7 +79,7 @@ class MsgCmdDisplayBrightnessParser
                         Display::GetInstance().GetBrightnessUseGammaCorrection(), append_space);
   }
 
-  void Show() const {
+  static void Show() {
     utl::Status const status{Display::GetInstance().Show()};
     error_message::CheckStatusAndSend(error_message::ApiType::kDisplayShow, status,
                                       error_message::ErrorType::kDisplayPending);
@@ -117,7 +117,7 @@ class MsgCmdDisplayBrightnessParser
    * It marks the display's buffer to be sent, through Display::Show(). A refusal would be
    * answered as an error of error_message::ApiType::kDisplayShow, but no backend refuses.
    */
-  void Process() { Show(); }
+  static void Process() { Show(); }
 };
 
 #endif  // WORDCLOCK_SRC_COMMUNICATION_MESSAGEPARSER_MSGCMDDISPLAYBRIGHTNESSPARSER_H_

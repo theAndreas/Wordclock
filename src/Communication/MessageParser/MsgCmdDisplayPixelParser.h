@@ -139,7 +139,7 @@ class MsgCmdDisplayPixelParser
     }
   }
 
-  void Show() const {
+  static void Show() {
     utl::Status const status{Display::GetInstance().Show()};
     error_message::CheckStatusAndSend(error_message::ApiType::kDisplayShow, status,
                                       error_message::ErrorType::kDisplayPending);
