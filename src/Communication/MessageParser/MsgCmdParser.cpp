@@ -109,7 +109,7 @@ void MsgCmdParser::Parse() {
       break;
 #endif
     default:
-      error_.Send(ErrorMessage::ErrorType::kWrongCommand, false);
+      error_message::Send(error_message::ErrorType::kWrongCommand, false);
       break;
   }
 

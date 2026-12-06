@@ -10,9 +10,9 @@
 
 #include "Animations.h"
 #include "Clock.h"
+#include "Communication/error_message.h"
 #include "Display.h"
 #include "DisplayManager.h"
-#include "ErrorMessage.h"
 #include "Illuminance.h"
 #include "Overlays.h"
 #include "Persistence.h"
@@ -28,10 +28,10 @@ void MsgCmdRemoteProcedureCallParser::SendAnswer() const {
   Serial.print(' ');
   // Last field before that terminating println(); no trailing separator space.
   // An unknown RPC id reports its own code; otherwise the execution result.
-  if (answer_error_ != ErrorMessage::ErrorType::kNoError) {
-    error_.Send(answer_error_, false);
+  if (answer_error_ != error_message::ErrorType::kNoError) {
+    error_message::Send(answer_error_, false);
   } else {
-    error_.Send(status_, false);
+    error_message::Send(status_, false);
   }
 }
 
@@ -113,14 +113,14 @@ void MsgCmdRemoteProcedureCallParser::Process() {
      */
     case RpcIdType::kPowerOn:
       if (!Power::IsSwitchFitted()) {
-        answer_error_ = ErrorMessage::ErrorType::kPowerSwitchAbsent;
+        answer_error_ = error_message::ErrorType::kPowerSwitchAbsent;
       } else {
         status_ = Power::GetInstance().SwitchSupplyOn();
       }
       break;
     case RpcIdType::kPowerOff:
       if (!Power::IsSwitchFitted()) {
-        answer_error_ = ErrorMessage::ErrorType::kPowerSwitchAbsent;
+        answer_error_ = error_message::ErrorType::kPowerSwitchAbsent;
       } else {
         status_ = Power::GetInstance().SwitchSupplyOff();
       }
@@ -204,7 +204,7 @@ void MsgCmdRemoteProcedureCallParser::Process() {
     default:
       // Unknown or missing RPC id (including RpcIdType::kNone): there is
       // nothing to execute, so report a specific error instead of Error=0.
-      answer_error_ = ErrorMessage::ErrorType::kRpcIdUnknown;
+      answer_error_ = error_message::ErrorType::kRpcIdUnknown;
       break;
   }
 }

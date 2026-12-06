@@ -91,18 +91,18 @@ class MsgCmdDateParser
 
   void SetYear(YearType year) {
     utl::Status const status{date_.SetYear(year)};
-    error_.CheckStatusAndSend(kYearOptionShortName, status,
-                              ErrorMessage::ErrorType::kValueOutOfBounds);
+    error_message::CheckStatusAndSend(kYearOptionShortName, status,
+                                      error_message::ErrorType::kValueOutOfBounds);
   }
   void SetMonth(MonthType month) {
     utl::Status const status{date_.SetMonth(month)};
-    error_.CheckStatusAndSend(kMonthOptionShortName, status,
-                              ErrorMessage::ErrorType::kValueOutOfBounds);
+    error_message::CheckStatusAndSend(kMonthOptionShortName, status,
+                                      error_message::ErrorType::kValueOutOfBounds);
   }
   void SetDay(DayType day) {
     utl::Status const status{date_.SetDay(day)};
-    error_.CheckStatusAndSend(kDayOptionShortName, status,
-                              ErrorMessage::ErrorType::kValueOutOfBounds);
+    error_message::CheckStatusAndSend(kDayOptionShortName, status,
+                                      error_message::ErrorType::kValueOutOfBounds);
   }
 
  public:

@@ -10,7 +10,7 @@
 #define WORDCLOCK_SRC_COMMUNICATION_COMMUNICATION_H_
 
 #include "Arduino.h"
-#include "ErrorMessage.h"
+#include "Communication/error_message.h"
 #include "Message.h"
 
 /*!
@@ -38,12 +38,11 @@ class Communication {
   };
 
  private:
-  Communication() : error_(), incoming_message_() {}
+  Communication() : incoming_message_() {}
   ~Communication() = default;
 
   static constexpr byte kTaskCycle{COMMUNICATION_TASK_CYCLE};
   static constexpr char kEndOfMessageChar{'\n'};
-  ErrorMessage error_;
   Message incoming_message_;
   StateType state_{StateType::kMessageIncomplete};
   // A character of the line was dropped, so the line is not parsed when it ends.
@@ -76,11 +75,11 @@ class Communication {
    * has MsgCmdParser parse and answer it, empties the buffer, and reads nothing.
    *
    * A line longer than MESSAGE_LENGTH - 1 characters is refused whole: at its end-of-message
-   * character it is answered with `Error=1`, ErrorMessage::ErrorType::kMessageTooLong, on a line
+   * character it is answered with `Error=1`, error_message::ErrorType::kMessageTooLong, on a line
    * of its own, and not parsed.
    *
    * An empty line is parsed as well, and answered with `Error=2`,
-   * ErrorMessage::ErrorType::kWrongCommand.
+   * error_message::ErrorType::kWrongCommand.
    */
   void Task();
 

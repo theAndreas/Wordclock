@@ -85,20 +85,20 @@ class MsgCmdTimeParser
 
   void SetHour(HourType hour) {
     utl::Status const status{time_.SetHour(hour)};
-    error_.CheckStatusAndSend(kHourOptionShortName, status,
-                              ErrorMessage::ErrorType::kValueOutOfBounds);
+    error_message::CheckStatusAndSend(kHourOptionShortName, status,
+                                      error_message::ErrorType::kValueOutOfBounds);
   }
 
   void SetMinute(MinuteType minute) {
     utl::Status const status{time_.SetMinute(minute)};
-    error_.CheckStatusAndSend(kMinuteOptionShortName, status,
-                              ErrorMessage::ErrorType::kValueOutOfBounds);
+    error_message::CheckStatusAndSend(kMinuteOptionShortName, status,
+                                      error_message::ErrorType::kValueOutOfBounds);
   }
 
   void SetSecond(SecondType second) {
     utl::Status const status{time_.SetSecond(second)};
-    error_.CheckStatusAndSend(kSecondOptionShortName, status,
-                              ErrorMessage::ErrorType::kValueOutOfBounds);
+    error_message::CheckStatusAndSend(kSecondOptionShortName, status,
+                                      error_message::ErrorType::kValueOutOfBounds);
   }
 
  public:

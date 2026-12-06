@@ -13,7 +13,7 @@
 #include <stdint.h>
 
 #include "Arduino.h"
-#include "ErrorMessage.h"
+#include "Communication/error_message.h"
 #include "Message.h"
 #include "Overlays.h"
 #include "utl/utility.h"
@@ -66,7 +66,6 @@ class MsgCmdParser {
 
  private:
   static char const kCommandParameterDelimiter{' '};
-  ErrorMessage error_;
   Message const& incoming_message_;
 
   static void SendAnswer(CommandType command) {
@@ -130,7 +129,7 @@ class MsgCmdParser {
    * \param[in] message The message, without its end-of-message character. The parser keeps a
    *                    reference to it, not a copy.
    */
-  explicit constexpr MsgCmdParser(Message const& message) : error_(), incoming_message_(message) {}
+  explicit constexpr MsgCmdParser(Message const& message) : incoming_message_(message) {}
 
   /*! \brief Destroys the parser. */
   ~MsgCmdParser() = default;
@@ -152,7 +151,7 @@ class MsgCmdParser {
    * parameter string and run through MsgParameterParser::Parse(), `Process()` and
    * `SendAnswer()`, in this order: the errors of the options come first, as they are read, and
    * the fields of the answer behind them, as in `12 Error=3:V V=...`. CommandType::kNone is
-   * answered with `Error=2`, ErrorMessage::ErrorType::kWrongCommand, and no number. Either way
+   * answered with `Error=2`, error_message::ErrorType::kWrongCommand, and no number. Either way
    * Serial.println() ends the line.
    */
   void Parse();

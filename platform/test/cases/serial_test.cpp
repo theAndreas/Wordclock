@@ -32,7 +32,7 @@ int main() {
   // Exercise the parser directly as well: it must be safe for an empty buffer, which
   // Communication hands it for an empty line, and for out-of-range numbers.
   std::string const wrong_command =
-      "Error=" + std::to_string(utl::to_underlying(ErrorMessage::ErrorType::kWrongCommand));
+      "Error=" + std::to_string(utl::to_underlying(error_message::ErrorType::kWrongCommand));
   char const* invalid_commands[]{"",
                                  " ",
                                  "abc",

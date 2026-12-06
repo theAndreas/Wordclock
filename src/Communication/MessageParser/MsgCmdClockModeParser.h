@@ -58,7 +58,7 @@ class MsgCmdClockModeParser
 
   static void HandleParameter(char /*parameter_short_name*/, char const* /*argument*/,
                               PositionType /*length*/) {}
-  void HandleParameter(char parameter_short_name, byte argument) {
+  static void HandleParameter(char parameter_short_name, byte argument) {
     if (parameter_short_name == kModeOptionShortName) {
       SetMode(static_cast<ModeType>(argument));
     }
@@ -67,16 +67,16 @@ class MsgCmdClockModeParser
     }
   }
 
-  void SetMode(ModeType mode) const {
+  static void SetMode(ModeType mode) {
     utl::Status const status{Clock::GetInstance().SetMode(mode)};
-    error_.CheckStatusAndSend(kModeOptionShortName, status,
-                              ErrorMessage::ErrorType::kValueOutOfBounds);
+    error_message::CheckStatusAndSend(kModeOptionShortName, status,
+                                      error_message::ErrorType::kValueOutOfBounds);
   }
 
-  void Show() const {
+  static void Show() {
     utl::Status const status{Clock::GetInstance().Show()};
-    error_.CheckStatusAndSend(ErrorMessage::ApiType::kClockShow, status,
-                              ErrorMessage::ErrorType::kDisplayPending);
+    error_message::CheckStatusAndSend(error_message::ApiType::kClockShow, status,
+                                      error_message::ErrorType::kDisplayPending);
   }
 
  public:
@@ -111,9 +111,9 @@ class MsgCmdClockModeParser
    * \brief Completes the command once Parse() has read its options.
    *
    * It marks the display's buffer to be sent, through Clock::Show(). A refusal would be answered
-   * as an error of ErrorMessage::ApiType::kClockShow, but no backend refuses.
+   * as an error of error_message::ApiType::kClockShow, but no backend refuses.
    */
-  void Process() const { Show(); }
+  static void Process() { Show(); }
 };
 
 #endif  // WORDCLOCK_SRC_COMMUNICATION_MESSAGEPARSER_MSGCMDCLOCKMODEPARSER_H_
