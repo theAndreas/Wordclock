@@ -66,7 +66,7 @@ write to one.
   before the parser enters `StateType::kOptionArgument`.
 - `words == words` in `clock_test.cpp` deliberately tests reflexivity of the overloaded
   equality operator.
-- Ignoring a return value does not make a call side-effect free. Transformation and clock
+- Ignoring a return value does not make a call side-effect free. The shifts and the clock
   methods can change the display; inspect the meaning of their status result. Tests should
   check setup failures before checking the resulting frame.
 - `value.toString(16)` in the colour formatter is intentional for numeric RGB channels. The

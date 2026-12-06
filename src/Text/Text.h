@@ -18,7 +18,6 @@
 #include "FontLucidaSans9x10.h"
 #include "FontSprite5x8.h"
 #include "FontTahoma10x10.h"
-#include "Transformation.h"
 #include "utl/null_character.h"
 #include "utl/result.h"
 #include "utl/status.h"
@@ -93,14 +92,12 @@ class Text {
   // The ASCII codes with a glyph, which sit at the start of every table from the space on.
   static constexpr byte kAsciiCharMin{32u};
   static constexpr byte kAsciiCharMax{127u};
-  Transformation wc_transformation_;
   ShiftType shift_;
   byte task_cycle_{TEXT_TASK_CYCLE_INIT_VALUE};
   StateType state_{StateType::kIdle};
 
   constexpr Text()
-      : wc_transformation_(),
-        shift_{nullptr, FontType::kFont10x10, utl::kNullCharacter, 0, 0, ShiftStateType::kIdle} {}
+      : shift_{nullptr, FontType::kFont10x10, utl::kNullCharacter, 0, 0, ShiftStateType::kIdle} {}
   ~Text() = default;
 
   /*
@@ -204,7 +201,7 @@ class Text {
    * \brief Takes one step of the shift that runs; does nothing while the text output is idle.
    *
    * A step moves the whole display one column to the left, through
-   * Transformation::ShiftLeft(), so that what it showed leaves at the left and the column at the
+   * transformation::ShiftLeft(), so that what it showed leaves at the left and the column at the
    * right is turned off. It then draws the character coming in one column further in from the
    * right edge. The character stands in the rows that centre its font on the display: its top
    * row is DISPLAY_NUMBER_OF_ROWS / 2 - the font's height / 2, each halved rounding down.

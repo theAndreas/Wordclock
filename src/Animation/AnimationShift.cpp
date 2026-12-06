@@ -12,6 +12,7 @@
 #include "Clock.h"
 #include "Display.h"
 #include "DisplayWords.h"
+#include "Transformation/transformation.h"
 
 void AnimationShift::Init() {
   Animation::Init(StateType::kIdle);
@@ -53,7 +54,7 @@ void AnimationShift::Reset() {
 void AnimationShift::ClearTimeTask() {
 #if ANIMATION_SHIFT_HORIZONTAL
   if (current_column_ < DISPLAY_NUMBER_OF_COLUMNS) {
-    wc_transformation_.ShiftRight();
+    transformation::ShiftRight();
     current_column_++;
   } else {
     state_ = StateType::kSetTime;
@@ -63,7 +64,7 @@ void AnimationShift::ClearTimeTask() {
 
 #if ANIMATION_SHIFT_VERTICAL
   if (current_row_ < DISPLAY_NUMBER_OF_ROWS) {
-    wc_transformation_.ShiftDown();
+    transformation::ShiftDown();
     current_row_++;
   } else {
     state_ = StateType::kSetTime;
@@ -75,7 +76,7 @@ void AnimationShift::ClearTimeTask() {
 void AnimationShift::SetTimeTask() {
 #if ANIMATION_SHIFT_HORIZONTAL
   if (current_column_ < DISPLAY_NUMBER_OF_COLUMNS) {
-    wc_transformation_.ShiftRight();
+    transformation::ShiftRight();
     for (byte row = 0u; row < DISPLAY_NUMBER_OF_ROWS; row++) {
       if (IsPixelPartOfClockWords(clock_words_table_,
                                   DISPLAY_NUMBER_OF_COLUMNS - current_column_ - 1u, row)) {
@@ -90,7 +91,7 @@ void AnimationShift::SetTimeTask() {
 
 #if ANIMATION_SHIFT_VERTICAL
   if (current_row_ < DISPLAY_NUMBER_OF_ROWS) {
-    wc_transformation_.ShiftDown();
+    transformation::ShiftDown();
     for (byte column = 0u; column < DISPLAY_NUMBER_OF_COLUMNS; column++) {
       if (IsPixelPartOfClockWords(clock_words_table_, column,
                                   DISPLAY_NUMBER_OF_ROWS - current_row_ - 1u)) {

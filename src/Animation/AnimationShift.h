@@ -12,7 +12,6 @@
 #include "Animation.h"
 #include "Arduino.h"
 #include "ClockWords.h"
-#include "Transformation.h"
 #include "utl/status.h"
 
 /*! \brief 1 to shift by columns, to the right; exactly one of the two switches is 1. */
@@ -34,7 +33,7 @@
  *        in, so the display is empty in between.
  *
  * With ANIMATION_SHIFT_HORIZONTAL it shifts the whole display to the right, one column per step,
- * through Transformation::ShiftRight(). In the first half, while GetState() returns kClearTime,
+ * through transformation::ShiftRight(). In the first half, while GetState() returns kClearTime,
  * the previous time leaves at the right. In the second half, while it returns kSetTime, the new
  * time comes in at the left, its rightmost column first. With ANIMATION_SHIFT_VERTICAL it is the
  * same with rows, shifted down.
@@ -45,7 +44,6 @@
  */
 class AnimationShift : public Animation {
  private:
-  Transformation wc_transformation_;
   ClockWords::WordsListType clock_words_table_{{DisplayWords::WordIdType::kNone}};
 
 #if ANIMATION_SHIFT_HORIZONTAL
@@ -62,7 +60,7 @@ class AnimationShift : public Animation {
 
  public:
   /*! \brief Makes the animation, with GetState() kNone until Init(). */
-  constexpr AnimationShift() : wc_transformation_() {}
+  constexpr AnimationShift() {}
 
   /*! \brief Destroys the animation. */
   ~AnimationShift() = default;

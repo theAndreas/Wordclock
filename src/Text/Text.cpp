@@ -12,6 +12,7 @@
 #include "Font.h"
 #include "FontChar.h"
 #include "TextError.h"
+#include "Transformation/transformation.h"
 #include "utl/null_character.h"
 #include "utl/result.h"
 #include "utl/status.h"
@@ -217,7 +218,7 @@ void Text::StringShiftTask() {
       shift_.text++;
     } else { /* otherwise task has finished */
       if (state_ == StateType::kTextShift) state_ = StateType::kIdle;
-      wc_transformation_.ShiftLeft();
+      transformation::ShiftLeft();
     }
   } else {
     /* go on shifting char */
@@ -227,7 +228,7 @@ void Text::StringShiftTask() {
 
 void Text::CharShiftTask() {
   if (shift_.state == ShiftStateType::kBusy) {
-    wc_transformation_.ShiftLeft();
+    transformation::ShiftLeft();
     if (shift_.counter == 0u) {
       shift_.state = ShiftStateType::kIdle;
       if (state_ == StateType::kCharShift) state_ = StateType::kIdle;

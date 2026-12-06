@@ -6,23 +6,25 @@
  * \brief The shifts of the display, of one row and of one column.
  */
 
-#include "Transformation.h"
+#include "Transformation/transformation.h"
 
 #include "Display.h"
 #include "utl/index_error.h"
+
+namespace transformation {
 
 /*
  * Each shift of one row or column checks its position once, before it writes: every pixel it
  * writes then lies on the grid, so none of the writes can fail, and none is asked.
  */
 
-void Transformation::ShiftLeft(bool rotate) {
+void ShiftLeft(bool rotate) {
   for (byte row = 0u; row < DISPLAY_NUMBER_OF_ROWS; row++) {
     ShiftRowLeft(row, rotate);
   }
 }
 
-utl::Status Transformation::ShiftRowLeft(byte row, bool rotate) {
+utl::Status ShiftRowLeft(byte row, bool rotate) {
   if (row >= DISPLAY_NUMBER_OF_ROWS) {
     return utl::IndexError::kOutOfRange;
   }
@@ -36,13 +38,13 @@ utl::Status Transformation::ShiftRowLeft(byte row, bool rotate) {
   return utl::Status::Ok();
 }
 
-void Transformation::ShiftRight(bool rotate) {
+void ShiftRight(bool rotate) {
   for (byte row = 0u; row < DISPLAY_NUMBER_OF_ROWS; row++) {
     ShiftRowRight(row, rotate);
   }
 }
 
-utl::Status Transformation::ShiftRowRight(byte row, bool rotate) {
+utl::Status ShiftRowRight(byte row, bool rotate) {
   if (row >= DISPLAY_NUMBER_OF_ROWS) {
     return utl::IndexError::kOutOfRange;
   }
@@ -56,13 +58,13 @@ utl::Status Transformation::ShiftRowRight(byte row, bool rotate) {
   return utl::Status::Ok();
 }
 
-void Transformation::ShiftUp(bool rotate) {
+void ShiftUp(bool rotate) {
   for (byte column = 0u; column < DISPLAY_NUMBER_OF_COLUMNS; column++) {
     ShiftColumnUp(column, rotate);
   }
 }
 
-utl::Status Transformation::ShiftColumnUp(byte column, bool rotate) {
+utl::Status ShiftColumnUp(byte column, bool rotate) {
   if (column >= DISPLAY_NUMBER_OF_COLUMNS) {
     return utl::IndexError::kOutOfRange;
   }
@@ -76,13 +78,13 @@ utl::Status Transformation::ShiftColumnUp(byte column, bool rotate) {
   return utl::Status::Ok();
 }
 
-void Transformation::ShiftDown(bool rotate) {
+void ShiftDown(bool rotate) {
   for (byte column = 0u; column < DISPLAY_NUMBER_OF_COLUMNS; column++) {
     ShiftColumnDown(column, rotate);
   }
 }
 
-utl::Status Transformation::ShiftColumnDown(byte column, bool rotate) {
+utl::Status ShiftColumnDown(byte column, bool rotate) {
   if (column >= DISPLAY_NUMBER_OF_COLUMNS) {
     return utl::IndexError::kOutOfRange;
   }
@@ -95,3 +97,5 @@ utl::Status Transformation::ShiftColumnDown(byte column, bool rotate) {
   display.WritePixel(column, 0u, rotate && last_pixel_value);
   return utl::Status::Ok();
 }
+
+}  // namespace transformation
