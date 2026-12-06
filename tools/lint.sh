@@ -4,7 +4,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
 # Checks the style of the C++ sources (clang-format, cpplint, and the indent
-# of the lines that continue a Doxygen command, tools/lib/doc_indent.py), of the
+# of the lines that continue a Doxygen command, tools/lib/lint/doc_indent.py), of the
 # scripts (shellcheck, with the checks .shellcheckrc turns on) and of the CI
 # workflow (actionlint). With --fix, formats the C++ sources instead of only
 # checking them. The Python scripts are read by ruff. The tools run from the
@@ -51,14 +51,15 @@ main() {
   # starts at the margin again, so the indent comes after it.
   if ((fix)); then
     "${UV_RUN[@]}" clang-format -i "${sources[@]}"
-    tools/lib/doc_indent.py --fix "${sources[@]}"
+    tools/lib/lint/doc_indent.py --fix "${sources[@]}"
   else
     "${UV_RUN[@]}" clang-format --dry-run --Werror \
       "${sources[@]}" || failed=1
-    tools/lib/doc_indent.py --check "${sources[@]}" || failed=1
+    tools/lib/lint/doc_indent.py --check "${sources[@]}" || failed=1
   fi
-  # Through tools/lib/cpplint_house.py, which lets a NOLINT of a check of our own, house-*, pass.
-  "${UV_RUN[@]}" python tools/lib/cpplint_house.py --quiet "${sources[@]}" || failed=1
+  # Through tools/lib/lint/cpplint_house.py, which lets a NOLINT of a check of our own, house-*,
+  # pass.
+  "${UV_RUN[@]}" python tools/lib/lint/cpplint_house.py --quiet "${sources[@]}" || failed=1
   "${UV_RUN[@]}" shellcheck -x "${scripts[@]}" || failed=1
   "${UV_RUN[@]}" actionlint || failed=1
   "${UV_RUN[@]}" ruff check --quiet --force-exclude "${python[@]}" || failed=1

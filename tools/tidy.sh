@@ -7,7 +7,7 @@
 # flags each target compiles them with, once for each of TIDY_VARIANTS in tools/project.sh, and on
 # the tests on the host; the checks are in .clang-tidy. The database of a target and variant is
 # build/tidy/targets/<target>/<variant>, written by target_database() of tools/common.sh and
-# rewritten for clang by tools/lib/clang_database.py, whichever build system wrote it.
+# rewritten for clang by tools/lib/build_systems/clang_database.py, whichever build system wrote it.
 # build/tidy/clangd points to that of the first target and variant, which clangd reads for
 # examples/ and platform/, see .clangd.
 #
@@ -35,13 +35,14 @@
 # as it would otherwise never be read. The code of HOST_CODE is read with the tests, and that of
 # TIDY_SKIP by a target of the project's own, with a database of its own.
 #
-# The checks of our own, house-*, are a module of clang-tidy's that tools/lib/tidy_module.sh builds
-# from tools/lib/tidy_module/ and clang-tidy loads; the database alone does not need it.
+# The checks of our own, house-*, are a module of clang-tidy's that tools/lib/tidy/tidy_module.sh
+# builds from tools/lib/tidy/tidy_module/ and clang-tidy loads; the database alone does not need
+# it.
 #
-# clang-tidy is called through tools/lib/tidy_cache.py, which skips a file that passed before on
-# the same input, preprocessed, with the same configuration and checks: a second run without a
-# change takes seconds, and one after a change reads only the files it reaches. A finding is
-# never kept, and shows on every run.
+# clang-tidy is called through tools/lib/tidy/tidy_cache.py, which skips a file that passed
+# before on the same input, preprocessed, with the same configuration and checks: a second run
+# without a change takes seconds, and one after a change reads only the files it reaches. A
+# finding is never kept, and shows on every run.
 
 set -euo pipefail
 
@@ -81,7 +82,7 @@ run_tidy() {
     "${dir}/compile_commands.json" --args "$@" > "${selected}/compile_commands.json" ||
     return 1
   local args=(-p "${selected}" -j "$(nproc)" -quiet -hide-progress
-    -clang-tidy-binary "${ROOT_DIR}/tools/lib/tidy_cache.py")
+    -clang-tidy-binary "${ROOT_DIR}/tools/lib/tidy/tidy_cache.py")
   if [[ -n "${MODULE}" ]]; then
     args+=("-load=${MODULE}")
   fi
@@ -231,7 +232,7 @@ main() {
   local headers_source=()
   local found
   if ((!database_only)); then
-    MODULE="$(tools/lib/tidy_module.sh)"
+    MODULE="$(tools/lib/tidy/tidy_module.sh)"
     # Asked by git rather than list_files, which fails on no file: src/ may have no header.
     found="$(git ls-files --cached --others --exclude-standard -- 'src/*.h')"
     if [[ -n "${found}" ]]; then

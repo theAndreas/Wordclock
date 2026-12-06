@@ -155,9 +155,9 @@ RUN cd /opt/wordclock-tools && \
     chown -R vscode:vscode /opt/wordclock-env && \
     apt-get clean && rm -rf /var/lib/apt/lists/*
 
-# The headers of LLVM, clang and clang-tidy that tools/lib/tidy_module.sh compiles the template's
+# The headers of LLVM, clang and clang-tidy that tools/lib/tidy/tidy_module.sh compiles the template's
 # checks of its own against, as a module that the clang-tidy of uv.lock loads. LLVM_MAJOR is that
-# clang-tidy's major version: tools/lib/tidy_module.sh fails, saying so, when uv.lock moves on and
+# clang-tidy's major version: tools/lib/tidy/tidy_module.sh fails, saying so, when uv.lock moves on and
 # this does not. CI's action llvm-headers reads it from here, so there is one place that says
 # which LLVM. llvm-headers.sh, the template's, says where they come from.
 ARG LLVM_MAJOR=23

@@ -143,7 +143,7 @@ not on a smaller one.
 
 The RAM figure is what `.data` and `.bss` take. The stack comes on top of it, from the other
 end, and nothing on this part stops the two from meeting. `make stack` - the template's
-`tools/stack.sh` and `tools/avr_stack.py` - adds up the deepest call path from `main()` and the two deepest interrupt handlers - at most two
+`tools/stack.sh` and `tools/lib/stack/avr_stack.py` - adds up the deepest call path from `main()` and the two deepest interrupt handlers - at most two
 can nest, one on each priority level - out of the call graph the link writes beside the
 image, and fails when that does not fit what is left; CI runs it after every build, and
 `--paths` prints the paths frame by frame. It refuses rather than guesses: recursion, a call
