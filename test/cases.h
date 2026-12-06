@@ -152,11 +152,11 @@ void TestWebSocketEncodesBothLengths();
 void TestWebSocketDecodesWhatABrowserSends();
 
 /* stringtools_test.cpp */
-void TestItoaWritesEveryInt32();
-void TestStringReverseTakesAnyLength();
 void TestStringCopyIntoNoRoom();
 void TestSignedConversionKeepsToTheType();
 void TestUnsignedConversionRefusesANegativeNumber();
+void TestIntegerConversionTakesDigitsOnly();
+void TestIntegerConversionInAnotherBase();
 void TestFloatConversionKeepsToTheType();
 
 /* webhost_test.cpp */

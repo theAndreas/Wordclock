@@ -56,11 +56,11 @@ int main() {
   TestClockWordsComparison();
   TestWeekdayOfEveryDate();
   TestTimeAndDateRefuseWhatTheyCannotHold();
-  TestItoaWritesEveryInt32();
-  TestStringReverseTakesAnyLength();
   TestStringCopyIntoNoRoom();
   TestSignedConversionKeepsToTheType();
   TestUnsignedConversionRefusesANegativeNumber();
+  TestIntegerConversionTakesDigitsOnly();
+  TestIntegerConversionInAnotherBase();
   TestFloatConversionKeepsToTheType();
   TestSerialShimSpeaksLatin1();
   TestAnimationStepsThroughEveryOne();

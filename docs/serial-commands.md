@@ -17,6 +17,9 @@ generated from the parser sources under
   value directly (e.g. `-R255`)
   ([`MsgParameterParser::Parse`](../src/Communication/MessageParser/Base/MsgParameterParser.h)).
   The space between options is customary rather than needed: `9 -A3-M1` sets both.
+  A number is its decimal digits, with a minus in front where its type has a sign, and
+  nothing else: `-A 3` and `-A+3` answer `Error=5`, and `-A-1` for an unsigned option
+  `Error=4`, as does `-A-0`.
 - Messages are terminated by newline `\n`
   ([`Communication::kEndOfMessageChar`](../src/Communication/Communication.h)).
 - Every command **echoes back** the command number plus current values as

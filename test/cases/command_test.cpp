@@ -138,6 +138,14 @@ void TestTimeCommandSetsTheClock() {
   Send(CommandType::kTime, "-M60 -S60");
   Expect(IsTime(12u, 8u, 56u), "a minute or a second of 60 is refused");
 
+  // A number is its digits alone, and a minus without one is the option behind it.
+  Send(CommandType::kTime, "-H 9 -M+9");
+  Expect(IsTime(12u, 8u, 56u), "a space or a plus before the digits is no number");
+  Send(CommandType::kTime, "-H-M9");
+  Expect(IsTime(12u, 9u, 56u), "an option without a number leaves the one behind it to be read");
+  Send(CommandType::kTime, "-H-1-M8");
+  Expect(IsTime(12u, 8u, 56u), "and so does one with a minus, which an hour cannot take");
+
   Send(CommandType::kTime, "");
   Expect(IsTime(12u, 8u, 56u), "the command without options is a query");
 
