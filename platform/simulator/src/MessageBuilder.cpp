@@ -50,8 +50,8 @@ wxBoxSizer* MessageBuilder::CreateSizerAll(wxWindow* parent) {
       new wxOwnerDrawnComboBox(parent, kIdChoiceCommand, wxEmptyString, wxDefaultPosition,
                                wxDefaultSize, 0, nullptr, wxCB_READONLY);
   command_choice_->SetPopupMaxHeight(kPopupMaxHeight);
-  for (byte index = 0u; index < MessageCatalog::GetNumberOfCommands(); index++) {
-    MessageCatalog::CommandType const& command = MessageCatalog::GetCommand(index);
+  for (byte index = 0u; index < message_catalog::GetNumberOfCommands(); index++) {
+    message_catalog::CommandType const& command = message_catalog::GetCommand(index);
     command_choice_->Append(wxString::Format(wxT("%u  %s"), command.number, command.label));
   }
   command_choice_->SetSelection(0);
@@ -94,7 +94,7 @@ wxBoxSizer* MessageBuilder::CreateSizerAll(wxWindow* parent) {
 }
 
 void MessageBuilder::FillOptionRow(OptionRowType const& row,
-                                   MessageCatalog::OptionType const& option) {
+                                   message_catalog::OptionType const& option) {
   row.use->SetLabel(wxString::Format(wxT("-%c  %s"), option.short_name, option.label));
 
   if (option.value_names != nullptr) {
@@ -108,7 +108,7 @@ void MessageBuilder::FillOptionRow(OptionRowType const& row,
   }
 
   row.value->ChangeValue(_T(""));
-  if (option.argument == MessageCatalog::ArgumentType::kString) {
+  if (option.argument == message_catalog::ArgumentType::kString) {
     row.value->SetHint(_T("text"));
   } else {
     row.value->SetHint(wxString::Format(wxT("%u..%u"), option.minimum, option.maximum));
@@ -122,7 +122,7 @@ void MessageBuilder::FillOptionRow(OptionRowType const& row,
  * happens to sit at the same position.
  */
 void MessageBuilder::ShowOptionsOfSelectedCommand() {
-  MessageCatalog::CommandType const& command = GetSelectedCommand();
+  message_catalog::CommandType const& command = GetSelectedCommand();
 
   for (byte index = 0u; index < MESSAGE_CATALOG_MAX_NUMBER_OF_OPTIONS; index++) {
     bool const exists = index < command.number_of_options;
@@ -171,7 +171,7 @@ void MessageBuilder::ShowOptionsOfSelectedCommand() {
  * settings, so no option needs to be ticked.
  */
 wxString MessageBuilder::BuildMessage() const {
-  MessageCatalog::CommandType const& command = GetSelectedCommand();
+  message_catalog::CommandType const& command = GetSelectedCommand();
   wxString message = wxString::Format(wxT("%u"), command.number);
 
   for (byte index = 0u; index < command.number_of_options; index++) {
@@ -179,7 +179,7 @@ wxString MessageBuilder::BuildMessage() const {
       continue;
     }
 
-    MessageCatalog::OptionType const& option = command.options[index];
+    message_catalog::OptionType const& option = command.options[index];
     wxString argument;
 
     if (option.value_names != nullptr) {

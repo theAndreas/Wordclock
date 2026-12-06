@@ -7,13 +7,13 @@
  *
  * An answer arrives as the command number followed by "<short name>=<value>" for each of its
  * settings, which says little without the parser at hand. This reads it back through
- * MessageCatalog, so "3 B=255 A=0" becomes the command and the option names, with named values
+ * message_catalog, so "3 B=255 A=0" becomes the command and the option names, with named values
  * spelled out.
  *
  * Error lines are read too, in the three shapes error_message sends: "Error=<number>", the same
  * with ":<option short name>" appended, and "Api=<number>:Error=<number>". Their names are
  * MIRRORED from error_message::ErrorType and ::ApiType below and have to be kept in step with
- * them by hand, the same as MessageCatalog.
+ * them by hand, the same as message_catalog.
  *
  * Anything that is neither — plain text — is reported as undecodable and left to be shown as it
  * came.
@@ -25,10 +25,10 @@
 #include <stdint.h>
 #include <wx/wx.h>
 
-#include "MessageCatalog.h"
+#include "Communication/message_catalog.h"
 
 /*!
- * \brief Reads a line the firmware printed back into the names behind it, through MessageCatalog
+ * \brief Reads a line the firmware printed back into the names behind it, through message_catalog
  *        and the names of error_message's errors and apis.
  *
  * No state of its own; Describe() is all it offers.
@@ -82,7 +82,7 @@ class MessageDecoder {
                                 byte number_of_names, uint16_t minimum = 0u);
 
   static wxString DescribeAnswer(wxString const& line);
-  static wxString DescribeArgument(MessageCatalog::CommandType const& command,
+  static wxString DescribeArgument(message_catalog::CommandType const& command,
                                    wxString const& token);
   static wxString DescribeRemoteProcedureCall(wxString const& line);
   static wxString DescribeError(wxString const& line);

@@ -10,9 +10,12 @@
 
 #if WEB_FRONTEND_SUPPORT
 
+#include <stdio.h>
+#include <string.h>
+
 #include "Communication.h"
+#include "Communication/message_catalog.h"
 #include "DisplayCharacters.h"
-#include "MessageCatalog.h"
 #include "Pixel.h"
 #include "Pixels.h"
 /*
@@ -20,9 +23,6 @@
  * internal linkage, so every further includer would be a second copy of both pages in
  * flash.
  */
-#include <stdio.h>
-#include <string.h>
-
 #include "WebPage.h"
 #include "WordclockSerial.h"
 #include "utl/status.h"
@@ -251,7 +251,7 @@ static_assert((sizeof(kAssets) / sizeof(kAssets[0])) <= WebFrontend::kMaxAssets,
               "WebFrontend::MaxAssets has to grow with the asset table");
 
 // The names of an option's values, as the array "values" of its object.
-void WriteValueNames(ChunkWriter& writer, MessageCatalog::OptionType const& option) {
+void WriteValueNames(ChunkWriter& writer, message_catalog::OptionType const& option) {
   writer.Put(",\"values\":[");
   for (byte name_index = 0u; name_index < option.number_of_value_names; name_index++) {
     if (name_index > 0u) {
@@ -263,7 +263,7 @@ void WriteValueNames(ChunkWriter& writer, MessageCatalog::OptionType const& opti
 }
 
 // One option of a command, as the object of the catalog's JSON that the pages build forms from.
-void WriteOption(ChunkWriter& writer, MessageCatalog::OptionType const& option) {
+void WriteOption(ChunkWriter& writer, message_catalog::OptionType const& option) {
   writer.Put("{\"short\":\"");
   writer.Put(option.short_name);
   writer.Put("\",\"label\":");
@@ -302,8 +302,8 @@ void WebFrontend::WriteCommands(WebResponseBody& body) {
   ChunkWriter writer(body);
   writer.Put('[');
 
-  for (byte index = 0u; index < MessageCatalog::GetNumberOfCommands(); index++) {
-    MessageCatalog::CommandType const& command = MessageCatalog::GetCommand(index);
+  for (byte index = 0u; index < message_catalog::GetNumberOfCommands(); index++) {
+    message_catalog::CommandType const& command = message_catalog::GetCommand(index);
 
     if (index > 0u) {
       writer.Put(',');

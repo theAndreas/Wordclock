@@ -36,7 +36,7 @@ class MsgCmdParser {
    * The numbers count up from 0 in this order. The three overlay commands exist only while
    * their overlay is built in, by OVERLAYS_SUPPORT_DATE, OVERLAYS_SUPPORT_TEMPERATURE and
    * OVERLAYS_SUPPORT_TEXT, and the commands behind one that is not move down by one.
-   * MessageCatalog takes its command numbers from here.
+   * message_catalog takes its command numbers from here.
    */
   enum class CommandType {
     kNone = MSG_COMMAND_NONE_NUMBER, /*!< No command: what a message becomes that names none. */

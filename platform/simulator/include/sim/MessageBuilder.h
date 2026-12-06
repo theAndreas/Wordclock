@@ -21,11 +21,11 @@
 
 #include <array>
 
-#include "MessageCatalog.h"
+#include "Communication/message_catalog.h"
 #include "PixelsFrame.h"
 
 /*!
- * \brief The message builder: a window that puts a command together from MessageCatalog and writes
+ * \brief The message builder: a window that puts a command together from message_catalog and writes
  *        it into the input field of the serial port.
  *
  * It offers every command of the catalog by number and label, and a row per option the command
@@ -114,13 +114,13 @@ class MessageBuilder : public wxDialog {
 
   wxBoxSizer* CreateSizerAll(wxWindow* parent);
 
-  MessageCatalog::CommandType const& GetSelectedCommand() const {
-    return MessageCatalog::GetCommand(static_cast<byte>(command_choice_->GetSelection()));
+  message_catalog::CommandType const& GetSelectedCommand() const {
+    return message_catalog::GetCommand(static_cast<byte>(command_choice_->GetSelection()));
   }
 
   // Labels a row with its option and fills the argument widget the option calls for, a dropdown
   // of its names or a text field with its range as the hint.
-  static void FillOptionRow(OptionRowType const& row, MessageCatalog::OptionType const& option);
+  static void FillOptionRow(OptionRowType const& row, message_catalog::OptionType const& option);
   void ShowOptionsOfSelectedCommand();
   wxString BuildMessage() const;
   void UpdatePreview() { preview_->SetValue(BuildMessage()); }
