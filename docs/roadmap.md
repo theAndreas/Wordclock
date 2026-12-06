@@ -100,10 +100,10 @@ fonts' glyphs ([Font.h](../src/Font/Font.h)).
 namespace where functions share no state (C-18), its file named after the family in lower case
 (F-3), and for a folder to be split once it holds more than about a dozen files (F-13). Wordclock
 is on the template, so a class becomes a namespace when it is next touched, as
-`gamma_correction` and `transformation` did, and each folder is split in a change of its own.
-These classes still hold no state and only static functions: `ErrorMessage`, `MessageCatalog`,
-`StringTools` and `DisplayCurrentLimit`; `Persistence`, a singleton with nothing in it; and
-`DisplayWords` and `DisplayCharacters`, made as objects that hold nothing. The fonts and the
+`gamma_correction`, `transformation` and `display_current_limit` did, and each folder is split
+in a change of its own. These classes still hold no state and only static functions:
+`ErrorMessage`, `MessageCatalog` and `StringTools`; `Persistence`, a singleton with nothing in it;
+and `DisplayWords` and `DisplayCharacters`, made as objects that hold nothing. The fonts and the
 overlay parsers stay classes, as the rule allows for a template argument. `src/Animation/` and
 `src/Communication/MessageParser/` hold well over a dozen files each.
 

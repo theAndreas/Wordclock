@@ -129,10 +129,10 @@ byte Display::GetNumberOfLitPixels() const {
 byte Display::GetCurrentLimit() const {
   Pixel const shown = color_.GetColorToShow();
   uint16_t const channel_sum =
-      DisplayCurrentLimit::ToChannelSum(shown.GetRed(), shown.GetGreen(), shown.GetBlue());
+      display_current_limit::ToChannelSum(shown.GetRed(), shown.GetGreen(), shown.GetBlue());
 
-  return DisplayCurrentLimit::ToBrightnessLimit(DISPLAY_NUMBER_OF_PIXELS, GetNumberOfLitPixels(),
-                                                channel_sum);
+  return display_current_limit::ToBrightnessLimit(DISPLAY_NUMBER_OF_PIXELS, GetNumberOfLitPixels(),
+                                                  channel_sum);
 }
 
 /*

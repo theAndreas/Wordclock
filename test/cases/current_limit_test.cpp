@@ -12,7 +12,7 @@
 
 #include "Clock.h"
 #include "Display.h"
-#include "DisplayCurrentLimit.h"
+#include "Display/display_current_limit.h"
 #include "DisplayManager.h"
 #include "Pixels.h"
 #include "test/cases.h"
@@ -21,8 +21,8 @@
 namespace {
 constexpr uint32_t kBudgetMicroAmps{static_cast<uint32_t>(DISPLAY_CURRENT_LIMIT_BUDGET_MILLI_AMPS) *
                                     1000u};
-constexpr uint16_t kWhiteChannelSum{DisplayCurrentLimit::ToChannelSum(255u, 255u, 255u)};
-constexpr uint16_t kRedChannelSum{DisplayCurrentLimit::ToChannelSum(255u, 0u, 0u)};
+constexpr uint16_t kWhiteChannelSum{display_current_limit::ToChannelSum(255u, 255u, 255u)};
+constexpr uint16_t kRedChannelSum{display_current_limit::ToChannelSum(255u, 0u, 0u)};
 
 // The master the strip is carrying, which is where the cap lives - not the setting, which
 // GetBrightness() answers and which the cap deliberately leaves alone.
@@ -31,8 +31,8 @@ byte GetMaster() { return Pixels::GetInstance().GetBrightness(); }
 // What the strip would draw with a given master, in microamps. The idle current does not
 // scale: a WS2812 held dark by the master still draws it.
 uint32_t ToCurrentMicroAmps(byte lit_pixels, uint16_t channel_sum, byte master) {
-  uint32_t const idle = DisplayCurrentLimit::GetIdleCurrentMicroAmps(PIXELS_NUMBER_OF_LEDS);
-  uint32_t const at_full = DisplayCurrentLimit::GetCurrentAtFullBrightnessMicroAmps(
+  uint32_t const idle = display_current_limit::GetIdleCurrentMicroAmps(PIXELS_NUMBER_OF_LEDS);
+  uint32_t const at_full = display_current_limit::GetCurrentAtFullBrightnessMicroAmps(
       PIXELS_NUMBER_OF_LEDS, lit_pixels, channel_sum);
 
   return idle + ((at_full - idle) * master / 256u);
@@ -57,17 +57,18 @@ void StartFromWhiteClockFace() {
  * and one more lit letter must never allow more brightness than the last.
  */
 void TestCurrentLimitFitsTheBudgetAtEveryLitCount() {
-  Expect(DisplayCurrentLimit::ToBrightnessLimit(PIXELS_NUMBER_OF_LEDS, 0u, kWhiteChannelSum) ==
-             DisplayCurrentLimit::kNoLimit,
+  Expect(display_current_limit::ToBrightnessLimit(PIXELS_NUMBER_OF_LEDS, 0u, kWhiteChannelSum) ==
+             display_current_limit::kNoLimit,
          "a display with nothing lit must not be held back");
-  Expect(DisplayCurrentLimit::ToBrightnessLimit(PIXELS_NUMBER_OF_LEDS, PIXELS_NUMBER_OF_LEDS,
-                                                kWhiteChannelSum) < DisplayCurrentLimit::kNoLimit,
-         "a full white display must be held back, or this budget leaves nothing to test");
+  Expect(
+      display_current_limit::ToBrightnessLimit(PIXELS_NUMBER_OF_LEDS, PIXELS_NUMBER_OF_LEDS,
+                                               kWhiteChannelSum) < display_current_limit::kNoLimit,
+      "a full white display must be held back, or this budget leaves nothing to test");
 
-  byte previous = DisplayCurrentLimit::kNoLimit;
+  byte previous = display_current_limit::kNoLimit;
   for (byte lit = 0u; lit <= PIXELS_NUMBER_OF_LEDS; lit++) {
     byte const limit =
-        DisplayCurrentLimit::ToBrightnessLimit(PIXELS_NUMBER_OF_LEDS, lit, kWhiteChannelSum);
+        display_current_limit::ToBrightnessLimit(PIXELS_NUMBER_OF_LEDS, lit, kWhiteChannelSum);
 
     Expect(limit <= previous, "one more lit letter must never allow more brightness");
     Expect(ToCurrentMicroAmps(lit, kWhiteChannelSum, limit) <= kBudgetMicroAmps,
@@ -82,9 +83,9 @@ void TestCurrentLimitFitsTheBudgetAtEveryLitCount() {
  * not. A limiter that only counted letters would hold both back equally.
  */
 void TestCurrentLimitFollowsTheColour() {
-  byte const white_limit = DisplayCurrentLimit::ToBrightnessLimit(
+  byte const white_limit = display_current_limit::ToBrightnessLimit(
       PIXELS_NUMBER_OF_LEDS, PIXELS_NUMBER_OF_LEDS, kWhiteChannelSum);
-  byte const red_limit = DisplayCurrentLimit::ToBrightnessLimit(
+  byte const red_limit = display_current_limit::ToBrightnessLimit(
       PIXELS_NUMBER_OF_LEDS, PIXELS_NUMBER_OF_LEDS, kRedChannelSum);
 
   Expect(white_limit < red_limit, "white must be held back harder than red on the same letters");
@@ -112,15 +113,15 @@ void TestCurrentLimitLeavesTheRestoredFaceAlone() {
 
   StartFromWhiteClockFace();
   PixelBufferType const clock_face = ReadPixels();
-  Expect(GetMaster() == DisplayCurrentLimit::kNoLimit,
+  Expect(GetMaster() == display_current_limit::kNoLimit,
          "a clock face on this budget must run uncapped");
 
   display.Test();
-  Expect(GetMaster() < DisplayCurrentLimit::kNoLimit, "the display test must be capped");
+  Expect(GetMaster() < display_current_limit::kNoLimit, "the display test must be capped");
 
   DrawClockFace(10u, 4u);
   DisplayManager::GetInstance().Task();
-  Expect(GetMaster() == DisplayCurrentLimit::kNoLimit,
+  Expect(GetMaster() == display_current_limit::kNoLimit,
          "the cap must lift again once the letters go");
   Expect(ArePixelsEqual(ReadPixels(), clock_face), "and the face must come back exactly as it was");
 
@@ -141,7 +142,7 @@ void TestCurrentLimitDoesNotSwitchTheDisplayOn() {
   Expect(GetMaster() == 0u, "and a task must not put a cap there instead");
 
   display.Enable();
-  Expect(GetMaster() == DisplayCurrentLimit::ToBrightnessLimit(
+  Expect(GetMaster() == display_current_limit::ToBrightnessLimit(
                             PIXELS_NUMBER_OF_LEDS, PIXELS_NUMBER_OF_LEDS, kWhiteChannelSum),
          "switching back on must go through the cap rather than to full");
 
