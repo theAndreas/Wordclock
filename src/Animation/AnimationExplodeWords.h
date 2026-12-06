@@ -22,11 +22,11 @@
  *
  * A word in the centre stands in row kRowCenter, centred on column kColumnCenter. In the first
  * half, while GetState() returns kClearTime, the words of the previous time are the blocks of lit
- * pixels on the display. They travel one after the other, row by row from the centre row
- * outwards, first the centre row, then the row above it, the row below it and so on, and each row
- * from left to right; a word goes out when it has arrived in the centre. In the second half,
- * while it returns kSetTime, the words of the new time start in the centre one after the other,
- * in the order of the clock's word list, and each travels to its place.
+ * pixels on the display, each ending at the end of its row at the latest. They travel one after the
+ * other, row by row from the centre row outwards, first the centre row, then the row above it, the
+ * row below it and so on, and each row from left to right; a word goes out when it has arrived in
+ * the centre. In the second half, while it returns kSetTime, the words of the new time start in the
+ * centre one after the other, in the order of the clock's word list, and each travels to its place.
  *
  * SetTime() starts it from whatever the display shows, and each Task() takes one step of it. The
  * last step clears the display, lights the words of the new time whole and makes the animation
