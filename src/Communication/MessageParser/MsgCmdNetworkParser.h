@@ -25,9 +25,9 @@
 #include <string.h>
 
 #include "Arduino.h"
+#include "Communication/string_tools.h"
 #include "CommunicationError.h"
 #include "MsgParameterParser.h"
-#include "StringTools.h"
 #include "System.h"
 #include "utl/null_character.h"
 #include "utl/status.h"
@@ -83,12 +83,12 @@ class MsgCmdNetworkParser
   static void HandleParameter(char /*parameter_short_name*/, byte /*argument*/) {}
   void HandleParameter(char parameter_short_name, char const* argument, PositionType length) {
     if (parameter_short_name == kSsidShortName) {
-      StringTools::StringCopy(ssid_, argument, Minimum(length, sizeof(ssid_)));
+      string_tools::StringCopy(ssid_, argument, Minimum(length, sizeof(ssid_)));
       TrimTrailingBlanks(ssid_);
       ssid_given_ = true;
     }
     if (parameter_short_name == kPasswordShortName) {
-      StringTools::StringCopy(password_, argument, Minimum(length, sizeof(password_)));
+      string_tools::StringCopy(password_, argument, Minimum(length, sizeof(password_)));
       TrimTrailingBlanks(password_);
       password_given_ = true;
     }

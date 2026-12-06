@@ -79,7 +79,7 @@ class MsgCmdConsoleParser
    */
   void HandleParameter(char parameter_short_name, char const* argument, PositionType length) {
     if (parameter_short_name == kPasswordShortName) {
-      StringTools::StringCopy(password_, argument, Minimum(length, sizeof(password_)));
+      string_tools::StringCopy(password_, argument, Minimum(length, sizeof(password_)));
       TrimTrailingBlanks(password_);
       password_given_ = true;
     }

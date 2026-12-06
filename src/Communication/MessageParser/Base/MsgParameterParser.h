@@ -16,9 +16,9 @@
 
 #include "Arduino.h"
 #include "Communication.h"
+#include "Communication/string_tools.h"
 #include "ErrorMessage.h"
 #include "MsgParameter.h"
-#include "StringTools.h"
 #include "utl/array.h"
 #include "utl/flash_span.h"
 #include "utl/null_character.h"
@@ -57,7 +57,7 @@
  * option. An option is a `-`, its short name, one character, and its argument right behind the
  * short name. The entry of the short name in the parameter table says the type of the argument,
  * and with it how the argument is read:
- * - A number is read in base 10 by StringTools::StringTo(): its digits, behind a minus for a
+ * - A number is read in base 10 by string_tools::StringTo(): its digits, behind a minus for a
  *   signed type, and no space or plus in front. It ends at the first character that is not part
  *   of it; what follows it up to the next `-` is skipped.
  * - A string runs up to the next `-` or the end of the parameter string, so it cannot hold a `-`.
@@ -111,10 +111,10 @@ class MsgParameterParser {
   using ParameterTableElementType = MsgParameter;
   /*! \brief The parameter table: one entry for each option of the command. */
   using ParameterTableType = utl::array<ParameterTableElementType, ParameterTableSize>;
-  /*! \brief A position in the parameter string, StringTools::PositionType. */
-  using PositionType = StringTools::PositionType;
-  /*! \brief The length handed on with a string argument, StringTools::LengthType. */
-  using LengthType = StringTools::LengthType;
+  /*! \brief A position in the parameter string, string_tools::PositionType. */
+  using PositionType = string_tools::PositionType;
+  /*! \brief The length handed on with a string argument, string_tools::LengthType. */
+  using LengthType = string_tools::LengthType;
 
  protected:
   /*! \brief The character between the short name and the value of an answer field, `=`. */
@@ -272,8 +272,8 @@ class MsgParameterParser {
   PositionType ConvertArgument(MsgParameter parameter, char const* argument) {
     T value;
     PositionType position;
-    StringTools::ResultType result =
-        StringTools::StringTo(argument, position, value, kArgumentNumberBase);
+    string_tools::ResultType result =
+        string_tools::StringTo(argument, position, value, kArgumentNumberBase);
     HandleConvertResult(parameter, result);
     /*
      * Handed on only by a parser whose table has an option of this type. Every parser is
@@ -285,7 +285,7 @@ class MsgParameterParser {
      * narrowing in one of them is a -Wconversion error rather than a quiet truncation.
      */
     if constexpr (IsArgumentTypeDeclared(ArgumentType)) {
-      if (result == StringTools::ResultType::kOk) {
+      if (result == string_tools::ResultType::kOk) {
         Underlying().HandleParameter(parameter.GetOptionShortName(), value);
       }
     }
@@ -311,11 +311,11 @@ class MsgParameterParser {
     return position;
   }
 
-  void HandleConvertResult(MsgParameter parameter, StringTools::ResultType result) const {
-    if (result == StringTools::ResultType::kNoValue) {
+  void HandleConvertResult(MsgParameter parameter, string_tools::ResultType result) const {
+    if (result == string_tools::ResultType::kNoValue) {
       error_.Send(parameter, ErrorMessage::ErrorType::kNoValueGiven);
     }
-    if (result == StringTools::ResultType::kOverflow) {
+    if (result == string_tools::ResultType::kOverflow) {
       error_.Send(parameter, ErrorMessage::ErrorType::kValueOutOfBounds);
     }
   }
@@ -335,7 +335,7 @@ class MsgParameterParser {
    * type of its table entry as `T`. A string is handed to
    * `HandleParameter(char, const char*, LengthType)` with a pointer to its first character in
    * the parameter string, where it is not terminated, and its number of characters plus one:
-   * the size of a buffer that holds it with a null character, as StringTools::StringCopy() takes
+   * the size of a buffer that holds it with a null character, as string_tools::StringCopy() takes
    * it. An empty string, as `-T` has in `-T-A1`, is handed on with the length 1.
    *
    * After a number without a digit or an empty string, the reading goes on at the first

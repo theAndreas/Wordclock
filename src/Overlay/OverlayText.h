@@ -9,8 +9,8 @@
 #ifndef WORDCLOCK_SRC_OVERLAY_OVERLAYTEXT_H_
 #define WORDCLOCK_SRC_OVERLAY_OVERLAYTEXT_H_
 
+#include "Communication/string_tools.h"
 #include "Overlay.h"
-#include "StringTools.h"
 #include "utl/null_character.h"
 
 /*!
@@ -34,8 +34,8 @@
  */
 class OverlayText : public Overlay<OverlayText> {
  public:
-  /*! \brief The length SetText() takes, StringTools::LengthType. */
-  using LengthType = StringTools::LengthType;
+  /*! \brief The length SetText() takes, string_tools::LengthType. */
+  using LengthType = string_tools::LengthType;
 
  private:
   friend class Overlay;
@@ -70,7 +70,7 @@ class OverlayText : public Overlay<OverlayText> {
 
  public:
   /*! \brief Makes the text overlay, switched off and with an empty text. */
-  constexpr OverlayText() : text_{StringTools::kNullCharacter} {}
+  constexpr OverlayText() : text_{string_tools::kNullCharacter} {}
 
   /*! \brief Destroys the text overlay. */
   ~OverlayText() = default;
@@ -92,7 +92,7 @@ class OverlayText : public Overlay<OverlayText> {
    *          writes behind the overlay's buffer. A `length` of 0 leaves the text as it was.
    */
   void SetText(char const* text, LengthType length) {
-    StringTools::StringCopy(text_, text, length);
+    string_tools::StringCopy(text_, text, length);
   }
 };
 

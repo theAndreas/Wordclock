@@ -70,8 +70,8 @@ class MsgCmdOverlayParser
                          MSG_CMD_BASE_OVERLAY_PARSER_PARAMETER_TABLE_SIZE>;
   /*! \brief A position in the options, MsgParameterParser::PositionType. */
   using PositionType = typename MsgParameterParserType::PositionType;
-  /*! \brief The length of the text of `-T`, its terminator included, StringTools::LengthType. */
-  using LengthType = StringTools::LengthType;
+  /*! \brief The length of the text of `-T`, its terminator included, string_tools::LengthType. */
+  using LengthType = string_tools::LengthType;
 
   /*! \brief A year in full, ClockDate::YearType. */
   using YearType = ClockDate::YearType;
