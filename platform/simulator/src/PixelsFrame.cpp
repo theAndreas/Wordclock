@@ -52,7 +52,9 @@ PixelsFrame::PixelsFrame(wxWindow* parent, wxString const& title) : wxFrame{pare
   auto* scrolled_window{new wxScrolledWindow(this)};
   wxBoxSizer* content_sizer = CreateSizerAll(scrolled_window);
   scrolled_window->SetSizer(content_sizer);
-  scrolled_window->SetScrollRate(5, 5);
+  // The pixels one step of the scroll bars moves, either way.
+  static constexpr int kScrollStep{5};
+  scrolled_window->SetScrollRate(kScrollStep, kScrollStep);
 
   // Lay the scrolled window out to fill the frame's client area.
   auto* frame_sizer{new wxBoxSizer(wxVERTICAL)};
@@ -116,7 +118,9 @@ wxBoxSizer* PixelsFrame::CreateSizerCharacter(wxWindow* parent, int row) {
 
   // Each letter lives in a fixed square cell so the grid reads as a real
   // matrix instead of vertically-stretched columns.
-  static constexpr int kCellSize = 44;
+  static constexpr int kCellSize{44};
+  // A letter's size, a little smaller than its cell so neighbours do not touch.
+  static constexpr int kLetterSize{40};
 
   for (unsigned int column = 0; column < PIXELS_DISPLAY_NUMBER_OF_COLUMNS; column++) {
     wxString const label = ToCharacterLabel(
@@ -125,8 +129,9 @@ wxBoxSizer* PixelsFrame::CreateSizerCharacter(wxWindow* parent, int row) {
     characters_[row][column] =
         new wxStaticText(parent, wxID_ANY, label, wxDefaultPosition, wxSize(kCellSize, kCellSize),
                          wxALIGN_CENTRE_HORIZONTAL);
-    characters_[row][column]->SetFont(wxFont(wxSize(40, 40), wxFONTFAMILY_TELETYPE,
-                                             wxFONTSTYLE_NORMAL, wxFONTWEIGHT_NORMAL, false));
+    characters_[row][column]->SetFont(wxFont(wxSize(kLetterSize, kLetterSize),
+                                             wxFONTFAMILY_TELETYPE, wxFONTSTYLE_NORMAL,
+                                             wxFONTWEIGHT_NORMAL, false));
     characters_[row][column]->SetForegroundColour(wxColour(*wxLIGHT_GREY));
     characters_[row][column]->SetMinSize(wxSize(kCellSize, kCellSize));
     // Proportion 0 + centered: the cell stays square and never stretches.
@@ -149,13 +154,15 @@ wxBoxSizer* PixelsFrame::CreateSizerControl(wxWindow* parent) {
   auto* clear{
       new wxButton(parent, kIdButtonClear, wxT("&Clear"), wxDefaultPosition, wxDefaultSize, 0)};
 
-  static constexpr int kConsoleWidth = 300;
+  static constexpr int kConsoleWidth{300};
+  static constexpr int kOutputHeight{200};
+  static constexpr int kInputHeight{20};
 
   auto* output{new wxTextCtrl(parent, kIdTextCtrlOutput, _(""), wxDefaultPosition,
-                              wxSize(kConsoleWidth, 200),
+                              wxSize(kConsoleWidth, kOutputHeight),
                               wxTE_MULTILINE | wxTE_READONLY | wxTE_DONTWRAP)};
   auto* input{new wxTextCtrl(parent, kIdTextCtrlInput, _(""), wxDefaultPosition,
-                             wxSize(kConsoleWidth, 20))};
+                             wxSize(kConsoleWidth, kInputHeight))};
 
   SerialShim::GetInstance().Attach(output, input);
 

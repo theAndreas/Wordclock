@@ -15,6 +15,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include <limits>
 #include <string>
 
 /*!
@@ -63,11 +64,15 @@ class WebSocket {
   static void ProcessSha1Block(uint8_t const* block, uint32_t* state);
 
   static constexpr uint32_t RotateLeft(uint32_t value, unsigned bits) {
-    return (value << bits) | (value >> (32u - bits));
+    return (value << bits) | (value >> (std::numeric_limits<uint32_t>::digits - bits));
   }
 
-  /* The round's function of B, C and D plus its constant, both of which change every 20 rounds. */
+  /*
+   * The round's function of B, C and D plus its constant, both of which change every 20 rounds.
+   * The numbers are SHA-1's own, FIPS 180-4 4.1.1 and 4.2.1, and written as it writes them.
+   */
   static constexpr uint32_t MixSha1(size_t round, uint32_t b, uint32_t c, uint32_t d) {
+    // NOLINTBEGIN(readability-magic-numbers)
     if (round < 20u) {
       return ((b & c) | ((~b) & d)) + 0x5A827999u;
     }
@@ -78,6 +83,7 @@ class WebSocket {
       return ((b & c) | (b & d) | (c & d)) + 0x8F1BBCDCu;
     }
     return (b ^ c ^ d) + 0xCA62C1D6u;
+    // NOLINTEND(readability-magic-numbers)
   }
 
  public:
