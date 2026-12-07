@@ -104,7 +104,7 @@ void TestCharacterToGlyphMapping() {
       Expect(length >= 0 && static_cast<size_t>(length) < sizeof(description),
              "test description must fit its buffer");
     }
-    Expect(text.GetFontCharWidth(font_type, 'A') > 0u, description);
+    Expect(Text::GetFontCharWidth(font_type, 'A') > 0u, description);
 
     {
       int const length =

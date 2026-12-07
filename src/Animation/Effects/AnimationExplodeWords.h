@@ -65,6 +65,11 @@ class AnimationExplodeWords : public Animation {
   // byte getFinalIndex() const { return
   // Display::GetInstance().ColumnAndRowToIndex(getFinalColumn(), getFinalRow()); }
   static byte GetClearFinalRow() { return kRowCenter; }
+  /*
+   * Through the display's instance although the two are static: through the class they cost the
+   * AVR 46 bytes of flash more, measured, as the inliner then takes them otherwise.
+   */
+  // NOLINTBEGIN(readability-static-accessed-through-instance)
   [[nodiscard]] byte GetSetFinalRow() const {
     return Display::GetInstance().IndexToRow(current_word_index_);
   }
@@ -74,6 +79,7 @@ class AnimationExplodeWords : public Animation {
   [[nodiscard]] byte GetSetFinalColumn() const {
     return Display::GetInstance().IndexToColumn(current_word_index_);
   }
+  // NOLINTEND(readability-static-accessed-through-instance)
 
   [[nodiscard]] byte GetNextColumn(byte final_column) const {
     byte next_column = current_column_;

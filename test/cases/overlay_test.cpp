@@ -53,7 +53,7 @@ void TestShowNowProcedures() {
   Expect(ArePixelsEqual(ReadPixels(), clock_face), "the refresh must put the clock face back");
 
   animations.SetAnimation(FirstAnimation());
-  Expect(display_manager.StartAnimation().IsOk(), "the selected animation must start on demand");
+  Expect(DisplayManager::StartAnimation().IsOk(), "the selected animation must start on demand");
   Expect(animations.GetState() == Animations::StateType::kPending,
          "the started animation must be running");
   Expect(display_manager.AbortAnimation().IsOk(), "a running animation must be abortable");
@@ -72,7 +72,7 @@ void TestShowNowProcedures() {
          "a second overlay must not start while one shows");
   Expect(display_manager.RefreshClock() == DisplayManagerError::kOverlayShowing,
          "the clock must not be refreshed under an overlay");
-  Expect(display_manager.StartAnimation() == DisplayManagerError::kOverlayShowing,
+  Expect(DisplayManager::StartAnimation() == DisplayManagerError::kOverlayShowing,
          "no animation must start under an overlay");
 
   // Stands in for what the overlay's text draws, which needs the scheduler this test

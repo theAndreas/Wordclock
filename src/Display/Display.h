@@ -627,9 +627,7 @@ class Display {
    * \param[in] index The index.
    * \return True if `index` lies below the number of pixels of the strip.
    */
-  [[nodiscard]] bool IsIndexValid(IndexType index) const {
-    return pixel_stripe_.get().IsIndexValid(index);
-  }
+  static constexpr bool IsIndexValid(IndexType index) { return Pixels::IsIndexValid(index); }
 
   /*!
    * \brief Returns whether `column` and `row` lie on the grid.

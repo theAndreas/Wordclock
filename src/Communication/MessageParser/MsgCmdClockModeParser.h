@@ -74,7 +74,7 @@ class MsgCmdClockModeParser
   }
 
   static void Show() {
-    utl::Status const status{Clock::GetInstance().Show()};
+    utl::Status const status{Clock::Show()};
     error_message::CheckStatusAndSend(error_message::ApiType::kClockShow, status,
                                       error_message::ErrorType::kDisplayPending);
   }

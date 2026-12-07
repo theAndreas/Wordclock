@@ -534,9 +534,7 @@ utl::Status WebInterface::Begin() {
   return utl::Status::Ok();
 }
 
-void WebInterface::BroadcastLine(char const* line) {
-  WebFrontend::GetInstance().BroadcastLine(line);
-}
+void WebInterface::BroadcastLine(char const* line) { WebFrontend::BroadcastLine(line); }
 
 void WebInterface::BroadcastFrame() {
   // From the tick, so it is a line of its own; see ReportUpdateRefusal().

@@ -54,7 +54,7 @@ byte Animation::SelectByTime(byte hour, byte minute, byte number_of_values) {
 
 void Animation::FinishWithClockWords(ClockWords::WordsListType const& clock_words_table) {
   Display::GetInstance().Clear();
-  Clock::GetInstance().SetTime(clock_words_table);
+  Clock::SetTime(clock_words_table);
   state_ = StateType::kIdle;
 }
 

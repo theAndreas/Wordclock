@@ -128,7 +128,7 @@ class Temperature {
   Temperature& operator=(Temperature const&) = delete;
 
   /*! \brief Returns the scheduler ticks between two calls of Task(). */
-  [[nodiscard]] byte GetTaskCycle() const { return sensor_.GetTaskCycle(); }
+  static constexpr byte GetTaskCycle() { return DS3231::GetTaskCycle(); }
 
   /*!
    * \brief Gives the temperature last read.

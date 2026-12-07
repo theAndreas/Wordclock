@@ -110,7 +110,7 @@ class MsgCmdDisplayPixelParser
      * itself is what this answers with, and an index that is not on the display has no
      * state rather than a false one.
      */
-    if (!Display::GetInstance().IsIndexValid(index)) {
+    if (!Display::IsIndexValid(index)) {
       return StateType::kNone;
     }
 
@@ -164,7 +164,7 @@ class MsgCmdDisplayPixelParser
    * line.
    */
   void SendAnswer() const {
-    if (Display::GetInstance().IsIndexValid(index_)) {
+    if (Display::IsIndexValid(index_)) {
       SendAnswerIndex(true);
       SendAnswerState(false);
     }
@@ -178,7 +178,7 @@ class MsgCmdDisplayPixelParser
    * answered as an error of error_message::ApiType::kDisplayShow, but no backend refuses.
    */
   void Process() {
-    if (!Display::GetInstance().IsIndexValid(index_)) {
+    if (!Display::IsIndexValid(index_)) {
       error_message::Send(kIndexOptionShortName, error_message::ErrorType::kValueOutOfBounds,
                           false);
     } else {

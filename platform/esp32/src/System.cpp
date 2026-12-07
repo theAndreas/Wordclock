@@ -256,12 +256,13 @@ void System::StartNetwork() {
   } else if (GetNetworkSsid(ssid).IsOk()) {
     (void)CopyIfItFits(WORDCLOCK_WIFI_PASSWORD, password, kPasswordStringLength);
   } else {
-    WiFi.mode(WIFI_AP);
+    // Arduino's WiFi object, as the core writes it; the host suite's stand-in is an object too.
+    WiFi.mode(WIFI_AP);  // NOLINT(readability-static-accessed-through-instance)
     WiFi.softAP(SYSTEM_ACCESS_POINT_SSID);
     return;
   }
 
-  WiFi.mode(WIFI_STA);
+  WiFi.mode(WIFI_STA);  // NOLINT(readability-static-accessed-through-instance)
   // Reconnecting is left to the core, so a router that reboots does not take the clock's
   // time source with it for good.
   WiFi.setAutoReconnect(true);

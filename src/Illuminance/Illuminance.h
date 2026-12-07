@@ -54,7 +54,7 @@ class Illuminance {
   Illuminance& operator=(Illuminance const&) = delete;
 
   /*! \brief Returns the scheduler ticks between two calls of Task(). */
-  [[nodiscard]] byte GetTaskCycle() const { return sensor_.GetTaskCycle(); }
+  static constexpr byte GetTaskCycle() { return BH1750::GetTaskCycle(); }
 
   /*! \brief Returns the illuminance last read, in lux. */
   [[nodiscard]] IlluminanceType GetIlluminance() const { return sensor_.GetIlluminance(); }

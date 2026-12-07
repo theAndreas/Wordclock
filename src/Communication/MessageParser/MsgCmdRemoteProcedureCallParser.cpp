@@ -140,7 +140,7 @@ void MsgCmdRemoteProcedureCallParser::Process() {
       status_ = DisplayManager::GetInstance().RefreshClock();
       break;
     case RpcIdType::kAnimationStart:
-      status_ = DisplayManager::GetInstance().StartAnimation();
+      status_ = DisplayManager::StartAnimation();
       break;
     case RpcIdType::kAnimationAbort:
       status_ = DisplayManager::GetInstance().AbortAnimation();

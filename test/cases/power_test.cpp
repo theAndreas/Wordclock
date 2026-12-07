@@ -42,23 +42,23 @@ void TestSupplyCutWaitsForTheBlankedFrame() {
   Display const& display = Display::GetInstance();
 
   StartFromRunningClock();
-  Expect(power.IsSupplyOn(), "a running clock must have its strip powered");
+  Expect(Power::IsSupplyOn(), "a running clock must have its strip powered");
   Expect(IsAnyOutputPixelLit(), "and must be putting something out");
 
   Expect(power.SwitchSupplyOff().IsOk(), "a fitted switch must accept being asked");
   Expect(!IsAnyOutputPixelLit(), "the ask must darken the strip over the data line first");
-  Expect(power.IsSupplyOn(), "and must not have cut the supply yet");
+  Expect(Power::IsSupplyOn(), "and must not have cut the supply yet");
   Expect(!display.IsOutputSuspended(),
          "nor gated the line the blanked frame still has to go out on");
 
   // The frame is only asked for at this point, not gone. A task here must find that out
   // rather than take the darkness for done.
   power.Task();
-  Expect(power.IsSupplyOn(), "a task before the blanked frame was rendered must keep the supply");
+  Expect(Power::IsSupplyOn(), "a task before the blanked frame was rendered must keep the supply");
 
   RenderOnce();
   power.Task();
-  Expect(!power.IsSupplyOn(), "once the frame is off the wire the supply must go");
+  Expect(!Power::IsSupplyOn(), "once the frame is off the wire the supply must go");
   Expect(display.IsOutputSuspended(), "and the data line must be gated behind it");
 
   /* Left as it was found, or the next case starts on a dark strip. */
@@ -79,10 +79,10 @@ void TestSupplyReturnsBeforeTheDataLine() {
   power.SwitchSupplyOff();
   RenderOnce();
   power.Task();
-  Expect(!power.IsSupplyOn() && display.IsOutputSuspended(), "the strip must be off and gated");
+  Expect(!Power::IsSupplyOn() && display.IsOutputSuspended(), "the strip must be off and gated");
 
   Expect(power.SwitchSupplyOn().IsOk(), "a fitted switch must accept being asked back");
-  Expect(power.IsSupplyOn(), "the supply must come up on the ask");
+  Expect(Power::IsSupplyOn(), "the supply must come up on the ask");
   Expect(display.IsOutputSuspended(), "and the data line must stay gated for that tick");
   Expect(!IsAnyOutputPixelLit(), "so nothing is put out while the rail is still settling");
 
@@ -102,14 +102,13 @@ void TestSupplyReturnsBeforeTheDataLine() {
 // The two pairs of ids are not each other. Ids 3 and 4 darken a powered strip; these cut
 // its supply. Collapsing them would lose the only one that saves any current.
 void TestSupplyOffIsNotDisplayDisable() {
-  Power const& power = Power::GetInstance();
   Display& display = Display::GetInstance();
 
   StartFromRunningClock();
 
   display.Disable();
   Expect(!IsAnyOutputPixelLit(), "disabling the display must darken it");
-  Expect(power.IsSupplyOn(), "but must leave the strip powered");
+  Expect(Power::IsSupplyOn(), "but must leave the strip powered");
   Expect(!display.IsOutputSuspended(), "and must not gate the data line");
 
   display.Enable();
@@ -138,7 +137,7 @@ void TestSupplyRequestsAreReversible() {
          "the ask must put the sequence into blanking");
   Expect(power.SwitchSupplyOn().IsOk(), "and must be revocable while it is still there");
   Expect(power.GetState() == Power::StateType::kSupplyOn, "which takes the sequence straight back");
-  Expect(power.IsSupplyOn() && IsAnyOutputPixelLit(), "with the strip powered and lit again");
+  Expect(Power::IsSupplyOn() && IsAnyOutputPixelLit(), "with the strip powered and lit again");
 
   // Changed mind the other way, while the rail is settling. The line is still gated there,
   // so the strip is dark already and the port can go straight back down.
@@ -149,7 +148,7 @@ void TestSupplyRequestsAreReversible() {
   Expect(power.GetState() == Power::StateType::kSettling,
          "the ask back must settle rather than finish");
   Expect(power.SwitchSupplyOff().IsOk(), "and must itself be revocable");
-  Expect(!power.IsSupplyOn(), "which drops the port again");
+  Expect(!Power::IsSupplyOn(), "which drops the port again");
   Expect(display.IsOutputSuspended(), "with the line still gated, as it never stopped being");
 
   power.SwitchSupplyOn();
