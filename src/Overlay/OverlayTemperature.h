@@ -63,7 +63,7 @@ class OverlayTemperature : public Overlay<OverlayTemperature> {
 
  public:
   /*! \brief Makes the temperature overlay, switched off. */
-  constexpr OverlayTemperature() {}
+  constexpr OverlayTemperature() = default;
 
   /*! \brief Destroys the temperature overlay. */
   ~OverlayTemperature() = default;

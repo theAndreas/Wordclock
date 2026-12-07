@@ -87,7 +87,6 @@ Checks: >
   -readability-magic-numbers,
   -readability-function-size,
   -readability-braces-around-statements,
-  -modernize-use-equals-default,
   -modernize-use-auto,
   -bugprone-signed-bitwise,
   -readability-else-after-return,
@@ -240,7 +239,6 @@ Checks: >
 #      65 readability-magic-numbers
 #      59 readability-function-size
 #      55 readability-braces-around-statements
-#      54 modernize-use-equals-default
 #      48 modernize-use-auto
 #      44 bugprone-signed-bitwise
 #      44 readability-else-after-return

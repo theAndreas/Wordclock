@@ -90,7 +90,7 @@ class ClockDate {
 
  public:
   /*! \brief Makes the date 1 January 2000. */
-  constexpr ClockDate() {}
+  constexpr ClockDate() = default;
 
   /*!
    * \brief Makes the date `day` of `month` of `year`.

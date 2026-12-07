@@ -42,7 +42,7 @@ class ClockTime {
 
  public:
   /*! \brief Makes the time 0:00:00. */
-  constexpr ClockTime() {}
+  constexpr ClockTime() = default;
 
   /*!
    * \brief Makes the time `hour`:`minute`:`second`.

@@ -28,7 +28,7 @@ class WordclockMain {
    */
   WordclockMain();
   /*! \brief Destroys the firmware's runner. */
-  ~WordclockMain();
+  ~WordclockMain() = default;
 
   /*! \brief Runs one tick: the real time clock's task, then the scheduler's. */
   void Task();

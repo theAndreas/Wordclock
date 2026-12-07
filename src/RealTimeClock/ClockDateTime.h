@@ -43,7 +43,7 @@ class ClockDateTime {
 
  public:
   /*! \brief Makes the date and time 1 January 2000, 0:00:00. */
-  constexpr ClockDateTime() {}
+  constexpr ClockDateTime() = default;
 
   /*! \brief Returns the time of day. */
   ClockTime GetTime() const { return time_; }

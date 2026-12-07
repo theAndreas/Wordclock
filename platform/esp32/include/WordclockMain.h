@@ -27,7 +27,7 @@
 class WordclockMain {
  public:
   /*! \brief Makes the firmware's runner; it brings nothing up until Init(). */
-  WordclockMain() {}
+  WordclockMain() = default;
   /*! \brief Destroys the firmware's runner. */
   ~WordclockMain() = default;
 

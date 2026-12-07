@@ -103,7 +103,7 @@ class DisplayBrightness {
    * \brief Makes the brightness of a new clock: 255, with the automatic and the gamma correction
    *        off and neither a night nor a fade level.
    */
-  constexpr DisplayBrightness() {}
+  constexpr DisplayBrightness() = default;
 
   /*! \brief Destroys the brightness. */
   ~DisplayBrightness() = default;

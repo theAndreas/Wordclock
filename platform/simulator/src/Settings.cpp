@@ -35,7 +35,7 @@ Settings::Settings(wxWindow* parent, wxString const& title) : wxDialog(parent, w
   CentreOnParent();
 }
 
-Settings::~Settings() {}
+Settings::~Settings() = default;
 
 wxBoxSizer* Settings::CreateSizerAll(wxWindow* parent) {
   wxBoxSizer* sizer_all = new wxBoxSizer(wxVERTICAL);

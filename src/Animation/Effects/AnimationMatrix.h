@@ -77,7 +77,7 @@ class AnimationMatrix : public Animation {
 
  public:
   /*! \brief Makes the animation, with GetState() kNone until Init(). */
-  constexpr AnimationMatrix() {}
+  constexpr AnimationMatrix() = default;
 
   /*! \brief Destroys the animation. */
   ~AnimationMatrix() = default;

@@ -95,7 +95,7 @@ class AnimationExplodeWords : public Animation {
 
  public:
   /*! \brief Makes the animation, with GetState() kNone until Init(). */
-  constexpr AnimationExplodeWords() {}
+  constexpr AnimationExplodeWords() = default;
 
   /*! \brief Destroys the animation. */
   ~AnimationExplodeWords() = default;

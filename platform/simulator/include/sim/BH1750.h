@@ -168,7 +168,7 @@ class BH1750 {
    * \brief Makes a sensor with no mode, the illuminance BH1750_ILLUMINANCE_MIN_LX_VALUE and the
    *        default calibration.
    */
-  constexpr BH1750() {}
+  constexpr BH1750() = default;
 
   /*! \brief Destroys the sensor. */
   ~BH1750() = default;
