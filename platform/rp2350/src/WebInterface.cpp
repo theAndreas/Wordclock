@@ -193,7 +193,7 @@ void BeginImage(AsyncWebServerRequest* request, size_t announced) {
   if (LittleFS.info(info)) {
     uint64_t const free = info.totalBytes - info.usedBytes;
 
-    if (free < static_cast<uint64_t>(announced) + kFilesystemReserve) {
+    if (free < (static_cast<uint64_t>(announced) + kFilesystemReserve)) {
       // Named as the filesystem's size and not as "too large": the image is the size it
       // is, and what is too small is the region this board keeps for it.
       upload.failure = "the image does not fit in the filesystem";

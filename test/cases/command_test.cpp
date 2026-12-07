@@ -265,9 +265,9 @@ void TestNightSwitchCommandSetsTheWindow() {
   night_switch.SetIsActive(false);
 
   Send(CommandType::kNightSwitch, "-H22 -M30 -E6 -N15 -B40");
-  Expect(night_switch.GetStartHour() == 22u && night_switch.GetStartMinute() == 30u,
+  Expect((night_switch.GetStartHour() == 22u) && (night_switch.GetStartMinute() == 30u),
          "-H and -M set the start of the night");
-  Expect(night_switch.GetEndHour() == 6u && night_switch.GetEndMinute() == 15u,
+  Expect((night_switch.GetEndHour() == 6u) && (night_switch.GetEndMinute() == 15u),
          "-E and -N set its end");
   Expect(night_switch.GetNightBrightness() == 40u, "-B sets what the night dims to");
   Expect(!night_switch.GetIsActive(), "none of them switches the night switch on");
@@ -304,7 +304,7 @@ void TestOverlayCommandSetsTheTemperatureOverlay() {
   Send(CommandType::kOverlayTemperature, "-P15 -E8 -M3 -D4 -V5 -S100 " + Option('F', font));
   Expect(overlays.GetTemperaturePeriodInMinutes() == 15u, "-P sets the period");
   Expect(overlays.GetTemperatureEnduranceInSeconds() == 8u, "-E sets the endurance");
-  Expect(overlays.GetTemperatureMonth() == 3u && overlays.GetTemperatureDay() == 4u,
+  Expect((overlays.GetTemperatureMonth() == 3u) && (overlays.GetTemperatureDay() == 4u),
          "-M and -D set the date it is limited to");
   Expect(overlays.GetTemperatureValidInDays() == 5u, "-V sets the days it goes on for");
   Expect(overlays.GetTemperatureSpeed() == 100u, "-S sets the speed of the text");
@@ -438,7 +438,8 @@ void TestUnknownProcedureRunsNothing() {
 
   Expect(IsColor(display.GetColor(), color_before.GetRed(), color_before.GetGreen(),
                  color_before.GetBlue()) &&
-             display.GetBrightness() == brightness_before && display.IsEnabled() == enabled_before,
+             (display.GetBrightness() == brightness_before) &&
+             (display.IsEnabled() == enabled_before),
          "an id that is no procedure changes nothing");
 }
 
@@ -523,7 +524,7 @@ void TestAnimationCommandSelectsAndTunes() {
   Expect(animations.GetTaskCycle(first) == 1u,
          "-S without -A sets the speed of the selected animation");
   Send(CommandType::kAnimation, Option('A', last_id) + " -S1");
-  Expect(animations.GetAnimation() == last && animations.GetTaskCycle(last) == UINT8_MAX,
+  Expect((animations.GetAnimation() == last) && (animations.GetTaskCycle(last) == UINT8_MAX),
          "-S with -A sets the speed of that one");
   Expect(animations.GetTaskCycle(first) == 1u, "and leaves the one selected before alone");
   Send(CommandType::kAnimation, Option('A', Animations::kNumberOfAnimations) + " -S255");
@@ -578,17 +579,19 @@ void TestOverlayCommandsReachTheirOwnOverlay() {
   overlays.SetTemperaturePeriodInMinutes(1u);
 
   Send(CommandType::kOverlayDate, "-P20 -E9");
-  Expect(overlays.GetDatePeriodInMinutes() == 20u && overlays.GetDateEnduranceInSeconds() == 9u,
+  Expect((overlays.GetDatePeriodInMinutes() == 20u) && (overlays.GetDateEnduranceInSeconds() == 9u),
          "the date command sets the date overlay");
-  Expect(overlays.GetTextPeriodInMinutes() == 1u && overlays.GetTemperaturePeriodInMinutes() == 1u,
-         "and neither of the other two");
+  Expect(
+      (overlays.GetTextPeriodInMinutes() == 1u) && (overlays.GetTemperaturePeriodInMinutes() == 1u),
+      "and neither of the other two");
 
   // The text runs to the end of the line here; before a further option it would keep the
   // space in front of it.
   Send(CommandType::kOverlayText, "-P30 -THallo Welt");
   Expect(overlays.GetTextPeriodInMinutes() == 30u, "the text command sets the text overlay");
   Expect(std::string(overlays.GetTextText()) == "Hallo Welt", "-T sets its text, spaces and all");
-  Expect(overlays.GetDatePeriodInMinutes() == 20u && overlays.GetTemperaturePeriodInMinutes() == 1u,
+  Expect((overlays.GetDatePeriodInMinutes() == 20u) &&
+             (overlays.GetTemperaturePeriodInMinutes() == 1u),
          "and neither of the other two");
 
   overlays.SetDatePeriodInMinutes(date_period_before);
@@ -671,7 +674,7 @@ void TestProceduresReachTheirTargets() {
   Expect(animations.GetState() == Animations::StateType::kPending,
          "the animation start runs the selected animation");
   Call(RpcIdType::kAnimationAbort);
-  Expect(animations.GetState() == Animations::StateType::kIdle &&
+  Expect((animations.GetState() == Animations::StateType::kIdle) &&
              ArePixelsEqual(ReadPixels(), clock_face),
          "and the abort ends it on the clock face");
   animations.SetAnimation(Animations::AnimationIdType::kNone);
@@ -736,7 +739,7 @@ void TestProceduresReachTheirTargets() {
   display.SetBrightness(77u);
   Call(RpcIdType::kSettingsSave);
   display.SetBrightness(10u);
-  Expect(persistence::Load().IsOk() && display.GetBrightness() == 77u,
+  Expect(persistence::Load().IsOk() && (display.GetBrightness() == 77u),
          "the save writes the settings to the store");
   Call(RpcIdType::kSettingsReset);
   Expect(display.GetBrightness() == 255u, "the reset puts the settings back to a new clock's");
@@ -746,9 +749,9 @@ void TestProceduresReachTheirTargets() {
 
   // The restart's refusal, asked directly, beside the rest of what only a board can do.
   System& system = System::GetInstance();
-  Expect(system.Restart() == SystemError::kUnsupported &&
-             system.SetNetworkCredentials("Home", "homepass") == SystemError::kUnsupported &&
-             system.SetConsolePassword("hunter2") == SystemError::kUnsupported &&
-             system.GetFreeMemoryInKibibytes().status() == SystemError::kUnsupported,
+  Expect((system.Restart() == SystemError::kUnsupported) &&
+             (system.SetNetworkCredentials("Home", "homepass") == SystemError::kUnsupported) &&
+             (system.SetConsolePassword("hunter2") == SystemError::kUnsupported) &&
+             (system.GetFreeMemoryInKibibytes().status() == SystemError::kUnsupported),
          "the simulator refuses what only a board can do as unsupported");
 }

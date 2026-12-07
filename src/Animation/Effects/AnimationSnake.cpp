@@ -37,15 +37,15 @@ void AnimationSnake::Task() {
     byte const snake_end_index_trans = Display::TransformToSerpentine(snake_end_index_);
     Display::GetInstance().SetPixel(Display::TransformToSerpentine(snake_begin_index_));
 
-    if ((snake_begin_index_ - snake_end_index_) == ANIMATION_SNAKE_LENGTH ||
-        (snake_begin_index_ >= DISPLAY_NUMBER_OF_LEDS - 1u &&
-         snake_end_index_ < DISPLAY_NUMBER_OF_LEDS)) {
+    if (((snake_begin_index_ - snake_end_index_) == ANIMATION_SNAKE_LENGTH) ||
+        ((snake_begin_index_ >= (DISPLAY_NUMBER_OF_LEDS - 1u)) &&
+         (snake_end_index_ < DISPLAY_NUMBER_OF_LEDS))) {
       if (!IsPixelPartOfClockWords(clock_words_table_, snake_end_index_trans)) {
         Display::GetInstance().ClearPixel(snake_end_index_trans);
       }
       snake_end_index_++;
     }
-    if (snake_begin_index_ < DISPLAY_NUMBER_OF_LEDS - 1u) {
+    if (snake_begin_index_ < (DISPLAY_NUMBER_OF_LEDS - 1u)) {
       snake_begin_index_++;
     }
     if (snake_end_index_ >= DISPLAY_NUMBER_OF_LEDS) {

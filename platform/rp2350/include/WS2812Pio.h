@@ -88,7 +88,7 @@ class WS2812Pio {
   // The longest delay an instruction's four delay bits hold, side-set taking the fifth.
   static constexpr uint32_t kMaxDelayCycles{16u};
 
-  static_assert(kCyclesPerBit * (kNanosecondsPerSecond / kStateMachineClockHz) ==
+  static_assert((kCyclesPerBit * (kNanosecondsPerSecond / kStateMachineClockHz)) ==
                     kBitPeriodNanoseconds,
                 "WS2812Pio: the three phases do not add up to the WS2812's 1.25 us bit period");
   static_assert(

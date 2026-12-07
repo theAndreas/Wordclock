@@ -118,7 +118,7 @@ void TestWordsChangeOnFiveMinuteStepsOnly() {
 
   for (byte hour = 0u; hour < 24u; hour++) {
     for (byte minute = 0u; minute < 60u; minute++) {
-      if (hour == 0u && minute == 0u) {
+      if ((hour == 0u) && (minute == 0u)) {
         continue;
       }
 
@@ -158,9 +158,9 @@ void TestClockModes() {
   Expect(wessi_words == WordsAt(10u, 15u),
          "the same mode and time must produce the same words again");
 
-  Expect(clock.SetMode(static_cast<Clock::ModeType>(Clock::kNumberOfModes)) ==
-                 ClockError::kInvalidMode &&
-             clock.GetMode() == Clock::ModeType::kWessi,
+  Expect((clock.SetMode(static_cast<Clock::ModeType>(Clock::kNumberOfModes)) ==
+          ClockError::kInvalidMode) &&
+             (clock.GetMode() == Clock::ModeType::kWessi),
          "a mode past the last must be rejected, and the wording kept");
 }
 

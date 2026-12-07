@@ -34,7 +34,7 @@ constexpr byte kValuesPerDoubling{16u};
 constexpr byte kNumberOfDoublings{sizeof(byte) * CHAR_BIT};
 constexpr byte kNumberOfSteps{128u};
 
-static_assert(kValuesPerDoubling * kNumberOfDoublings == kNumberOfSteps,
+static_assert((kValuesPerDoubling * kNumberOfDoublings) == kNumberOfSteps,
               "gamma_correction: the steps must be exactly the stored doubling shifted through "
               "every bit of the result");
 

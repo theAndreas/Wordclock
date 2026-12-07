@@ -146,7 +146,7 @@ constexpr char const* const kRemoteProcedureValueNames[]{"Illuminance calibratio
  */
 static_assert(
     NUMBER_OF(kRemoteProcedureValueNames) ==
-        MsgCmdRemoteProcedureCallParser::kNumberOfProcedures - 1u,
+        (MsgCmdRemoteProcedureCallParser::kNumberOfProcedures - 1u),
     "the remote procedure names have fallen behind MsgCmdRemoteProcedureCallParser::RpcIdType");
 
 // The names of Clock::ModeType.

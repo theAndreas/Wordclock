@@ -48,8 +48,9 @@ void TestColourDimmingAcrossByteRange() {
     for (unsigned brightness = 0u; brightness <= 255u; ++brightness) {
       color.DimmColors(static_cast<byte>(brightness));
       byte const expected = ExpectedDimmed(channel, brightness);
-      all_match = all_match && color.GetColorRedDimmed() == expected &&
-                  color.GetColorGreenDimmed() == expected && color.GetColorBlueDimmed() == expected;
+      all_match = all_match && (color.GetColorRedDimmed() == expected) &&
+                  (color.GetColorGreenDimmed() == expected) &&
+                  (color.GetColorBlueDimmed() == expected);
     }
   }
   Expect(all_match,
@@ -61,10 +62,10 @@ void TestColourDimmingAcrossByteRange() {
   color.DimmColors(0u);
   Expect(color.GetColorRedDimmed() == 1u,
          "a pure red at the lowest brightness must keep its red at the minimum");
-  Expect(color.GetColorGreenDimmed() == 0u && color.GetColorBlueDimmed() == 0u,
+  Expect((color.GetColorGreenDimmed() == 0u) && (color.GetColorBlueDimmed() == 0u),
          "and must not gain the green and blue it does not have");
   color.DimmColors(128u);
-  Expect(color.GetColorGreenDimmed() == 0u && color.GetColorBlueDimmed() == 0u,
+  Expect((color.GetColorGreenDimmed() == 0u) && (color.GetColorBlueDimmed() == 0u),
          "at any brightness");
 #endif
 }
@@ -82,12 +83,12 @@ void TestGammaCorrectionCurve() {
 
   bool rising = true;
   for (unsigned value = 1u; value <= 255u; ++value) {
-    rising = rising && gamma_correction::Correct(static_cast<byte>(value - 1u)) <=
-                           gamma_correction::Correct(static_cast<byte>(value));
+    rising = rising && (gamma_correction::Correct(static_cast<byte>(value - 1u)) <=
+                        gamma_correction::Correct(static_cast<byte>(value)));
   }
   Expect(rising, "the curve must never fall, not even where one doubling hands over to the next");
 
-  Expect(gamma_correction::Correct(31u) == 1u && gamma_correction::Correct(32u) == 2u,
+  Expect((gamma_correction::Correct(31u) == 1u) && (gamma_correction::Correct(32u) == 2u),
          "the first doubling must end at setting 31 and the second begin at 32");
   Expect(gamma_correction::Correct(128u) == 16u,
          "half the setting must be 133 shifted down three doublings");
@@ -324,7 +325,7 @@ void TestColourChangesReachTheStrip() {
     }
 
     any_lit_pixel_is_red = true;
-    if (red[index].GetGreen() > 1u || red[index].GetBlue() > 1u) {
+    if ((red[index].GetGreen() > 1u) || (red[index].GetBlue() > 1u)) {
       every_lit_pixel_is_red = false;
     }
   }
@@ -334,8 +335,8 @@ void TestColourChangesReachTheStrip() {
   display.ResetColor();
   Expect(ArePixelsEqual(ReadPixels(), white),
          "the colour reset must put white back, on the strip and not only in the setting");
-  Expect(display.GetColorRed() == 255u && display.GetColorGreen() == 255u &&
-             display.GetColorBlue() == 255u,
+  Expect((display.GetColorRed() == 255u) && (display.GetColorGreen() == 255u) &&
+             (display.GetColorBlue() == 255u),
          "and must reach all three channels");
 
   display.SetBrightness(brightness_before);
@@ -357,16 +358,16 @@ void TestPixelColorChannels() {
 
   Pixel assigned;
   assigned.SetPixel(10u, 20u, 30u);
-  Expect(assigned.GetRed() == color.GetRed() && assigned.GetGreen() == color.GetGreen() &&
-             assigned.GetBlue() == color.GetBlue(),
+  Expect((assigned.GetRed() == color.GetRed()) && (assigned.GetGreen() == color.GetGreen()) &&
+             (assigned.GetBlue() == color.GetBlue()),
          "setPixel and the constructor must place the channels alike");
 
   Pixel individual;
   individual.SetRed(10u);
   individual.SetGreen(20u);
   individual.SetBlue(30u);
-  Expect(individual.GetRed() == color.GetRed() && individual.GetGreen() == color.GetGreen() &&
-             individual.GetBlue() == color.GetBlue(),
+  Expect((individual.GetRed() == color.GetRed()) && (individual.GetGreen() == color.GetGreen()) &&
+             (individual.GetBlue() == color.GetBlue()),
          "the per-channel setters must place the channels alike");
 }
 
@@ -433,8 +434,8 @@ bool IsPixelOfAWord(byte column, byte row) {
        id < display_words::kNumberOfWords; id++) {
     DisplayWord const word =
         display_words::GetDisplayWord(static_cast<display_words::WordIdType>(id));
-    if (word.GetRow() == row && column >= word.GetColumn() &&
-        column < word.GetColumn() + word.GetLength()) {
+    if ((word.GetRow() == row) && (column >= word.GetColumn()) &&
+        (column < (word.GetColumn() + word.GetLength()))) {
       return true;
     }
   }
@@ -524,7 +525,7 @@ void TestPixelRowsAndColumnsAreWritten() {
   Expect(display.SetPixelColumn(4u, column_bits | 0xFC00u).IsOk(), "a column must be written");
   Expect(display.GetPixelColumn(4u) == column_bits,
          "lit where its bits are set and dark elsewhere");
-  Expect(display.GetPixelColumn(3u) == 0u && display.GetPixelColumn(5u) == 0u,
+  Expect((display.GetPixelColumn(3u) == 0u) && (display.GetPixelColumn(5u) == 0u),
          "and nothing beside it");
 
   PixelBufferType const before = ReadPixels();
@@ -540,7 +541,7 @@ void TestPixelRowsAndColumnsAreWritten() {
 void TestPixelByIndexTogglesAndReads() {
   Display& display = Display::GetInstance();
   // Row 2, column 1: the index counts row by row.
-  constexpr Display::IndexType kIndex{2u * DISPLAY_NUMBER_OF_COLUMNS + 1u};
+  constexpr Display::IndexType kIndex{(2u * DISPLAY_NUMBER_OF_COLUMNS) + 1u};
 
   display.Clear();
   Expect(display.TogglePixel(kIndex).IsOk() && display.GetPixel(1u, 2u),
@@ -550,7 +551,7 @@ void TestPixelByIndexTogglesAndReads() {
   utl::Result<Display::PixelValueType> const dark{display.GetPixelAt(kIndex)};
   Expect(dark.IsOk() && !dark.value(), "reading back as dark");
 
-  Expect(display.TogglePixel(DISPLAY_NUMBER_OF_PIXELS) == utl::IndexError::kOutOfRange &&
+  Expect((display.TogglePixel(DISPLAY_NUMBER_OF_PIXELS) == utl::IndexError::kOutOfRange) &&
              display.IsCleared(),
          "a pixel past the last one must be refused as out of range, nothing toggled");
   Expect(display.GetPixelAt(DISPLAY_NUMBER_OF_PIXELS).status() == utl::IndexError::kOutOfRange,
@@ -565,7 +566,7 @@ void TestEveryWordLiesOnTheGrid() {
     DisplayWord const word{
         display_words::GetDisplayWord(static_cast<display_words::WordIdType>(id))};
     Expect((word.GetRow() < DISPLAY_NUMBER_OF_ROWS) &&
-               (word.GetColumn() + word.GetLength() <= DISPLAY_NUMBER_OF_COLUMNS),
+               ((word.GetColumn() + word.GetLength()) <= DISPLAY_NUMBER_OF_COLUMNS),
            "every letter of every word must lie on the grid");
   }
 }

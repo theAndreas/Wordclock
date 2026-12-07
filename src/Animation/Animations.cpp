@@ -15,8 +15,8 @@
 #include "utl/utility.h"
 
 Animations::StateType Animations::GetState() const {
-  if (GetStateOfCurrentAnimation() == Animation::StateType::kClearTime ||
-      GetStateOfCurrentAnimation() == Animation::StateType::kSetTime) {
+  if ((GetStateOfCurrentAnimation() == Animation::StateType::kClearTime) ||
+      (GetStateOfCurrentAnimation() == Animation::StateType::kSetTime)) {
     return StateType::kPending;
   }
 
@@ -24,8 +24,8 @@ Animations::StateType Animations::GetState() const {
 }
 
 void Animations::Task(bool show) {
-  if (GetStateOfCurrentAnimation() == Animation::StateType::kClearTime ||
-      GetStateOfCurrentAnimation() == Animation::StateType::kSetTime) {
+  if ((GetStateOfCurrentAnimation() == Animation::StateType::kClearTime) ||
+      (GetStateOfCurrentAnimation() == Animation::StateType::kSetTime)) {
     TaskOfCurrentAnimation();
     // An animation is running here, and Display::Show() is Ok on every backend.
     if (show) {
@@ -35,8 +35,8 @@ void Animations::Task(bool show) {
 }
 
 utl::Status Animations::Show() const {
-  if (GetStateOfCurrentAnimation() == Animation::StateType::kClearTime ||
-      GetStateOfCurrentAnimation() == Animation::StateType::kSetTime) {
+  if ((GetStateOfCurrentAnimation() == Animation::StateType::kClearTime) ||
+      (GetStateOfCurrentAnimation() == Animation::StateType::kSetTime)) {
     return ShowOfCurrentAnimation();
   }
 
@@ -80,12 +80,12 @@ utl::Status Animations::SetMode(ModeType mode) {
 
 utl::Status Animations::SetFavourite(AnimationIdType animation_id, bool favourite) {
   /* AnimationIdType::kNone is no animation and cannot be a favourite */
-  if (utl::to_underlying(animation_id) < kFirstAnimation || !IsAnimationValid(animation_id)) {
+  if ((utl::to_underlying(animation_id) < kFirstAnimation) || !IsAnimationValid(animation_id)) {
     return AnimationError::kInvalidAnimation;
   }
   // the last favourite may not be dropped, the selecting modes would be left
   // with nothing to pick
-  if (!favourite && IsFavourite(animation_id) && NumberOfFavourites() <= 1u) {
+  if (!favourite && IsFavourite(animation_id) && (NumberOfFavourites() <= 1u)) {
     return AnimationError::kLastFavourite;
   }
 
@@ -300,7 +300,8 @@ Animations::AnimationIdType Animations::CalcNextAnimation() const {
   // one favourite is always set and there are only that many animations to try.
   for (uint_fast8_t tries{0u}; tries < kNumberOfSelectableAnimations; tries++) {
     /* none as the running animation means nothing ran yet, so start at the first */
-    if (next == utl::to_underlying(AnimationIdType::kNone) || next + 1u >= kNumberOfAnimations) {
+    if ((next == utl::to_underlying(AnimationIdType::kNone)) ||
+        ((next + 1u) >= kNumberOfAnimations)) {
       next = kFirstAnimation;
     } else {
       next++;

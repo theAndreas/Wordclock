@@ -146,14 +146,14 @@ bool RolledPixel(WordChangeType const& change, RollStepType step, int row, int c
       return (column < steps) ? At(next, row, kColumns - steps + column)
                               : At(previous, row, column - steps);
     case RollType::kLeft:
-      return (column >= kColumns - steps) ? At(next, row, column - (kColumns - steps))
-                                          : At(previous, row, column + steps);
+      return (column >= (kColumns - steps)) ? At(next, row, column - (kColumns - steps))
+                                            : At(previous, row, column + steps);
     case RollType::kDown:
       return (row < steps) ? At(next, kRows - steps + row, column)
                            : At(previous, row - steps, column);
     default:
-      return (row >= kRows - steps) ? At(next, row - (kRows - steps), column)
-                                    : At(previous, row + steps, column);
+      return (row >= (kRows - steps)) ? At(next, row - (kRows - steps), column)
+                                      : At(previous, row + steps, column);
   }
 }
 
@@ -169,7 +169,7 @@ GridType Rolled(WordChangeType const& change, RollStepType step) {
 }
 
 int NumberOfSteps(RollType roll) {
-  return (roll == RollType::kRight || roll == RollType::kLeft) ? kColumns : kRows;
+  return ((roll == RollType::kRight) || (roll == RollType::kLeft)) ? kColumns : kRows;
 }
 }  // namespace
 
@@ -198,31 +198,31 @@ void TestShiftsMoveEveryPixelByOne() {
     for (byte const row : {byte{0u}, byte{4u}, byte{kRows - 1u}}) {
       WriteGrid(pattern);
       Expect(transformation::ShiftRowRight(row, rotate).IsOk() &&
-                 ReadGrid() == ShiftedRow(pattern, row, 1, rotate),
+                 (ReadGrid() == ShiftedRow(pattern, row, 1, rotate)),
              "a row must shift right on its own");
       WriteGrid(pattern);
       Expect(transformation::ShiftRowLeft(row, rotate).IsOk() &&
-                 ReadGrid() == ShiftedRow(pattern, row, -1, rotate),
+                 (ReadGrid() == ShiftedRow(pattern, row, -1, rotate)),
              "a row must shift left on its own");
     }
     for (byte const column : {byte{0u}, byte{3u}, byte{kColumns - 1u}}) {
       WriteGrid(pattern);
       Expect(transformation::ShiftColumnDown(column, rotate).IsOk() &&
-                 ReadGrid() == ShiftedColumn(pattern, column, 1, rotate),
+                 (ReadGrid() == ShiftedColumn(pattern, column, 1, rotate)),
              "a column must shift down on its own");
       WriteGrid(pattern);
       Expect(transformation::ShiftColumnUp(column, rotate).IsOk() &&
-                 ReadGrid() == ShiftedColumn(pattern, column, -1, rotate),
+                 (ReadGrid() == ShiftedColumn(pattern, column, -1, rotate)),
              "a column must shift up on its own");
     }
   }
 
   WriteGrid(pattern);
-  Expect(transformation::ShiftRowRight(kRows) == utl::IndexError::kOutOfRange &&
-             transformation::ShiftRowLeft(kRows) == utl::IndexError::kOutOfRange,
+  Expect((transformation::ShiftRowRight(kRows) == utl::IndexError::kOutOfRange) &&
+             (transformation::ShiftRowLeft(kRows) == utl::IndexError::kOutOfRange),
          "a row off the grid must be refused");
-  Expect(transformation::ShiftColumnDown(kColumns) == utl::IndexError::kOutOfRange &&
-             transformation::ShiftColumnUp(kColumns) == utl::IndexError::kOutOfRange,
+  Expect((transformation::ShiftColumnDown(kColumns) == utl::IndexError::kOutOfRange) &&
+             (transformation::ShiftColumnUp(kColumns) == utl::IndexError::kOutOfRange),
          "and so must a column");
   Expect(ReadGrid() == pattern, "with nothing moved");
 
@@ -239,8 +239,8 @@ using FramesType = std::array<GridType, kColumns + 2u>;
 // Runs the started animation to its end and returns how many frames it showed.
 std::size_t RecordFrames(Animations& animations, FramesType& frames) {
   std::size_t number_of_frames = 0u;
-  while (animations.GetState() == Animations::StateType::kPending &&
-         number_of_frames < frames.size()) {
+  while ((animations.GetState() == Animations::StateType::kPending) &&
+         (number_of_frames < frames.size())) {
     animations.Task(true);
     frames[number_of_frames++] = ReadGrid();
   }
@@ -250,7 +250,7 @@ std::size_t RecordFrames(Animations& animations, FramesType& frames) {
 // Whether the frames are, step by step, those of a roll in `roll` through the word change.
 bool ShowsRoll(FramesType const& frames, std::size_t number_of_frames, WordChangeType const& change,
                RollType roll) {
-  if (number_of_frames != static_cast<std::size_t>(NumberOfSteps(roll)) + 1u) {
+  if (number_of_frames != (static_cast<std::size_t>(NumberOfSteps(roll)) + 1u)) {
     return false;
   }
   for (int step = 1; step <= NumberOfSteps(roll); step++) {

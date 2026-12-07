@@ -47,9 +47,9 @@ constexpr size_t CredentialPathLength(size_t key_size) {
 }
 
 constexpr size_t kCredentialPathLength{32u};
-static_assert(CredentialPathLength(sizeof(kSsidKey)) <= kCredentialPathLength &&
-                  CredentialPathLength(sizeof(kPasswordKey)) <= kCredentialPathLength &&
-                  CredentialPathLength(sizeof(kConsolePasswordKey)) <= kCredentialPathLength,
+static_assert((CredentialPathLength(sizeof(kSsidKey)) <= kCredentialPathLength) &&
+                  (CredentialPathLength(sizeof(kPasswordKey)) <= kCredentialPathLength) &&
+                  (CredentialPathLength(sizeof(kConsolePasswordKey)) <= kCredentialPathLength),
               "System: a credential's path does not fit kCredentialPathLength");
 // A path with the staged suffix behind it.
 constexpr size_t kStagedPathLength{kCredentialPathLength + sizeof(kStagedSuffix) - 1u};

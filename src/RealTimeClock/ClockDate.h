@@ -86,14 +86,15 @@ class ClockDate {
    */
   static constexpr byte GetWeekday(YearType year, MonthType month, DayType day) {
     bool const is_before_march{month < 3u};
-    uint16_t const day_and_year{static_cast<uint16_t>(day + (is_before_march ? year : year - 2u))};
+    uint16_t const day_and_year{
+        static_cast<uint16_t>(day + (is_before_march ? year : (year - 2u)))};
     YearType const counted_year{is_before_march ? static_cast<YearType>(year - 1u) : year};
 
     // 23 / 9 is the formula's own: it spreads the lengths of the months over the year.
     // NOLINTBEGIN(readability-magic-numbers)
-    return static_cast<byte>((23u * month / 9u + day_and_year + 4u + counted_year / 4u -
-                              counted_year / kYearsPerCentury +
-                              counted_year / kYearsPerGregorianCycle) %
+    return static_cast<byte>(((23u * month / 9u) + day_and_year + 4u + (counted_year / 4u) -
+                              (counted_year / kYearsPerCentury) +
+                              (counted_year / kYearsPerGregorianCycle)) %
                              kDaysPerWeek);
     // NOLINTEND(readability-magic-numbers)
   }
@@ -250,8 +251,9 @@ class ClockDate {
      * spread as 23 / 9 spreads them above, and 306 the days from 1 March back to 1 January.
      */
     // NOLINTBEGIN(readability-magic-numbers)
-    return static_cast<RataDieDayType>(kDaysPerYear) * year + year / 4u - year / kYearsPerCentury +
-           year / kYearsPerGregorianCycle + (153u * month - 457u) / 5u + day - 306u;
+    return (static_cast<RataDieDayType>(kDaysPerYear) * year) + (year / 4u) -
+           (year / kYearsPerCentury) + (year / kYearsPerGregorianCycle) +
+           (((153u * month) - 457u) / 5u) + day - 306u;
     // NOLINTEND(readability-magic-numbers)
   }
 
@@ -269,7 +271,8 @@ class ClockDate {
   [[nodiscard]] RataDieDayType GetPassedDays(YearType year, MonthType month, DayType day) const {
     RataDieDayType const requested_day = GetRataDieDay(year, month, day);
     RataDieDayType const current_day = GetRataDieDay(year_, month_, day_);
-    return requested_day >= current_day ? requested_day - current_day : current_day - requested_day;
+    return (requested_day >= current_day) ? (requested_day - current_day)
+                                          : (current_day - requested_day);
   }
 
   /*!
@@ -292,7 +295,7 @@ class ClockDate {
       case 11u:
         return 30u;
       case 2u:
-        return (year % 4u == 0u) ? 29u : 28u;
+        return ((year % 4u) == 0u) ? 29u : 28u;
       case 1u:
       case 3u:
       case 5u:

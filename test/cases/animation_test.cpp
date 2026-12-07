@@ -123,7 +123,7 @@ void TestAnimationStepsThroughEveryOne() {
 
   /* One back is one forward undone, at the end where the wrapping happens. */
   animations.PreviousAnimation();
-  Expect(utl::to_underlying(animations.GetAnimation()) == Animations::kNumberOfAnimations - 1u,
+  Expect(utl::to_underlying(animations.GetAnimation()) == (Animations::kNumberOfAnimations - 1u),
          "one back from \"none\" must be the last animation");
   animations.NextAnimation();
   Expect(animations.GetAnimation() == Animations::AnimationIdType::kNone,
@@ -195,7 +195,7 @@ void TestFixedModeRunsEveryTimeAsTheFirst() {
     animations.SetTime(10u, 4u);
     int const fresh = RunAnimationToItsEnd();
 
-    Expect(second == fresh && second_ends_on_the_time,
+    Expect((second == fresh) && second_ends_on_the_time,
            "a second run in mode kFixed must take the steps of a fresh one and end on the time");
   }
   animations.SetAnimation(Animations::AnimationIdType::kNone);
@@ -230,18 +230,18 @@ void TestAnimationSettersSayWhyTheyRefuse() {
 
   animations.SetMode(Animations::ModeType::kFixed);
   animations.SetAnimation(first);
-  Expect(animations.SetAnimation(past_the_last) == AnimationError::kInvalidAnimation &&
-             animations.GetAnimation() == first,
+  Expect((animations.SetAnimation(past_the_last) == AnimationError::kInvalidAnimation) &&
+             (animations.GetAnimation() == first),
          "an id past the last is no animation to select");
   Expect(animations.SetTaskCycle(past_the_last, 1u) == AnimationError::kInvalidAnimation,
          "nor one to give a speed");
-  Expect(animations.SetMode(static_cast<Animations::ModeType>(Animations::kNumberOfModes)) ==
-                 AnimationError::kInvalidMode &&
-             animations.GetMode() == Animations::ModeType::kFixed,
+  Expect((animations.SetMode(static_cast<Animations::ModeType>(Animations::kNumberOfModes)) ==
+          AnimationError::kInvalidMode) &&
+             (animations.GetMode() == Animations::ModeType::kFixed),
          "and a mode past the last is no mode");
 
-  Expect(animations.SetFavourite(Animations::AnimationIdType::kNone, true) ==
-                 AnimationError::kInvalidAnimation &&
+  Expect((animations.SetFavourite(Animations::AnimationIdType::kNone, true) ==
+          AnimationError::kInvalidAnimation) &&
              !animations.IsFavourite(Animations::AnimationIdType::kNone),
          "\"none\" is no animation to make a favourite");
 
@@ -258,7 +258,7 @@ void TestAnimationSettersSayWhyTheyRefuse() {
       animations.SetFavourite(animation, false);
     }
   }
-  Expect(animations.SetFavourite(first, false) == AnimationError::kLastFavourite &&
+  Expect((animations.SetFavourite(first, false) == AnimationError::kLastFavourite) &&
              animations.IsFavourite(first),
          "and the last favourite cannot be taken out");
 
@@ -343,7 +343,7 @@ void TestLeavingAFadeUndimsTheDisplay() {
   Pixel::ColorType const faded = pixels.GetPixel(lit).GetRed();
 
   animations.SetAnimation(Animations::AnimationIdType::kNone);
-  Expect(faded < before && pixels.GetPixel(lit).GetRed() == before,
+  Expect((faded < before) && (pixels.GetPixel(lit).GetRed() == before),
          "leaving a running fade must put the brightness back");
 }
 
@@ -399,7 +399,7 @@ void TestAWordChangeRunsAFadeOrFlickerOn() {
     bool const refused = animations.SetTime(10u, 40u) == AnimationError::kBusy;
     int const interrupted = 3 + RunAnimationToItsEnd();
 
-    Expect(refused && interrupted == fresh && ArePixelsEqual(ReadPixels(), target),
+    Expect(refused && (interrupted == fresh) && ArePixelsEqual(ReadPixels(), target),
            "a word change must run a fade or flicker on and end it on the newer time");
   }
   animations.SetAnimation(Animations::AnimationIdType::kNone);
@@ -454,7 +454,7 @@ void TestExplodeWordsTakesAWordToTheEndOfItsRow() {
       lit_in_row++;
     }
   }
-  Expect(lit_in_row == 2u && display.GetPixel(kLastColumn - 2u, kRow) &&
+  Expect((lit_in_row == 2u) && display.GetPixel(kLastColumn - 2u, kRow) &&
              display.GetPixel(kLastColumn - 1u, kRow) && display.GetPixel(0u, kRowBelow),
          "explode words must end a word at the end of its row");
 

@@ -51,7 +51,7 @@ void AnimationRoll::Reset() {
 
 void AnimationRoll::SetTimeTask() {
   if (step_ < NumberOfSteps()) {
-    if (direction_ == DirectionType::kRight || direction_ == DirectionType::kLeft) {
+    if ((direction_ == DirectionType::kRight) || (direction_ == DirectionType::kLeft)) {
       RollHorizontal();
     } else {
       RollVertical();
@@ -110,7 +110,7 @@ void AnimationRoll::RollVertical() {
 }
 
 byte AnimationRoll::NumberOfSteps() const {
-  if (direction_ == DirectionType::kRight || direction_ == DirectionType::kLeft) {
+  if ((direction_ == DirectionType::kRight) || (direction_ == DirectionType::kLeft)) {
     return DISPLAY_NUMBER_OF_COLUMNS;
   }
 

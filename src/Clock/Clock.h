@@ -131,7 +131,7 @@ class Clock {
   static byte Transform24hTo12hFormat(byte hour) { return hour % CLOCK_NUMBER_OF_HOURS; }
 
   static constexpr ModeType ToNextMode(ModeType mode) {
-    return (utl::to_underlying(mode) + 1u >= kNumberOfModes)
+    return ((utl::to_underlying(mode) + 1u) >= kNumberOfModes)
                ? ModeType::kWessi
                : static_cast<ModeType>(utl::to_underlying(mode) + 1u);
   }

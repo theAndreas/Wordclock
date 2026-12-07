@@ -58,9 +58,9 @@ inline PixelBufferType ReadPixels() {
 /* Pixel has no operator==, and comparing the three channels is all this needs. */
 inline bool ArePixelsEqual(PixelBufferType const& left, PixelBufferType const& right) {
   for (byte index = 0u; index < PIXELS_NUMBER_OF_PIXELS; index++) {
-    if (left[index].GetRed() != right[index].GetRed() ||
-        left[index].GetGreen() != right[index].GetGreen() ||
-        left[index].GetBlue() != right[index].GetBlue()) {
+    if ((left[index].GetRed() != right[index].GetRed()) ||
+        (left[index].GetGreen() != right[index].GetGreen()) ||
+        (left[index].GetBlue() != right[index].GetBlue())) {
       return false;
     }
   }
@@ -69,8 +69,8 @@ inline bool ArePixelsEqual(PixelBufferType const& left, PixelBufferType const& r
 
 inline bool IsAnyPixelLit(PixelBufferType const& pixels) {
   for (byte index = 0u; index < PIXELS_NUMBER_OF_PIXELS; index++) {
-    if (pixels[index].GetRed() != 0u || pixels[index].GetGreen() != 0u ||
-        pixels[index].GetBlue() != 0u) {
+    if ((pixels[index].GetRed() != 0u) || (pixels[index].GetGreen() != 0u) ||
+        (pixels[index].GetBlue() != 0u)) {
       return true;
     }
   }
@@ -94,7 +94,7 @@ inline bool IsAnyOutputPixelLit() {
   for (byte index = 0u; index < PIXELS_NUMBER_OF_PIXELS; index++) {
     Pixels::PixelType const pixel = Pixels::GetInstance().GetOutputPixel(index);
 
-    if (pixel.GetRed() != 0u || pixel.GetGreen() != 0u || pixel.GetBlue() != 0u) {
+    if ((pixel.GetRed() != 0u) || (pixel.GetGreen() != 0u) || (pixel.GetBlue() != 0u)) {
       return true;
     }
   }

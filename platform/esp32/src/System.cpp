@@ -341,7 +341,7 @@ bool System::IsConsoleCredentialValid(char const* credential) const {
     return false;
   }
 
-  char encoded[(sizeof(expected) + 2u) / 3u * 4u + 1u]{};
+  char encoded[((sizeof(expected) + 2u) / 3u * 4u) + 1u]{};
   ToBase64(expected, utl::string_view{expected}.size(), encoded, sizeof(encoded));
 
   // The whole of both, length included: a comparison on the shorter of the two would accept a

@@ -79,19 +79,19 @@ void TestPersistence() {
 
   /* What the store refuses before it opens anything. */
   std::array<byte, Storage::kCapacity + 1u> blob{};
-  Expect(storage.Write(nullptr, 1u) == StorageError::kInvalidBlob &&
-             storage.Write(blob.data(), 0u) == StorageError::kInvalidBlob &&
-             storage.Write(blob.data(), blob.size()) == StorageError::kInvalidBlob,
+  Expect((storage.Write(nullptr, 1u) == StorageError::kInvalidBlob) &&
+             (storage.Write(blob.data(), 0u) == StorageError::kInvalidBlob) &&
+             (storage.Write(blob.data(), blob.size()) == StorageError::kInvalidBlob),
          "a blob of no bytes, or of more than the store holds, must not be written");
-  Expect(storage.Read(nullptr, 1u) == StorageError::kInvalidBlob &&
-             storage.Read(blob.data(), blob.size()) == StorageError::kInvalidBlob,
+  Expect((storage.Read(nullptr, 1u) == StorageError::kInvalidBlob) &&
+             (storage.Read(blob.data(), blob.size()) == StorageError::kInvalidBlob),
          "nor be read");
   Expect(persistence::Load() == StorageError::kNotFound,
          "and none of it may have reached the store");
 
   // A directory where the file goes is a store that will not open for writing, on every host.
   Expect(std::filesystem::create_directory(STORAGE_FILE_NAME) &&
-             storage.Write(blob.data(), 1u) == StorageError::kUnavailable,
+             (storage.Write(blob.data(), 1u) == StorageError::kUnavailable),
          "a store that cannot be opened must say so");
   Expect(std::filesystem::remove(STORAGE_FILE_NAME), "the test must take its directory away");
 
@@ -113,8 +113,8 @@ void TestPersistence() {
   Illuminance::GetInstance().SetCalibrationValuesMaxValue(1u);
 
   Expect(persistence::Load().IsOk(), "a stored configuration must be restored");
-  Expect(display.GetColorRed() == 10u && display.GetColorGreen() == 20u &&
-             display.GetColorBlue() == 30u,
+  Expect((display.GetColorRed() == 10u) && (display.GetColorGreen() == 20u) &&
+             (display.GetColorBlue() == 30u),
          "the colour must come back");
   Expect(display.GetBrightness() == 123u, "the brightness must come back");
   Expect(display.GetBrightnessUseGammaCorrection(), "the gamma correction switch must come back");
@@ -198,22 +198,22 @@ void TestPersistenceSaveAndReset() {
          "the overlay text must come back whole");
   Expect(overlays.GetTextPeriodInMinutes() == 17u, "and its period");
   Expect(overlays.GetTextEnduranceInSeconds() == 9u, "and its endurance");
-  Expect(overlays.GetTextMonth() == 7u && overlays.GetTextDay() == 23u, "and its date");
+  Expect((overlays.GetTextMonth() == 7u) && (overlays.GetTextDay() == 23u), "and its date");
   Expect(overlays.GetTextValidInDays() == 3u, "and how long that date stays valid");
   Expect(overlays.GetTextSpeed() == 4u, "and its speed");
   Expect(overlays.GetTextFont() == Text::FontType::kFont5x8, "and its font");
   Expect(overlays.GetTextIsActive(), "and whether it is switched on");
-  Expect(overlays.GetDatePeriodInMinutes() == 5u && overlays.GetDateIsActive(),
+  Expect((overlays.GetDatePeriodInMinutes() == 5u) && overlays.GetDateIsActive(),
          "a second overlay must not have been read out of the first one's slot");
 
   Expect(persistence::Reset().IsOk(), "resetting must empty the store");
   Expect(overlays.GetTextText()[0] == '\0', "the reset must empty the overlay text");
-  Expect(overlays.GetTextPeriodInMinutes() == 1u && overlays.GetTextSpeed() == 1u,
+  Expect((overlays.GetTextPeriodInMinutes() == 1u) && (overlays.GetTextSpeed() == 1u),
          "the reset must put the overlay settings back");
   Expect(!overlays.GetTextIsActive() && !overlays.GetDateIsActive(),
          "the reset must switch every overlay off again");
-  Expect(display.GetColorRed() == 255u && display.GetColorGreen() == 255u &&
-             display.GetColorBlue() == 255u,
+  Expect((display.GetColorRed() == 255u) && (display.GetColorGreen() == 255u) &&
+             (display.GetColorBlue() == 255u),
          "the reset must put the colour back to white");
   Expect(display.GetBrightness() == 255u, "the reset must put the brightness back");
   // Qualified because the macro expands to the bare enumerator, and asked through the

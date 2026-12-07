@@ -79,12 +79,12 @@ void AnimationMatrix::DrawColumn(byte column, byte head) {
    * with 1/step. Rows below the head are left alone, they still show the previous
    * time until the drop arrives.
    */
-  for (uint_fast8_t row{0u}; row < head && row < DISPLAY_NUMBER_OF_ROWS; row++) {
+  for (uint_fast8_t row{0u}; (row < head) && (row < DISPLAY_NUMBER_OF_ROWS); row++) {
     byte const distance = static_cast<byte>(head - row);
     byte const fade_step = static_cast<byte>((distance + 1u) / 2u);
 
     if (IsPixelPartOfClockWords(clock_words_table_, column, static_cast<byte>(row)) &&
-        fade_step > kRevealFadeStep) {
+        (fade_step > kRevealFadeStep)) {
       // letter of the new time, deep enough in the trail: it stays from now on
       // because it is drawn without a brightness in every following frame
       Display::GetInstance().SetPixel(column, static_cast<byte>(row));

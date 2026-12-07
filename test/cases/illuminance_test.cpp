@@ -73,7 +73,7 @@ void TestAutomaticDefaultsSuitARoom() {
   byte const daylight_brightness = AutomaticAt(BH1750_CALIBRATION_MAX_DEFAULT_LX_VALUE, 255u);
 
   Expect(dark == kAutomaticFloor, "an unlit room takes the display to the floor and no further");
-  Expect(living_room > kAutomaticFloor * 2u, "a living room has to be clearly off the floor");
+  Expect(living_room > (kAutomaticFloor * 2u), "a living room has to be clearly off the floor");
   Expect(living_room < bright_room, "and darker than a bright one");
   Expect(bright_room < daylight_brightness, "which is darker again than the calibrated maximum");
   Expect(daylight_brightness == 255u,

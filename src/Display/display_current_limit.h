@@ -205,9 +205,9 @@ constexpr byte ToBrightnessLimit(byte led_count, byte lit_pixels, uint16_t chann
  * rather than guarding a plausible mistake.
  */
 static_assert(DISPLAY_CURRENT_LIMIT_BUDGET_MILLI_AMPS <=
-                  std::numeric_limits<display_current_limit::CurrentType>::max() /
-                      display_current_limit::internal::kBrightnessScale /
-                      display_current_limit::internal::kMicroAmpsPerMilliAmp,
+                  (std::numeric_limits<display_current_limit::CurrentType>::max() /
+                   display_current_limit::internal::kBrightnessScale /
+                   display_current_limit::internal::kMicroAmpsPerMilliAmp),
               "display_current_limit: budget beyond 16.7 A would overflow the brightness solution");
 
 #endif  // WORDCLOCK_SRC_DISPLAY_DISPLAY_CURRENT_LIMIT_H_

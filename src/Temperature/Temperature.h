@@ -48,7 +48,8 @@ class Temperature {
    * what it should be.
    */
   static constexpr byte kStringLength{8u + 1u};
-  static_assert(static_cast<TemperatureType>(-1) < 0 && sizeof(TemperatureType) == sizeof(uint16_t),
+  static_assert((static_cast<TemperatureType>(-1) < 0) &&
+                    (sizeof(TemperatureType) == sizeof(uint16_t)),
                 "kStringLength counts the digits of a signed 16-bit reading");
 
   /*!

@@ -83,7 +83,7 @@ void AnimationSqueeze::ClearFirstLetterOfEveryBlock(byte row) {
       Display::GetInstance().ClearPixel(static_cast<byte>(column), row);
 
       /* skip the rest of this block, only its first letter goes this frame */
-      while ((column + 1u < DISPLAY_NUMBER_OF_COLUMNS) &&
+      while (((column + 1u) < DISPLAY_NUMBER_OF_COLUMNS) &&
              Display::GetInstance().GetPixel(static_cast<byte>(column + 1u), row)) {
         column++;
       }
@@ -96,7 +96,7 @@ void AnimationSqueeze::ClearLastLetterOfEveryBlock(byte row) {
     if (Display::GetInstance().GetPixel(static_cast<byte>(column), row)) {
       Display::GetInstance().ClearPixel(static_cast<byte>(column), row);
 
-      while ((column - 1 >= 0) &&
+      while (((column - 1) >= 0) &&
              Display::GetInstance().GetPixel(static_cast<byte>(column - 1), row)) {
         column--;
       }

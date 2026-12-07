@@ -303,14 +303,14 @@ utl::Status Clock::SetTime(byte hour, byte minute) const {
     Display::GetInstance().SetWord(display_words::WordIdType::kIst);
   }
   for (uint_fast8_t index{0u};
-       index < clock_words.GetHourWords().size() &&
-       clock_words.GetHourWord(static_cast<byte>(index)) != display_words::WordIdType::kNone;
+       (index < clock_words.GetHourWords().size()) &&
+       (clock_words.GetHourWord(static_cast<byte>(index)) != display_words::WordIdType::kNone);
        index++) {
     Display::GetInstance().SetWord(clock_words.GetHourWord(static_cast<byte>(index)));
   }
   for (uint_fast8_t index{0u};
-       index < clock_words.GetMinuteWords().size() &&
-       clock_words.GetMinuteWord(static_cast<byte>(index)) != display_words::WordIdType::kNone;
+       (index < clock_words.GetMinuteWords().size()) &&
+       (clock_words.GetMinuteWord(static_cast<byte>(index)) != display_words::WordIdType::kNone);
        index++) {
     Display::GetInstance().SetWord(clock_words.GetMinuteWord(static_cast<byte>(index)));
   }
@@ -320,7 +320,7 @@ utl::Status Clock::SetTime(byte hour, byte minute) const {
 bool Clock::CalculateItIs(byte minute) {
   byte const minute_steps = minute / CLOCK_MINUTE_STEP_IN_MINUTES;
   // show "it is" only to full and half hour
-  return minute_steps == 0u || minute_steps == (CLOCK_NUMBER_OF_MINUTE_STEPS / 2u);
+  return (minute_steps == 0u) || (minute_steps == (CLOCK_NUMBER_OF_MINUTE_STEPS / 2u));
 }
 
 utl::Status Clock::SetMode(ModeType mode) {
