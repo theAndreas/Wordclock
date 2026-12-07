@@ -76,7 +76,7 @@ class DisplayColor {
 
  public:
   /*! \brief Makes the colour of a new clock: white, with the colour cycle stopped. */
-  DisplayColor() {}
+  DisplayColor() = default;
 
   /*! \brief Destroys the colour. */
   ~DisplayColor() = default;

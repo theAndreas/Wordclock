@@ -38,7 +38,7 @@ MessageBuilder::MessageBuilder(wxWindow* parent, wxString const& title)
   CentreOnParent();
 }
 
-MessageBuilder::~MessageBuilder() {}
+MessageBuilder::~MessageBuilder() = default;
 
 wxBoxSizer* MessageBuilder::CreateSizerAll(wxWindow* parent) {
   wxStaticBox* static_box = new wxStaticBox(parent, kIdStaticBoxMessage, _T("Command"));

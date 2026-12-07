@@ -170,7 +170,7 @@ wxBoxSizer* PixelsFrame::CreateSizerControl(wxWindow* parent) {
   return sizer_control;
 }
 
-PixelsFrame::~PixelsFrame() {}
+PixelsFrame::~PixelsFrame() = default;
 
 void PixelsFrame::OnClose(wxCloseEvent& /*event*/) { Destroy(); }
 

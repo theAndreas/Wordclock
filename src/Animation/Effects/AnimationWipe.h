@@ -50,7 +50,7 @@ class AnimationWipe : public Animation {
 
  public:
   /*! \brief Makes the animation, with GetState() kNone until Init(). */
-  constexpr AnimationWipe() {}
+  constexpr AnimationWipe() = default;
 
   /*! \brief Destroys the animation. */
   ~AnimationWipe() = default;

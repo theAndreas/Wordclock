@@ -63,7 +63,7 @@ class Pixel {
 
  public:
   /*! \brief Makes a pixel that is off. */
-  constexpr Pixel() {}
+  constexpr Pixel() = default;
 
   /*!
    * \brief Makes a pixel of this colour.

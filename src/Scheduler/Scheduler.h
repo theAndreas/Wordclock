@@ -59,7 +59,7 @@ class Scheduler {
 
  public:
   /*! \brief Makes a scheduler on whose first tick every task that is switched on is due. */
-  constexpr Scheduler() {}
+  constexpr Scheduler() = default;
 
   /*! \brief Destroys the scheduler. */
   ~Scheduler() = default;

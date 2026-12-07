@@ -25,8 +25,6 @@ WordclockMain::WordclockMain() {
   persistence::Load();
 }
 
-WordclockMain::~WordclockMain() {}
-
 void WordclockMain::Task() {
   RealTimeClock::GetInstance().Task();
   wc_scheduler_.Task();

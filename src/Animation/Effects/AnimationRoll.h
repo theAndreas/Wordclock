@@ -64,7 +64,7 @@ class AnimationRoll : public Animation {
 
  public:
   /*! \brief Makes the animation, with GetState() kNone until Init(). */
-  constexpr AnimationRoll() {}
+  constexpr AnimationRoll() = default;
 
   /*! \brief Destroys the animation. */
   ~AnimationRoll() = default;

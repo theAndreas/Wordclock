@@ -48,7 +48,7 @@ class AnimationFlicker : public Animation {
 
  public:
   /*! \brief Makes the animation, with GetState() kNone until Init(). */
-  constexpr AnimationFlicker() {}
+  constexpr AnimationFlicker() = default;
 
   /*! \brief Destroys the animation. */
   ~AnimationFlicker() = default;

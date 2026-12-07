@@ -121,7 +121,7 @@ class DS3231 {
 
  public:
   /*! \brief Makes a chip that has no reading yet. */
-  constexpr DS3231() {}
+  constexpr DS3231() = default;
 
   /*! \brief Destroys the chip. */
   ~DS3231() = default;

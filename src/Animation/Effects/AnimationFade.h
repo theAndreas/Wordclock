@@ -45,7 +45,7 @@ class AnimationFade : public Animation {
 
  public:
   /*! \brief Makes the animation, with GetState() kNone until Init(). */
-  constexpr AnimationFade() {}
+  constexpr AnimationFade() = default;
 
   /*! \brief Destroys the animation. */
   ~AnimationFade() = default;

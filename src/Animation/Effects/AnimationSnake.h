@@ -55,7 +55,7 @@ class AnimationSnake : public Animation {
 
  public:
   /*! \brief Makes the animation, with GetState() kNone until Init(). */
-  constexpr AnimationSnake() {}
+  constexpr AnimationSnake() = default;
 
   /*! \brief Destroys the animation. */
   ~AnimationSnake() = default;

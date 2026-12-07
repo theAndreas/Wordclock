@@ -125,7 +125,7 @@ class AnimationExplodePixels : public Animation {
 
  public:
   /*! \brief Makes the animation, with GetState() kNone until Init(). */
-  constexpr AnimationExplodePixels() {}
+  constexpr AnimationExplodePixels() = default;
 
   /*! \brief Destroys the animation. */
   ~AnimationExplodePixels() = default;

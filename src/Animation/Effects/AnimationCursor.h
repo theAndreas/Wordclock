@@ -35,7 +35,7 @@ class AnimationCursor : public Animation {
 
  public:
   /*! \brief Makes the animation, with GetState() kNone until Init(). */
-  constexpr AnimationCursor() {}
+  constexpr AnimationCursor() = default;
 
   /*! \brief Destroys the animation. */
   ~AnimationCursor() = default;
