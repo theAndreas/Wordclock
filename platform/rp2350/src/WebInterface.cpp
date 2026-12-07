@@ -426,7 +426,7 @@ void OnSocketEvent(AsyncWebSocket*, AsyncWebSocketClient*, AwsEventType type, vo
     return;
   }
 
-  AwsFrameInfo const* frame = static_cast<AwsFrameInfo const*>(argument);
+  auto const* frame{static_cast<AwsFrameInfo const*>(argument)};
 
   if ((frame == nullptr) || (frame->final == 0u) || (frame->index != 0u) ||
       (frame->len != length)) {

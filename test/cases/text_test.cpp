@@ -60,7 +60,7 @@ void TestCharacterToGlyphMapping() {
    * space is exactly as wide as the sign, so a width test would pass on the fallback.
    */
   for (byte font = 0u; font < Text::kNumberOfFonts; font++) {
-    Text::FontType const font_type = static_cast<Text::FontType>(font);
+    auto const font_type{static_cast<Text::FontType>(font)};
     char description[64];
 
     Display::GetInstance().Clear();
@@ -95,7 +95,7 @@ void TestCharacterToGlyphMapping() {
   // Every font carries the same character set, and a glyph nobody can see would be a
   // table read as the wrong packing.
   for (byte font = 0u; font < Text::kNumberOfFonts; font++) {
-    Text::FontType const font_type = static_cast<Text::FontType>(font);
+    auto const font_type{static_cast<Text::FontType>(font)};
     char description[64];
 
     {

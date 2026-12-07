@@ -85,8 +85,8 @@ class Settings : public wxDialog {
    * \return The settings window.
    */
   static Settings& GetInstance() {
-    static Settings* p_singleton_instance =
-        new Settings(&PixelsFrame::GetInstance(), _("Wordclock Settings"));
+    static auto* p_singleton_instance{
+        new Settings(&PixelsFrame::GetInstance(), _("Wordclock Settings"))};
     return *p_singleton_instance;
   }
 

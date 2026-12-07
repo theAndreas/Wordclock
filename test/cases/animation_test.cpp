@@ -66,7 +66,7 @@ void TestEveryAnimationEndsOnTheNewTime() {
   PixelBufferType const target = DrawClockFace(10u, 35u);
 
   for (byte id = 1u; id < Animations::kNumberOfAnimations; id++) {
-    Animations::AnimationIdType const animation_id = static_cast<Animations::AnimationIdType>(id);
+    auto const animation_id{static_cast<Animations::AnimationIdType>(id)};
     char description[64];
 
     // The display holds the previous time when a word change starts, which is what
@@ -189,7 +189,7 @@ void TestFixedModeRunsEveryTimeAsTheFirst() {
   PixelBufferType const target = DrawClockFace(10u, 4u);
 
   for (byte id = 1u; id < Animations::kNumberOfAnimations; id++) {
-    Animations::AnimationIdType const animation_id = static_cast<Animations::AnimationIdType>(id);
+    auto const animation_id{static_cast<Animations::AnimationIdType>(id)};
 
     DrawClockFace(10u, 4u);
     animations.SetAnimation(animation_id);

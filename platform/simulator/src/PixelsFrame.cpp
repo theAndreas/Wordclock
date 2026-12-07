@@ -49,13 +49,13 @@ PixelsFrame::PixelsFrame(wxWindow* parent, wxString const& title) : wxFrame(pare
   SetBackgroundColour(wxSystemSettings::GetColour(wxSYS_COLOUR_3DFACE));
   SetMenuBar(CreateMenuBar());
 
-  wxScrolledWindow* scrolled_window = new wxScrolledWindow(this);
+  auto* scrolled_window{new wxScrolledWindow(this)};
   wxBoxSizer* content_sizer = CreateSizerAll(scrolled_window);
   scrolled_window->SetSizer(content_sizer);
   scrolled_window->SetScrollRate(5, 5);
 
   // Lay the scrolled window out to fill the frame's client area.
-  wxBoxSizer* frame_sizer = new wxBoxSizer(wxVERTICAL);
+  auto* frame_sizer{new wxBoxSizer(wxVERTICAL)};
   frame_sizer->Add(scrolled_window, 1, wxEXPAND);
   SetSizer(frame_sizer);
 
@@ -73,16 +73,16 @@ PixelsFrame::PixelsFrame(wxWindow* parent, wxString const& title) : wxFrame(pare
 }
 
 wxMenuBar* PixelsFrame::CreateMenuBar() {
-  wxMenu* menu_file = new wxMenu();
+  auto* menu_file{new wxMenu()};
   menu_file->Append(wxID_PREFERENCES, _T("&Settings"));
   menu_file->Append(kIdMenuMessage, _T("&Message"));
   menu_file->AppendSeparator();
   menu_file->Append(wxID_EXIT);
 
-  wxMenu* menu_help = new wxMenu();
+  auto* menu_help{new wxMenu()};
   menu_help->Append(wxID_ABOUT);
 
-  wxMenuBar* menu_bar = new wxMenuBar();
+  auto* menu_bar{new wxMenuBar()};
   menu_bar->Append(menu_file, _T("&File"));
   menu_bar->Append(menu_help, _T("&Help"));
 
@@ -90,7 +90,7 @@ wxMenuBar* PixelsFrame::CreateMenuBar() {
 }
 
 wxBoxSizer* PixelsFrame::CreateSizerAll(wxWindow* parent) {
-  wxBoxSizer* sizer_all = new wxBoxSizer(wxHORIZONTAL);
+  auto* sizer_all{new wxBoxSizer(wxHORIZONTAL)};
   wxBoxSizer* sizer_control = CreateSizerControl(parent);
 
   sizer_all->Add(CreateSizerCharacters(parent), 1, wxALL | wxEXPAND, 10);
@@ -100,7 +100,7 @@ wxBoxSizer* PixelsFrame::CreateSizerAll(wxWindow* parent) {
 }
 
 wxBoxSizer* PixelsFrame::CreateSizerCharacters(wxWindow* parent) {
-  wxBoxSizer* sizer_characters = new wxBoxSizer(wxVERTICAL);
+  auto* sizer_characters{new wxBoxSizer(wxVERTICAL)};
 
   for (unsigned int row = 0; row < PIXELS_DISPLAY_NUMBER_OF_ROWS; row++) {
     // Proportion 0: rows keep their (square-cell) height instead of being
@@ -112,7 +112,7 @@ wxBoxSizer* PixelsFrame::CreateSizerCharacters(wxWindow* parent) {
 }
 
 wxBoxSizer* PixelsFrame::CreateSizerCharacter(wxWindow* parent, int row) {
-  wxBoxSizer* sizer_character = new wxBoxSizer(wxHORIZONTAL);
+  auto* sizer_character{new wxBoxSizer(wxHORIZONTAL)};
 
   // Each letter lives in a fixed square cell so the grid reads as a real
   // matrix instead of vertically-stretched columns.
@@ -137,25 +137,25 @@ wxBoxSizer* PixelsFrame::CreateSizerCharacter(wxWindow* parent, int row) {
 }
 
 wxBoxSizer* PixelsFrame::CreateSizerControl(wxWindow* parent) {
-  wxStaticBox* static_box = new wxStaticBox(parent, kIdStaticBox, _T("Control"));
-  wxStaticBoxSizer* sizer_control = new wxStaticBoxSizer(static_box, wxVERTICAL);
-  wxStaticText* output_label = new wxStaticText(parent, wxID_ANY, _T("Output"));
-  wxStaticText* input_label = new wxStaticText(parent, wxID_ANY, _T("Input"));
+  auto* static_box{new wxStaticBox(parent, kIdStaticBox, _T("Control"))};
+  auto* sizer_control{new wxStaticBoxSizer(static_box, wxVERTICAL)};
+  auto* output_label{new wxStaticText(parent, wxID_ANY, _T("Output"))};
+  auto* input_label{new wxStaticText(parent, wxID_ANY, _T("Input"))};
   /* Opens the message builder, which fills the input field below. */
-  wxButton* create =
-      new wxButton(parent, kIdButtonCreate, wxT("C&reate"), wxDefaultPosition, wxDefaultSize, 0);
-  wxButton* send =
-      new wxButton(parent, kIdButtonSend, wxT("&Send"), wxDefaultPosition, wxDefaultSize, 0);
-  wxButton* clear =
-      new wxButton(parent, kIdButtonClear, wxT("&Clear"), wxDefaultPosition, wxDefaultSize, 0);
+  auto* create{
+      new wxButton(parent, kIdButtonCreate, wxT("C&reate"), wxDefaultPosition, wxDefaultSize, 0)};
+  auto* send{
+      new wxButton(parent, kIdButtonSend, wxT("&Send"), wxDefaultPosition, wxDefaultSize, 0)};
+  auto* clear{
+      new wxButton(parent, kIdButtonClear, wxT("&Clear"), wxDefaultPosition, wxDefaultSize, 0)};
 
   static constexpr int kConsoleWidth = 300;
 
-  wxTextCtrl* output =
-      new wxTextCtrl(parent, kIdTextCtrlOutput, _(""), wxDefaultPosition,
-                     wxSize(kConsoleWidth, 200), wxTE_MULTILINE | wxTE_READONLY | wxTE_DONTWRAP);
-  wxTextCtrl* input =
-      new wxTextCtrl(parent, kIdTextCtrlInput, _(""), wxDefaultPosition, wxSize(kConsoleWidth, 20));
+  auto* output{new wxTextCtrl(parent, kIdTextCtrlOutput, _(""), wxDefaultPosition,
+                              wxSize(kConsoleWidth, 200),
+                              wxTE_MULTILINE | wxTE_READONLY | wxTE_DONTWRAP)};
+  auto* input{new wxTextCtrl(parent, kIdTextCtrlInput, _(""), wxDefaultPosition,
+                             wxSize(kConsoleWidth, 20))};
 
   SerialShim::GetInstance().Attach(output, input);
 
