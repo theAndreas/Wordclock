@@ -81,7 +81,9 @@ void AnimationFlicker::ClearTimeTask() {
     }
   }
 
-  if (flicker_counter_-- <= 0u) state_ = StateType::kSetTime;
+  if (flicker_counter_-- <= 0u) {
+    state_ = StateType::kSetTime;
+  }
 }
 
 void AnimationFlicker::SetTimeTask() {
