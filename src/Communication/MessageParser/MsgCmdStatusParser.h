@@ -52,8 +52,7 @@
 class MsgCmdStatusParser
     : public MsgParameterParser<MsgCmdStatusParser, MSG_CMD_STATUS_PARSER_PARAMETER_TABLE_SIZE> {
  private:
-  using Base = MsgParameterParser<MsgCmdStatusParser, MSG_CMD_STATUS_PARSER_PARAMETER_TABLE_SIZE>;
-  friend Base;
+  friend MsgParameterParser<MsgCmdStatusParser, MSG_CMD_STATUS_PARSER_PARAMETER_TABLE_SIZE>;
 
   static constexpr char kVersionShortName{'V'};
   static constexpr char kUptimeDaysShortName{'U'};

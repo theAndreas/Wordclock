@@ -38,8 +38,7 @@ class OverlayText : public Overlay<OverlayText> {
   using LengthType = string_tools::LengthType;
 
  private:
-  using Base = Overlay<OverlayText>;
-  friend Base;
+  friend Overlay<OverlayText>;
   /*
    * Initialised like the other two overlays' string buffers rather than left to the
    * singleton's static storage to zero. Persistence reads this one before anything has

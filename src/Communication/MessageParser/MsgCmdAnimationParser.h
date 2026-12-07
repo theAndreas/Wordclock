@@ -58,9 +58,7 @@ class MsgCmdAnimationParser
   using ModeType = Animations::ModeType;
 
  private:
-  using Base =
-      MsgParameterParser<MsgCmdAnimationParser, MSG_CMD_ANIMATION_PARSER_PARAMETER_TABLE_SIZE>;
-  friend Base;
+  friend MsgParameterParser<MsgCmdAnimationParser, MSG_CMD_ANIMATION_PARSER_PARAMETER_TABLE_SIZE>;
   AnimationIdType animation_id_{Animations::AnimationIdType::kNone};
   ModeType mode_{Animations::ModeType::kFixed};
   byte speed_{0u};

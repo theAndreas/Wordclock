@@ -43,9 +43,8 @@ class MsgCmdDisplayColorParser
   using ColorType = Pixel::ColorType;
 
  private:
-  using Base = MsgParameterParser<MsgCmdDisplayColorParser,
-                                  MSG_CMD_DISPLAY_COLOR_PARSER_PARAMETER_TABLE_SIZE>;
-  friend Base;
+  friend MsgParameterParser<MsgCmdDisplayColorParser,
+                            MSG_CMD_DISPLAY_COLOR_PARSER_PARAMETER_TABLE_SIZE>;
   static constexpr char kRedOptionShortName{'R'};
   static constexpr char kGreenOptionShortName{'G'};
   static constexpr char kBlueOptionShortName{'B'};

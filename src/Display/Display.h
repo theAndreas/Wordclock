@@ -176,8 +176,6 @@ class Display {
   Display(byte red, byte green, byte blue);
   ~Display() = default;
 
-  static byte TransformToSerpentine(byte column, byte row);
-  static byte TransformToSerpentine(byte index);
   // The one place a column and a row become an index on the strip, so the wiring is
   // written once instead of as a #if in every entry point that takes a column.
   static byte ToIndex(byte column, byte row) {
@@ -1017,6 +1015,26 @@ class Display {
    *         past the last row.
    */
   static byte IndexToRow(IndexType index) { return index / DISPLAY_NUMBER_OF_COLUMNS; }
+
+  /*!
+   * \brief Returns the index of the pixel at `column` and `row` on a path that runs from left to
+   *        right on an even row and from right to left on an odd one.
+   *
+   * The way a serpentine strip is wired, and the way the snake animation crawls.
+   *
+   * \param[in] column The column, counted from 0.
+   * \param[in] row The row, counted from 0.
+   * \return The index along that path. Neither is checked.
+   */
+  static byte TransformToSerpentine(byte column, byte row);
+
+  /*!
+   * \brief Returns TransformToSerpentine() of the column and the row of the pixel `index`.
+   *
+   * \param[in] index The index of the pixel.
+   * \return The index along the serpentine path. It is not checked.
+   */
+  static byte TransformToSerpentine(IndexType index);
 
   /*!
    * \brief Returns the index of the pixel at `column` and `row`.

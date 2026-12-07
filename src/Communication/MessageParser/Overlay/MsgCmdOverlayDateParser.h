@@ -26,8 +26,7 @@
  */
 class MsgCmdOverlayDateParser : public MsgCmdOverlayParser<MsgCmdOverlayDateParser> {
  private:
-  using Base = MsgCmdOverlayParser<MsgCmdOverlayDateParser>;
-  friend Base;
+  friend MsgCmdOverlayParser<MsgCmdOverlayDateParser>;
 
  public:
   /*!
