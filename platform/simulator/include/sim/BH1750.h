@@ -157,7 +157,7 @@ class BH1750 {
   }
   // NOLINTEND(readability-convert-member-functions-to-static)
   static constexpr IlluminanceType CombineRawValueParts(byte high_byte, byte low_byte) {
-    return static_cast<IlluminanceType>((high_byte << 8u) | low_byte);
+    return static_cast<IlluminanceType>((static_cast<unsigned>(high_byte) << 8u) | low_byte);
   }
   static constexpr bool IsMtRegValueInRange(byte mt_reg_value) {
     return ((mt_reg_value <= BH1750_REG_MT_MAX_VALUE) && (mt_reg_value >= BH1750_REG_MT_MIN_VALUE));

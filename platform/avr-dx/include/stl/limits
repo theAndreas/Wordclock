@@ -55,6 +55,8 @@ template<class T> struct numeric_limits {
 
     /*! \brief Returns the largest value of `T`. */
     static constexpr T max() {
+        // A signed T's largest value is every bit but its sign bit, written in T itself.
+        // NOLINTNEXTLINE(bugprone-signed-bitwise)
         return kIsSigned ? static_cast<T>(~(static_cast<T>(1) << (kBits - 1u))) : static_cast<T>(~static_cast<T>(0));
     }
 

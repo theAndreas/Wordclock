@@ -13,6 +13,14 @@
 #include "Arduino.h"
 #include "TwiError.h"
 
+namespace {
+
+// The two bits of MSTATUS that end a transfer for good, as one byte: the vendor's masks are
+// int, and ORing them gives an int again.
+constexpr uint8_t kBusFailure{TWI_ARBLOST_bm | TWI_BUSERR_bm};
+
+}  // namespace
+
 // Local to this file, so Doxygen leaves it out.
 /*! \cond */
 /* The bus the strip left free, see Twi.h. */
@@ -46,7 +54,7 @@ utl::Status Twi::WaitForWrite() {
   for (uint_fast16_t loops{TWI_TIMEOUT_LOOPS}; loops > 0u; loops--) {
     uint8_t const status = TWI_PERIPHERAL.MSTATUS;
 
-    if ((status & (TWI_ARBLOST_bm | TWI_BUSERR_bm)) != 0u) {
+    if ((status & kBusFailure) != 0u) {
       return TwiError::kBusError;
     }
 
@@ -67,7 +75,7 @@ utl::Status Twi::WaitForRead() {
   for (uint_fast16_t loops{TWI_TIMEOUT_LOOPS}; loops > 0u; loops--) {
     uint8_t const status = TWI_PERIPHERAL.MSTATUS;
 
-    if ((status & (TWI_ARBLOST_bm | TWI_BUSERR_bm)) != 0u) {
+    if ((status & kBusFailure) != 0u) {
       return TwiError::kBusError;
     }
     if ((status & TWI_RIF_bm) != 0u) {

@@ -82,7 +82,8 @@ bool WebSocket::DecodeFrame(std::string& buffer, uint8_t& opcode, std::string& p
   payload.assign(buffer, offset + mask, length);
   if (mask > 0u) {
     for (size_t index = 0u; index < length; index++) {
-      payload[index] = static_cast<char>(payload[index] ^ buffer[offset + (index % mask)]);
+      payload[index] = static_cast<char>(static_cast<uint8_t>(payload[index]) ^
+                                         static_cast<uint8_t>(buffer[offset + (index % mask)]));
     }
   }
 
@@ -175,8 +176,9 @@ std::string WebSocket::PadSha1Message(std::string const& message) {
   while ((padded.size() % kSha1BlockLength) != kSha1LengthPosition) {
     padded.push_back('\0');
   }
-  for (int shift = 56; shift >= 0; shift -= 8) {
-    padded.push_back(static_cast<char>((bits >> shift) & 0xFFu));
+  // The length as eight bytes, the most significant first.
+  for (uint_fast8_t count{8u}; count > 0u; count--) {
+    padded.push_back(static_cast<char>((bits >> (8u * (count - 1u))) & 0xFFu));
   }
   return padded;
 }

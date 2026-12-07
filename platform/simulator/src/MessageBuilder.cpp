@@ -78,6 +78,8 @@ wxBoxSizer* MessageBuilder::CreateSizerAll(wxWindow* parent) {
     sizer_option->Add(option_rows_[index].value, 0, wxALIGN_CENTER_VERTICAL);
     sizer_option->Add(option_rows_[index].choice, 0, wxALIGN_CENTER_VERTICAL);
 
+    // wxWidgets' flags are int enumerators, ORed as the library documents them.
+    // NOLINTNEXTLINE(bugprone-signed-bitwise)
     sizer_all->Add(sizer_option, 0, wxLEFT | wxRIGHT | wxBOTTOM | wxEXPAND, kBorder);
   }
 
@@ -88,6 +90,7 @@ wxBoxSizer* MessageBuilder::CreateSizerAll(wxWindow* parent) {
 
   sizer_all->Add(preview_label, 0, wxLEFT | wxRIGHT, kBorder);
   sizer_all->Add(preview_, 0, wxALL | wxEXPAND, kBorder);
+  // NOLINTNEXTLINE(bugprone-signed-bitwise): wxWidgets' flags, as above.
   sizer_all->Add(insert, 0, wxLEFT | wxRIGHT | wxBOTTOM | wxEXPAND, kBorder);
 
   return sizer_all;

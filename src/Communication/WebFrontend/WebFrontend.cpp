@@ -49,8 +49,9 @@ byte ToUtf8(byte latin1, char* target) {
     target[0u] = static_cast<char>(latin1);
     return 1u;
   }
-  target[0u] = static_cast<char>(0xC0u | (latin1 >> 6u));
-  target[1u] = static_cast<char>(0x80u | (latin1 & 0x3Fu));
+  unsigned const code{latin1};
+  target[0u] = static_cast<char>(0xC0u | (code >> 6u));
+  target[1u] = static_cast<char>(0x80u | (code & 0x3Fu));
   return 2u;
 }
 

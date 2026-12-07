@@ -114,5 +114,5 @@ byte AnimationMatrix::StartFrame(byte column) const {
 
   // scaled by multiplication instead of a modulo: 256 is not a multiple of
   // kMaxStartDelay, so a modulo would favour the lower start frames
-  return static_cast<byte>((static_cast<uint16_t>(hash) * kMaxStartDelay) >> 8u);
+  return static_cast<byte>((static_cast<unsigned>(hash) * kMaxStartDelay) >> 8u);
 }
