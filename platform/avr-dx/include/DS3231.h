@@ -106,8 +106,9 @@ class DS3231 {
  private:
   static constexpr byte kTaskCycle{DS3231_TASK_CYCLE};
   static constexpr TemperatureType kQuartersPerDegree{4};
-  // The bits of the lower of the two decimal digits a BCD register holds.
-  static constexpr byte kBcdLowDigitMask{0x0Fu};
+  // A BCD register holds two decimal digits in four bits each, so a digit counts in sixteens:
+  // packed and unpacked by / and %, which the compiler shifts and masks.
+  static constexpr byte kBcdDigitBase{16u};
 
   TemperatureType temperature_{0};
   // Until the chip has answered once there is nothing to show, and the overlay stays
@@ -158,7 +159,7 @@ class DS3231 {
    * \return The number, the high digit times ten plus the low digit.
    */
   static constexpr byte FromBcd(byte value) {
-    return static_cast<byte>(((value >> 4u) * 10u) + (value & kBcdLowDigitMask));
+    return static_cast<byte>(((value / kBcdDigitBase) * 10u) + (value % kBcdDigitBase));
   }
 
   /*!
@@ -170,7 +171,7 @@ class DS3231 {
    * \return The number in BCD: its tens in the high four bits, its ones in the low four.
    */
   static constexpr byte ToBcd(byte value) {
-    return static_cast<byte>(((value / 10u) << 4u) | (value % 10u));
+    return static_cast<byte>(((value / 10u) * kBcdDigitBase) + (value % 10u));
   }
 
   /*! \brief Returns the scheduler ticks between two calls of Task(), DS3231_TASK_CYCLE. */

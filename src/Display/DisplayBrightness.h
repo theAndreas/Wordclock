@@ -13,6 +13,7 @@
 
 #include "Arduino.h"
 #include "Illuminance.h"
+#include "utl/bit.h"
 
 /*!
  * \brief The brightness of the display: the brightness set, and what of it is to reach the LEDs.
@@ -91,7 +92,8 @@ class DisplayBrightness {
   // The same shape as Pixel's own dimming: a level of 255 leaves the value alone, and any
   // lower level scales it by (level + 1) / 256, rounding down - so a small value can reach 0.
   static constexpr byte ScaleByLevel(byte value, byte level) {
-    return static_cast<byte>((static_cast<uint16_t>(value) * (level + 1u)) >> 8u);
+    return static_cast<byte>(
+        utl::Bit<unsigned>::ShiftDown(static_cast<unsigned>(value) * (level + 1u), 8u));
   }
 
   [[nodiscard]] byte CalcBrightnessCorrected() const;

@@ -12,6 +12,7 @@
 
 #include "Arduino.h"
 #include "TwiError.h"
+#include "utl/bit.h"
 
 namespace {
 
@@ -54,14 +55,14 @@ utl::Status Twi::WaitForWrite() {
   for (uint_fast16_t loops{TWI_TIMEOUT_LOOPS}; loops > 0u; loops--) {
     uint8_t const status = TWI_PERIPHERAL.MSTATUS;
 
-    if ((status & kBusFailure) != 0u) {
+    if (utl::Bit<uint8_t>::ReadBitGroup(status, kBusFailure) != 0u) {
       return TwiError::kBusError;
     }
 
-    if ((status & TWI_WIF_bm) != 0u) {
+    if (utl::Bit<uint8_t>::ReadBitGroup(status, TWI_WIF_bm) != 0u) {
       // Written, but not necessarily to anybody: an unfitted device leaves the line
       // high, which reads back as a missing acknowledge.
-      if ((status & TWI_RXACK_bm) != 0u) {
+      if (utl::Bit<uint8_t>::ReadBitGroup(status, TWI_RXACK_bm) != 0u) {
         return TwiError::kNoAcknowledge;
       }
       return utl::Status::Ok();
@@ -75,10 +76,10 @@ utl::Status Twi::WaitForRead() {
   for (uint_fast16_t loops{TWI_TIMEOUT_LOOPS}; loops > 0u; loops--) {
     uint8_t const status = TWI_PERIPHERAL.MSTATUS;
 
-    if ((status & kBusFailure) != 0u) {
+    if (utl::Bit<uint8_t>::ReadBitGroup(status, kBusFailure) != 0u) {
       return TwiError::kBusError;
     }
-    if ((status & TWI_RIF_bm) != 0u) {
+    if (utl::Bit<uint8_t>::ReadBitGroup(status, TWI_RIF_bm) != 0u) {
       return utl::Status::Ok();
     }
   }
@@ -115,7 +116,7 @@ utl::Status Twi::Write(byte address, byte const* data, byte length) {
     return TwiError::kNotInitialised;
   }
 
-  TWI_PERIPHERAL.MADDR = static_cast<uint8_t>(address << 1u);
+  TWI_PERIPHERAL.MADDR = utl::Bit<uint8_t>::ShiftUp(address, 1u);
 
   utl::Status status{WaitForWrite()};
   for (uint_fast8_t index{0u}; status.IsOk() && (index < length); index++) {
@@ -135,7 +136,7 @@ utl::Status Twi::Read(byte address, byte* data, byte length) {
     return TwiError::kNothingToRead;
   }
 
-  TWI_PERIPHERAL.MADDR = static_cast<uint8_t>((static_cast<unsigned int>(address) << 1u) | 1u);
+  TWI_PERIPHERAL.MADDR = utl::Bit<uint8_t>::SetBit(utl::Bit<uint8_t>::ShiftUp(address, 1u), 0u);
 
   for (uint_fast8_t index{0u}; index < length; index++) {
     utl::Status const status{WaitForRead()};
@@ -151,7 +152,7 @@ utl::Status Twi::Read(byte address, byte* data, byte length) {
     }
   }
 
-  TWI_PERIPHERAL.MCTRLB = TWI_ACKACT_NACK_gc | TWI_MCMD_STOP_gc;
+  TWI_PERIPHERAL.MCTRLB = utl::Bit<uint8_t>::Combine(TWI_ACKACT_NACK_gc, TWI_MCMD_STOP_gc);
   return utl::Status::Ok();
 }
 // NOLINTEND(readability-make-member-function-const)

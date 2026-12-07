@@ -39,11 +39,11 @@
 namespace {
 // Power of two, so the wrap is a mask rather than a division - these run inside the
 // interrupt handlers the strip's timing budget is measured against.
-static_assert((ARDUINO_SERIAL_TRANSMIT_BUFFER_SIZE & (ARDUINO_SERIAL_TRANSMIT_BUFFER_SIZE - 1u)) ==
-                  0u,
+static_assert(utl::Bit<uint16_t>::ReadBitGroup(ARDUINO_SERIAL_TRANSMIT_BUFFER_SIZE,
+                                               ARDUINO_SERIAL_TRANSMIT_BUFFER_SIZE - 1u) == 0u,
               "Arduino: the transmit buffer size has to be a power of two");
-static_assert((ARDUINO_SERIAL_RECEIVE_BUFFER_SIZE & (ARDUINO_SERIAL_RECEIVE_BUFFER_SIZE - 1u)) ==
-                  0u,
+static_assert(utl::Bit<uint16_t>::ReadBitGroup(ARDUINO_SERIAL_RECEIVE_BUFFER_SIZE,
+                                               ARDUINO_SERIAL_RECEIVE_BUFFER_SIZE - 1u) == 0u,
               "Arduino: the receive buffer size has to be a power of two");
 
 /*
@@ -120,7 +120,8 @@ ISR(USART1_DRE_vect) {
   // register rather than that some character once did; flush() waits on it.
   ARDUINO_SERIAL_USART.STATUS = USART_TXCIF_bm;
   ARDUINO_SERIAL_USART.TXDATAL = static_cast<uint8_t>(transmit_buffer[transmit_tail]);
-  transmit_tail = (transmit_tail + 1u) & kTransmitBufferMask;
+  transmit_tail = utl::Bit<uint16_t>::ReadBitGroup(static_cast<uint16_t>(transmit_tail + 1u),
+                                                   kTransmitBufferMask);
   transmit_started = true;
 }
 
@@ -131,7 +132,8 @@ ISR(USART1_DRE_vect) {
  */
 ISR(USART1_RXC_vect) {
   char const character = static_cast<char>(ARDUINO_SERIAL_USART.RXDATAL);
-  uint16_t const next_head = (receive_head + 1u) & kReceiveBufferMask;
+  uint16_t const next_head = utl::Bit<uint16_t>::ReadBitGroup(
+      static_cast<uint16_t>(receive_head + 1u), kReceiveBufferMask);
 
   if (next_head != receive_tail) {
     receive_buffer[receive_head] = character;
@@ -155,7 +157,7 @@ void InitRuntime() {
   TCB0.CCMP = ARDUINO_TIMEBASE_COMPARE_VALUE;
   TCB0.CTRLB = TCB_CNTMODE_INT_gc;
   TCB0.INTCTRL = TCB_CAPT_bm;
-  TCB0.CTRLA = TCB_CLKSEL_DIV1_gc | TCB_ENABLE_bm;
+  TCB0.CTRLA = utl::Bit<uint8_t>::Combine(TCB_CLKSEL_DIV1_gc, TCB_ENABLE_bm);
 
   sei();
 }
@@ -180,15 +182,14 @@ uint32_t millis() {
  */
 // NOLINTBEGIN(readability-convert-member-functions-to-static)
 void SerialPort::begin(uint32_t baudrate) {
-  ARDUINO_SERIAL_PORT.DIRSET = static_cast<uint8_t>(1u << ARDUINO_SERIAL_PIN_TXD);
+  ARDUINO_SERIAL_PORT.DIRSET = utl::Bit<uint8_t>::ToMask(ARDUINO_SERIAL_PIN_TXD);
 
   ARDUINO_SERIAL_USART.BAUD = ARDUINO_BAUD_REGISTER(baudrate);
-  // The vendor's group configurations are enumerators of an unscoped enum, which ORed give an int.
-  // NOLINTNEXTLINE(bugprone-signed-bitwise)
-  ARDUINO_SERIAL_USART.CTRLC = USART_CMODE_ASYNCHRONOUS_gc | USART_CHSIZE_8BIT_gc |
-                               USART_PMODE_DISABLED_gc | USART_SBMODE_1BIT_gc;
+  ARDUINO_SERIAL_USART.CTRLC =
+      utl::Bit<uint8_t>::Combine(USART_CMODE_ASYNCHRONOUS_gc, USART_CHSIZE_8BIT_gc,
+                                 USART_PMODE_DISABLED_gc, USART_SBMODE_1BIT_gc);
   ARDUINO_SERIAL_USART.CTRLA = USART_RXCIE_bm;
-  ARDUINO_SERIAL_USART.CTRLB = USART_RXEN_bm | USART_TXEN_bm;
+  ARDUINO_SERIAL_USART.CTRLB = utl::Bit<uint8_t>::Combine(USART_RXEN_bm, USART_TXEN_bm);
 }
 
 /*
@@ -197,7 +198,8 @@ void SerialPort::begin(uint32_t baudrate) {
  * feeds the LED strip.
  */
 void SerialPort::write(char character) {
-  uint16_t const next_head = (transmit_head + 1u) & kTransmitBufferMask;
+  uint16_t const next_head = utl::Bit<uint16_t>::ReadBitGroup(
+      static_cast<uint16_t>(transmit_head + 1u), kTransmitBufferMask);
 
   while (next_head == transmit_tail) {
     // The handler that drains the queue may be the one being waited for, so it has to
@@ -268,7 +270,8 @@ char SerialPort::read() {
   }
 
   char const character = receive_buffer[receive_tail];
-  receive_tail = (receive_tail + 1u) & kReceiveBufferMask;
+  receive_tail = utl::Bit<uint16_t>::ReadBitGroup(static_cast<uint16_t>(receive_tail + 1u),
+                                                  kReceiveBufferMask);
 
   return character;
 }
@@ -282,7 +285,7 @@ void SerialPort::flush() {
     return;
   }
 
-  while ((ARDUINO_SERIAL_USART.STATUS & USART_TXCIF_bm) == 0u) {
+  while (utl::Bit<uint8_t>::ReadBitGroup(ARDUINO_SERIAL_USART.STATUS, USART_TXCIF_bm) == 0u) {
     /* And for the last character to have left the shift register. */
   }
 }

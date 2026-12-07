@@ -52,14 +52,14 @@ utl::Status BH1750::ChangeMeasurementTime(byte mt_reg_value) {
     return IlluminanceError::kInvalidMeasurementTime;
   }
 
-  byte const high_bits =
-      static_cast<byte>(BH1750_CMD_CHANGE_MEASUREMENT_TIME_HIGH_BITS |
-                        utl::Bit<byte>::ReadBitGroup(mt_reg_value, BH1750_MT_REG_VALUE_HIGH_BITS_GM,
-                                                     BH1750_MT_REG_VALUE_HIGH_BITS_GP));
-  byte const low_bits =
-      static_cast<byte>(BH1750_CMD_CHANGE_MEASUREMENT_TIME_LOW_BITS |
-                        utl::Bit<byte>::ReadBitGroup(mt_reg_value, BH1750_MT_REG_VALUE_LOW_BITS_GM,
-                                                     BH1750_MT_REG_VALUE_LOW_BITS_GP));
+  byte const high_bits = utl::Bit<byte>::Combine(
+      BH1750_CMD_CHANGE_MEASUREMENT_TIME_HIGH_BITS,
+      utl::Bit<byte>::ReadBitGroup(mt_reg_value, BH1750_MT_REG_VALUE_HIGH_BITS_GM,
+                                   BH1750_MT_REG_VALUE_HIGH_BITS_GP));
+  byte const low_bits = utl::Bit<byte>::Combine(
+      BH1750_CMD_CHANGE_MEASUREMENT_TIME_LOW_BITS,
+      utl::Bit<byte>::ReadBitGroup(mt_reg_value, BH1750_MT_REG_VALUE_LOW_BITS_GM,
+                                   BH1750_MT_REG_VALUE_LOW_BITS_GP));
 
   // The mode has to be sent again: the sensor takes the new measurement time only with
   // the next measurement command.

@@ -11,6 +11,7 @@
 
 #include "Arduino.h"
 #include "ClockWords.h"
+#include "utl/bit.h"
 #include "utl/status.h"
 
 /*!
@@ -33,7 +34,39 @@ class Animation {
     kSetTime    /*!< Running, in the phase that puts the new time on the display. */
   };
 
+  /*!
+   * \brief Folds the high half of `hash` onto its low half.
+   *
+   * The step between the two multiplications by an odd factor of the animations' hashes: the
+   * multiplications carry the low bits up, and the fold brings what they scattered back down.
+   *
+   * \param[in] hash The hash to fold.
+   * \return `hash` with its high half XORed onto its low half.
+   */
+  static constexpr byte FoldHash(byte hash) {
+    return utl::Bit<byte>::ToggleBitGroup(hash, utl::Bit<byte>::ShiftDown(hash, kHashHalfBits));
+  }
+
+  /*!
+   * \brief Scales `hash`, from 0 to 255, to a value from 0 to `number_of_values` - 1.
+   *
+   * By a multiplication rather than a modulo, which would favour the lower values, as 256 is not a
+   * multiple of every number.
+   *
+   * \param[in] hash The hash to scale.
+   * \param[in] number_of_values How many values the result is taken from.
+   * \return A value from 0 to `number_of_values` - 1.
+   */
+  static constexpr byte ScaleHash(byte hash, byte number_of_values) {
+    return static_cast<byte>(
+        utl::Bit<unsigned>::ShiftDown(static_cast<unsigned>(hash) * number_of_values, kHashBits));
+  }
+
  protected:
+  /*! \brief The bits of a hash, a byte. */
+  static constexpr uint8_t kHashBits{8u};
+  /*! \brief Half of them, what FoldHash() shifts by. */
+  static constexpr uint8_t kHashHalfBits{kHashBits / 2u};
   /*! \brief The odd factor of the hash in SelectByTime(). */
   static constexpr byte kSelectHashFactor{181u};
   /*!

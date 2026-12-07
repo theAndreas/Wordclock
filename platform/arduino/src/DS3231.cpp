@@ -14,6 +14,7 @@
 #include "I2cBus.h"
 #include "I2cError.h"
 #include "RealTimeClockError.h"
+#include "utl/bit.h"
 #include "utl/utility.h"
 // clang-format on
 
@@ -44,14 +45,14 @@ constexpr byte kWeekdayOffset{1u};
  * is taken. The weekday register is ignored.
  */
 utl::Status ToDateTime(byte const* registers, ClockDateTime& date_time) {
-  ClockTime::HourType const hour{
-      DS3231::FromBcd(registers[kRegisterHours] & DS3231_HOURS_VALUE_MASK)};
+  ClockTime::HourType const hour{DS3231::FromBcd(
+      utl::Bit<byte>::ReadBitGroup(registers[kRegisterHours], DS3231_HOURS_VALUE_MASK))};
   ClockTime::MinuteType const minute{DS3231::FromBcd(registers[kRegisterMinutes])};
   ClockTime::SecondType const second{DS3231::FromBcd(registers[kRegisterSeconds])};
   ClockDate::YearType const year{
       static_cast<ClockDate::YearType>(kYearOfCentury + DS3231::FromBcd(registers[kRegisterYear]))};
-  ClockDate::MonthType const month{
-      DS3231::FromBcd(registers[kRegisterMonth] & DS3231_MONTH_VALUE_MASK)};
+  ClockDate::MonthType const month{DS3231::FromBcd(
+      utl::Bit<byte>::ReadBitGroup(registers[kRegisterMonth], DS3231_MONTH_VALUE_MASK))};
   ClockDate::DayType const day{DS3231::FromBcd(registers[kRegisterDay])};
 
   if (!ClockTime::IsTimeValid(hour, minute, second)) {
@@ -174,7 +175,7 @@ utl::Status DS3231::CheckOscillatorRunning() {
   byte status{0u};
 
   return ReadRegisters(DS3231_REG_STATUS, &status, 1u).AndThen([&status]() -> utl::Status {
-    if ((status & DS3231_STATUS_OSCILLATOR_STOPPED_MASK) != 0u) {
+    if (utl::Bit<byte>::ReadBitGroup(status, DS3231_STATUS_OSCILLATOR_STOPPED_MASK) != 0u) {
       return RealTimeClockError::kOscillatorStopped;
     }
     return utl::Status::Ok();
@@ -191,7 +192,8 @@ utl::Status DS3231::ClearOscillatorStopped() {
   byte status{0u};
 
   return ReadRegisters(DS3231_REG_STATUS, &status, 1u).AndThen([&status] {
-    status = static_cast<byte>(status & ~DS3231_STATUS_OSCILLATOR_STOPPED_MASK);
+    status = utl::Bit<byte>::ReadBitGroup(
+        status, utl::Bit<byte>::Invert(DS3231_STATUS_OSCILLATOR_STOPPED_MASK));
     return WriteRegisters(DS3231_REG_STATUS, &status, 1u);
   });
 }

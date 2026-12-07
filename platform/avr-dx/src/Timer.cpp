@@ -21,7 +21,7 @@
 /*! \cond */
 /* A type A timer counts 16 bit in the single-slope and dual-slope modes this driver uses */
 #define TIMER_NUMBER_OF_BITS 16u
-#define TIMER_RESOLUTION (1uL << TIMER_NUMBER_OF_BITS)
+#define TIMER_RESOLUTION (utl::Bit<uint32_t>::ToMask(TIMER_NUMBER_OF_BITS))
 #define TIMER_MAX_PRESCALER 1024u
 /* the longest period a 16-bit TOP reaches at the largest prescaler, counted up and down again */
 #define TIMER_MAX_PERIOD ((TIMER_RESOLUTION / (F_CPU / 1000000uL)) * TIMER_MAX_PRESCALER * 2u)
@@ -76,22 +76,28 @@ typename Timer<TimerTraits>::TimerClockSelectType Timer<TimerTraits>::ToClockSel
   if (timer_cycles < TIMER_RESOLUTION) {
     return TimerClockSelectType::kNoPrescaler;
   }
-  if ((timer_cycles >> ToPrescalerShift(TimerClockSelectType::kPrescale2)) < TIMER_RESOLUTION) {
+  if (utl::Bit<uint32_t>::ShiftDown(
+          timer_cycles, ToPrescalerShift(TimerClockSelectType::kPrescale2)) < TIMER_RESOLUTION) {
     return TimerClockSelectType::kPrescale2;
   }
-  if ((timer_cycles >> ToPrescalerShift(TimerClockSelectType::kPrescale4)) < TIMER_RESOLUTION) {
+  if (utl::Bit<uint32_t>::ShiftDown(
+          timer_cycles, ToPrescalerShift(TimerClockSelectType::kPrescale4)) < TIMER_RESOLUTION) {
     return TimerClockSelectType::kPrescale4;
   }
-  if ((timer_cycles >> ToPrescalerShift(TimerClockSelectType::kPrescale8)) < TIMER_RESOLUTION) {
+  if (utl::Bit<uint32_t>::ShiftDown(
+          timer_cycles, ToPrescalerShift(TimerClockSelectType::kPrescale8)) < TIMER_RESOLUTION) {
     return TimerClockSelectType::kPrescale8;
   }
-  if ((timer_cycles >> ToPrescalerShift(TimerClockSelectType::kPrescale16)) < TIMER_RESOLUTION) {
+  if (utl::Bit<uint32_t>::ShiftDown(
+          timer_cycles, ToPrescalerShift(TimerClockSelectType::kPrescale16)) < TIMER_RESOLUTION) {
     return TimerClockSelectType::kPrescale16;
   }
-  if ((timer_cycles >> ToPrescalerShift(TimerClockSelectType::kPrescale64)) < TIMER_RESOLUTION) {
+  if (utl::Bit<uint32_t>::ShiftDown(
+          timer_cycles, ToPrescalerShift(TimerClockSelectType::kPrescale64)) < TIMER_RESOLUTION) {
     return TimerClockSelectType::kPrescale64;
   }
-  if ((timer_cycles >> ToPrescalerShift(TimerClockSelectType::kPrescale256)) < TIMER_RESOLUTION) {
+  if (utl::Bit<uint32_t>::ShiftDown(
+          timer_cycles, ToPrescalerShift(TimerClockSelectType::kPrescale256)) < TIMER_RESOLUTION) {
     return TimerClockSelectType::kPrescale256;
   }
   /* TIMER_MAX_PERIOD in SetPeriod() is what keeps this one inside 16 bit */
@@ -109,7 +115,8 @@ utl::Status Timer<TimerTraits>::SetPeriod(uint32_t microseconds) {
      * at BOTTOM so divide microseconds by 2 */
     uint32_t timer_cycles = (kCyclesPerMicrosecond / 2u) * microseconds;
     clock_select_bit_group_ = ToClockSelect(timer_cycles);
-    timer_cycles >>= ToPrescalerShift(clock_select_bit_group_);
+    timer_cycles =
+        utl::Bit<uint32_t>::ShiftDown(timer_cycles, ToPrescalerShift(clock_select_bit_group_));
 
     /*
      * A 16-bit access goes through the timer's shared TEMP register, so an ISR touching another
@@ -191,7 +198,7 @@ utl::Status Timer<TimerTraits>::AttachInterrupt(TimerIsrCallbackFVoid timer_over
      * while it was off would call the new callback at once. Only then: with the interrupt
      * already on, a set flag is a real overflow about to be served.
      */
-    if (!(GetTimer().INTCTRL & TCA_SINGLE_OVF_bm)) {
+    if (utl::Bit<uint8_t>::ReadBitGroup(GetTimer().INTCTRL, TCA_SINGLE_OVF_bm) == 0u) {
       GetTimer().INTFLAGS = TCA_SINGLE_OVF_bm;
     }
     utl::Bit<uint8_t>::SetBits(GetTimer().INTCTRL, TCA_SINGLE_OVF_bm);
@@ -246,8 +253,9 @@ void Timer<TimerTraits>::HandleOverflowInterrupt() {
  */
 template <typename TimerTraits>
 typename Timer<TimerTraits>::TimerCountDirection Timer<TimerTraits>::GetCountingDirection() {
-  return (GetTimer().CTRLESET & TCA_SINGLE_DIR_bm) ? TimerCountDirection::kDown
-                                                   : TimerCountDirection::kUp;
+  return (utl::Bit<uint8_t>::ReadBitGroup(GetTimer().CTRLESET, TCA_SINGLE_DIR_bm) != 0u)
+             ? TimerCountDirection::kDown
+             : TimerCountDirection::kUp;
 }
 
 template <typename TimerTraits>

@@ -76,10 +76,10 @@ utl::Status BH1750::ChangeMeasurementTime(byte mt_reg_value) {
 
   /* The measurement time only takes effect with the next mode command. */
   utl::Status const status{
-      SendCommand(static_cast<byte>(BH1750_CMD_CHANGE_MEASUREMENT_TIME_HIGH_BITS | high_bits))
+      SendCommand(utl::Bit<byte>::Combine(BH1750_CMD_CHANGE_MEASUREMENT_TIME_HIGH_BITS, high_bits))
           .AndThen([low_bits] {
             return SendCommand(
-                static_cast<byte>(BH1750_CMD_CHANGE_MEASUREMENT_TIME_LOW_BITS | low_bits));
+                utl::Bit<byte>::Combine(BH1750_CMD_CHANGE_MEASUREMENT_TIME_LOW_BITS, low_bits));
           })
           .AndThen([this] { return SendMode(); })};
 

@@ -17,7 +17,8 @@ A helper of one expression lives in the class body in the header:
 
 ```cpp
 static constexpr ColorType DimmColor(ColorType color, byte brightness) {
-  return static_cast<ColorType>((static_cast<uint16_t>(color) * (brightness + 1u)) >> 8u);
+  return static_cast<ColorType>(
+      utl::Bit<unsigned>::ShiftDown(static_cast<unsigned>(color) * (brightness + 1u), 8u));
 }
 ```
 

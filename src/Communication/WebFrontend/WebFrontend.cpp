@@ -26,6 +26,7 @@
 #include "WebPage.h"
 #include "WordclockSerial.h"
 #include "utl/array.h"
+#include "utl/bit.h"
 #include "utl/charconv.h"
 #include "utl/reference_wrapper.h"
 #include "utl/result.h"
@@ -33,6 +34,8 @@
 #include "utl/string_view.h"
 
 namespace {
+using Utf8Bits = utl::Bit<byte>;  // The bits of a byte of UTF-8 or Latin-1.
+
 /*
  * The bytes of UTF-8, RFC 3629: below 0x80 a byte is ASCII and stands alone; the lead of a longer
  * sequence says its length in its high bits, and every byte after it carries 10 in its top two
@@ -41,8 +44,8 @@ namespace {
 constexpr byte kAsciiEnd{0x80u};
 constexpr byte kContinuationMask{0xC0u};
 constexpr byte kContinuationMark{0x80u};
-constexpr unsigned kContinuationPayloadMask{0x3Fu};
-constexpr unsigned kContinuationPayloadBits{6u};
+constexpr byte kContinuationPayloadMask{0x3Fu};
+constexpr uint8_t kContinuationPayloadBits{6u};
 constexpr byte kLeadOfTwoMask{0xE0u};
 constexpr byte kLeadOfTwoMark{0xC0u};
 constexpr byte kLeadOfThreeMask{0xF0u};
@@ -50,7 +53,7 @@ constexpr byte kLeadOfThreeMark{0xE0u};
 constexpr byte kLeadOfFourMask{0xF8u};
 constexpr byte kLeadOfFourMark{0xF0u};
 // The two bits of a Latin-1 code above the six its continuation carries.
-constexpr unsigned kLatin1LeadPayloadMask{0x03u};
+constexpr byte kLatin1LeadPayloadMask{0x03u};
 
 /*
  * One Latin-1 byte as UTF-8, into Target, answering how many bytes that took. The whole of
@@ -72,9 +75,10 @@ byte ToUtf8(byte latin1, char* target) {
     target[0u] = static_cast<char>(latin1);
     return 1u;
   }
-  unsigned const code{latin1};
-  target[0u] = static_cast<char>(kLeadOfTwoMark | (code >> kContinuationPayloadBits));
-  target[1u] = static_cast<char>(kContinuationMark | (code & kContinuationPayloadMask));
+  target[0u] = static_cast<char>(
+      Utf8Bits::Combine(kLeadOfTwoMark, Utf8Bits::ShiftDown(latin1, kContinuationPayloadBits)));
+  target[1u] = static_cast<char>(Utf8Bits::Combine(
+      kContinuationMark, Utf8Bits::ReadBitGroup(latin1, kContinuationPayloadMask)));
   return 2u;
 }
 
@@ -86,19 +90,19 @@ byte ToUtf8(byte latin1, char* target) {
 constexpr char kUnrepresentable{'?'};
 
 constexpr bool IsUtf8Continuation(byte value) {
-  return (value & kContinuationMask) == kContinuationMark;
+  return Utf8Bits::ReadBitGroup(value, kContinuationMask) == kContinuationMark;
 }
 
 // The bytes the sequence that `lead` starts takes. A byte that starts none - a continuation on
 // its own, or 0xF8 and above - is a sequence of one, so it is replaced rather than resynced past.
 constexpr byte ToUtf8SequenceLength(byte lead) {
-  if ((lead & kLeadOfTwoMask) == kLeadOfTwoMark) {
+  if (Utf8Bits::ReadBitGroup(lead, kLeadOfTwoMask) == kLeadOfTwoMark) {
     return 2u;
   }
-  if ((lead & kLeadOfThreeMask) == kLeadOfThreeMark) {
+  if (Utf8Bits::ReadBitGroup(lead, kLeadOfThreeMask) == kLeadOfThreeMark) {
     return 3u;
   }
-  if ((lead & kLeadOfFourMask) == kLeadOfFourMark) {
+  if (Utf8Bits::ReadBitGroup(lead, kLeadOfFourMask) == kLeadOfFourMark) {
     return 4u;
   }
   return 1u;
@@ -120,8 +124,10 @@ constexpr char ToLatin1Character(char const* sequence, size_t taken) {
     return static_cast<char>(lead);
   }
   if (IsLatin1Lead(lead) && (taken == 2u)) {
-    return static_cast<char>(((lead & kLatin1LeadPayloadMask) << kContinuationPayloadBits) |
-                             (static_cast<byte>(sequence[1u]) & kContinuationPayloadMask));
+    return static_cast<char>(Utf8Bits::Combine(
+        Utf8Bits::ShiftUp(Utf8Bits::ReadBitGroup(lead, kLatin1LeadPayloadMask),
+                          kContinuationPayloadBits),
+        Utf8Bits::ReadBitGroup(static_cast<byte>(sequence[1u]), kContinuationPayloadMask)));
   }
   return kUnrepresentable;
 }

@@ -79,7 +79,7 @@ ISR(USART0_DRE_vect) {
 void WS2812::InitUsart() {
   // TXD and XCK are outputs; the data line the strip sees is neither of them, it is the
   // look-up table's own pin. TXD only has to reach the table, XCK the event system.
-  PORTA.DIRSET = PIN0_bm | PIN2_bm;
+  PORTA.DIRSET = utl::Bit<uint8_t>::Combine(PIN0_bm, PIN2_bm);
 
   USART0.BAUD = WS2812_BAUD_REGISTER;
   USART0.CTRLC = USART_CMODE_MSPI_gc;
@@ -106,12 +106,12 @@ void WS2812::InitOneShotTimers() {
   TCB1.CCMP = WS2812_ZERO_PULSE_CYCLES;
   TCB1.EVCTRL = TCB_CAPTEI_bm;
   TCB1.CTRLB = TCB_CNTMODE_SINGLE_gc;
-  TCB1.CTRLA = TCB_CLKSEL_DIV1_gc | TCB_ENABLE_bm;
+  TCB1.CTRLA = utl::Bit<uint8_t>::Combine(TCB_CLKSEL_DIV1_gc, TCB_ENABLE_bm);
 
   TCB2.CCMP = WS2812_ONE_PULSE_CYCLES;
   TCB2.EVCTRL = TCB_CAPTEI_bm;
   TCB2.CTRLB = TCB_CNTMODE_SINGLE_gc;
-  TCB2.CTRLA = TCB_CLKSEL_DIV1_gc | TCB_ENABLE_bm;
+  TCB2.CTRLA = utl::Bit<uint8_t>::Combine(TCB_CLKSEL_DIV1_gc, TCB_ENABLE_bm);
 }
 
 /*
@@ -121,10 +121,10 @@ void WS2812::InitOneShotTimers() {
  * one.
  */
 void WS2812::InitLookUpTable() {
-  CCL.LUT0CTRLB = CCL_INSEL0_USART0_gc | CCL_INSEL1_TCB1_gc;
+  CCL.LUT0CTRLB = utl::Bit<uint8_t>::Combine(CCL_INSEL0_USART0_gc, CCL_INSEL1_TCB1_gc);
   CCL.LUT0CTRLC = CCL_INSEL2_TCB2_gc;
   CCL.TRUTH0 = WS2812_LUT_TRUTH_TABLE;
-  CCL.LUT0CTRLA = CCL_ENABLE_bm | CCL_OUTEN_bm;
+  CCL.LUT0CTRLA = utl::Bit<uint8_t>::Combine(CCL_ENABLE_bm, CCL_OUTEN_bm);
 
   CCL.CTRLA = CCL_ENABLE_bm;
 }
@@ -166,7 +166,7 @@ bool WS2812::IsBusy() const {
     return false;
   }
 
-  return (USART0.STATUS & USART_TXCIF_bm) == 0u;
+  return utl::Bit<uint8_t>::ReadBitGroup(USART0.STATUS, USART_TXCIF_bm) == 0u;
 }
 
 utl::Status WS2812::Send(byte const* frame, uint16_t length) {

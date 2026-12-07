@@ -13,6 +13,7 @@
 
 #include "Arduino.h"
 #include "utl/array.h"
+#include "utl/bit.h"
 
 #define PIXEL_COLOR_OFFSET_GREEN 0u /*!< The index of green in a pixel. */
 #define PIXEL_COLOR_OFFSET_RED 1u   /*!< The index of red in a pixel. */
@@ -58,7 +59,8 @@ class Pixel {
   }
 
   static constexpr ColorType DimmColor(ColorType color, byte brightness) {
-    return static_cast<ColorType>((static_cast<uint16_t>(color) * (brightness + 1u)) >> 8u);
+    return static_cast<ColorType>(
+        utl::Bit<unsigned>::ShiftDown(static_cast<unsigned>(color) * (brightness + 1u), 8u));
   }
 
  public:
