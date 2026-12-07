@@ -6,12 +6,12 @@
  * \brief What the firmware calls itself.
  *
  * Reported by the status command, and there for one question: whether the clock on the wall is
- * running what was last built for it. It is kept by hand rather than derived from the repository,
- * because the two platforms are built by different tools and neither of them has the working tree
- * when it runs the compiler.
+ * running what was last built for it. It is written into the source rather than derived from the
+ * repository, because the two platforms are built by different tools and neither of them has the
+ * working tree when it runs the compiler.
  *
- * Hand-kept means it lies as soon as nobody raises it, so raise it when flashing something that is
- * worth telling apart from what came before.
+ * `make changelog` writes it at a release, as tools/project.mk names this header, and release.yml
+ * compares it with the tag. Between releases it stays at the last one.
  */
 
 #ifndef WORDCLOCK_SRC_VERSION_VERSION_H_

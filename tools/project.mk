@@ -11,6 +11,10 @@
 # the documentation states, against the images `make examples` builds. .github/workflows/
 # wordclock.yml runs them in CI, beside the template's workflows.
 
+# The header the firmware reports its version from, which release.yml compares with the tag:
+# `make changelog` writes the version into it, beside project() of CMakeLists.txt.
+VERSION_HEADERS += src/Version/Version.h
+
 # Three minutes a fuzzer in CI, where the template gives one: the corpus a run leaves in the cache
 # is what the next goes on from. Set here, after the template's default and before its rules; a
 # FUZZ_SECONDS on the command line wins over both.
