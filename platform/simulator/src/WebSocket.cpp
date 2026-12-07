@@ -47,6 +47,14 @@ std::string WebSocket::EncodeFrame(bool is_binary, char const* payload, size_t l
   return frame;
 }
 
+// A browser masks every frame it sends, each byte by one of the four of the key in turn.
+void WebSocket::Unmask(std::string& payload, char const* key) {
+  for (size_t index{0u}; index < payload.size(); index++) {
+    payload[index] = static_cast<char>(static_cast<uint8_t>(payload[index]) ^
+                                       static_cast<uint8_t>(key[index % kMaskLength]));
+  }
+}
+
 bool WebSocket::DecodeFrame(std::string& buffer, uint8_t& opcode, std::string& payload) {
   if (buffer.size() < kHeaderLength) {
     return false;
@@ -81,10 +89,7 @@ bool WebSocket::DecodeFrame(std::string& buffer, uint8_t& opcode, std::string& p
 
   payload.assign(buffer, offset + mask, length);
   if (mask > 0u) {
-    for (size_t index = 0u; index < length; index++) {
-      payload[index] = static_cast<char>(static_cast<uint8_t>(payload[index]) ^
-                                         static_cast<uint8_t>(buffer[offset + (index % mask)]));
-    }
+    Unmask(payload, &buffer[offset]);
   }
 
   opcode = first & kOpcodeMask;

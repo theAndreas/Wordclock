@@ -56,6 +56,10 @@ class Scheduler {
 
   bool IsDue(TaskIdType task_id, byte cycle);
   void TriggerTasks();
+  void TriggerSensorTasks();
+  void TriggerDrawingTasks();
+  void TriggerHousekeepingTasks();
+  void TriggerStripTasks();
 
  public:
   /*! \brief Makes a scheduler on whose first tick every task that is switched on is due. */

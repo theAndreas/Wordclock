@@ -170,24 +170,34 @@ byte AnimationCollapse::CountLettersOfRow(byte row) const {
   return letters;
 }
 
+// The furthest any letter of the row moves between its place and the block.
+byte AnimationCollapse::CalcLongestWayOfRow(byte row) const {
+  byte const letters_of_row = CountLettersOfRow(row);
+  byte letter_index{0u};
+  byte longest_way{0u};
+
+  for (uint_fast8_t column{0u}; column < DISPLAY_NUMBER_OF_COLUMNS; column++) {
+    if (IsPixelPartOfClockWords(clock_words_table_, static_cast<byte>(column), row)) {
+      byte const block_column = CalcBlockColumn(letter_index, letters_of_row);
+      byte const way{static_cast<byte>((block_column > column) ? (block_column - column)
+                                                               : (column - block_column))};
+      if (way > longest_way) {
+        longest_way = way;
+      }
+      letter_index++;
+    }
+  }
+
+  return longest_way;
+}
+
 byte AnimationCollapse::CalcExpandSteps() const {
   byte longest_way{0u};
 
   for (uint_fast8_t row{0u}; row < DISPLAY_NUMBER_OF_ROWS; row++) {
-    byte const letters_of_row = CountLettersOfRow(static_cast<byte>(row));
-    byte letter_index{0u};
-
-    for (uint_fast8_t column{0u}; column < DISPLAY_NUMBER_OF_COLUMNS; column++) {
-      if (IsPixelPartOfClockWords(clock_words_table_, static_cast<byte>(column),
-                                  static_cast<byte>(row))) {
-        byte const block_column = CalcBlockColumn(letter_index, letters_of_row);
-        byte const way{static_cast<byte>((block_column > column) ? (block_column - column)
-                                                                 : (column - block_column))};
-        if (way > longest_way) {
-          longest_way = way;
-        }
-        letter_index++;
-      }
+    byte const way{CalcLongestWayOfRow(static_cast<byte>(row))};
+    if (way > longest_way) {
+      longest_way = way;
     }
   }
 

@@ -82,7 +82,6 @@ Checks: >
   -cppcoreguidelines-pro-bounds-pointer-arithmetic,
   -cppcoreguidelines-special-member-functions,
   -readability-magic-numbers,
-  -readability-function-size,
   -readability-math-missing-parentheses,
   -house-operator-precedence,
   -house-bitwise-in-bit-class,
@@ -226,7 +225,6 @@ Checks: >
 #     124 cppcoreguidelines-pro-bounds-pointer-arithmetic
 #     116 cppcoreguidelines-special-member-functions
 #      65 readability-magic-numbers
-#      59 readability-function-size
 # These came with the update to the template's v0.19.1 - its checks of its own, house-*, and the
 # C library's functions that MISRA C++:2023 bans - and are answered the same way. The number is of
 # the places found, each once however many targets read it.

@@ -164,8 +164,10 @@ void Animations::SwitchCurrentAnimation(AnimationIdType animation_id) {
 /*
  * The one place that names an animation's type by its id, and sets the id with it, so that the
  * two cannot disagree and the order of the alternatives of AnimationsType need not follow the
- * ids. No default: -Wswitch names an id added without its case.
+ * ids. No default: -Wswitch names an id added without its case. Long, as one case per id is:
+ * split up, an id would have to be looked for in several places.
  */
+// NOLINTNEXTLINE(readability-function-size)
 void Animations::EmplaceAnimation(AnimationIdType animation_id) {
   current_animation_id_ = animation_id;
   switch (animation_id) {

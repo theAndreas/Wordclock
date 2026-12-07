@@ -120,18 +120,18 @@ void WebHost::SendToEveryClient(bool is_binary, char const* payload, size_t leng
   }
 }
 
-void WebHost::SendResponse(SocketType socket, char const* status, char const* content_type,
-                           char const* body, size_t length, bool is_gzipped) {
+void WebHost::SendResponse(SocketType socket, ResponseType const& response) {
   char header[256];
   int const written = snprintf(
       header, sizeof(header),
       "HTTP/1.1 %s\r\nContent-Type: %s\r\nContent-Length: %zu\r\n%sConnection: close\r\n\r\n",
-      status, content_type, length, is_gzipped ? "Content-Encoding: gzip\r\n" : "");
+      response.status, response.content_type, response.length,
+      response.is_gzipped ? "Content-Encoding: gzip\r\n" : "");
 
   if (!SendAll(socket, header, static_cast<size_t>(written))) {
     return;
   }
-  SendAll(socket, body, length);
+  SendAll(socket, response.body, response.length);
 }
 
 /*
@@ -275,7 +275,8 @@ bool WebHost::AnswerRequest(SocketType socket, std::string const& request) {
   }
 
   static constexpr char kNotFound[]{"no such route on the simulator\n"};
-  SendResponse(socket, "404 Not Found", "text/plain", kNotFound, sizeof(kNotFound) - 1u, false);
+  SendResponse(socket, ResponseType{"404 Not Found", "text/plain", kNotFound,
+                                    sizeof(kNotFound) - 1u, false});
   return false;
 }
 
@@ -299,7 +300,8 @@ void WebHost::AnswerUpdate(SocketType socket, size_t received) {
     Serial.print("Web: update of ");
     Serial.print(static_cast<int>(received / 1024u));
     Serial.println(" kB accepted - nothing was written, this is the simulator");
-    SendResponse(socket, "200 OK", "application/json", kAccepted, sizeof(kAccepted) - 1u, false);
+    SendResponse(socket, ResponseType{"200 OK", "application/json", kAccepted,
+                                      sizeof(kAccepted) - 1u, false});
     return;
   }
 
@@ -308,8 +310,8 @@ void WebHost::AnswerUpdate(SocketType socket, size_t received) {
       refused, sizeof(refused),
       "{\"ok\":false,\"error\":\"%zu bytes is too small to be a firmware image\"}", received);
 
-  SendResponse(socket, "400 Bad Request", "application/json", refused, static_cast<size_t>(written),
-               false);
+  SendResponse(socket, ResponseType{"400 Bad Request", "application/json", refused,
+                                    static_cast<size_t>(written), false});
 }
 
 // Sends the embedded file served on `path`; false, with nothing sent, if no file is served
@@ -319,8 +321,9 @@ bool WebHost::SendAsset(SocketType socket, std::string const& path) {
     WebFrontend::AssetType const& asset = WebFrontend::GetAsset(index);
 
     if (path == asset.path) {
-      SendResponse(socket, "200 OK", asset.content_type, reinterpret_cast<char const*>(asset.bytes),
-                   asset.size, asset.is_gzipped);
+      SendResponse(socket, ResponseType{"200 OK", asset.content_type,
+                                        reinterpret_cast<char const*>(asset.bytes), asset.size,
+                                        asset.is_gzipped});
       return true;
     }
   }
@@ -576,8 +579,8 @@ WebResponseBody::WebResponseBody(int socket, char const* content_type)
 void WebResponseBody::Write(char const* data, size_t length) { collected_.append(data, length); }
 
 void WebResponseBody::Finish() {
-  WebHost::SendResponse(socket_, "200 OK", content_type_, collected_.data(), collected_.size(),
-                        false);
+  WebHost::SendResponse(socket_, WebHost::ResponseType{"200 OK", content_type_, collected_.data(),
+                                                       collected_.size(), false});
 }
 
 #endif  // WEB_FRONTEND_SUPPORT

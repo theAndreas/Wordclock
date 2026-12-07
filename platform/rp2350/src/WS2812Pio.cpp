@@ -68,22 +68,7 @@ constexpr uint kStateMachine{WS2812_PIO_STATE_MACHINE_INDEX};
 // By its index rather than as pio0 or pio1, which the SDK defines as C casts of an address.
 PIO Block() { return pio_get_instance((WS2812_PIO_BLOCK_INDEX == 0u) ? 0u : 1u); }
 
-}  // namespace
-
-void WS2812Pio::Init(uint8_t pin) {
-  if (is_ready_) {
-    return;
-  }
-
-  PIO block = Block();
-
-  // pio_sm_claim() panics on a state machine that is claimed already, so it is asked first.
-  if (pio_sm_is_claimed(block, kStateMachine)) {
-    Serial.println(F("Pixels: the PIO state machine is claimed already"));
-    return;
-  }
-  pio_sm_claim(block, kStateMachine);
-
+pio_program_t Program() {
   pio_program_t program{};
   program.instructions = kInstructions;
   program.length = kInstructionCount;
@@ -93,26 +78,14 @@ void WS2812Pio::Init(uint8_t pin) {
    * library that does.
    */
   program.origin = -1;
+  return program;
+}
 
-  int const offset = pio_add_program(block, &program);
-  if (offset < 0) {
-    pio_sm_unclaim(block, kStateMachine);
-    Serial.println(F("Pixels: no room for the PIO program"));
-    return;
-  }
+}  // namespace
 
-  dma_channel_ = dma_claim_unused_channel(false);
-  if (dma_channel_ < 0) {
-    // Given back, so that a call that gave up holds nothing that another one would need.
-    pio_remove_program(block, &program, static_cast<uint>(offset));
-    pio_sm_unclaim(block, kStateMachine);
-    Serial.println(F("Pixels: no free DMA channel"));
-    return;
-  }
-
+void WS2812Pio::StartStateMachine(uint8_t pin, unsigned program_offset) {
+  PIO block = Block();
   pio_sm_config config = pio_get_default_sm_config();
-  // Not negative any more: a negative offset returned above.
-  uint const program_offset{static_cast<uint>(offset)};
   sm_config_set_wrap(&config, program_offset + kWrapTargetOffset, program_offset + kWrapOffset);
   // One bit, not optional and not a direction: every instruction carries it, which is
   // what lets the four of them above describe the whole waveform.
@@ -131,6 +104,41 @@ void WS2812Pio::Init(uint8_t pin) {
   pio_sm_set_consecutive_pindirs(block, kStateMachine, pin, 1, true);
   pio_sm_init(block, kStateMachine, program_offset, &config);
   pio_sm_set_enabled(block, kStateMachine, true);
+}
+
+void WS2812Pio::Init(uint8_t pin) {
+  if (is_ready_) {
+    return;
+  }
+
+  PIO block = Block();
+
+  // pio_sm_claim() panics on a state machine that is claimed already, so it is asked first.
+  if (pio_sm_is_claimed(block, kStateMachine)) {
+    Serial.println(F("Pixels: the PIO state machine is claimed already"));
+    return;
+  }
+  pio_sm_claim(block, kStateMachine);
+
+  pio_program_t const program{Program()};
+  int const offset = pio_add_program(block, &program);
+  if (offset < 0) {
+    pio_sm_unclaim(block, kStateMachine);
+    Serial.println(F("Pixels: no room for the PIO program"));
+    return;
+  }
+
+  dma_channel_ = dma_claim_unused_channel(false);
+  if (dma_channel_ < 0) {
+    // Given back, so that a call that gave up holds nothing that another one would need.
+    pio_remove_program(block, &program, static_cast<uint>(offset));
+    pio_sm_unclaim(block, kStateMachine);
+    Serial.println(F("Pixels: no free DMA channel"));
+    return;
+  }
+
+  // Not negative any more: a negative offset returned above.
+  StartStateMachine(pin, static_cast<unsigned>(offset));
 
   is_ready_ = true;
 }

@@ -204,27 +204,31 @@ class WebHost {
    */
   void SendToEveryClient(bool is_binary, char const* payload, size_t length);
 
+  /*! \brief An HTTP response, as SendResponse() sends it. */
+  struct ResponseType {
+    char const* status{nullptr};       /*!< The status line's code and text, such as "200 OK". */
+    char const* content_type{nullptr}; /*!< The content type of the body. */
+    char const* body{nullptr};         /*!< The body. */
+    size_t length{0u};                 /*!< The number of bytes of `body`. */
+    bool is_gzipped{false}; /*!< True if the body is compressed with gzip, which the header says. */
+  };
+
   /*!
    * \brief Sends an HTTP response that closes the connection.
    *
    * Connection: close, because every connection but a web socket's is closed after its answer -
-   * see Task(). The header carries `status`, `content_type`, a Content-Length of `length` and,
-   * if `is_gzipped`, a Content-Encoding of gzip. If the header cannot be sent, the body is not
-   * sent either. The connection is left open for the caller to close.
+   * see Task(). The header carries the status, the content type, a Content-Length of the length
+   * and, if the body is gzipped, a Content-Encoding of gzip. If the header cannot be sent, the
+   * body is not sent either. The connection is left open for the caller to close.
    *
    * What WebResponseBody is implemented in terms of.
    *
    * \param[in] socket The connection.
-   * \param[in] status The status line's code and text, such as "200 OK".
-   * \param[in] content_type The content type of the body.
-   * \param[in] body The body.
-   * \param[in] length The number of bytes of `body`.
-   * \param[in] is_gzipped True if the body is compressed with gzip, which the header then says.
-   * \pre `status` and `content_type` are short: the header is formatted into a buffer of 256
+   * \param[in] response The response.
+   * \pre The status and the content type are short: the header is formatted into a buffer of 256
    *      characters, and a header that does not fit is not checked for.
    */
-  static void SendResponse(SocketType socket, char const* status, char const* content_type,
-                           char const* body, size_t length, bool is_gzipped);
+  static void SendResponse(SocketType socket, ResponseType const& response);
 };
 
 #endif  // WORDCLOCK_PLATFORM_SIMULATOR_INCLUDE_SIM_WEBHOST_H_

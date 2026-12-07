@@ -46,7 +46,19 @@ bool Scheduler::IsDue(TaskIdType task_id, byte cycle) {
   return true;
 }
 
+/*
+ * Four steps in a fixed order: the sensors first, so what draws works on a fresh reading; then
+ * what draws; then what keeps the books on a settled state; and last what acts on the strip
+ * itself, once everything has written its pixels.
+ */
 void Scheduler::TriggerTasks() {
+  TriggerSensorTasks();
+  TriggerDrawingTasks();
+  TriggerHousekeepingTasks();
+  TriggerStripTasks();
+}
+
+void Scheduler::TriggerSensorTasks() {
   if (IsDue(TaskIdType::kIlluminance, Illuminance::GetInstance().GetTaskCycle())) {
     Illuminance::GetInstance().Task();
   }
@@ -55,6 +67,10 @@ void Scheduler::TriggerTasks() {
   if (IsDue(TaskIdType::kTemperature, Temperature::GetInstance().GetTaskCycle())) {
     Temperature::GetInstance().Task();
   }
+}
+
+// The commands among them, which write pixels as the animations and the overlays do.
+void Scheduler::TriggerDrawingTasks() {
   /* after the sensor, so the brightness automatic works on a fresh reading */
   if (IsDue(TaskIdType::kDisplayManager, DisplayManager::GetInstance().GetTaskCycle())) {
     DisplayManager::GetInstance().Task();
@@ -71,14 +87,20 @@ void Scheduler::TriggerTasks() {
   if (IsDue(TaskIdType::kText, Text::GetInstance().GetTaskCycle())) {
     Text::GetInstance().Task(true);
   }
-  // last, so what it compares against the store is a settled state rather than one from
-  // the middle of this tick's pass
+}
+
+void Scheduler::TriggerHousekeepingTasks() {
+  // after what draws, so what it compares against the store is a settled state rather than
+  // one from the middle of this tick's pass
   if (IsDue(TaskIdType::kPersistence, persistence::GetTaskCycle())) {
     persistence::Task();
   }
   if (IsDue(TaskIdType::kUptime, Uptime::GetInstance().GetTaskCycle())) {
     Uptime::GetInstance().Task();
   }
+}
+
+void Scheduler::TriggerStripTasks() {
   if (IsDue(TaskIdType::kNightSwitch, NightSwitch::GetInstance().GetTaskCycle())) {
     NightSwitch::GetInstance().Task();
   }

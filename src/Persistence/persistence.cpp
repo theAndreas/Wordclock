@@ -218,6 +218,11 @@ void GatherOverlays(SettingsType& settings) {
 #endif
 }
 
+/*
+ * The setters that validate what they are given are left to refuse a value the store should
+ * never have held - the setting then stays at its default, which is the same answer a blob
+ * from another build gets.
+ */
 void ApplyOverlays(SettingsType const& settings) {
   Overlays& overlays = Overlays::GetInstance();
 
@@ -227,11 +232,6 @@ void ApplyOverlays(SettingsType const& settings) {
   overlays.SetDateDay(date.day);
   overlays.SetDateValidInDays(date.valid_in_days);
   overlays.SetDateSpeed(date.speed);
-  /*
-   * The three that validate what they are given are left to refuse a value the store
-   * should never have held - the setting then stays at its default, which is the same
-   * answer a blob from another build gets.
-   */
   (void)overlays.SetDatePeriodInMinutes(date.period_in_minutes);
   (void)overlays.SetDateEnduranceInSeconds(date.endurance_in_seconds);
   (void)overlays.SetDateFont(static_cast<Text::FontType>(date.font));
@@ -265,14 +265,7 @@ void ApplyOverlays(SettingsType const& settings) {
 #endif
 }
 
-// Read from the modules that own the settings, never from a copy kept here - a second
-// copy is what would need keeping in step.
-SettingsType Gather() {
-  SettingsType settings{};
-
-  settings.magic = kSettingsMagic;
-  settings.version = kSettingsVersion;
-
+void GatherDisplay(SettingsType& settings) {
   Display const& display = Display::GetInstance();
   settings.colour_red = display.GetColorRed();
   settings.colour_green = display.GetColorGreen();
@@ -280,10 +273,9 @@ SettingsType Gather() {
   settings.brightness = display.GetBrightness();
   settings.brightness_use_automatic = display.GetBrightnessUseAutomatic() ? 1u : 0u;
   settings.brightness_use_gamma_correction = display.GetBrightnessUseGammaCorrection() ? 1u : 0u;
+}
 
-  settings.clock_mode = static_cast<byte>(Clock::GetInstance().GetMode());
-  settings.clock_show_it_is_permanently = Clock::GetInstance().GetShowItIsPermanently() ? 1u : 0u;
-
+void GatherAnimations(SettingsType& settings) {
   Animations const& animations = Animations::GetInstance();
   settings.animations_mode = static_cast<byte>(animations.GetMode());
   // The selected animation, not the running one: a selecting mode changes what runs on
@@ -299,11 +291,9 @@ SettingsType Gather() {
           utl::Bit<uint16_t>::SetBit(settings.animation_favourites, static_cast<uint8_t>(index));
     }
   }
+}
 
-  Illuminance const& illuminance = Illuminance::GetInstance();
-  settings.illuminance_calibration_max = illuminance.GetCalibrationValuesMaxValue();
-  settings.illuminance_calibration_min = illuminance.GetCalibrationValuesMinValue();
-
+void GatherNightSwitch(SettingsType& settings) {
   NightSwitch const& night_switch = NightSwitch::GetInstance();
   settings.night_switch_is_active = night_switch.GetIsActive() ? 1u : 0u;
   settings.night_switch_start_hour = night_switch.GetStartHour();
@@ -311,6 +301,28 @@ SettingsType Gather() {
   settings.night_switch_end_hour = night_switch.GetEndHour();
   settings.night_switch_end_minute = night_switch.GetEndMinute();
   settings.night_switch_brightness = night_switch.GetNightBrightness();
+}
+
+// Read from the modules that own the settings, never from a copy kept here - a second
+// copy is what would need keeping in step.
+SettingsType Gather() {
+  SettingsType settings{};
+
+  settings.magic = kSettingsMagic;
+  settings.version = kSettingsVersion;
+
+  GatherDisplay(settings);
+
+  settings.clock_mode = static_cast<byte>(Clock::GetInstance().GetMode());
+  settings.clock_show_it_is_permanently = Clock::GetInstance().GetShowItIsPermanently() ? 1u : 0u;
+
+  GatherAnimations(settings);
+
+  Illuminance const& illuminance = Illuminance::GetInstance();
+  settings.illuminance_calibration_max = illuminance.GetCalibrationValuesMaxValue();
+  settings.illuminance_calibration_min = illuminance.GetCalibrationValuesMinValue();
+
+  GatherNightSwitch(settings);
 
   ColorCycle const& color_cycle = ColorCycle::GetInstance();
   settings.color_cycle_is_active = color_cycle.GetIsActive() ? 1u : 0u;
@@ -322,7 +334,7 @@ SettingsType Gather() {
   return settings;
 }
 
-void Apply(SettingsType const& settings) {
+void ApplyDisplay(SettingsType const& settings) {
   Display& display = Display::GetInstance();
   display.SetColor(settings.colour_red, settings.colour_green, settings.colour_blue);
   display.SetBrightnessUseAutomatic(settings.brightness_use_automatic != 0u);
@@ -330,10 +342,9 @@ void Apply(SettingsType const& settings) {
   // After the two switches, because it is this call that recalculates what reaches the
   // LEDs, and it has to do so with both of them already in place.
   display.SetBrightness(settings.brightness);
+}
 
-  Clock::GetInstance().SetMode(static_cast<Clock::ModeType>(settings.clock_mode));
-  Clock::GetInstance().SetShowItIsPermanently(settings.clock_show_it_is_permanently != 0u);
-
+void ApplyAnimations(SettingsType const& settings) {
   Animations& animations = Animations::GetInstance();
 
   for (uint_fast8_t index{0u}; index < Animations::kNumberOfAnimations; index++) {
@@ -349,11 +360,9 @@ void Apply(SettingsType const& settings) {
   // animation the current one, so it has to find the restored one rather than the default.
   animations.SetAnimation(static_cast<Animations::AnimationIdType>(settings.animation_id));
   animations.SetMode(static_cast<Animations::ModeType>(settings.animations_mode));
+}
 
-  Illuminance& illuminance = Illuminance::GetInstance();
-  illuminance.SetCalibrationValuesMaxValue(settings.illuminance_calibration_max);
-  illuminance.SetCalibrationValuesMinValue(settings.illuminance_calibration_min);
-
+void ApplyNightSwitch(SettingsType const& settings) {
   NightSwitch& night_switch = NightSwitch::GetInstance();
   night_switch.SetStartHour(settings.night_switch_start_hour);
   night_switch.SetStartMinute(settings.night_switch_start_minute);
@@ -363,6 +372,21 @@ void Apply(SettingsType const& settings) {
   // Last of the five, because switching it on is what makes the next tick an edge - and
   // an edge acting on a half-restored window would use yesterday's times.
   night_switch.SetIsActive(settings.night_switch_is_active != 0u);
+}
+
+void Apply(SettingsType const& settings) {
+  ApplyDisplay(settings);
+
+  Clock::GetInstance().SetMode(static_cast<Clock::ModeType>(settings.clock_mode));
+  Clock::GetInstance().SetShowItIsPermanently(settings.clock_show_it_is_permanently != 0u);
+
+  ApplyAnimations(settings);
+
+  Illuminance& illuminance = Illuminance::GetInstance();
+  illuminance.SetCalibrationValuesMaxValue(settings.illuminance_calibration_max);
+  illuminance.SetCalibrationValuesMinValue(settings.illuminance_calibration_min);
+
+  ApplyNightSwitch(settings);
 
   ColorCycle& color_cycle = ColorCycle::GetInstance();
   color_cycle.SetTaskCycle(settings.color_cycle_task_cycle);

@@ -96,19 +96,22 @@ GridType Shifted(GridType const& grid, int row_step, int column_step, bool rotat
   return shifted;
 }
 
-// The same, for one row or one column only; the rest of the grid stays where it was.
-GridType ShiftedLine(GridType const& grid, int row, int column, int row_step, int column_step,
-                     bool rotate) {
-  GridType const whole = Shifted(grid, row_step, column_step, rotate);
+// The same, for one row only; the rest of the grid stays where it was.
+GridType ShiftedRow(GridType const& grid, int row, int column_step, bool rotate) {
+  GridType const whole = Shifted(grid, 0, column_step, rotate);
   GridType shifted = grid;
 
-  if (row >= 0) {
-    shifted[ToIndex(row)] = whole[ToIndex(row)];
-  }
-  if (column >= 0) {
-    for (byte line = 0u; line < kRows; line++) {
-      At(shifted, line, column) = At(whole, line, column);
-    }
+  shifted[ToIndex(row)] = whole[ToIndex(row)];
+  return shifted;
+}
+
+// And for one column only.
+GridType ShiftedColumn(GridType const& grid, int column, int row_step, bool rotate) {
+  GridType const whole = Shifted(grid, row_step, 0, rotate);
+  GridType shifted = grid;
+
+  for (byte line = 0u; line < kRows; line++) {
+    At(shifted, line, column) = At(whole, line, column);
   }
   return shifted;
 }
@@ -116,14 +119,29 @@ GridType ShiftedLine(GridType const& grid, int row, int column, int row_step, in
 enum class RollType { kRight, kLeft, kDown, kUp, kNumberOfRolls };
 constexpr byte kNumberOfRolls{static_cast<byte>(RollType::kNumberOfRolls)};
 
+// A word change: the time shown before it and the one shown after.
+struct WordChangeType {
+  GridType previous;
+  GridType next;
+};
+
+// A frame of a roll: which way it goes, and how many steps it is in.
+struct RollStepType {
+  RollType roll;
+  int steps;
+};
+
 /*
  * What the display shows after `steps` steps of a roll in `roll`: the previous time moved on
  * by that many rows or columns, and the edge it left filled with as much of the new time as
  * has come in, the part of it that ends up furthest from that edge first.
  */
-bool RolledPixel(GridType const& previous, GridType const& next, RollType roll, int steps, int row,
-                 int column) {
-  switch (roll) {
+bool RolledPixel(WordChangeType const& change, RollStepType step, int row, int column) {
+  GridType const& previous = change.previous;
+  GridType const& next = change.next;
+  int const steps{step.steps};
+
+  switch (step.roll) {
     case RollType::kRight:
       return (column < steps) ? At(next, row, kColumns - steps + column)
                               : At(previous, row, column - steps);
@@ -139,12 +157,12 @@ bool RolledPixel(GridType const& previous, GridType const& next, RollType roll, 
   }
 }
 
-GridType Rolled(GridType const& previous, GridType const& next, RollType roll, int steps) {
+GridType Rolled(WordChangeType const& change, RollStepType step) {
   GridType rolled{};
 
   for (int row = 0; row < kRows; row++) {
     for (int column = 0; column < kColumns; column++) {
-      At(rolled, row, column) = RolledPixel(previous, next, roll, steps, row, column);
+      At(rolled, row, column) = RolledPixel(change, step, row, column);
     }
   }
   return rolled;
@@ -180,21 +198,21 @@ void TestShiftsMoveEveryPixelByOne() {
     for (byte const row : {byte{0u}, byte{4u}, byte{kRows - 1u}}) {
       WriteGrid(pattern);
       Expect(transformation::ShiftRowRight(row, rotate).IsOk() &&
-                 ReadGrid() == ShiftedLine(pattern, row, -1, 0, 1, rotate),
+                 ReadGrid() == ShiftedRow(pattern, row, 1, rotate),
              "a row must shift right on its own");
       WriteGrid(pattern);
       Expect(transformation::ShiftRowLeft(row, rotate).IsOk() &&
-                 ReadGrid() == ShiftedLine(pattern, row, -1, 0, -1, rotate),
+                 ReadGrid() == ShiftedRow(pattern, row, -1, rotate),
              "a row must shift left on its own");
     }
     for (byte const column : {byte{0u}, byte{3u}, byte{kColumns - 1u}}) {
       WriteGrid(pattern);
       Expect(transformation::ShiftColumnDown(column, rotate).IsOk() &&
-                 ReadGrid() == ShiftedLine(pattern, -1, column, 1, 0, rotate),
+                 ReadGrid() == ShiftedColumn(pattern, column, 1, rotate),
              "a column must shift down on its own");
       WriteGrid(pattern);
       Expect(transformation::ShiftColumnUp(column, rotate).IsOk() &&
-                 ReadGrid() == ShiftedLine(pattern, -1, column, -1, 0, rotate),
+                 ReadGrid() == ShiftedColumn(pattern, column, -1, rotate),
              "a column must shift up on its own");
     }
   }
@@ -229,18 +247,47 @@ std::size_t RecordFrames(Animations& animations, FramesType& frames) {
   return number_of_frames;
 }
 
-// Whether the frames are, step by step, those of a roll in `roll` from `previous` to `next`.
-bool ShowsRoll(FramesType const& frames, std::size_t number_of_frames, GridType const& previous,
-               GridType const& next, RollType roll) {
+// Whether the frames are, step by step, those of a roll in `roll` through the word change.
+bool ShowsRoll(FramesType const& frames, std::size_t number_of_frames, WordChangeType const& change,
+               RollType roll) {
   if (number_of_frames != static_cast<std::size_t>(NumberOfSteps(roll)) + 1u) {
     return false;
   }
   for (int step = 1; step <= NumberOfSteps(roll); step++) {
-    if (frames[ToIndex(step - 1)] != Rolled(previous, next, roll, step)) {
+    if (frames[ToIndex(step - 1)] != Rolled(change, RollStepType{roll, step})) {
       return false;
     }
   }
   return true;
+}
+
+/*
+ * Draws the word change to hour:minute, rolls it and checks every frame; marks in `seen` the way
+ * it rolled.
+ */
+void CheckRollOfWordChange(Animations& animations, byte hour, byte minute,
+                           std::array<bool, kNumberOfRolls>& seen) {
+  DrawClockFace(hour, minute);
+  GridType const next = ReadGrid();
+  DrawClockFace(hour, static_cast<byte>((minute + 55u) % 60u));
+  WordChangeType const change{ReadGrid(), next};
+
+  animations.SetAnimation(Animations::AnimationIdType::kRoll);
+  Expect(animations.SetTime(hour, minute).IsOk(), "the roll must start on a word change");
+
+  FramesType frames{};
+  std::size_t const number_of_frames = RecordFrames(animations, frames);
+
+  bool any = false;
+  for (byte roll = 0u; roll < kNumberOfRolls; roll++) {
+    if (ShowsRoll(frames, number_of_frames, change, static_cast<RollType>(roll))) {
+      any = true;
+      seen[roll] = true;
+    }
+  }
+  Expect(any,
+         "every frame of a roll must be the previous time rolled on and the new one rolled in");
+  Expect(ReadGrid() == next, "and the roll must end on the new time");
 }
 
 }  // namespace
@@ -265,27 +312,7 @@ void TestRollAnimationRollsEveryWay() {
 
   for (byte hour = 0u; hour < 12u; hour++) {
     for (byte minute = 0u; minute < 60u; minute += 5u) {
-      DrawClockFace(hour, minute);
-      GridType const next = ReadGrid();
-      DrawClockFace(hour, static_cast<byte>((minute + 55u) % 60u));
-      GridType const previous = ReadGrid();
-
-      animations.SetAnimation(Animations::AnimationIdType::kRoll);
-      Expect(animations.SetTime(hour, minute).IsOk(), "the roll must start on a word change");
-
-      FramesType frames{};
-      std::size_t const number_of_frames = RecordFrames(animations, frames);
-
-      bool any = false;
-      for (byte roll = 0u; roll < kNumberOfRolls; roll++) {
-        if (ShowsRoll(frames, number_of_frames, previous, next, static_cast<RollType>(roll))) {
-          any = true;
-          seen[roll] = true;
-        }
-      }
-      Expect(any,
-             "every frame of a roll must be the previous time rolled on and the new one rolled in");
-      Expect(ReadGrid() == next, "and the roll must end on the new time");
+      CheckRollOfWordChange(animations, hour, minute, seen);
     }
   }
 

@@ -66,6 +66,7 @@ class AnimationCollapse : public Animation {
   byte CalcColumn(byte final_column, byte block_column) const;
   byte CalcBlockColumn(byte letter_index, byte letters_of_row) const;
   byte CountLettersOfRow(byte row) const;
+  byte CalcLongestWayOfRow(byte row) const;
   byte CalcExpandSteps() const;
 
  public:
