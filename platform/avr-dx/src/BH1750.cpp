@@ -21,7 +21,7 @@ utl::Status BH1750::Init(ModeType mode) {
    * which is where it sits after reset, and where a one-time measurement leaves it -
    * ignores a mode command.
    */
-  return SendCommand(BH1750_CMD_POWER_ON).AndThen([this, mode] { return SetMode(mode); });
+  return SendCommand(kCmdPowerOn).AndThen([this, mode] { return SetMode(mode); });
 }
 
 /*
@@ -53,13 +53,11 @@ utl::Status BH1750::ChangeMeasurementTime(byte mt_reg_value) {
   }
 
   byte const high_bits{utl::Bit<byte>::Combine(
-      BH1750_CMD_CHANGE_MEASUREMENT_TIME_HIGH_BITS,
-      utl::Bit<byte>::ReadBitGroup(mt_reg_value, BH1750_MT_REG_VALUE_HIGH_BITS_GM,
-                                   BH1750_MT_REG_VALUE_HIGH_BITS_GP))};
+      kCmdChangeMeasurementTimeHighBits,
+      utl::Bit<byte>::ReadBitGroup(mt_reg_value, kMtRegValueHighBitsGm, kMtRegValueHighBitsGp))};
   byte const low_bits{utl::Bit<byte>::Combine(
-      BH1750_CMD_CHANGE_MEASUREMENT_TIME_LOW_BITS,
-      utl::Bit<byte>::ReadBitGroup(mt_reg_value, BH1750_MT_REG_VALUE_LOW_BITS_GM,
-                                   BH1750_MT_REG_VALUE_LOW_BITS_GP))};
+      kCmdChangeMeasurementTimeLowBits,
+      utl::Bit<byte>::ReadBitGroup(mt_reg_value, kMtRegValueLowBitsGm, kMtRegValueLowBitsGp))};
 
   // The mode has to be sent again: the sensor takes the new measurement time only with
   // the next measurement command.
@@ -120,10 +118,10 @@ utl::Status BH1750::SendCommand(byte command) {
  * bounds that is the caller - see CountReadFailure().
  */
 utl::Status BH1750::ReadIlluminance() {
-  byte raw_value[BH1750_ILLUMINANCE_RAW_VALUE_NUMBER_OF_BYTES]{};
+  byte raw_value[kIlluminanceRawValueNumberOfBytes]{};
 
-  utl::Status const status{Twi::GetInstance().Read(BH1750_I2C_ADDR, raw_value,
-                                                   BH1750_ILLUMINANCE_RAW_VALUE_NUMBER_OF_BYTES)};
+  utl::Status const status{
+      Twi::GetInstance().Read(BH1750_I2C_ADDR, raw_value, kIlluminanceRawValueNumberOfBytes)};
   if (status.IsOk()) {
     illuminance_ = ConvertRawToLux(CombineRawValueParts(raw_value[0u], raw_value[1u]));
   }
@@ -142,6 +140,6 @@ void BH1750::SendModeForOneTimeMode() {
     return;
   }
 
-  SendCommand(BH1750_CMD_POWER_ON);
+  SendCommand(kCmdPowerOn);
   SendMode();
 }

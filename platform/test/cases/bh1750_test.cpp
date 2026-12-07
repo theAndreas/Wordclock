@@ -58,9 +58,9 @@ void TestWhatTheSensorRefuses() {
             sensor.GetMode() == BH1750::ModeType::kContinuousHighResMode,
         "nor switched to it once it is set up");
 
-  Check(sensor.ChangeMeasurementTime(BH1750_REG_MT_MIN_VALUE - 1u) ==
+  Check(sensor.ChangeMeasurementTime(BH1750::kRegMtMinValue - 1u) ==
                 IlluminanceError::kInvalidMeasurementTime &&
-            sensor.ChangeMeasurementTime(BH1750_REG_MT_MAX_VALUE + 1u) ==
+            sensor.ChangeMeasurementTime(BH1750::kRegMtMaxValue + 1u) ==
                 IlluminanceError::kInvalidMeasurementTime,
         "a measurement time outside the register's range is refused");
 

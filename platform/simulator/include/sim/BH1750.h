@@ -26,19 +26,6 @@
 #define BH1750_TASK_CYCLE 100u
 
 /*!
- * \brief The largest illuminance the sensor reads, in lux.
- *
- * The sensor's own range, not what the brightness automatic spreads between - see the two
- * calibration defaults below, which the hardware headers carry with the same reasoning.
- */
-#define BH1750_ILLUMINANCE_MAX_LX_VALUE 65535u
-/*!
- * \brief The smallest illuminance the sensor reads, in lux, and the one BH1750::GetIlluminance()
- *        returns before the first BH1750::Task().
- */
-#define BH1750_ILLUMINANCE_MIN_LX_VALUE 1u
-
-/*!
  * \brief The upper bound of the calibration an uncalibrated clock starts with, in lux.
  *
  * What an uncalibrated clock spreads its brightness between: a dim room and a bright day at a
@@ -55,42 +42,6 @@
  */
 #define BH1750_CALIBRATION_MIN_DEFAULT_LX_VALUE 1u
 
-/*! \brief The smallest value BH1750::ChangeMeasurementTime() takes. */
-#define BH1750_REG_MT_MIN_VALUE 31u
-/*! \brief The largest value BH1750::ChangeMeasurementTime() takes. */
-#define BH1750_REG_MT_MAX_VALUE 254u
-/*! \brief The value the measurement time register holds before it is changed. */
-#define BH1750_REG_MT_DEFAULT_VALUE 69u
-
-/*! \brief The command that powers the sensor down. */
-#define BH1750_CMD_POWER_DOWN 0b00000000u
-/*! \brief The command that powers the sensor on. */
-#define BH1750_CMD_POWER_ON 0b00000001u
-/*! \brief The reset command of the sensor. */
-#define BH1750_CMD_RESET 0b00000111u
-
-/*! \brief The command of BH1750::ModeType::kContinuousHighResMode. */
-#define BH1750_CMD_CONTINUOUS_HIGH_RES_MODE 0b00010000u
-/*! \brief The command of BH1750::ModeType::kContinuousHighResMode2. */
-#define BH1750_CMD_CONTINUOUS_HIGH_RES_MODE_2 0b00010001u
-/*! \brief The command of BH1750::ModeType::kContinuousLowResMode. */
-#define BH1750_CMD_CONTINUOUS_LOW_RES_MODE 0b00010011u
-
-/*! \brief The command of BH1750::ModeType::kOneTimeHighResMode. */
-#define BH1750_CMD_ONE_TIME_HIGH_RES_MODE 0b00100000u
-/*! \brief The command of BH1750::ModeType::kOneTimeHighResMode2. */
-#define BH1750_CMD_ONE_TIME_HIGH_RES_MODE_2 0b00100001u
-/*! \brief The command of BH1750::ModeType::kOneTimeLowResMode. */
-#define BH1750_CMD_ONE_TIME_LOW_RES_MODE 0b00100011u
-
-/*! \brief The command that writes the high bits of the measurement time, ORed into it. */
-#define BH1750_CMD_CHANGE_MEASUREMENT_TIME_HIGH_BITS 0b01000000u
-/*! \brief The command that writes the low bits of the measurement time, ORed into it. */
-#define BH1750_CMD_CHANGE_MEASUREMENT_TIME_LOW_BITS 0b01100000u
-
-/*! \brief What a raw count of the sensor is divided by to give lux. */
-#define BH1750_ILLUMINANCE_RAW_VALUE_DIVIDER 1.2f
-
 /*!
  * \brief The ambient-light sensor: the illuminance it last read, and the bounds of the calibration
  *        the display's brightness is spread over.
@@ -104,25 +55,70 @@
  * not defined.
  */
 class BH1750 {
+ private:
+  /*! \brief The command that powers the sensor down. */
+  static constexpr byte kCmdPowerDown{0b00000000u};
+  /*! \brief The command that powers the sensor on. */
+  static constexpr byte kCmdPowerOn{0b00000001u};
+  /*! \brief The reset command of the sensor. */
+  static constexpr byte kCmdReset{0b00000111u};
+  /*! \brief The command of BH1750::ModeType::kContinuousHighResMode. */
+  static constexpr byte kCmdContinuousHighResMode{0b00010000u};
+  /*! \brief The command of BH1750::ModeType::kContinuousHighResMode2. */
+  static constexpr byte kCmdContinuousHighResMode2{0b00010001u};
+  /*! \brief The command of BH1750::ModeType::kContinuousLowResMode. */
+  static constexpr byte kCmdContinuousLowResMode{0b00010011u};
+  /*! \brief The command of BH1750::ModeType::kOneTimeHighResMode. */
+  static constexpr byte kCmdOneTimeHighResMode{0b00100000u};
+  /*! \brief The command of BH1750::ModeType::kOneTimeHighResMode2. */
+  static constexpr byte kCmdOneTimeHighResMode2{0b00100001u};
+  /*! \brief The command of BH1750::ModeType::kOneTimeLowResMode. */
+  static constexpr byte kCmdOneTimeLowResMode{0b00100011u};
+  /*! \brief The command that writes the high bits of the measurement time, ORed into it. */
+  static constexpr byte kCmdChangeMeasurementTimeHighBits{0b01000000u};
+  /*! \brief The command that writes the low bits of the measurement time, ORed into it. */
+  static constexpr byte kCmdChangeMeasurementTimeLowBits{0b01100000u};
+  /*! \brief What a raw count of the sensor is divided by to give lux. */
+  static constexpr float kIlluminanceRawValueDivider{1.2f};
+
  public:
   /*! \brief An illuminance in lux. */
   using IlluminanceType = uint16_t;
+
+  /*!
+   * \brief The largest illuminance the sensor reads, in lux.
+   *
+   * The sensor's own range, not what the brightness automatic spreads between - see the two
+   * calibration defaults below, which the hardware headers carry with the same reasoning.
+   */
+  static constexpr IlluminanceType kIlluminanceMaxLxValue{65535u};
+  /*!
+   * \brief The smallest illuminance the sensor reads, in lux, and the one BH1750::GetIlluminance()
+   *        returns before the first BH1750::Task().
+   */
+  static constexpr IlluminanceType kIlluminanceMinLxValue{1u};
+  /*! \brief The smallest value BH1750::ChangeMeasurementTime() takes. */
+  static constexpr byte kRegMtMinValue{31u};
+  /*! \brief The largest value BH1750::ChangeMeasurementTime() takes. */
+  static constexpr byte kRegMtMaxValue{254u};
+  /*! \brief The value the measurement time register holds before it is changed. */
+  static constexpr byte kRegMtDefaultValue{69u};
 
   /*! \brief A measurement mode of the sensor; its value is the command that selects it. */
   enum class ModeType : byte {
     kNone, /*!< No mode: the sensor is not set up. */
     /*! \brief Measures again and again, at low resolution. */
-    kContinuousLowResMode = BH1750_CMD_CONTINUOUS_LOW_RES_MODE,
+    kContinuousLowResMode = kCmdContinuousLowResMode,
     /*! \brief Measures again and again, at high resolution. */
-    kContinuousHighResMode = BH1750_CMD_CONTINUOUS_HIGH_RES_MODE,
+    kContinuousHighResMode = kCmdContinuousHighResMode,
     /*! \brief Measures again and again, at high resolution in half a lux. */
-    kContinuousHighResMode2 = BH1750_CMD_CONTINUOUS_HIGH_RES_MODE_2,
+    kContinuousHighResMode2 = kCmdContinuousHighResMode2,
     /*! \brief Measures once, at low resolution, and powers down. */
-    kOneTimeLowResMode = BH1750_CMD_ONE_TIME_LOW_RES_MODE,
+    kOneTimeLowResMode = kCmdOneTimeLowResMode,
     /*! \brief Measures once, at high resolution, and powers down. */
-    kOneTimeHighResMode = BH1750_CMD_ONE_TIME_HIGH_RES_MODE,
+    kOneTimeHighResMode = kCmdOneTimeHighResMode,
     /*! \brief Measures once, at high resolution in half a lux, and powers down. */
-    kOneTimeHighResMode2 = BH1750_CMD_ONE_TIME_HIGH_RES_MODE_2
+    kOneTimeHighResMode2 = kCmdOneTimeHighResMode2
   };
 
   /*! \brief The bounds of the calibration, in lux. */
@@ -134,7 +130,7 @@ class BH1750 {
  private:
   static constexpr byte kTaskCycle{BH1750_TASK_CYCLE};
   ModeType mode_{ModeType::kNone};
-  IlluminanceType illuminance_{BH1750_ILLUMINANCE_MIN_LX_VALUE};
+  IlluminanceType illuminance_{kIlluminanceMinLxValue};
   CalibrationValuesType calibration_values_{BH1750_CALIBRATION_MAX_DEFAULT_LX_VALUE,
                                             BH1750_CALIBRATION_MIN_DEFAULT_LX_VALUE};
 
@@ -154,7 +150,7 @@ class BH1750 {
   // divide by as little as 0.54 and clamp for that.
   [[nodiscard]] IlluminanceType ConvertRawToLux(IlluminanceType illuminance_raw) const {
     return static_cast<IlluminanceType>(static_cast<float>(illuminance_raw) /
-                                        BH1750_ILLUMINANCE_RAW_VALUE_DIVIDER);
+                                        kIlluminanceRawValueDivider);
   }
   // NOLINTEND(readability-convert-member-functions-to-static)
   static constexpr IlluminanceType CombineRawValueParts(byte high_byte, byte low_byte) {
@@ -162,13 +158,13 @@ class BH1750 {
         utl::Bit<uint16_t>::ShiftUp(static_cast<uint16_t>(high_byte), 8u), low_byte));
   }
   static constexpr bool IsMtRegValueInRange(byte mt_reg_value) {
-    return ((mt_reg_value <= BH1750_REG_MT_MAX_VALUE) && (mt_reg_value >= BH1750_REG_MT_MIN_VALUE));
+    return ((mt_reg_value <= kRegMtMaxValue) && (mt_reg_value >= kRegMtMinValue));
   }
 
  public:
   /*!
-   * \brief Makes a sensor with no mode, the illuminance BH1750_ILLUMINANCE_MIN_LX_VALUE and the
-   *        default calibration.
+   * \brief Makes a sensor with no mode, the illuminance kIlluminanceMinLxValue and the default
+   *        calibration.
    */
   constexpr BH1750() = default;
 
@@ -185,8 +181,8 @@ class BH1750 {
   [[nodiscard]] ModeType GetMode() const { return mode_; }
 
   /*!
-   * \brief Returns the illuminance last read, in lux; BH1750_ILLUMINANCE_MIN_LX_VALUE until the
-   *        first reading.
+   * \brief Returns the illuminance last read, in lux; kIlluminanceMinLxValue until the first
+   *        reading.
    *
    * In the simulator, the reading is the one the last Task() took from the settings window.
    *
@@ -257,7 +253,7 @@ class BH1750 {
   /*!
    * \brief Sets the sensor's measurement time register to `mt_reg_value`.
    *
-   * \param[in] mt_reg_value The value, from BH1750_REG_MT_MIN_VALUE to BH1750_REG_MT_MAX_VALUE.
+   * \param[in] mt_reg_value The value, from kRegMtMinValue to kRegMtMaxValue.
    * \return Ok, or IlluminanceError::kInvalidMeasurementTime if `mt_reg_value` is out of that
    *         range, or the bus's code if the sensor did not take a command; the readings are then
    *         converted with the measurement time they were converted with before.
