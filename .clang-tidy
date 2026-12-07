@@ -87,7 +87,6 @@ Checks: >
   -readability-magic-numbers,
   -readability-function-size,
   -readability-braces-around-statements,
-  -bugprone-signed-bitwise,
   -google-readability-braces-around-statements,
   -readability-math-missing-parentheses,
   -house-operator-precedence,
@@ -237,7 +236,6 @@ Checks: >
 #      65 readability-magic-numbers
 #      59 readability-function-size
 #      55 readability-braces-around-statements
-#      44 bugprone-signed-bitwise
 #      43 google-readability-braces-around-statements
 # These came with the update to the template's v0.19.1 - its checks of its own, house-*, and the
 # C library's functions that MISRA C++:2023 bans - and are answered the same way. The number is of
@@ -399,3 +397,7 @@ CheckOptions:
   # Wordclock's own: Message::npos and StringTools::npos stand for what std::string::npos stands
   # for, and are spelled as it is.
   readability-identifier-naming.ConstexprVariableIgnoredRegexp: '^npos$'
+  # Wordclock's own: a positive literal, as the 8 of `x >> 8u` or a mask of the vendor's, is
+  # signed by the language and not by intent; without this every shift by a written number
+  # counted, and the places that do mix a signed value in were lost among them.
+  bugprone-signed-bitwise.IgnorePositiveIntegerLiterals: true

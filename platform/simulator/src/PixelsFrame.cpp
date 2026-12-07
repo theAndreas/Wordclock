@@ -159,6 +159,8 @@ wxBoxSizer* PixelsFrame::CreateSizerControl(wxWindow* parent) {
 
   SerialShim::GetInstance().Attach(output, input);
 
+  // wxWidgets' flags are int enumerators, ORed as the library documents them.
+  // NOLINTBEGIN(bugprone-signed-bitwise)
   sizer_control->Add(output_label, 0, wxLEFT | wxTOP | wxEXPAND, 10);
   sizer_control->Add(output, 1, wxRIGHT | wxLEFT | wxEXPAND, 10);
   sizer_control->Add(clear, 0, wxTOP | wxRIGHT | wxLEFT | wxEXPAND, 10);
@@ -166,6 +168,7 @@ wxBoxSizer* PixelsFrame::CreateSizerControl(wxWindow* parent) {
   sizer_control->Add(input, 0, wxRIGHT | wxLEFT | wxEXPAND, 10);
   sizer_control->Add(create, 0, wxTOP | wxRIGHT | wxLEFT | wxEXPAND, 10);
   sizer_control->Add(send, 0, wxTOP | wxRIGHT | wxLEFT | wxBOTTOM | wxEXPAND, 10);
+  // NOLINTEND(bugprone-signed-bitwise)
 
   return sizer_control;
 }

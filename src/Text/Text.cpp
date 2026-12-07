@@ -17,6 +17,20 @@
 #include "utl/result.h"
 #include "utl/status.h"
 
+namespace {
+
+/*
+ * Whether the pixel at `position` of a font's row or column is lit. Not Utl's Bit<>::ReadBit(),
+ * which builds a mask from the position and cost the AVR 68 bytes of flash here against shifting
+ * the word itself, as Arduino's bitRead() did; widened first, as a byte shifted is a signed int.
+ */
+template <typename Word>
+constexpr bool IsPixelLit(Word word, uint_fast8_t position) {
+  return ((static_cast<unsigned>(word) >> position) & 1u) != 0u;
+}
+
+}  // namespace
+
 utl::Status Text::SetChar(byte column, byte row, char character, FontType font) {
   utl::Result<byte> const font_index{ConvertCharToFontIndex(character)};
   if (!font_index.IsOk()) {
@@ -267,7 +281,7 @@ void Text::SetCharRow(RowType char_row, byte column, byte row_abs, byte font_wid
   for (uint_fast8_t font_column{0u}; font_column < font_width; font_column++) {
     byte const column_abs{static_cast<byte>(column + font_column)};
     if (column_abs < DISPLAY_NUMBER_OF_COLUMNS && row_abs < DISPLAY_NUMBER_OF_ROWS) {
-      Display::GetInstance().WritePixel(column_abs, row_abs, bitRead(char_row, font_column));
+      Display::GetInstance().WritePixel(column_abs, row_abs, IsPixelLit(char_row, font_column));
     } else {
       break;
     }
@@ -295,7 +309,7 @@ void Text::SetCharColumn(ColumnType char_column, byte column_abs, byte row, byte
   for (uint_fast8_t font_row{0u}; font_row < font_height; font_row++) {
     byte const row_abs{static_cast<byte>(row + font_row)};
     if (column_abs < DISPLAY_NUMBER_OF_COLUMNS && row_abs < DISPLAY_NUMBER_OF_ROWS) {
-      Display::GetInstance().WritePixel(column_abs, row_abs, bitRead(char_column, font_row));
+      Display::GetInstance().WritePixel(column_abs, row_abs, IsPixelLit(char_column, font_row));
     } else {
       break;
     }

@@ -297,10 +297,12 @@ class Timer {
   static typename TimerTraits::RegisterType& GetTimer() { return TimerTraits::GetTimer(); }
 
   static constexpr uint8_t ToPinMask(TimerChannelType channel) {
-    return static_cast<uint8_t>(1u << (TimerTraits::kFirstPin + utl::to_underlying(channel)));
+    return static_cast<uint8_t>(
+        1u << static_cast<unsigned>(TimerTraits::kFirstPin + utl::to_underlying(channel)));
   }
   static constexpr uint8_t ToChannelEnableMask(TimerChannelType channel) {
-    return static_cast<uint8_t>(TCA_SINGLE_CMP0EN_bm << utl::to_underlying(channel));
+    return static_cast<uint8_t>(TCA_SINGLE_CMP0EN_bm
+                                << static_cast<unsigned>(utl::to_underlying(channel)));
   }
   static constexpr uint16_t ToCompareValue(uint16_t top, uint16_t duty) {
     return static_cast<uint16_t>((static_cast<uint32_t>(top) * duty) >> kPwmDutyBits);

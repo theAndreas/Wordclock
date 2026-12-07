@@ -180,6 +180,8 @@ void SerialPort::begin(uint32_t baudrate) {
   ARDUINO_SERIAL_PORT.DIRSET = static_cast<uint8_t>(1u << ARDUINO_SERIAL_PIN_TXD);
 
   ARDUINO_SERIAL_USART.BAUD = ARDUINO_BAUD_REGISTER(baudrate);
+  // The vendor's group configurations are enumerators of an unscoped enum, which ORed give an int.
+  // NOLINTNEXTLINE(bugprone-signed-bitwise)
   ARDUINO_SERIAL_USART.CTRLC = USART_CMODE_ASYNCHRONOUS_gc | USART_CHSIZE_8BIT_gc |
                                USART_PMODE_DISABLED_gc | USART_SBMODE_1BIT_gc;
   ARDUINO_SERIAL_USART.CTRLA = USART_RXCIE_bm;

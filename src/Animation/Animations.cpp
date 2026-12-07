@@ -264,7 +264,8 @@ Animations::AnimationIdType Animations::CalcRandomAnimation() {
    */
   random_state_++;
 
-  byte hash = static_cast<byte>((random_state_ ^ (random_state_ >> 8u)) * kRandomHashFactor);
+  unsigned const state{random_state_};
+  byte hash = static_cast<byte>((state ^ (state >> 8u)) * kRandomHashFactor);
   hash ^= static_cast<byte>(hash >> 4u);
   hash = static_cast<byte>(hash * kRandomHashFactor);
 
@@ -273,7 +274,7 @@ Animations::AnimationIdType Animations::CalcRandomAnimation() {
    * one it landed on. Scaled by multiplication instead of a modulo, which would
    * favour the first animations because 256 is not a multiple of their number.
    */
-  byte offset = static_cast<byte>((static_cast<uint16_t>(hash) * NumberOfFavourites()) >> 8u);
+  byte offset = static_cast<byte>((static_cast<unsigned>(hash) * NumberOfFavourites()) >> 8u);
 
   for (uint_fast8_t animation_id{kFirstAnimation}; animation_id < kNumberOfAnimations;
        animation_id++) {

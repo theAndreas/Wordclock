@@ -380,7 +380,7 @@ void OnSocketClosed(httpd_handle_t, int descriptor) {
 utl::Status WebInterface::Begin() {
   // The C cast is FreeRTOS's tskIDLE_PRIORITY, which the IDF's defaults expand to; those
   // defaults are what the server is documented with, so they are taken whole.
-  // NOLINTNEXTLINE(clang-diagnostic-old-style-cast)
+  // NOLINTNEXTLINE(clang-diagnostic-old-style-cast,bugprone-signed-bitwise)
   httpd_config_t config = HTTPD_DEFAULT_CONFIG();
   config.server_port = WEB_INTERFACE_PORT;
   // The sockets the server keeps have to cover the console clients plus the ones fetching

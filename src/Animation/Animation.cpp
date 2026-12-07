@@ -49,7 +49,7 @@ byte Animation::SelectByTime(byte hour, byte minute, byte number_of_values) {
 
   // scaled by multiplication instead of a modulo, which would favour the lower
   // values because 256 is not a multiple of number_of_values
-  return static_cast<byte>((static_cast<uint16_t>(hash) * number_of_values) >> 8u);
+  return static_cast<byte>((static_cast<unsigned>(hash) * number_of_values) >> 8u);
 }
 
 void Animation::FinishWithClockWords(ClockWords::WordsListType const& clock_words_table) {

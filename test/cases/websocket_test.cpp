@@ -46,7 +46,7 @@ std::string ToClientFrame(std::string const& payload) {
   }
   frame.append(reinterpret_cast<char const*>(mask), sizeof(mask));
   for (size_t index = 0u; index < payload.size(); index++) {
-    frame.push_back(static_cast<char>(payload[index] ^ mask[index % 4u]));
+    frame.push_back(static_cast<char>(static_cast<uint8_t>(payload[index]) ^ mask[index % 4u]));
   }
   return frame;
 }

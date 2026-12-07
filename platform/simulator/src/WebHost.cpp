@@ -463,6 +463,8 @@ void WebHost::SetNonBlocking(SocketType socket) {
   u_long mode{1u};
   ioctlsocket(socket, FIONBIO, &mode);
 #else
+  // fcntl() takes and gives its flags as an int.
+  // NOLINTNEXTLINE(bugprone-signed-bitwise)
   fcntl(socket, F_SETFL, fcntl(socket, F_GETFL, 0) | O_NONBLOCK);
 #endif
 }
@@ -480,6 +482,7 @@ void WebHost::SetBlocking(SocketType socket) {
   u_long mode{0u};
   ioctlsocket(socket, FIONBIO, &mode);
 #else
+  // NOLINTNEXTLINE(bugprone-signed-bitwise): fcntl()'s flags, as above.
   fcntl(socket, F_SETFL, fcntl(socket, F_GETFL, 0) & ~O_NONBLOCK);
 #endif
 }

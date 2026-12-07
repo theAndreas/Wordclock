@@ -66,9 +66,13 @@ class DisplayColor {
       return 0u;
     }
 
-    // One operand widened before the multiply: two bytes promote to a signed 16-bit
-    // int on the AVR, and 255 * 255 does not fit in one.
-    byte const dimmed_color = static_cast<byte>((static_cast<uint16_t>(color) * brightness) >> 8u);
+    /*
+     * One operand widened to unsigned before the multiply: two bytes promote to a signed int,
+     * 16 bits on the AVR, where 255 * 255 does not fit. Unsigned rather than uint_fast16_t, here
+     * as in the other scalings by a byte: newlib makes that an unsigned short where the compiler
+     * names none, as clang reading the ESP32 does, and an unsigned short promotes to int again.
+     */
+    byte const dimmed_color = static_cast<byte>((static_cast<unsigned>(color) * brightness) >> 8u);
     // A channel that is on is never dimmed to off.
     return (dimmed_color == 0u) ? byte{1u} : dimmed_color;
   }
