@@ -122,7 +122,7 @@ class PixelsFrame : public wxFrame {
    *       nothing creates it again; GetInstance() must not be called after that.
    */
   static PixelsFrame& GetInstance() {
-    static PixelsFrame* p_singleton_instance = new PixelsFrame(nullptr, _("Wordclock Pixels"));
+    static auto* p_singleton_instance{new PixelsFrame(nullptr, _("Wordclock Pixels"))};
     return *p_singleton_instance;
   }
 

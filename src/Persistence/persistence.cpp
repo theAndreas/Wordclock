@@ -291,8 +291,7 @@ SettingsType Gather() {
   settings.animation_id = static_cast<byte>(animations.GetAnimation());
 
   for (uint_fast8_t index{0u}; index < Animations::kNumberOfAnimations; index++) {
-    Animations::AnimationIdType const animation_id =
-        static_cast<Animations::AnimationIdType>(index);
+    auto const animation_id{static_cast<Animations::AnimationIdType>(index)};
 
     settings.animation_task_cycles[index] = animations.GetTaskCycle(animation_id);
     if (animations.IsFavourite(animation_id)) {
@@ -338,8 +337,7 @@ void Apply(SettingsType const& settings) {
   Animations& animations = Animations::GetInstance();
 
   for (uint_fast8_t index{0u}; index < Animations::kNumberOfAnimations; index++) {
-    Animations::AnimationIdType const animation_id =
-        static_cast<Animations::AnimationIdType>(index);
+    auto const animation_id{static_cast<Animations::AnimationIdType>(index)};
     bool const is_favourite =
         utl::Bit<uint16_t>::ReadBit(settings.animation_favourites, static_cast<uint8_t>(index));
 

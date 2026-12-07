@@ -92,7 +92,7 @@ void AnimationDrop::SetTimeTask() {
 
 bool AnimationDrop::SetNextActivePixelIndex() {
   for (int16_t index = DISPLAY_NUMBER_OF_PIXELS - 1u; index >= 0; index--) {
-    Display::IndexType const pixel_index = static_cast<Display::IndexType>(index);
+    auto const pixel_index{static_cast<Display::IndexType>(index)};
     if (Display::GetInstance().GetPixel(pixel_index)) {
       Display::GetInstance().IndexToColumnAndRow(pixel_index, column_, row_);
       return true;

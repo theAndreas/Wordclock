@@ -38,7 +38,7 @@ Settings::Settings(wxWindow* parent, wxString const& title) : wxDialog(parent, w
 Settings::~Settings() = default;
 
 wxBoxSizer* Settings::CreateSizerAll(wxWindow* parent) {
-  wxBoxSizer* sizer_all = new wxBoxSizer(wxVERTICAL);
+  auto* sizer_all{new wxBoxSizer(wxVERTICAL)};
 
   sizer_all->Add(CreateSizerIlluminance(parent), 0, wxALL | wxEXPAND, kBorder);
   sizer_all->Add(CreateSizerTemperature(parent), 0, wxALL | wxEXPAND, kBorder);
@@ -47,9 +47,9 @@ wxBoxSizer* Settings::CreateSizerAll(wxWindow* parent) {
 }
 
 wxBoxSizer* Settings::CreateSizerIlluminance(wxWindow* parent) {
-  wxStaticBox* static_box = new wxStaticBox(parent, kIdStaticBoxIlluminance, _T("Light sensor"));
-  wxStaticBoxSizer* sizer_illuminance = new wxStaticBoxSizer(static_box, wxVERTICAL);
-  wxStaticText* illuminance_label = new wxStaticText(parent, wxID_ANY, _T("Illuminance (%)"));
+  auto* static_box{new wxStaticBox(parent, kIdStaticBoxIlluminance, _T("Light sensor"))};
+  auto* sizer_illuminance{new wxStaticBoxSizer(static_box, wxVERTICAL)};
+  auto* illuminance_label{new wxStaticText(parent, wxID_ANY, _T("Illuminance (%)"))};
 
   // Stands in for the light sensor, which has nothing to measure here. Only has an
   // effect while the brightness automatic is on (command 3 -A1).
@@ -72,9 +72,9 @@ wxBoxSizer* Settings::CreateSizerIlluminance(wxWindow* parent) {
  * has no chip until somebody says it has.
  */
 wxBoxSizer* Settings::CreateSizerTemperature(wxWindow* parent) {
-  wxStaticBox* static_box = new wxStaticBox(parent, kIdStaticBoxTemperature, _T("Clock chip"));
-  wxStaticBoxSizer* sizer_temperature = new wxStaticBoxSizer(static_box, wxVERTICAL);
-  wxStaticText* temperature_label = new wxStaticText(parent, wxID_ANY, _T("Temperature (\u00B0C)"));
+  auto* static_box{new wxStaticBox(parent, kIdStaticBoxTemperature, _T("Clock chip"))};
+  auto* sizer_temperature{new wxStaticBoxSizer(static_box, wxVERTICAL)};
+  auto* temperature_label{new wxStaticText(parent, wxID_ANY, _T("Temperature (\u00B0C)"))};
 
   temperature_connected_check_box_ =
       new wxCheckBox(parent, kIdCheckboxTemperatureConnected, _T("Sensor connected"));

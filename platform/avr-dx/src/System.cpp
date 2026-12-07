@@ -43,9 +43,9 @@ utl::Result<uint16_t> System::GetFreeMemoryInKibibytes() const {
    * comparing or subtracting pointers into two different objects is undefined - an
    * optimiser is entitled to fold the comparison away. Integers have no such rule.
    */
-  uintptr_t const stack_address = reinterpret_cast<uintptr_t>(&stack_mark);
-  uintptr_t const lower_edge =
-      reinterpret_cast<uintptr_t>((__brkval == nullptr) ? &__heap_start : __brkval);
+  auto const stack_address{reinterpret_cast<uintptr_t>(&stack_mark)};
+  auto const lower_edge{
+      reinterpret_cast<uintptr_t>((__brkval == nullptr) ? &__heap_start : __brkval)};
 
   if (stack_address < lower_edge) {
     return SystemError::kUnsupported;

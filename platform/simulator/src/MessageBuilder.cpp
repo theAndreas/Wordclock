@@ -41,8 +41,8 @@ MessageBuilder::MessageBuilder(wxWindow* parent, wxString const& title)
 MessageBuilder::~MessageBuilder() = default;
 
 wxBoxSizer* MessageBuilder::CreateSizerAll(wxWindow* parent) {
-  wxStaticBox* static_box = new wxStaticBox(parent, kIdStaticBoxMessage, _T("Command"));
-  wxStaticBoxSizer* sizer_all = new wxStaticBoxSizer(static_box, wxVERTICAL);
+  auto* static_box{new wxStaticBox(parent, kIdStaticBoxMessage, _T("Command"))};
+  auto* sizer_all{new wxStaticBoxSizer(static_box, wxVERTICAL)};
 
   // wxCB_READONLY so it behaves as the wxChoice it replaces: pick from the list, do not
   // type into it.
@@ -64,7 +64,7 @@ wxBoxSizer* MessageBuilder::CreateSizerAll(wxWindow* parent) {
    * widgets over and over, with more to go wrong.
    */
   for (uint_fast8_t index{0u}; index < MESSAGE_CATALOG_MAX_NUMBER_OF_OPTIONS; index++) {
-    wxBoxSizer* sizer_option = new wxBoxSizer(wxHORIZONTAL);
+    auto* sizer_option{new wxBoxSizer(wxHORIZONTAL)};
 
     option_rows_[index].use = new wxCheckBox(parent, kIdCheckboxOptionFirst + index, _T(""));
     option_rows_[index].value = new wxTextCtrl(parent, kIdTextOptionFirst + index, _T(""),
@@ -81,10 +81,10 @@ wxBoxSizer* MessageBuilder::CreateSizerAll(wxWindow* parent) {
     sizer_all->Add(sizer_option, 0, wxLEFT | wxRIGHT | wxBOTTOM | wxEXPAND, kBorder);
   }
 
-  wxStaticText* preview_label = new wxStaticText(parent, wxID_ANY, _T("Message"));
+  auto* preview_label{new wxStaticText(parent, wxID_ANY, _T("Message"))};
   preview_ = new wxTextCtrl(parent, kIdTextCtrlPreview, _T(""), wxDefaultPosition,
                             wxSize(kPreviewWidth, -1), wxTE_READONLY);
-  wxButton* insert = new wxButton(parent, kIdButtonInsert, wxT("&Insert"));
+  auto* insert{new wxButton(parent, kIdButtonInsert, wxT("&Insert"))};
 
   sizer_all->Add(preview_label, 0, wxLEFT | wxRIGHT, kBorder);
   sizer_all->Add(preview_, 0, wxALL | wxEXPAND, kBorder);

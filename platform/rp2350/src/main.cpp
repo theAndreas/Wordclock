@@ -99,7 +99,7 @@ void ReportProgress() {
 void WaitForNextTick() {
   next_tick_ms += kTaskIntervalMs;
 
-  int32_t const remaining_ms = static_cast<int32_t>(next_tick_ms - millis());
+  auto const remaining_ms{static_cast<int32_t>(next_tick_ms - millis())};
 
   if (remaining_ms > 0) {
     delay(static_cast<uint32_t>(remaining_ms));

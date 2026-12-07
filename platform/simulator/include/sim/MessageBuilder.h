@@ -136,8 +136,8 @@ class MessageBuilder : public wxDialog {
    * \return The message builder.
    */
   static MessageBuilder& GetInstance() {
-    static MessageBuilder* p_singleton_instance =
-        new MessageBuilder(&PixelsFrame::GetInstance(), _("Wordclock Message"));
+    static auto* p_singleton_instance{
+        new MessageBuilder(&PixelsFrame::GetInstance(), _("Wordclock Message"))};
     return *p_singleton_instance;
   }
 

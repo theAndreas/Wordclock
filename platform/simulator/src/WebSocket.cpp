@@ -52,8 +52,8 @@ bool WebSocket::DecodeFrame(std::string& buffer, uint8_t& opcode, std::string& p
     return false;
   }
 
-  uint8_t const first = static_cast<uint8_t>(buffer[0]);
-  uint8_t const second = static_cast<uint8_t>(buffer[1]);
+  auto const first{static_cast<uint8_t>(buffer[0])};
+  auto const second{static_cast<uint8_t>(buffer[1])};
   size_t const mask = ((second & kMaskFlag) != 0u) ? kMaskLength : 0u;
   size_t length = second & kLengthMask;
   size_t offset = kHeaderLength;
