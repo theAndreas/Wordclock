@@ -13,12 +13,11 @@
     "WordclockSerial: the core's Arduino.h was included instead of this platform's. Put platform/rp2350/include ahead of the framework on the include path, or the web console will be silently mute."  // NOLINT(whitespace/line_length)
 #endif
 
-#include <stdio.h>
-#include <string.h>
-
 #include <limits>
 
 #include "CommunicationError.h"
+#include "utl/charconv.h"
+#include "utl/result.h"
 #include "utl/status.h"
 
 /*
@@ -100,12 +99,16 @@ void WordclockSerial::print(__FlashStringHelper const* text) {
 }
 
 void WordclockSerial::print(int number) {
-  // The most digits an int has, its sign and the terminator snprintf writes behind them.
+  // The most digits an int has, its sign and the terminator, which to_chars() leaves to the
+  // initialisation.
   static constexpr size_t kDigitsCapacity{std::numeric_limits<int>::digits10 + 3u};
   char digits[kDigitsCapacity]{};
 
-  (void)snprintf(digits, sizeof(digits), "%d", number);
-  print(digits);
+  // Cannot fail, as the buffer holds the longest an int is; nothing goes out if it did.
+  utl::Result<char*> const written{utl::to_chars(digits, &digits[kDigitsCapacity - 1u], number)};
+  if (written.IsOk()) {
+    print(digits);
+  }
 }
 
 void WordclockSerial::print(char character) {

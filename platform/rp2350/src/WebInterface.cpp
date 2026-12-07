@@ -17,14 +17,15 @@
 
 #include "Arduino.h"
 
+#include "Communication/string_tools.h"
 #include "System.h"
 #include "WebFrontend.h"
 #include "WebInterface.h"
 #include "WebTransport.h"
 #include "WordclockSerial.h"
+#include "utl/string_view.h"
 
-#include <string.h>
-#include <atomic>
+#include <atomic>  // NOLINT(build/include_order)
 // clang-format on
 
 namespace {
@@ -140,8 +141,7 @@ void ReportUpdateRefusal(char const* reason) {
     return;
   }
 
-  strncpy(update_refusal, reason, sizeof(update_refusal) - 1u);
-  update_refusal[sizeof(update_refusal) - 1u] = '\0';
+  string_tools::StringCopy(update_refusal, reason, sizeof(update_refusal));
   update_refusal_pending.store(true, std::memory_order_release);
 }
 
@@ -283,23 +283,27 @@ void HandleAsset(AsyncWebServerRequest* request, WebFrontend::AssetType const& a
 void SendUpdateResult(AsyncWebServerRequest* request, bool ok, char const* reason) {
   // The frame of the refusal and the longest reason, with room to spare.
   static constexpr size_t kAnswerCapacity{128u};
-  char answer[kAnswerCapacity];
+  char answer[kAnswerCapacity]{};
 
   if (ok) {
-    strncpy(answer, "{\"ok\":true}", sizeof(answer) - 1u);
+    string_tools::StringCopy(answer, "{\"ok\":true}", sizeof(answer));
   } else {
     /*
      * The reason bounded, as on the ESP32: an unbounded one would be cut off together with the
      * closing brace, and the page would get an answer that is not JSON at all.
      */
-    (void)snprintf(answer, sizeof(answer), "{\"ok\":false,\"error\":\"%.*s\"}",
-                   static_cast<int>(kRefusalReasonLength), reason);
+    utl::string_view const text{reason};
+    utl::string_view const bounded{
+        text.data(), (text.size() < kRefusalReasonLength) ? text.size() : kRefusalReasonLength};
+    (void)(string_tools::StringAppend(answer, "{\"ok\":false,\"error\":\"", sizeof(answer)) &&
+           string_tools::StringAppend(answer, bounded, sizeof(answer)) &&
+           string_tools::StringAppend(answer, "\"}", sizeof(answer)));
     ReportUpdateRefusal(reason);
   }
-  answer[sizeof(answer) - 1u] = '\0';
 
   request->send(request->beginResponse(ok ? kHttpOk : kHttpBadRequest, "application/json",
-                                       reinterpret_cast<uint8_t const*>(answer), strlen(answer)));
+                                       reinterpret_cast<uint8_t const*>(answer),
+                                       utl::string_view{answer}.size()));
 }
 
 /*

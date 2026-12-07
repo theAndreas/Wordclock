@@ -18,9 +18,10 @@
 #include "TimeSync.h"
 #include "WordclockConfiguration.h"
 
-#include <string.h>
+#include "Communication/string_tools.h"
 #include "utl/charconv.h"
 #include "utl/null_character.h"
+#include "utl/string_view.h"
 // clang-format on
 
 namespace {
@@ -77,8 +78,12 @@ bool IsCredentialStoreReady() {
 
 void BuildCredentialPath(char const* key, char* path, size_t capacity) {
   // The namespace and the keys are this file's own constants, and the assertion beside
-  // kCredentialPathLength holds the longest pair to it.
-  (void)snprintf(path, capacity, "/%s/%s", kNetworkNamespace, key);
+  // kCredentialPathLength holds the longest pair to it, so the appends are whole.
+  path[0u] = utl::kNullCharacter;
+  (void)(string_tools::StringAppend(path, "/", capacity) &&
+         string_tools::StringAppend(path, kNetworkNamespace, capacity) &&
+         string_tools::StringAppend(path, "/", capacity) &&
+         string_tools::StringAppend(path, key, capacity));
 }
 
 // Reads one stored string into a buffer that has room for it, terminator included. An
@@ -131,14 +136,16 @@ utl::Status WriteStoredString(char const* key, char const* string) {
   char staged[kStagedPathLength]{};
   LittleFS.mkdir(kNetworkNamespace);
   BuildCredentialPath(key, path, sizeof(path));
-  (void)snprintf(staged, sizeof(staged), "%s%s", path, kStagedSuffix);
+  // kStagedPathLength holds a path and the suffix.
+  string_tools::StringCopy(staged, path, sizeof(staged));
+  (void)string_tools::StringAppend(staged, kStagedSuffix, sizeof(staged));
 
   File stored = LittleFS.open(staged, "w");
   if (!stored) {
     return SystemError::kNotStored;
   }
 
-  size_t const length = strlen(string);
+  size_t const length{utl::string_view{string}.size()};
   size_t const written = stored.write(reinterpret_cast<uint8_t const*>(string), length);
   stored.close();
 
@@ -158,12 +165,11 @@ constexpr bool IsSsidCompiledIn() { return sizeof(WORDCLOCK_WIFI_SSID) > 1u; }
 utl::Status CopyIfItFits(char const* value, char* string, size_t capacity) {
   string[0u] = utl::kNullCharacter;
 
-  size_t const length = strlen(value);
-  if (length >= capacity) {
+  if (utl::string_view{value}.size() >= capacity) {
     return SystemError::kInvalidString;
   }
 
-  memcpy(string, value, length + 1u);
+  string_tools::StringCopy(string, value, capacity);
   return utl::Status::Ok();
 }
 
@@ -260,10 +266,10 @@ utl::Status System::SetNetworkCredentials(char const* ssid, char const* password
   if ((ssid == nullptr) || (password == nullptr)) {
     return SystemError::kInvalidString;
   }
-  if (strlen(ssid) >= kSsidStringLength) {
+  if (utl::string_view{ssid}.size() >= kSsidStringLength) {
     return SystemError::kInvalidString;
   }
-  if (strlen(password) >= kPasswordStringLength) {
+  if (utl::string_view{password}.size() >= kPasswordStringLength) {
     return SystemError::kInvalidString;
   }
 
@@ -376,7 +382,7 @@ utl::Status System::SetConsolePassword(char const* password) {
   if (password == nullptr) {
     return SystemError::kInvalidString;
   }
-  if (strlen(password) >= kPasswordStringLength) {
+  if (utl::string_view{password}.size() >= kPasswordStringLength) {
     return SystemError::kInvalidString;
   }
 

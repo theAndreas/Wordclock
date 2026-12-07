@@ -3,7 +3,8 @@
 
 /*!
  * \file
- * \brief The copy of a string into a buffer, and the end of a number that could not be read.
+ * \brief The copy of a string into a buffer, the append to one, and the end of a number that could
+ *        not be read.
  */
 
 #include "Communication/string_tools.h"
@@ -39,6 +40,26 @@ void StringCopy(char* destination, char const* source, size_t length) {
   for (; index < length; index++) {
     destination[index] = kNullCharacter;
   }
+}
+
+bool StringAppend(char* destination, utl::string_view text, size_t length) {
+  // The end of the string, searched no further than the buffer goes.
+  size_t index{0u};
+  while ((index < length) && (destination[index] != kNullCharacter)) {
+    index++;
+  }
+  if (index >= length) {
+    return false;
+  }
+  // The room left, one short of the buffer's end for the terminator.
+  size_t const room{length - 1u - index};
+  size_t const count{(text.size() < room) ? text.size() : room};
+  for (size_t taken{0u}; taken < count; taken++) {
+    destination[index] = text[taken];
+    index++;
+  }
+  destination[index] = kNullCharacter;
+  return count == text.size();
 }
 
 }  // namespace string_tools
