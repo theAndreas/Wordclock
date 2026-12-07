@@ -222,19 +222,21 @@ class Animations {
   static constexpr byte kNumberOfSelectableAnimations{kNumberOfAnimations - kFirstAnimation};
   /* odd factor of the hash in CalcRandomAnimation(), see there */
   static constexpr byte kRandomHashFactor{181u};
+  /* half the bits of random_state_, whose high byte is folded onto its low one first */
+  static constexpr uint8_t kStateHalfBits{8u};
 
   static_assert(kNumberOfAnimations <= std::numeric_limits<uint16_t>::digits,
                 "Animations: too many animations for the favourites bit mask, please widen it");
 
   /*
    * one bit per animation id, bit 0 of AnimationIdType::kNone stays unused.
-   * Shifted in an unsigned long rather than an unsigned int: there are sixteen
-   * animations, and on a target whose int is 16 bits wide - every AVR - 1u shifted by
-   * sixteen is undefined and the mask comes out empty, which silently leaves no
-   * animation a favourite.
+   * Made in 32 bits rather than 16: there are sixteen animations, and the mask of bit
+   * sixteen does not fit a uint16_t - in an int as wide, on every AVR, it came out empty
+   * and silently left no animation a favourite.
    */
-  static constexpr uint16_t kAllFavourites{static_cast<uint16_t>(
-      ((1uL << kNumberOfAnimations) - 1uL) & ~((1uL << kFirstAnimation) - 1uL))};
+  static constexpr uint16_t kAllFavourites{static_cast<uint16_t>(utl::Bit<uint32_t>::ReadBitGroup(
+      utl::Bit<uint32_t>::ToMask(kNumberOfAnimations) - 1u,
+      utl::Bit<uint32_t>::Invert(utl::Bit<uint32_t>::ToMask(kFirstAnimation) - 1u)))};
 
   utl::array<byte, kNumberOfAnimations> task_cycles_{};
   /* what the user selected, used as it is in ModeType::kFixed */

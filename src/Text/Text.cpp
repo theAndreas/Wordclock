@@ -13,6 +13,7 @@
 #include "FontChar.h"
 #include "TextError.h"
 #include "Transformation/transformation.h"
+#include "utl/bit.h"
 #include "utl/null_character.h"
 #include "utl/result.h"
 #include "utl/status.h"
@@ -20,13 +21,13 @@
 namespace {
 
 /*
- * Whether the pixel at `position` of a font's row or column is lit. Not Utl's Bit<>::ReadBit(),
- * which builds a mask from the position and cost the AVR 68 bytes of flash here against shifting
- * the word itself, as Arduino's bitRead() did; widened first, as a byte shifted is a signed int.
+ * Whether the pixel at `position` of a font's row or column is lit. Read as a group of one bit,
+ * which shifts the word down, rather than by Bit<>::ReadBit(), which builds a mask from the
+ * position and cost the AVR 68 bytes of flash here.
  */
 template <typename Word>
 constexpr bool IsPixelLit(Word word, uint_fast8_t position) {
-  return ((static_cast<unsigned>(word) >> position) & 1u) != 0u;
+  return utl::Bit<unsigned>::ReadBitGroup(word, 1u, static_cast<uint8_t>(position)) != 0u;
 }
 
 /*

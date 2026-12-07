@@ -9,6 +9,7 @@
 #include "ColorCycle.h"
 
 #include "Display.h"
+#include "utl/bit.h"
 
 namespace {
 Display& GetDisplay() { return Display::GetInstance(); }
@@ -30,8 +31,9 @@ Display& GetDisplay() { return Display::GetInstance(); }
  */
 Pixel ColorCycle::ToColour(HueType hue) {
   uint16_t const scaled = static_cast<uint16_t>(hue) * kNumberOfSegments;
-  byte const segment = static_cast<byte>(scaled >> 8u);
-  byte const rising = static_cast<byte>(scaled & 0xFFu);
+  byte const segment = static_cast<byte>(utl::Bit<uint16_t>::ShiftDown(scaled, 8u));
+  // The low byte, which the cast keeps.
+  byte const rising = static_cast<byte>(scaled);
   byte const falling = static_cast<byte>(kFullChannel - rising);
 
   switch (segment) {

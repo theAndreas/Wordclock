@@ -109,10 +109,7 @@ byte AnimationMatrix::StartFrame(byte column) const {
    * scatter the columns as well as a random generator would.
    */
   byte hash = static_cast<byte>((column + seed_) * kStartFrameHashFactor);
-  hash ^= static_cast<byte>(hash >> 4u);
-  hash = static_cast<byte>(hash * kStartFrameHashFactor);
+  hash = static_cast<byte>(FoldHash(hash) * kStartFrameHashFactor);
 
-  // scaled by multiplication instead of a modulo: 256 is not a multiple of
-  // kMaxStartDelay, so a modulo would favour the lower start frames
-  return static_cast<byte>((static_cast<unsigned>(hash) * kMaxStartDelay) >> 8u);
+  return ScaleHash(hash, kMaxStartDelay);
 }

@@ -10,6 +10,7 @@
 
 #include <limits.h>
 
+#include "utl/bit.h"
 #include "utl/flash_span.h"
 
 /*
@@ -56,7 +57,8 @@ constexpr byte ToShift(byte step) {
 
 // About 1.0443^Step - 2^(1/16) per step - from 1 at step 0 to 255 at step 127.
 byte ToExponential(byte step) {
-  return static_cast<byte>(GetTopDoublingElement(step % kValuesPerDoubling) >> ToShift(step));
+  return utl::Bit<TopDoublingElementType>::ShiftDown(
+      GetTopDoublingElement(step % kValuesPerDoubling), ToShift(step));
 }
 
 constexpr byte ToStep(byte value_linear) { return static_cast<byte>(value_linear / 2u); }

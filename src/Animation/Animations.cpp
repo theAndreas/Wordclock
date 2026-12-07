@@ -11,6 +11,7 @@
 #include "AnimationError.h"
 #include "Clock.h"
 #include "Display.h"
+#include "utl/bit.h"
 #include "utl/overload.h"
 #include "utl/utility.h"
 
@@ -268,16 +269,14 @@ Animations::AnimationIdType Animations::CalcRandomAnimation() {
   random_state_++;
 
   unsigned const state{random_state_};
-  byte hash = static_cast<byte>((state ^ (state >> 8u)) * kRandomHashFactor);
-  hash ^= static_cast<byte>(hash >> 4u);
-  hash = static_cast<byte>(hash * kRandomHashFactor);
+  unsigned const folded_state{utl::Bit<unsigned>::ToggleBitGroup(
+      state, utl::Bit<unsigned>::ShiftDown(state, kStateHalfBits))};
+  byte hash = static_cast<byte>(folded_state * kRandomHashFactor);
+  hash = static_cast<byte>(Animation::FoldHash(hash) * kRandomHashFactor);
 
-  /*
-   * Drawn among the favourites only, so the draw counts them and then walks to the
-   * one it landed on. Scaled by multiplication instead of a modulo, which would
-   * favour the first animations because 256 is not a multiple of their number.
-   */
-  byte offset = static_cast<byte>((static_cast<unsigned>(hash) * NumberOfFavourites()) >> 8u);
+  // Drawn among the favourites only, so the draw counts them and then walks to the one it landed
+  // on.
+  byte offset = Animation::ScaleHash(hash, NumberOfFavourites());
 
   for (uint_fast8_t animation_id{kFirstAnimation}; animation_id < kNumberOfAnimations;
        animation_id++) {
