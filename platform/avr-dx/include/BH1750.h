@@ -187,23 +187,25 @@ class BH1750 {
   utl::Status SendMode() { return SendCommand(utl::to_underlying(mode_)); }
   // Both halves of what Task() checks before it reads: a bus that was opened, and a mode
   // the sensor acknowledged. Clearing either one puts the set-up back on the next run.
-  bool IsReady() const { return bus_started_ && (mode_ != ModeType::kNone); }
+  [[nodiscard]] bool IsReady() const { return bus_started_ && (mode_ != ModeType::kNone); }
 
   /*
    * The datasheet's conversion, which is not the constant it looks like: the divider
    * moves with the mode and with the measurement time. A fixed 1.2 is right only at the
    * default of both - which is what the sensor starts in, and why this went unnoticed.
    */
-  float ToLuxDivider() const {
+  [[nodiscard]] float ToLuxDivider() const {
     return BH1750_ILLUMINANCE_RAW_VALUE_DIVIDER * ToModeDivider() * ToMeasurementTimeFactor();
   }
-  float ToModeDivider() const { return IsHighResMode2() ? kHighResMode2Divider : 1.0f; }
+  [[nodiscard]] float ToModeDivider() const {
+    return IsHighResMode2() ? kHighResMode2Divider : 1.0f;
+  }
   // A longer integration counts more for the same light, so the register's distance from
   // its reset value scales the reading back out again.
-  float ToMeasurementTimeFactor() const {
+  [[nodiscard]] float ToMeasurementTimeFactor() const {
     return static_cast<float>(measurement_time_) / BH1750_REG_MT_DEFAULT_VALUE;
   }
-  bool IsHighResMode2() const {
+  [[nodiscard]] bool IsHighResMode2() const {
     return (mode_ == ModeType::kContinuousHighResMode2) ||
            (mode_ == ModeType::kOneTimeHighResMode2);
   }
@@ -213,7 +215,7 @@ class BH1750 {
    * 0.54, which takes a full-scale count past what IlluminanceType holds - and a float
    * that does not fit the integer it is cast to is undefined behaviour, not a wrap.
    */
-  IlluminanceType ConvertRawToLux(IlluminanceType illuminance_raw) const {
+  [[nodiscard]] IlluminanceType ConvertRawToLux(IlluminanceType illuminance_raw) const {
     float const lux = static_cast<float>(illuminance_raw) / ToLuxDivider();
     if (lux >= static_cast<float>(BH1750_ILLUMINANCE_MAX_LX_VALUE)) {
       return BH1750_ILLUMINANCE_MAX_LX_VALUE;
@@ -226,7 +228,7 @@ class BH1750 {
   static constexpr bool IsMtRegValueInRange(byte mt_reg_value) {
     return ((mt_reg_value <= BH1750_REG_MT_MAX_VALUE) && (mt_reg_value >= BH1750_REG_MT_MIN_VALUE));
   }
-  bool IsOneTimeMode() const {
+  [[nodiscard]] bool IsOneTimeMode() const {
     return (mode_ == ModeType::kOneTimeHighResMode) || (mode_ == ModeType::kOneTimeHighResMode2) ||
            (mode_ == ModeType::kOneTimeLowResMode);
   }
@@ -263,7 +265,7 @@ class BH1750 {
    *
    * \return The measurement mode.
    */
-  ModeType GetMode() const { return mode_; }
+  [[nodiscard]] ModeType GetMode() const { return mode_; }
 
   /*!
    * \brief Returns the illuminance last read, in lux; BH1750_ILLUMINANCE_MIN_LX_VALUE until the
@@ -273,16 +275,20 @@ class BH1750 {
    *
    * \return The illuminance, in lux.
    */
-  IlluminanceType GetIlluminance() const { return illuminance_; }
+  [[nodiscard]] IlluminanceType GetIlluminance() const { return illuminance_; }
 
   /*! \brief Returns both bounds of the calibration. */
-  CalibrationValuesType GetCalibrationValues() const { return calibration_values_; }
+  [[nodiscard]] CalibrationValuesType GetCalibrationValues() const { return calibration_values_; }
 
   /*! \brief Returns the upper bound of the calibration, in lux. */
-  IlluminanceType GetCalibrationValuesMaxValue() const { return calibration_values_.max_value; }
+  [[nodiscard]] IlluminanceType GetCalibrationValuesMaxValue() const {
+    return calibration_values_.max_value;
+  }
 
   /*! \brief Returns the lower bound of the calibration, in lux. */
-  IlluminanceType GetCalibrationValuesMinValue() const { return calibration_values_.min_value; }
+  [[nodiscard]] IlluminanceType GetCalibrationValuesMinValue() const {
+    return calibration_values_.min_value;
+  }
 
   /*!
    * \brief Puts the sensor into the measurement mode `mode`.

@@ -84,10 +84,10 @@ class ClockWords {
   }
 
   /*! \brief Returns whether ES IST stands. */
-  bool GetShowItIs() const { return show_it_is_; }
+  [[nodiscard]] bool GetShowItIs() const { return show_it_is_; }
 
   /*! \brief Returns the hour words. */
-  HourWordsType GetHourWords() const { return hour_words_; }
+  [[nodiscard]] HourWordsType GetHourWords() const { return hour_words_; }
 
   /*!
    * \brief Returns the hour word at `index`.
@@ -96,10 +96,12 @@ class ClockWords {
    *                  checked.
    * \return The word, or `kNone` if the place holds none.
    */
-  display_words::WordIdType GetHourWord(byte index) const { return hour_words_[index]; }
+  [[nodiscard]] display_words::WordIdType GetHourWord(byte index) const {
+    return hour_words_[index];
+  }
 
   /*! \brief Returns the minute words. */
-  MinutesWordsType GetMinuteWords() const { return minute_words_; }
+  [[nodiscard]] MinutesWordsType GetMinuteWords() const { return minute_words_; }
 
   /*!
    * \brief Returns the minute word at `index`.
@@ -108,7 +110,9 @@ class ClockWords {
    *                  checked.
    * \return The word, or `kNone` if the place holds none.
    */
-  display_words::WordIdType GetMinuteWord(byte index) const { return minute_words_[index]; }
+  [[nodiscard]] display_words::WordIdType GetMinuteWord(byte index) const {
+    return minute_words_[index];
+  }
 
   /*!
    * \brief Returns the words as one list, in the order they are read.
@@ -118,7 +122,7 @@ class ClockWords {
    *
    * \return The list of the words.
    */
-  WordsListType GetWordsList() const;
+  [[nodiscard]] WordsListType GetWordsList() const;
 
   /*!
    * \brief Sets whether ES IST stands.

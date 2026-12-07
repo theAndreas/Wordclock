@@ -61,13 +61,13 @@ class ClockTime {
   }
 
   /*! \brief Returns the hour, 0 to 23. */
-  HourType GetHour() const { return hour_; }
+  [[nodiscard]] HourType GetHour() const { return hour_; }
 
   /*! \brief Returns the minute, 0 to 59. */
-  MinuteType GetMinute() const { return minute_; }
+  [[nodiscard]] MinuteType GetMinute() const { return minute_; }
 
   /*! \brief Returns the second, 0 to 59. */
-  SecondType GetSecond() const { return second_; }
+  [[nodiscard]] SecondType GetSecond() const { return second_; }
 
   /*!
    * \brief Sets the hour.

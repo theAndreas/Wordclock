@@ -104,7 +104,9 @@ class MsgCmdParser {
     return static_cast<CommandType>(number);
   }
 
-  CommandType GetCommand() const { return ToCommand(incoming_message_.get().GetMessage()); }
+  [[nodiscard]] CommandType GetCommand() const {
+    return ToCommand(incoming_message_.get().GetMessage());
+  }
 
   /*
    * A command without a delimiter has no parameter, and the terminator is where that
@@ -112,7 +114,7 @@ class MsgCmdParser {
    * parameter parser a "2" to read options out of - and an empty message asked for
    * index Length() - 1, which is a strlen of zero minus one and not a position at all.
    */
-  char const* GetParameter() const {
+  [[nodiscard]] char const* GetParameter() const {
     char const* message = incoming_message_.get().GetMessage();
     size_t const value_pos = incoming_message_.get().Find(kCommandParameterDelimiter);
 

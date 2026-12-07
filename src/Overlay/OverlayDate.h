@@ -61,7 +61,7 @@ class OverlayDate : public Overlay<OverlayDate> {
    * \return The date, as "4.11.2026", ended by a null character; an empty string before the first
    *         start.
    */
-  char const* GetDateString() const { return date_string_; }
+  [[nodiscard]] char const* GetDateString() const { return date_string_; }
 };
 
 #endif  // WORDCLOCK_SRC_OVERLAY_OVERLAYDATE_H_

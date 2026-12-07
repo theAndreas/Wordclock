@@ -36,7 +36,7 @@ class FontChar {
 
  public:
   /*! \brief Returns the width of the glyph in columns. */
-  byte GetWidth() const { return width_; }
+  [[nodiscard]] byte GetWidth() const { return width_; }
 };
 
 /*!
@@ -80,7 +80,7 @@ class FontCharHorizontal : public FontChar {
    * \return The row.
    * \pre `index` < RowsSize.
    */
-  RowType GetRow(byte index) const { return rows_[index]; }
+  [[nodiscard]] RowType GetRow(byte index) const { return rows_[index]; }
 
   /*!
    * \brief Returns the row at `index`, checked.

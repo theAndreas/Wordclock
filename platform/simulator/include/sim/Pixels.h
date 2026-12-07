@@ -109,7 +109,7 @@ class Pixels {
   Pixels& operator=(Pixels const&) = delete;
 
   /*! \brief Returns the master brightness, which dims the pixels on the way out; 255 at first. */
-  byte GetBrightness() const { return brightness_; }
+  [[nodiscard]] byte GetBrightness() const { return brightness_; }
 
   /*!
    * \brief Returns the pixel at `index`, as it was written, or why not.
@@ -125,7 +125,7 @@ class Pixels {
    * \param[in] index The index of the pixel, counted from 0.
    * \return The pixel, or an unlit one if `index` is not on the strip.
    */
-  PixelType GetPixel(byte index) const;
+  [[nodiscard]] PixelType GetPixel(byte index) const;
 
   /*!
    * \brief Returns the pixel at `index` as it goes out, dimmed by the master brightness, or why
@@ -147,7 +147,7 @@ class Pixels {
    * \param[in] index The index of the pixel, counted from 0.
    * \return The pixel, dimmed, or an unlit one if `index` is not on the strip.
    */
-  PixelType GetOutputPixel(byte index) const {
+  [[nodiscard]] PixelType GetOutputPixel(byte index) const {
     PixelType pixel = GetPixel(index);
     pixel.DimmPixel(brightness_);
     return pixel;
@@ -252,7 +252,7 @@ class Pixels {
    *
    * \return True while the buffer is marked.
    */
-  bool IsDirty() const { return dirty_; }
+  [[nodiscard]] bool IsDirty() const { return dirty_; }
 
   /*!
    * \brief Clears the mark on the buffer, once it has been rendered.
@@ -275,7 +275,7 @@ class Pixels {
   static constexpr bool IsFrameOnTheWire() { return false; }
 
   /*! \brief Returns whether the output to the strip is suspended; false at first. */
-  bool IsOutputSuspended() const { return output_suspended_; }
+  [[nodiscard]] bool IsOutputSuspended() const { return output_suspended_; }
 
   /*!
    * \brief Stops every frame from going out to the strip, until ResumeOutput().

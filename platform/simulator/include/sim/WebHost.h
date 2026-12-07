@@ -103,7 +103,7 @@ class WebHost {
 
   void AcceptClients();
   void ReadClient(size_t slot);
-  size_t FindFreeSlot() const;
+  [[nodiscard]] size_t FindFreeSlot() const;
   void DropClient(size_t slot);
   static bool ServeConnection(SocketType socket);
   static bool AnswerRequest(SocketType socket, std::string const& request);
@@ -185,9 +185,9 @@ class WebHost {
   void End();
 
   /*! \brief Returns whether the listening socket is open. */
-  bool IsListening() const;
+  [[nodiscard]] bool IsListening() const;
   /*! \brief Returns whether a web socket client is connected. */
-  bool HasClients() const;
+  [[nodiscard]] bool HasClients() const;
 
   /*!
    * \brief Sends one web socket frame to every client.

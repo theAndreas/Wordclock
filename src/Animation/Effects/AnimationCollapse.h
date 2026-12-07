@@ -63,11 +63,11 @@ class AnimationCollapse : public Animation {
   void ClearTimeTask();
   void SetTimeTask();
   bool CollapseRow(byte row);
-  byte CalcColumn(byte final_column, byte block_column) const;
-  byte CalcBlockColumn(byte letter_index, byte letters_of_row) const;
-  byte CountLettersOfRow(byte row) const;
-  byte CalcLongestWayOfRow(byte row) const;
-  byte CalcExpandSteps() const;
+  [[nodiscard]] byte CalcColumn(byte final_column, byte block_column) const;
+  [[nodiscard]] byte CalcBlockColumn(byte letter_index, byte letters_of_row) const;
+  [[nodiscard]] byte CountLettersOfRow(byte row) const;
+  [[nodiscard]] byte CalcLongestWayOfRow(byte row) const;
+  [[nodiscard]] byte CalcExpandSteps() const;
 
  public:
   /*! \brief Makes the animation, with GetState() kNone until Init(). */

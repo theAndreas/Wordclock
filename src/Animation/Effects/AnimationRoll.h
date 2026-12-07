@@ -59,7 +59,7 @@ class AnimationRoll : public Animation {
   void SetTimeTask();
   void RollHorizontal();
   void RollVertical();
-  byte NumberOfSteps() const;
+  [[nodiscard]] byte NumberOfSteps() const;
   static DirectionType CalcDirection(byte hour, byte minute);
 
  public:
@@ -67,7 +67,7 @@ class AnimationRoll : public Animation {
   constexpr AnimationRoll() = default;
 
   /*! \brief Returns the direction of the roll that runs, or kRight while none runs. */
-  DirectionType GetDirection() const { return direction_; }
+  [[nodiscard]] DirectionType GetDirection() const { return direction_; }
 
   /*!
    * \brief Makes the animation idle and resets its progress.

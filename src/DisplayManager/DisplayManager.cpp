@@ -19,9 +19,10 @@ bool DisplayManager::IsOverlayShowing() {
   return Overlays::GetInstance().GetState() == Overlays::OverlayType::StateType::kShow;
 }
 
+// The time is the real time clock's, a ClockTime, which holds only a valid one.
 void DisplayManager::ShowClock(HourType hour, MinuteType minute) {
   Display::GetInstance().Clear();
-  Clock::GetInstance().SetTime(hour, minute);
+  (void)Clock::GetInstance().SetTime(hour, minute);
   Display::GetInstance().Show();
 }
 

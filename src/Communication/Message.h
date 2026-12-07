@@ -40,15 +40,15 @@ class Message {
   Message() { Clear(); }
 
   /*! \brief Returns the line, a terminated string. */
-  char const* GetMessage() const { return buffer_; }
+  [[nodiscard]] char const* GetMessage() const { return buffer_; }
 
   /*! \brief Empties the line. */
   void Clear() { buffer_[0u] = kNullCharacter; }
   /*! \brief Returns whether the line is empty. */
-  bool IsEmpty() const { return buffer_[0u] == kNullCharacter; }
+  [[nodiscard]] bool IsEmpty() const { return buffer_[0u] == kNullCharacter; }
 
   /*! \brief Returns the number of characters of the line, without its terminator. */
-  size_t Length() const { return strlen(buffer_); }
+  [[nodiscard]] size_t Length() const { return strlen(buffer_); }
 
   /*!
    * \brief Returns where `string` first occurs in the line, searched from `position` on.
@@ -70,7 +70,9 @@ class Message {
    * \param[in] character The character to find.
    * \return True if it does. Always true for kNullCharacter, as the terminator is found.
    */
-  bool Contains(char character) const { return strchr(buffer_, character) != nullptr; }
+  [[nodiscard]] bool Contains(char character) const {
+    return strchr(buffer_, character) != nullptr;
+  }
 
   /*!
    * \brief Returns where `character` first occurs in the line, searched from `position` on.
@@ -81,7 +83,7 @@ class Message {
    *         none.
    * \pre `position` is at most Length(); it is not checked.
    */
-  size_t Find(char character, size_t position = 0u) const {
+  [[nodiscard]] size_t Find(char character, size_t position = 0u) const {
     char const* finding = strchr(&buffer_[position], character);
     return (finding == nullptr) ? npos : static_cast<size_t>(finding - buffer_);
   }

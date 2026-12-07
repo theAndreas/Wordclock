@@ -250,16 +250,16 @@ class Animations {
   Animations() { task_cycles_.fill(kTaskCycleInitValue); }
   ~Animations() = default;
 
-  Animation::StateType GetStateOfCurrentAnimation() const;
+  [[nodiscard]] Animation::StateType GetStateOfCurrentAnimation() const;
   void TaskOfCurrentAnimation();
-  utl::Status ShowOfCurrentAnimation() const;
+  [[nodiscard]] utl::Status ShowOfCurrentAnimation() const;
   void InitCurrentAnimation();
   void SwitchCurrentAnimation(AnimationIdType animation_id);
   void EmplaceAnimation(AnimationIdType animation_id);
   void SelectAnimationOfMode();
   AnimationIdType CalcRandomAnimation();
-  AnimationIdType CalcNextAnimation() const;
-  byte NumberOfFavourites() const;
+  [[nodiscard]] AnimationIdType CalcNextAnimation() const;
+  [[nodiscard]] byte NumberOfFavourites() const;
 
   /*
    * The round a knob walks, which is not the one CalcNextAnimation() walks: that one
@@ -295,16 +295,16 @@ class Animations {
    * \return StateType::kPending while the current animation is in either of its phases,
    *         StateType::kIdle otherwise and while there is no current animation.
    */
-  StateType GetState() const;
+  [[nodiscard]] StateType GetState() const;
 
   /*! \brief Returns the selected animation, the one ModeType::kFixed runs. */
-  AnimationIdType GetAnimation() const { return animation_id_; }
+  [[nodiscard]] AnimationIdType GetAnimation() const { return animation_id_; }
 
   /*! \brief Returns the current animation: the selected one, or the one the mode picked. */
-  AnimationIdType GetCurrentAnimation() const { return current_animation_id_; }
+  [[nodiscard]] AnimationIdType GetCurrentAnimation() const { return current_animation_id_; }
 
   /*! \brief Returns the mode. */
-  ModeType GetMode() const { return mode_; }
+  [[nodiscard]] ModeType GetMode() const { return mode_; }
 
   /*!
    * \brief Returns whether `animation_id` is a favourite, one that ModeType::kRandom and
@@ -314,7 +314,7 @@ class Animations {
    * \return True if it is a favourite; false for AnimationIdType::kNone.
    * \pre `animation_id` is valid, IsAnimationValid(); it is not checked.
    */
-  bool IsFavourite(AnimationIdType animation_id) const {
+  [[nodiscard]] bool IsFavourite(AnimationIdType animation_id) const {
     return favourites_[utl::to_underlying(animation_id)];
   }
 
@@ -325,7 +325,7 @@ class Animations {
    * \return The task cycle in ticks, 0 for an animation that is stopped.
    * \pre `animation_id` is valid, IsAnimationValid(); it is not checked.
    */
-  byte GetTaskCycle(AnimationIdType animation_id) const {
+  [[nodiscard]] byte GetTaskCycle(AnimationIdType animation_id) const {
     return task_cycles_[utl::to_underlying(animation_id)];
   }
 
@@ -337,7 +337,9 @@ class Animations {
    *
    * \return The task cycle in ticks, 0 for an animation that is stopped.
    */
-  byte GetTaskCycle() const { return task_cycles_[utl::to_underlying(current_animation_id_)]; }
+  [[nodiscard]] byte GetTaskCycle() const {
+    return task_cycles_[utl::to_underlying(current_animation_id_)];
+  }
 
   /*!
    * \brief Sets the task cycle of `animation_id`: the scheduler ticks between two of its steps.
@@ -454,7 +456,7 @@ class Animations {
    * \return What Display::Show() returns, Ok on every backend, or AnimationError::kNoneRunning
    *         while no animation runs; nothing is shown then.
    */
-  utl::Status Show() const;
+  [[nodiscard]] utl::Status Show() const;
 
   /*!
    * \brief Returns whether `animation_id` is an id of AnimationIdType, AnimationIdType::kNone

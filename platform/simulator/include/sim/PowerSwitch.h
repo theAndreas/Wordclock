@@ -68,7 +68,7 @@ class PowerSwitch {
    *
    * \return True while the supply is on.
    */
-  bool IsSupplyOn() const { return supply_on_; }
+  [[nodiscard]] bool IsSupplyOn() const { return supply_on_; }
 
   /*!
    * \brief Sets the switch up and switches the supply on.

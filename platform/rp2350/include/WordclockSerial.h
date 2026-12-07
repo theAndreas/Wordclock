@@ -127,7 +127,7 @@ class WordclockSerial {
     return (index + 1u) & (kInjectBufferSize - 1u);
   }
 
-  bool IsInjectEmpty() const {
+  [[nodiscard]] bool IsInjectEmpty() const {
     return inject_tail_.load(std::memory_order_acquire) ==
            inject_head_.load(std::memory_order_relaxed);
   }
@@ -193,7 +193,7 @@ class WordclockSerial {
   /*!
    * \brief Returns the characters waiting on the core's port, or 1 while only injected ones wait.
    */
-  int available() const;  // NOLINT(readability-identifier-naming)
+  [[nodiscard]] int available() const;  // NOLINT(readability-identifier-naming)
 
   /*!
    * \brief Takes the next character, from the core's port before the injected ones.

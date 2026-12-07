@@ -56,8 +56,10 @@ class OverlayTemperature : public Overlay<OverlayTemperature> {
 
   void SetText() { Text::GetInstance().SetTextWithShift(temperature_string_, GetFont()); }
 
+  // Without a reading the string is left empty, and the overlay shows nothing; the buffer is
+  // kStringToShowLength, so it is never too short.
   void SetTemperatureString() {
-    Temperature::GetInstance().GetTemperatureStringToShow(temperature_string_);
+    (void)Temperature::GetInstance().GetTemperatureStringToShow(temperature_string_);
   }
 
  public:
@@ -70,7 +72,7 @@ class OverlayTemperature : public Overlay<OverlayTemperature> {
    * \return The reading, ended by a null character, with the degree sign as the Latin-1 byte 0xB0;
    *         an empty string before the first start, and after a start without a reading.
    */
-  char const* GetTemperatureString() const { return temperature_string_; }
+  [[nodiscard]] char const* GetTemperatureString() const { return temperature_string_; }
 };
 
 #endif  // WORDCLOCK_SRC_OVERLAY_OVERLAYTEMPERATURE_H_

@@ -73,7 +73,7 @@ class OverlayText : public Overlay<OverlayText> {
   constexpr OverlayText() : text_{string_tools::kNullCharacter} {}
 
   /*! \brief Returns the text the overlay shows, ended by a null character. */
-  char const* GetText() const { return text_; }
+  [[nodiscard]] char const* GetText() const { return text_; }
 
   /*!
    * \brief Sets the text the overlay shows: the first `length` - 1 characters of `text`.

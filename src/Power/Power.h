@@ -104,7 +104,7 @@ class Power {
   static constexpr byte GetTaskCycle() { return kTaskCycle; }
 
   /*! \brief Returns the step the sequence of switching is on. */
-  StateType GetState() const { return state_; }
+  [[nodiscard]] StateType GetState() const { return state_; }
 
   /*!
    * \brief Returns whether the supply is on.

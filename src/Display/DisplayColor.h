@@ -83,7 +83,7 @@ class DisplayColor {
   DisplayColor() = default;
 
   /*! \brief Returns the colour set, also while the colour cycle shows another. */
-  Pixel GetColor() const { return color_; }
+  [[nodiscard]] Pixel GetColor() const { return color_; }
 
   /*!
    * \brief Returns the colour that is to reach the strip: the colour cycle's while it runs, the
@@ -93,29 +93,29 @@ class DisplayColor {
    * difference is decided, so every writer of a pixel and the current limit with them see the
    * cycle without having to know there is one.
    */
-  Pixel GetColorToShow() const { return cycle_active_ ? cycle_color_ : color_; }
+  [[nodiscard]] Pixel GetColorToShow() const { return cycle_active_ ? cycle_color_ : color_; }
 
   /*! \brief Returns the red channel of the colour set. */
-  byte GetColorRed() const { return color_.GetRed(); }
+  [[nodiscard]] byte GetColorRed() const { return color_.GetRed(); }
 
   /*! \brief Returns the green channel of the colour set. */
-  byte GetColorGreen() const { return color_.GetGreen(); }
+  [[nodiscard]] byte GetColorGreen() const { return color_.GetGreen(); }
 
   /*! \brief Returns the blue channel of the colour set. */
-  byte GetColorBlue() const { return color_.GetBlue(); }
+  [[nodiscard]] byte GetColorBlue() const { return color_.GetBlue(); }
 
 #if DISPLAY_COLOR_SUPPORT_DIMMING
   /*! \brief Returns the dimmed copy, as it was last dimmed. */
-  Pixel GetColorDimmed() const { return color_dimmed_; }
+  [[nodiscard]] Pixel GetColorDimmed() const { return color_dimmed_; }
 
   /*! \brief Returns the red channel of the dimmed copy. */
-  byte GetColorRedDimmed() const { return color_dimmed_.GetRed(); }
+  [[nodiscard]] byte GetColorRedDimmed() const { return color_dimmed_.GetRed(); }
 
   /*! \brief Returns the green channel of the dimmed copy. */
-  byte GetColorGreenDimmed() const { return color_dimmed_.GetGreen(); }
+  [[nodiscard]] byte GetColorGreenDimmed() const { return color_dimmed_.GetGreen(); }
 
   /*! \brief Returns the blue channel of the dimmed copy. */
-  byte GetColorBlueDimmed() const { return color_dimmed_.GetBlue(); }
+  [[nodiscard]] byte GetColorBlueDimmed() const { return color_dimmed_.GetBlue(); }
 #endif
 
   /*!
@@ -152,10 +152,10 @@ class DisplayColor {
    * The cycle's own pair, with GetCycleColor(). Reading it back is what lets a test say which of
    * the two levels the strip is on without going through the strip.
    */
-  bool IsCycleActive() const { return cycle_active_; }
+  [[nodiscard]] bool IsCycleActive() const { return cycle_active_; }
 
   /*! \brief Returns the colour the colour cycle is on, kept after ClearCycle() too. */
-  Pixel GetCycleColor() const { return cycle_color_; }
+  [[nodiscard]] Pixel GetCycleColor() const { return cycle_color_; }
 
   /*!
    * \brief Sets the colour the colour cycle is on, and shows it instead of the colour set.

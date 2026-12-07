@@ -27,8 +27,9 @@ void Animations::Task(bool show) {
   if (GetStateOfCurrentAnimation() == Animation::StateType::kClearTime ||
       GetStateOfCurrentAnimation() == Animation::StateType::kSetTime) {
     TaskOfCurrentAnimation();
+    // An animation is running here, and Display::Show() is Ok on every backend.
     if (show) {
-      ShowOfCurrentAnimation();
+      (void)ShowOfCurrentAnimation();
     }
   }
 }

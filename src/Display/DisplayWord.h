@@ -39,13 +39,13 @@ class DisplayWord {
   constexpr DisplayWord() : column_{0u}, row_{0u}, length_{0u} {}
 
   /*! \brief Returns the number of letters. */
-  byte GetLength() const { return length_; }
+  [[nodiscard]] byte GetLength() const { return length_; }
 
   /*! \brief Returns the row, counted from 0. */
-  byte GetRow() const { return row_; }
+  [[nodiscard]] byte GetRow() const { return row_; }
 
   /*! \brief Returns the column of the first letter, counted from 0. */
-  byte GetColumn() const { return column_; }
+  [[nodiscard]] byte GetColumn() const { return column_; }
 
   /*!
    * \brief Sets the number of letters.

@@ -187,7 +187,7 @@ class System {
    *
    * \return True if a network is configured.
    */
-  bool IsNetworkConfigured() const;
+  [[nodiscard]] bool IsNetworkConfigured() const;
 
   /*!
    * \brief Returns whether the clock has joined a network as a station.
@@ -199,7 +199,7 @@ class System {
    *
    * \return True while a network is joined.
    */
-  bool IsNetworkJoined() const;
+  [[nodiscard]] bool IsNetworkJoined() const;
 
   /*!
    * \brief Stores the network the clock is to join, and joins it.
@@ -240,7 +240,7 @@ class System {
    *
    * \return True if a password is stored.
    */
-  bool IsConsoleProtected() const;
+  [[nodiscard]] bool IsConsoleProtected() const;
 
   /*!
    * \brief Writes the console's password into `password`, for this backend's WebInterface.

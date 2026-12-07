@@ -165,14 +165,14 @@ class MsgParameterParser {
   utl::reference_wrapper<ParameterTableType const> parameter_table_;
 
   Derived& Underlying() { return static_cast<Derived&>(*this); }
-  Derived const& Underlying() const { return static_cast<Derived const&>(*this); }
+  [[nodiscard]] Derived const& Underlying() const { return static_cast<Derived const&>(*this); }
 
   static bool IsEndOfStringReached(char character) {
     return (character == utl::kNullCharacter) ||
            (character == Communication::GetEndOfMessageChar() || (character == kOptionStartChar));
   }
 
-  ParameterTableElementType GetParameterTableElement(byte index) const {
+  [[nodiscard]] ParameterTableElementType GetParameterTableElement(byte index) const {
     return utl::flash_span<ParameterTableElementType>{parameter_table_.get().data(),
                                                       parameter_table_.get().size()}[index];
   }
@@ -332,9 +332,11 @@ class MsgParameterParser {
 
  public:
   /*! \brief Returns the parameter string the parser reads. */
-  char const* GetParameter() const { return parameter_buffer_; }
+  [[nodiscard]] char const* GetParameter() const { return parameter_buffer_; }
   /*! \brief Returns the parameter table the parser reads the options by. */
-  ParameterTableType const& GetParameterTable() const { return parameter_table_.get(); }
+  [[nodiscard]] ParameterTableType const& GetParameterTable() const {
+    return parameter_table_.get();
+  }
 
   /*!
    * \brief Reads the options of the parameter string, answers those it cannot read, and hands the

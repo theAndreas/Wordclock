@@ -116,7 +116,7 @@ class MessageBuilder : public wxDialog {
   void CreateCommandChoice(wxWindow* parent);
   wxBoxSizer* CreateOptionRow(wxWindow* parent, uint_fast8_t index);
 
-  message_catalog::CommandType const& GetSelectedCommand() const {
+  [[nodiscard]] message_catalog::CommandType const& GetSelectedCommand() const {
     return message_catalog::GetCommand(static_cast<byte>(command_choice_->GetSelection()));
   }
 
@@ -125,7 +125,7 @@ class MessageBuilder : public wxDialog {
   static void FillOptionRow(OptionRowType const& row, message_catalog::OptionType const& option);
   void ShowOptionsOfSelectedCommand();
   void ShowOptionRow(message_catalog::CommandType const& command, uint_fast8_t index);
-  wxString BuildMessage() const;
+  [[nodiscard]] wxString BuildMessage() const;
   void UpdatePreview() { preview_->SetValue(BuildMessage()); }
 
  public:

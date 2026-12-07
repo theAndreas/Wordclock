@@ -119,23 +119,23 @@ class ClockDate {
   }
 
   /*! \brief Returns the year, 2000 to 2099. */
-  YearType GetYear() const { return year_; }
+  [[nodiscard]] YearType GetYear() const { return year_; }
 
   /*! \brief Returns the month, 1 to 12. */
-  MonthType GetMonth() const { return month_; }
+  [[nodiscard]] MonthType GetMonth() const { return month_; }
 
   /*! \brief Returns the month as a MonthEnumType. */
-  MonthEnumType GetMonthEnum() const { return static_cast<MonthEnumType>(month_); }
+  [[nodiscard]] MonthEnumType GetMonthEnum() const { return static_cast<MonthEnumType>(month_); }
 
   /*! \brief Returns the day of the month, 1 to 31. */
-  DayType GetDay() const { return day_; }
+  [[nodiscard]] DayType GetDay() const { return day_; }
 
   /*!
    * \brief Returns the weekday of the date.
    *
    * \return The weekday.
    */
-  WeekdayType GetWeekday() const {
+  [[nodiscard]] WeekdayType GetWeekday() const {
     return static_cast<WeekdayType>(GetWeekday(year_, month_, day_));
   }
 
@@ -266,7 +266,7 @@ class ClockDate {
    * \param[in] day The day of the month.
    * \return The days between the two dates, 0 for the same date.
    */
-  RataDieDayType GetPassedDays(YearType year, MonthType month, DayType day) const {
+  [[nodiscard]] RataDieDayType GetPassedDays(YearType year, MonthType month, DayType day) const {
     RataDieDayType const requested_day = GetRataDieDay(year, month, day);
     RataDieDayType const current_day = GetRataDieDay(year_, month_, day_);
     return requested_day >= current_day ? requested_day - current_day : current_day - requested_day;
