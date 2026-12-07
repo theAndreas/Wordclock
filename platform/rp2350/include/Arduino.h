@@ -5,8 +5,8 @@
  * \file
  * \brief The core's Arduino.h, with Serial bound to WordclockSerial.
  *
- * Everything the firmware uses of the Arduino API - byte, F(), PROGMEM, pgm_read_byte, bitRead -
- * comes from the real header, which this one pulls in through a path the build passes in.
+ * Everything the firmware uses of the Arduino API - byte, F(), PROGMEM, pgm_read_byte - comes
+ * from the real header, which this one pulls in through a path the build passes in.
  * Only Serial is replaced, so that a web socket can reach the same port Communication reads its
  * commands from. The simulator's Arduino.h does exactly this.
  *

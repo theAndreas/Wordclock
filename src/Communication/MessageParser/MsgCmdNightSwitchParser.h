@@ -50,9 +50,8 @@ class MsgCmdNightSwitchParser
     : public MsgParameterParser<MsgCmdNightSwitchParser,
                                 MSG_CMD_NIGHT_SWITCH_PARSER_PARAMETER_TABLE_SIZE> {
  private:
-  using Base =
-      MsgParameterParser<MsgCmdNightSwitchParser, MSG_CMD_NIGHT_SWITCH_PARSER_PARAMETER_TABLE_SIZE>;
-  friend Base;
+  friend MsgParameterParser<MsgCmdNightSwitchParser,
+                            MSG_CMD_NIGHT_SWITCH_PARSER_PARAMETER_TABLE_SIZE>;
 
   static constexpr char kActiveShortName{'A'};
   static constexpr char kStartHourShortName{'H'};

@@ -131,16 +131,6 @@ class Print {
   ~Print() = default;
 };
 
-#ifndef bitRead
-/*!
- * \brief Returns bit `bit` of `value`, 0 or 1, as Arduino's bitRead() does.
- *
- * \param[in] value The value.
- * \param[in] bit The number of the bit, counted from 0 at the least significant one.
- */
-#define bitRead(value, bit) (((value) >> (bit)) & 0x01u)  // NOLINT(readability-identifier-naming)
-#endif
-
 /*!
  * \brief The serial port, as Arduino's Serial: the one SerialPort, on USART1.
  *

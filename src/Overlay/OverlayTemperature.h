@@ -24,8 +24,7 @@
  */
 class OverlayTemperature : public Overlay<OverlayTemperature> {
  private:
-  using Base = Overlay<OverlayTemperature>;
-  friend Base;
+  friend Overlay<OverlayTemperature>;
 
   /*
    * Written when the overlay starts and left alone while it shows: the text scrolls out

@@ -11,7 +11,6 @@
 #include "AnimationError.h"
 #include "Clock.h"
 #include "Display.h"
-#include "utl/bit.h"
 
 void AnimationSnake::Init() {
   Animation::Init(StateType::kIdle);
@@ -35,8 +34,8 @@ utl::Status AnimationSnake::SetTime(byte hour, byte minute) {
 
 void AnimationSnake::Task() {
   if (state_ == StateType::kSetTime) {
-    byte const snake_end_index_trans = TransformToSerpentine(snake_end_index_);
-    Display::GetInstance().SetPixel(TransformToSerpentine(snake_begin_index_));
+    byte const snake_end_index_trans = Display::TransformToSerpentine(snake_end_index_);
+    Display::GetInstance().SetPixel(Display::TransformToSerpentine(snake_begin_index_));
 
     if ((snake_begin_index_ - snake_end_index_) == ANIMATION_SNAKE_LENGTH ||
         (snake_begin_index_ >= DISPLAY_NUMBER_OF_LEDS - 1u &&
@@ -59,19 +58,4 @@ void AnimationSnake::Reset() {
   snake_begin_index_ = 0u;
   snake_end_index_ = 0u;
   snake_state_ = SnakeStateType::kToRight;
-}
-
-byte AnimationSnake::TransformToSerpentine(byte column, byte row) {
-  // An odd row runs from right to left.
-  byte const column_in_row{utl::Bit<byte>::ReadBit(row, 0u)
-                               ? static_cast<byte>(DISPLAY_NUMBER_OF_COLUMNS - column - 1u)
-                               : column};
-  return static_cast<byte>((row * DISPLAY_NUMBER_OF_COLUMNS) + column_in_row);
-}
-
-byte AnimationSnake::TransformToSerpentine(byte index) {
-  byte const column = Display::GetInstance().IndexToColumn(index);
-  byte const row = Display::GetInstance().IndexToRow(index);
-
-  return TransformToSerpentine(column, row);
 }

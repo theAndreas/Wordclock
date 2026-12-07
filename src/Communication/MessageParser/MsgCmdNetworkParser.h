@@ -65,8 +65,7 @@
 class MsgCmdNetworkParser
     : public MsgParameterParser<MsgCmdNetworkParser, MSG_CMD_NETWORK_PARSER_PARAMETER_TABLE_SIZE> {
  private:
-  using Base = MsgParameterParser<MsgCmdNetworkParser, MSG_CMD_NETWORK_PARSER_PARAMETER_TABLE_SIZE>;
-  friend Base;
+  friend MsgParameterParser<MsgCmdNetworkParser, MSG_CMD_NETWORK_PARSER_PARAMETER_TABLE_SIZE>;
 
   static constexpr char kSsidShortName{'S'};
   static constexpr char kPasswordShortName{'P'};

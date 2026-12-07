@@ -22,7 +22,6 @@ typedef bool boolean;
 
 #include "avr/pgmspace.h"  // IWYU pragma: export
 #define F(x) reinterpret_cast<const __FlashStringHelper*>(x)
-#define bitRead(v, b) (((v) >> (b)) & 0x01)
 
 /* The Pico's default I2C0 pins, which is what the drivers ask for by name. */
 #define SDA 4

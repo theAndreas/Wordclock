@@ -27,8 +27,7 @@
  */
 class MsgCmdOverlayTextParser : public MsgCmdOverlayParser<MsgCmdOverlayTextParser> {
  private:
-  using Base = MsgCmdOverlayParser<MsgCmdOverlayTextParser>;
-  friend Base;
+  friend MsgCmdOverlayParser<MsgCmdOverlayTextParser>;
 
  public:
   /*!

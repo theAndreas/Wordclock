@@ -24,8 +24,7 @@
  */
 class OverlayDate : public Overlay<OverlayDate> {
  private:
-  using Base = Overlay<OverlayDate>;
-  friend Base;
+  friend Overlay<OverlayDate>;
   static constexpr byte kDateStringLength{10u + 1u};
   char date_string_[kDateStringLength]{0u};
 

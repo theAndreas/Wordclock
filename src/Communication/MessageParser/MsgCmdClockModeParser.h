@@ -47,9 +47,7 @@ class MsgCmdClockModeParser
   using ModeType = Clock::ModeType;
 
  private:
-  using Base =
-      MsgParameterParser<MsgCmdClockModeParser, MSG_CMD_CLOCK_MODE_PARSER_PARAMETER_TABLE_SIZE>;
-  friend Base;
+  friend MsgParameterParser<MsgCmdClockModeParser, MSG_CMD_CLOCK_MODE_PARSER_PARAMETER_TABLE_SIZE>;
 
   static constexpr char kModeOptionShortName{'M'};
   static constexpr char kShowItIsOptionShortName{'I'};

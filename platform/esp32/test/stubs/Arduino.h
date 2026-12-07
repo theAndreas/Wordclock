@@ -20,7 +20,6 @@
 typedef uint8_t byte;
 typedef bool boolean;
 #define F(x) reinterpret_cast<const __FlashStringHelper*>(x)
-#define bitRead(v, b) (((v) >> (b)) & 0x01)
 #define SDA 8
 #define SCL 9
 /*

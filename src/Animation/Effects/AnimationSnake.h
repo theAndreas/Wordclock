@@ -50,8 +50,6 @@ class AnimationSnake : public Animation {
   byte snake_end_index_{0u};
 
   void Reset();
-  static byte TransformToSerpentine(byte column, byte row);
-  static byte TransformToSerpentine(byte index);
 
  public:
   /*! \brief Makes the animation, with GetState() kNone until Init(). */
