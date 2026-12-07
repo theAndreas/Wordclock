@@ -1,8 +1,10 @@
 cmake_minimum_required(VERSION 3.16)
 
 # Top-level entry point. Selects which platform backend to build; the firmware
-# core in src/ is shared and pulled in by the chosen platform.
-project(Wordclock NONE)
+# core in src/ is shared and pulled in by the chosen platform. The version is the one
+# src/Version/Version.h reports, which `make changelog` writes into both; on one line, as
+# release.yml reads it.
+project(Wordclock VERSION 0.1.0 LANGUAGES NONE)
 
 # enable_testing() rather than include(CTest): the latter also pulls in the
 # Nightly/Experimental/Continuous dashboard targets and wants a CTestConfig.cmake,
