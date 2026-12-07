@@ -49,10 +49,10 @@ enum class CharacterIdType : byte {
   kS2,                /*!< The S of IST, column 4 of row 0. */
   kT1,                /*!< The T of IST, column 5 of row 0. */
   kL1,                /*!< The filler L, column 6 of row 0. */
-  kF1,                /*!< The F of FÜNF, column 7 of row 0. */
-  kUe1,               /*!< The Ü of FÜNF, column 8 of row 0. */
-  kN1,                /*!< The N of FÜNF, column 9 of row 0. */
-  kF2,                /*!< The F of FÜNF, column 10 of row 0. */
+  kF1,                /*!< The F of FUENF, column 7 of row 0. */
+  kUe1,               /*!< The UE of FUENF, column 8 of row 0. */
+  kN1,                /*!< The N of FUENF, column 9 of row 0. */
+  kF2,                /*!< The F of FUENF, column 10 of row 0. */
   kZ1,                /*!< The Z of ZEHN, column 0 of row 1. */
   kE2,                /*!< The E of ZEHN, column 1 of row 1. */
   kH1,                /*!< The H of ZEHN, column 2 of row 1. */
@@ -91,11 +91,11 @@ enum class CharacterIdType : byte {
   kL3,                /*!< The L of HALB, column 2 of row 4. */
   kB1,                /*!< The B of HALB, column 3 of row 4. */
   kQ1,                /*!< The filler Q, column 4 of row 4. */
-  kZ4,                /*!< The Z of ZWÖLF, column 5 of row 4. */
-  kW2,                /*!< The W of ZWÖLF, column 6 of row 4. */
-  kOe1,               /*!< The Ö of ZWÖLF, column 7 of row 4. */
-  kL4,                /*!< The L of ZWÖLF, column 8 of row 4. */
-  kF3,                /*!< The F of ZWÖLF, column 9 of row 4. */
+  kZ4,                /*!< The Z of ZWOELF, column 5 of row 4. */
+  kW2,                /*!< The W of ZWOELF, column 6 of row 4. */
+  kOe1,               /*!< The OE of ZWOELF, column 7 of row 4. */
+  kL4,                /*!< The L of ZWOELF, column 8 of row 4. */
+  kF3,                /*!< The F of ZWOELF, column 9 of row 4. */
   kP1,                /*!< The filler P, column 10 of row 4. */
   kZ5,                /*!< The Z of ZWEI, column 0 of row 5. */
   kW3,                /*!< The W of ZWEI, column 1 of row 5. */
@@ -115,10 +115,10 @@ enum class CharacterIdType : byte {
   kI7,                /*!< The I of DREI, column 4 of row 6. */
   kR5,                /*!< The filler R, column 5 of row 6. */
   kH4,                /*!< The filler H, column 6 of row 6. */
-  kF4,                /*!< The F of FÜNF, column 7 of row 6. */
-  kUe2,               /*!< The Ü of FÜNF, column 8 of row 6. */
-  kN7,                /*!< The N of FÜNF, column 9 of row 6. */
-  kF5,                /*!< The F of FÜNF, column 10 of row 6. */
+  kF4,                /*!< The F of FUENF, column 7 of row 6. */
+  kUe2,               /*!< The UE of FUENF, column 8 of row 6. */
+  kN7,                /*!< The N of FUENF, column 9 of row 6. */
+  kF5,                /*!< The F of FUENF, column 10 of row 6. */
   kE10,               /*!< The E of ELF, column 0 of row 7. */
   kL5,                /*!< The L of ELF, column 1 of row 7. */
   kF6,                /*!< The F of ELF, column 2 of row 7. */

@@ -10,8 +10,8 @@
  * for this instance.
  *
  * The two controls belong to the pixel matrix window, which lays them out and passes them here with
- * Attach(). Splitting it that way keeps the port's behaviour — the buffering, the line the answers
- * are read back from — out of a class whose subject is the letter grid.
+ * Attach(). Splitting it that way keeps the port's behaviour - the buffering, the line the answers
+ * are read back from - out of a class whose subject is the letter grid.
  */
 
 #ifndef WORDCLOCK_PLATFORM_SIMULATOR_INCLUDE_SIM_SERIALSHIM_H_

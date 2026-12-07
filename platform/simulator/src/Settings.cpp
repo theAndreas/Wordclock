@@ -21,7 +21,7 @@ END_EVENT_TABLE()
 
 Settings::Settings(wxWindow* parent, wxString const& title) : wxDialog(parent, wxID_ANY, title) {
   // No content whose size only settles once the window is mapped, unlike the letter
-  // grid in Pixels, so fitting right here is enough — no CallAfter() needed.
+  // grid in Pixels, so fitting right here is enough - no CallAfter() needed.
   SetSizerAndFit(CreateSizerAll(this));
 
   /*
@@ -74,7 +74,7 @@ wxBoxSizer* Settings::CreateSizerIlluminance(wxWindow* parent) {
 wxBoxSizer* Settings::CreateSizerTemperature(wxWindow* parent) {
   wxStaticBox* static_box = new wxStaticBox(parent, kIdStaticBoxTemperature, _T("Clock chip"));
   wxStaticBoxSizer* sizer_temperature = new wxStaticBoxSizer(static_box, wxVERTICAL);
-  wxStaticText* temperature_label = new wxStaticText(parent, wxID_ANY, _T("Temperature (°C)"));
+  wxStaticText* temperature_label = new wxStaticText(parent, wxID_ANY, _T("Temperature (\u00B0C)"));
 
   temperature_connected_check_box_ =
       new wxCheckBox(parent, kIdCheckboxTemperatureConnected, _T("Sensor connected"));

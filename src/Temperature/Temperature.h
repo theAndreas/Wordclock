@@ -158,7 +158,7 @@ class Temperature {
   }
 
   /*!
-   * \brief Writes the same reading as it is shown, "23.4°C".
+   * \brief Writes the same reading as it is shown, "23.4\xB0C".
    *
    * The display indexes the font tables by Latin-1 byte, so the degree sign can be one here:
    * the byte 0xB0.

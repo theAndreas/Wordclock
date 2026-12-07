@@ -15,7 +15,7 @@
  * MIRRORED from error_message::ErrorType and ::ApiType below and have to be kept in step with
  * them by hand, the same as message_catalog.
  *
- * Anything that is neither — plain text — is reported as undecodable and left to be shown as it
+ * Anything that is neither - plain text - is reported as undecodable and left to be shown as it
  * came.
  */
 

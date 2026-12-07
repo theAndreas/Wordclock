@@ -31,7 +31,7 @@ enum class WordIdType : byte {
   kNone,         /*!< No word: its length of 0 lights nothing. */
   kEs,           /*!< The word ES. */
   kIst,          /*!< The word IST. */
-  kFuenf,        /*!< The word FÜNF of the minutes. */
+  kFuenf,        /*!< The word FUENF of the minutes. */
   kZehn,         /*!< The word ZEHN of the minutes. */
   kZwanzig,      /*!< The word ZWANZIG. */
   kDrei,         /*!< The word DREI of the minutes, the DREI of DREIVIERTEL. */
@@ -41,13 +41,13 @@ enum class WordIdType : byte {
   kNach,         /*!< The word NACH. */
   kVor,          /*!< The word VOR. */
   kHalb,         /*!< The word HALB. */
-  kHourZwoelf,   /*!< The hour ZWÖLF. */
+  kHourZwoelf,   /*!< The hour ZWOELF. */
   kHourZwei,     /*!< The hour ZWEI. */
   kHourEin,      /*!< The hour EIN, as in EIN UHR. */
   kHourEins,     /*!< The hour EINS, as in ZEHN NACH EINS. */
   kHourSieben,   /*!< The hour SIEBEN. */
   kHourDrei,     /*!< The hour DREI. */
-  kHourFuenf,    /*!< The hour FÜNF. */
+  kHourFuenf,    /*!< The hour FUENF. */
   kHourElf,      /*!< The hour ELF. */
   kHourNeun,     /*!< The hour NEUN. */
   kHourVier,     /*!< The hour VIER. */

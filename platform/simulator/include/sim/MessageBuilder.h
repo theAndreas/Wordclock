@@ -63,7 +63,7 @@ class MessageBuilder : public wxDialog {
   /*
    * One row per option of the selected command: whether it is part of the message at
    * all, and with which argument. Both argument widgets exist in every row and only
-   * the one the option calls for is shown — a dropdown where the catalog names the
+   * the one the option calls for is shown - a dropdown where the catalog names the
    * values, a text field for a plain number or a string. Building them once and
    * hiding one keeps the rows reusable across commands.
    */
