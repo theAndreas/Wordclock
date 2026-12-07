@@ -32,6 +32,8 @@ byte frame_buffer[kFrameSize]{};
  * silently swap two colours on the wire.
  */
 void Pixels::FillFrameBuffer() const {
+  // The check takes the writes through *target++ below for reads (clang-tidy 23).
+  // NOLINTNEXTLINE(misc-const-correctness)
   byte* target = frame_buffer;
 
   for (uint_fast8_t index{0u}; index < PIXELS_NUMBER_OF_LEDS; index++) {

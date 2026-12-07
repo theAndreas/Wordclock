@@ -423,6 +423,8 @@ void WebFrontend::BroadcastFrame() {
   }
 
   byte frame[kFrameSize];
+  // The check takes the writes through *target++ below for reads (clang-tidy 23).
+  // NOLINTNEXTLINE(misc-const-correctness)
   byte* target = frame;
   Pixels const& strip = Pixels::GetInstance();
 

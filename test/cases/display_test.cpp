@@ -170,7 +170,7 @@ void TestDisplayManagerLatch() {
  */
 void TestFadeDimsAndComesBack() {
   Animations& animations = Animations::GetInstance();
-  Display& display = Display::GetInstance();
+  Display const& display = Display::GetInstance();
 
   PixelBufferType const target = DrawClockFace(10u, 35u);
   byte const brightness_before = display.GetBrightness();

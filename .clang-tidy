@@ -81,7 +81,6 @@ Checks: >
   -modernize-use-designated-initializers,
   -cppcoreguidelines-pro-bounds-pointer-arithmetic,
   -cppcoreguidelines-special-member-functions,
-  -misc-const-correctness,
   -readability-magic-numbers,
   -readability-function-size,
   -readability-math-missing-parentheses,
@@ -226,7 +225,6 @@ Checks: >
 #     131 modernize-use-designated-initializers
 #     124 cppcoreguidelines-pro-bounds-pointer-arithmetic
 #     116 cppcoreguidelines-special-member-functions
-#      90 misc-const-correctness
 #      65 readability-magic-numbers
 #      59 readability-function-size
 # These came with the update to the template's v0.19.1 - its checks of its own, house-*, and the

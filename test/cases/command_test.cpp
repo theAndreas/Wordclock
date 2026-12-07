@@ -425,7 +425,7 @@ void TestProcedureSelectionsWrapAround() {
 }
 
 void TestUnknownProcedureRunsNothing() {
-  Display& display = Display::GetInstance();
+  Display const& display = Display::GetInstance();
   Pixel const color_before = display.GetColor();
   byte const brightness_before = display.GetBrightness();
   bool const enabled_before = display.IsEnabled();

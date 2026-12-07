@@ -136,7 +136,7 @@ void TestWordsChangeOnFiveMinuteStepsOnly() {
 }
 
 void TestInvalidTimeIsRejected() {
-  Clock& clock = Clock::GetInstance();
+  Clock const& clock = Clock::GetInstance();
   ClockWords invalid_words;
 
   Expect(clock.GetClockWords(24u, 0u, invalid_words) == ClockError::kInvalidTime,

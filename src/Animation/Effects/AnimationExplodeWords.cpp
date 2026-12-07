@@ -177,8 +177,8 @@ void AnimationExplodeWords::SetWordToSet(display_words::WordIdType word_id) {
 }
 
 void AnimationExplodeWords::SetWordIndex(display_words::WordIdType word_id) {
-  byte column = display_words::GetDisplayWordColumn(word_id);
-  byte row = display_words::GetDisplayWordRow(word_id);
+  byte const column = display_words::GetDisplayWordColumn(word_id);
+  byte const row = display_words::GetDisplayWordRow(word_id);
   current_word_index_ = Display::GetInstance().ColumnAndRowToIndex(column, row);
 }
 

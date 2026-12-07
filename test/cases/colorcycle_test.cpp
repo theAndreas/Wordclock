@@ -109,7 +109,7 @@ void TestColourCycleLeavesTheChosenColourAlone() {
 // What the wheel is: a full round of saturated colours. Checked through the module rather
 // than against the conversion, because the property is what reaches the strip.
 void TestColourCycleWalksTheWholeWheel() {
-  Display& display = Display::GetInstance();
+  Display const& display = Display::GetInstance();
   ColorCycle& color_cycle = ColorCycle::GetInstance();
 
   StartFromWhiteClockFace();

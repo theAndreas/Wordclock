@@ -112,7 +112,7 @@ class AsyncWebServerRequest {
   bool Authorised{true};
   bool AuthenticationRequested{false};
 
-  bool authenticate(char const*, char const*) { return Authorised; }
+  bool authenticate(char const*, char const*) const { return Authorised; }
   void requestAuthentication(AsyncAuthType, char const*) { AuthenticationRequested = true; }
 
   // What the handler produced, for the test to look at. Owned here and freed with the

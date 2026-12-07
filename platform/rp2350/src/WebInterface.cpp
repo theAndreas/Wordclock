@@ -92,8 +92,8 @@ UploadType upload;
  * checking a blob the way the ESP32's does - that core can encode base64 and not decode it, and
  * this one has a server that needs neither.
  */
-bool IsCredentialAccepted(AsyncWebServerRequest* request) {
-  System& system = System::GetInstance();
+bool IsCredentialAccepted(AsyncWebServerRequest const* request) {
+  System const& system = System::GetInstance();
 
   if (!system.IsConsoleProtected()) {
     return true;
@@ -310,8 +310,8 @@ void SendUpdateResult(AsyncWebServerRequest* request, bool ok, char const* reaso
  * and not only there: a check that happened after the writing would have let an unauthorised
  * upload fill the filesystem first.
  */
-void HandleUpdateBody(AsyncWebServerRequest* request, uint8_t* data, size_t length, size_t index,
-                      size_t total) {
+void HandleUpdateBody(AsyncWebServerRequest* request, uint8_t const* data, size_t length,
+                      size_t index, size_t total) {
   if (index == 0u) {
     BeginImage(request, total);
   }
@@ -416,8 +416,8 @@ void HandleDisplay(AsyncWebServerRequest* request) {
  * the socket owns its client list, so a client that simply vanished stops being broadcast to
  * without anything here noticing.
  */
-void OnSocketEvent(AsyncWebSocket*, AsyncWebSocketClient*, AwsEventType type, void* argument,
-                   uint8_t* payload, size_t length) {
+void OnSocketEvent(AsyncWebSocket*, AsyncWebSocketClient*, AwsEventType type, void const* argument,
+                   uint8_t const* payload, size_t length) {
   if (type == WS_EVT_CONNECT) {
     WebInterface::GetInstance().OnClientOpened();
     return;

@@ -111,7 +111,7 @@ void AnimationSqueeze::SetTimeTask() {
 
 void AnimationSqueeze::SetMaxWordLength() {
   for (display_words::WordIdType const word_id : clock_words_table_) {
-    byte current_word_length = display_words::GetDisplayWordLength(word_id);
+    byte const current_word_length = display_words::GetDisplayWordLength(word_id);
     if (current_word_length > max_word_length_) {
       max_word_length_ = current_word_length;
     }

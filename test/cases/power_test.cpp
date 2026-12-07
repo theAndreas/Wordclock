@@ -39,7 +39,7 @@ void StartFromRunningClock() {
 // its way, or the strip is left holding a frame with no supply to latch it.
 void TestSupplyCutWaitsForTheBlankedFrame() {
   Power& power = Power::GetInstance();
-  Display& display = Display::GetInstance();
+  Display const& display = Display::GetInstance();
 
   StartFromRunningClock();
   Expect(power.IsSupplyOn(), "a running clock must have its strip powered");
@@ -71,7 +71,7 @@ void TestSupplyCutWaitsForTheBlankedFrame() {
 // wants its rail before the first frame arrives, not with it.
 void TestSupplyReturnsBeforeTheDataLine() {
   Power& power = Power::GetInstance();
-  Display& display = Display::GetInstance();
+  Display const& display = Display::GetInstance();
 
   StartFromRunningClock();
 
@@ -102,7 +102,7 @@ void TestSupplyReturnsBeforeTheDataLine() {
 // The two pairs of ids are not each other. Ids 3 and 4 darken a powered strip; these cut
 // its supply. Collapsing them would lose the only one that saves any current.
 void TestSupplyOffIsNotDisplayDisable() {
-  Power& power = Power::GetInstance();
+  Power const& power = Power::GetInstance();
   Display& display = Display::GetInstance();
 
   StartFromRunningClock();
@@ -122,7 +122,7 @@ void TestSupplyOffIsNotDisplayDisable() {
 // caller cannot see, so they are the ones that have to behave.
 void TestSupplyRequestsAreReversible() {
   Power& power = Power::GetInstance();
-  Display& display = Display::GetInstance();
+  Display const& display = Display::GetInstance();
 
   StartFromRunningClock();
 

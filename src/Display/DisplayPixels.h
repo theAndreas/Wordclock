@@ -105,7 +105,7 @@ class DisplayPixels {
    * \param[in] word_id The id of the word.
    */
   void SetWord(WordIdType word_id) {
-    DisplayWord word = display_words::GetDisplayWord(word_id);
+    DisplayWord const word = display_words::GetDisplayWord(word_id);
     for (IndexType index = 0u; index < word.GetLength(); index++) {
       SetPixel(word.GetColumn() + index, word.GetRow());
     }
