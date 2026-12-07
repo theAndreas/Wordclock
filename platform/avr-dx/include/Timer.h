@@ -26,6 +26,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include "utl/bit.h"
 #include "utl/result.h"
 #include "utl/status.h"
 #include "utl/utility.h"
@@ -262,8 +263,8 @@ class Timer {
    * the way they are. The xmega version had the equivalent pair of assertions about TC4 and TC5
    * sharing a bit layout.
    */
-  static_assert(TCA_SINGLE_CMP1EN_bm == (TCA_SINGLE_CMP0EN_bm << 1u) &&
-                    TCA_SINGLE_CMP2EN_bm == (TCA_SINGLE_CMP0EN_bm << 2u),
+  static_assert((TCA_SINGLE_CMP1EN_bm == utl::Bit<uint8_t>::ShiftUp(TCA_SINGLE_CMP0EN_bm, 1u)) &&
+                    (TCA_SINGLE_CMP2EN_bm == utl::Bit<uint8_t>::ShiftUp(TCA_SINGLE_CMP0EN_bm, 2u)),
                 "compare enable bits are not consecutive");
   static_assert(offsetof(TCA_SINGLE_t, CMP1BUF) - offsetof(TCA_SINGLE_t, CMP0BUF) ==
                         sizeof(uint16_t) &&
@@ -304,15 +305,16 @@ class Timer {
   static typename TimerTraits::RegisterType& GetTimer() { return TimerTraits::GetTimer(); }
 
   static constexpr uint8_t ToPinMask(TimerChannelType channel) {
-    return static_cast<uint8_t>(
-        1u << static_cast<unsigned>(TimerTraits::kFirstPin + utl::to_underlying(channel)));
+    return utl::Bit<uint8_t>::ToMask(
+        static_cast<uint8_t>(TimerTraits::kFirstPin + utl::to_underlying(channel)));
   }
   static constexpr uint8_t ToChannelEnableMask(TimerChannelType channel) {
-    return static_cast<uint8_t>(TCA_SINGLE_CMP0EN_bm
-                                << static_cast<unsigned>(utl::to_underlying(channel)));
+    return utl::Bit<uint8_t>::ShiftUp(TCA_SINGLE_CMP0EN_bm,
+                                      static_cast<uint8_t>(utl::to_underlying(channel)));
   }
   static constexpr uint16_t ToCompareValue(uint16_t top, uint16_t duty) {
-    return static_cast<uint16_t>((static_cast<uint32_t>(top) * duty) >> kPwmDutyBits);
+    return static_cast<uint16_t>(
+        utl::Bit<uint32_t>::ShiftDown(static_cast<uint32_t>(top) * duty, kPwmDutyBits));
   }
   /*
    * Shifted before it is divided: the other way round the truncation is scaled up by the
@@ -321,7 +323,8 @@ class Timer {
    */
   static constexpr uint32_t ToMicroseconds(uint32_t timer_cycles,
                                            TimerClockSelectType clock_select) {
-    return (timer_cycles << ToPrescalerShift(clock_select)) / kCyclesPerMicrosecond;
+    return utl::Bit<uint32_t>::ShiftUp(timer_cycles, ToPrescalerShift(clock_select)) /
+           kCyclesPerMicrosecond;
   }
   // The power of two each prescaler divides by, which is what its name says.
   static constexpr uint8_t ToPrescalerShift(TimerClockSelectType clock_select) {

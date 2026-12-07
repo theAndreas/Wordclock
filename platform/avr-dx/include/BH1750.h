@@ -20,6 +20,7 @@
 
 #include "Arduino.h"
 #include "IlluminanceError.h"
+#include "utl/bit.h"
 #include "utl/status.h"
 #include "utl/utility.h"
 
@@ -223,7 +224,8 @@ class BH1750 {
     return static_cast<IlluminanceType>(lux);
   }
   static constexpr IlluminanceType CombineRawValueParts(byte high_byte, byte low_byte) {
-    return static_cast<IlluminanceType>((static_cast<unsigned>(high_byte) << 8u) | low_byte);
+    return static_cast<IlluminanceType>(utl::Bit<uint16_t>::Combine(
+        utl::Bit<uint16_t>::ShiftUp(static_cast<uint16_t>(high_byte), 8u), low_byte));
   }
   static constexpr bool IsMtRegValueInRange(byte mt_reg_value) {
     return ((mt_reg_value <= BH1750_REG_MT_MAX_VALUE) && (mt_reg_value >= BH1750_REG_MT_MIN_VALUE));
