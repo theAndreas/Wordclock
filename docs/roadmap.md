@@ -88,6 +88,47 @@ whose clock is unreachable has nothing to show.
 What a move left as it was - onto Utl, or onto the template's coding style - each for a reason
 that holds until the thing that settles it arrives. None changes what a running clock does.
 
+**Thirty of the template's clang-tidy checks are off here for good, and their reasons want a
+second look.** `.clang-tidy` turned each off with a reason when Wordclock came onto the template on
+2026-11-13. The code has moved since - onto Utl, onto `utl::Bit`, braced initialization,
+`-Wconversion` - and the template keeps every one of them on, so each reason is weighed again
+against what the check finds now. Counted on 2026-12-07, each place once over every target, the
+tests and the fuzzers:
+
+- **Little or nothing left: on, with the rest fixed or reasoned at its place.**
+  bugprone-narrowing-conversions with cert-str34-c (1 place, where the reason counted 183),
+  bugprone-too-small-loop-variable (3), cppcoreguidelines-pro-type-vararg (2, the simulator's
+  `snprintf`), cppcoreguidelines-use-enum-class (5, the simulator's window ids, which a
+  `static constexpr int` serves as well as an enumerator), cert-int09-c with
+  readability-enum-initial-value (4), misc-non-private-member-variables-in-classes (2),
+  cppcoreguidelines-avoid-do-while (4), modernize-raw-string-literal (7), and four that find
+  nothing at all: clang-diagnostic-enum-enum-conversion, clang-analyzer-optin.performance.Padding,
+  performance-unnecessary-value-param and readability-suspicious-call-argument.
+- **On, and off in the one folder its reason lives in**, by a `.clang-tidy` there:
+  bugprone-std-namespace-modification (65) and google-runtime-float (5) in the AVR's
+  `include/stl/`, cppcoreguidelines-pro-type-union-access (11) in `platform/avr-dx/`, whose
+  vendor header declares the 16-bit registers as unions, bugprone-suspicious-enum-usage (8) in
+  `platform/simulator/`, which combines wxWidgets' flags, and google-runtime-int (14) as far as
+  its names are Arduino's.
+- **A change rather than a reason.** performance-enum-size (39): CodingStyle T-7 asks for
+  `enum class Mode : uint8_t` and names this check, an enumeration takes two bytes on the AVR
+  without it, and the `PROGMEM` tables are written and read through the same struct, so their
+  layout moves with it. cert-err58-cpp with bugprone-throwing-static-initialization (7): the
+  fonts' and the words' tables, which `noexcept` constructors may settle.
+  bugprone-dynamic-static-initializers (55): every singleton's `GetInstance()`; the template
+  turned it on in v0.10.0, and how its own singletons pass it decides how ours do.
+  readability-use-std-min-max and readability-use-anyofallof (5 each): their reason, no
+  `<algorithm>` on the AVR, falls once Utl offers `min()`, `max()`, `any_of()` and `all_of()`.
+- **Off, for a reason that holds.** bugprone-easily-swappable-parameters (53),
+  cppcoreguidelines-pro-type-reinterpret-cast (67), readability-redundant-casting (7, redundant
+  only where an `int` has 16 bits), cppcoreguidelines-owning-memory (9, weighed again in #223),
+  misc-include-cleaner (the include rule of CLAUDE.md) and misc-header-include-cycle (the
+  frameworks' headers).
+
+What settles each is the pull request that turns it on, or a reason in `.clang-tidy` that still
+holds against what it finds. They come after the checks that are off for now, which are being
+answered one pull request each.
+
 **Wordclock still writes some of what Utl offers.** The AVR's shims of `<limits>` and
 `<type_traits>` in `platform/avr-dx/include/stl/` have no public counterpart there and stay, as
 does the floating-point reader of `string_tools`. The rule in [CLAUDE.md](../CLAUDE.md) asks for
