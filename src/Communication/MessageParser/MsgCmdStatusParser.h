@@ -35,7 +35,7 @@
  * \brief The number of options in the parameter table of the status command: none, as the command
  *        takes nothing; see the file header.
  */
-#define MSG_CMD_STATUS_PARSER_PARAMETER_TABLE_SIZE 0u
+constexpr size_t kMsgCmdStatusParserParameterTableSize{0u};
 
 /*!
  * \brief The parser of command 12, the status command: answers what the clock can say about itself.
@@ -50,9 +50,9 @@
  * 0 moves the commands behind it down by one.
  */
 class MsgCmdStatusParser
-    : public MsgParameterParser<MsgCmdStatusParser, MSG_CMD_STATUS_PARSER_PARAMETER_TABLE_SIZE> {
+    : public MsgParameterParser<MsgCmdStatusParser, kMsgCmdStatusParserParameterTableSize> {
  private:
-  friend MsgParameterParser<MsgCmdStatusParser, MSG_CMD_STATUS_PARSER_PARAMETER_TABLE_SIZE>;
+  friend MsgParameterParser<MsgCmdStatusParser, kMsgCmdStatusParserParameterTableSize>;
 
   static constexpr char kVersionShortName{'V'};
   static constexpr char kUptimeDaysShortName{'U'};

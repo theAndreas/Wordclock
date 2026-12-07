@@ -13,7 +13,7 @@
 #include "MsgParameterParser.h"
 
 /*! \brief The number of options in the parameter table of the overlay commands. */
-#define MSG_CMD_BASE_OVERLAY_PARSER_PARAMETER_TABLE_SIZE 9u
+constexpr size_t kMsgCmdBaseOverlayParserParameterTableSize{9u};
 
 /*!
  * \brief The options of the date, temperature and text overlay commands: their short names and the
@@ -42,7 +42,7 @@ class MsgCmdBaseOverlayParser {
 
   /*! \brief The parameter parser whose table type the overlay commands use. */
   using MsgParameterBaseParserType =
-      MsgParameterParser<MsgCmdBaseOverlayParser, MSG_CMD_BASE_OVERLAY_PARSER_PARAMETER_TABLE_SIZE>;
+      MsgParameterParser<MsgCmdBaseOverlayParser, kMsgCmdBaseOverlayParserParameterTableSize>;
   /*! \brief The parameter table, MsgParameterParser::ParameterTableType. */
   using ParameterTableType = MsgParameterBaseParserType::ParameterTableType;
   /*! \brief An option of the parameter table, MsgParameterParser::ParameterTableElementType. */

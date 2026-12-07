@@ -17,7 +17,7 @@
  * 0 for twelve to 11. The full hour is said with UHR, as EIN UHR; any other time without it,
  * as ZEHN NACH EINS.
  */
-Clock::HourType const Clock::kHoursTable[][CLOCK_NUMBER_OF_HOURS] PROGMEM{
+Clock::HourType const Clock::kHoursTable[][kNumberOfHours] PROGMEM{
     {
         // HourModeType::kFullHour: hh:00
         {display_words::WordIdType::kHourZwoelf, display_words::WordIdType::kUhr},  // 00:00
@@ -55,7 +55,7 @@ Clock::HourType const Clock::kHoursTable[][CLOCK_NUMBER_OF_HOURS] PROGMEM{
  * is said as a full hour, and what is added to it: 1 where the words count towards the next
  * hour, as ZEHN VOR HALB VIER at 3:20 does.
  */
-Clock::MinuteType const Clock::kMinutesTable[][CLOCK_NUMBER_OF_MINUTE_STEPS] PROGMEM{
+Clock::MinuteType const Clock::kMinutesTable[][kNumberOfMinuteSteps] PROGMEM{
     {
         // ModeType::kWessi
         {HourModeType::kFullHour,
@@ -274,7 +274,7 @@ utl::Status Clock::GetClockWords(byte hour, byte minute, ClockWords& clock_words
   MinuteTableElementType const minutes_table_element{GetMinutesTableElement(minute)};
   hour = Transform24hTo12hFormat(hour);
   // correct the hour offset from the minutes and take care of overflow
-  hour = static_cast<byte>((hour + minutes_table_element.hour_offset) % CLOCK_NUMBER_OF_HOURS);
+  hour = static_cast<byte>((hour + minutes_table_element.hour_offset) % kNumberOfHours);
 
   clock_words.SetHourWords(GetHoursTableElement(minutes_table_element.hour_mode, hour));
   clock_words.SetMinuteWords(minutes_table_element.words);
@@ -318,9 +318,9 @@ utl::Status Clock::SetTime(byte hour, byte minute) const {
 }
 
 bool Clock::CalculateItIs(byte minute) {
-  byte const minute_steps{static_cast<byte>(minute / CLOCK_MINUTE_STEP_IN_MINUTES)};
+  byte const minute_steps{static_cast<byte>(minute / kMinuteStepInMinutes)};
   // show "it is" only to full and half hour
-  return (minute_steps == 0u) || (minute_steps == (CLOCK_NUMBER_OF_MINUTE_STEPS / 2u));
+  return (minute_steps == 0u) || (minute_steps == (kNumberOfMinuteSteps / 2u));
 }
 
 utl::Status Clock::SetMode(ModeType mode) {

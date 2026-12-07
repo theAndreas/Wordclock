@@ -21,7 +21,7 @@
 #include "NightSwitch.h"
 
 /*! \brief The number of options in the parameter table of the night switch command. */
-#define MSG_CMD_NIGHT_SWITCH_PARSER_PARAMETER_TABLE_SIZE 6u
+constexpr size_t kMsgCmdNightSwitchParserParameterTableSize{6u};
 
 /*!
  * \brief The parser of command 14, the night switch command: sets the window of the night, and what
@@ -48,10 +48,9 @@
  */
 class MsgCmdNightSwitchParser
     : public MsgParameterParser<MsgCmdNightSwitchParser,
-                                MSG_CMD_NIGHT_SWITCH_PARSER_PARAMETER_TABLE_SIZE> {
+                                kMsgCmdNightSwitchParserParameterTableSize> {
  private:
-  friend MsgParameterParser<MsgCmdNightSwitchParser,
-                            MSG_CMD_NIGHT_SWITCH_PARSER_PARAMETER_TABLE_SIZE>;
+  friend MsgParameterParser<MsgCmdNightSwitchParser, kMsgCmdNightSwitchParserParameterTableSize>;
 
   static constexpr char kActiveShortName{'A'};
   static constexpr char kStartHourShortName{'H'};

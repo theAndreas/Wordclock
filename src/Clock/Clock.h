@@ -24,15 +24,6 @@
 #define CLOCK_SHOW_IT_IS_PERMANENTLY 1
 #define CLOCK_INITIAL_MODE ModeType::kWessi /*!< The mode of a new clock. */
 
-#define CLOCK_NUMBER_OF_HOUR_MODES 2u /*!< The number of hour modes, HourModeType. */
-#define CLOCK_NUMBER_OF_HOURS 12u     /*!< The hours of the clock face. */
-
-#define CLOCK_NUMBER_OF_HOURS_PER_DAY 24u    /*!< The hours of a day. */
-#define CLOCK_NUMBER_OF_MINUTES_PER_HOUR 60u /*!< The minutes of an hour. */
-
-#define CLOCK_MINUTE_STEP_IN_MINUTES 5u  /*!< The minutes of one step of the words. */
-#define CLOCK_NUMBER_OF_MINUTE_STEPS 12u /*!< The steps of an hour. */
-
 /*!
  * \brief The clock: turns a time into the words to light, in one of four regional modes.
  *
@@ -91,6 +82,12 @@ class Clock {
   using HourTableElementType = HourType;
   using MinuteTableElementType = MinuteType;
 
+  static constexpr byte kNumberOfHours{12u};          /*!< The hours of the clock face. */
+  static constexpr byte kNumberOfHoursPerDay{24u};    /*!< The hours of a day. */
+  static constexpr byte kNumberOfMinutesPerHour{60u}; /*!< The minutes of an hour. */
+  static constexpr byte kMinuteStepInMinutes{5u};     /*!< The minutes of one step of the words. */
+  static constexpr byte kNumberOfMinuteSteps{12u};    /*!< The steps of an hour. */
+
   static constexpr bool kShowItIsPermanentlyInitValue{CLOCK_SHOW_IT_IS_PERMANENTLY != 0};
 
   ModeType mode_{CLOCK_INITIAL_MODE};
@@ -101,8 +98,8 @@ class Clock {
    */
   bool show_it_is_permanently_{kShowItIsPermanentlyInitValue};
 
-  static HourType const kHoursTable[][CLOCK_NUMBER_OF_HOURS];
-  static MinuteType const kMinutesTable[][CLOCK_NUMBER_OF_MINUTE_STEPS];
+  static HourType const kHoursTable[][kNumberOfHours];
+  static MinuteType const kMinutesTable[][kNumberOfMinuteSteps];
 
   explicit constexpr Clock(ModeType mode) : mode_{mode} {}
   ~Clock() = default;
@@ -117,7 +114,7 @@ class Clock {
     MinuteTableElementType minutes_table_element;
     // NOLINTNEXTLINE(bugprone-unsafe-functions): flash_span costs more, as above.
     memcpy_P(&minutes_table_element,
-             &kMinutesTable[utl::to_underlying(mode_)][minute / CLOCK_MINUTE_STEP_IN_MINUTES],
+             &kMinutesTable[utl::to_underlying(mode_)][minute / kMinuteStepInMinutes],
              sizeof(MinuteTableElementType));
     return minutes_table_element;
   }
@@ -128,7 +125,7 @@ class Clock {
 
   static bool CalculateItIs(byte minute);
 
-  static byte Transform24hTo12hFormat(byte hour) { return hour % CLOCK_NUMBER_OF_HOURS; }
+  static byte Transform24hTo12hFormat(byte hour) { return hour % kNumberOfHours; }
 
   static constexpr ModeType ToNextMode(ModeType mode) {
     return ((utl::to_underlying(mode) + 1u) >= kNumberOfModes)
@@ -242,7 +239,7 @@ class Clock {
    * \return True if `hour` lies below 24 and `minute` below 60.
    */
   static constexpr bool IsTimeValid(byte hour, byte minute) {
-    return (hour < CLOCK_NUMBER_OF_HOURS_PER_DAY) && (minute < CLOCK_NUMBER_OF_MINUTES_PER_HOUR);
+    return (hour < kNumberOfHoursPerDay) && (minute < kNumberOfMinutesPerHour);
   }
 
   /*!

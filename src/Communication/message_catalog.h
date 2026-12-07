@@ -28,14 +28,6 @@
 #include "Arduino.h"
 
 /*!
- * \brief The widest option list of any command, which is the overlays' shared one.
- *
- * Fixes how many option rows the message builder has to hold; a static_assert in the source keeps
- * it from falling behind the table.
- */
-#define MESSAGE_CATALOG_MAX_NUMBER_OF_OPTIONS 9u
-
-/*!
  * \brief The message catalog: the commands the firmware parses, each with its number, label and
  *        options.
  *
@@ -43,6 +35,14 @@
  * command whose `OVERLAYS_SUPPORT_*` switch is 0 is not in them.
  */
 namespace message_catalog {
+
+/*!
+ * \brief The widest option list of any command, which is the overlays' shared one.
+ *
+ * Fixes how many option rows the message builder has to hold; a static_assert in the source keeps
+ * it from falling behind the table.
+ */
+constexpr byte kMaxNumberOfOptions{9u};
 
 /*!
  * \brief The type of an option's argument.

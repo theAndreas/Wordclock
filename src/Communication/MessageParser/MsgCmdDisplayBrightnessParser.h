@@ -15,7 +15,7 @@
 #include "utl/status.h"
 
 /*! \brief The number of options in the parameter table of the display brightness command. */
-#define MSG_CMD_DISPLAY_BRIGHTNESS_PARSER_PARAMETER_TABLE_SIZE 3u
+constexpr size_t kMsgCmdDisplayBrightnessParserParameterTableSize{3u};
 
 /*!
  * \brief The parser of command 3, the display brightness command: sets the brightness, and whether
@@ -39,11 +39,11 @@
  */
 class MsgCmdDisplayBrightnessParser
     : public MsgParameterParser<MsgCmdDisplayBrightnessParser,
-                                MSG_CMD_DISPLAY_BRIGHTNESS_PARSER_PARAMETER_TABLE_SIZE> {
+                                kMsgCmdDisplayBrightnessParserParameterTableSize> {
  public:
  private:
   friend MsgParameterParser<MsgCmdDisplayBrightnessParser,
-                            MSG_CMD_DISPLAY_BRIGHTNESS_PARSER_PARAMETER_TABLE_SIZE>;
+                            kMsgCmdDisplayBrightnessParserParameterTableSize>;
   static constexpr char kBrightnessOptionShortName{'B'};
   static constexpr char kUseAutomaticOptionShortName{'A'};
   static constexpr char kUseGammaCorrectionOptionShortName{'G'};

@@ -33,7 +33,7 @@
 #include "utl/string_view.h"
 
 /*! \brief The number of options in the parameter table of the network command. */
-#define MSG_CMD_NETWORK_PARSER_PARAMETER_TABLE_SIZE 2u
+constexpr size_t kMsgCmdNetworkParserParameterTableSize{2u};
 
 /*!
  * \brief The parser of command 13, the network command: sets the network the clock joins.
@@ -63,9 +63,9 @@
  * joins an open network, and `13 -S -P` forgets the network.
  */
 class MsgCmdNetworkParser
-    : public MsgParameterParser<MsgCmdNetworkParser, MSG_CMD_NETWORK_PARSER_PARAMETER_TABLE_SIZE> {
+    : public MsgParameterParser<MsgCmdNetworkParser, kMsgCmdNetworkParserParameterTableSize> {
  private:
-  friend MsgParameterParser<MsgCmdNetworkParser, MSG_CMD_NETWORK_PARSER_PARAMETER_TABLE_SIZE>;
+  friend MsgParameterParser<MsgCmdNetworkParser, kMsgCmdNetworkParserParameterTableSize>;
 
   static constexpr char kSsidShortName{'S'};
   static constexpr char kPasswordShortName{'P'};

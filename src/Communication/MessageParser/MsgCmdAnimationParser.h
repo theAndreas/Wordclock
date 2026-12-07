@@ -17,7 +17,7 @@
 #include "utl/utility.h"
 
 /*! \brief The number of options in the parameter table of the animation command. */
-#define MSG_CMD_ANIMATION_PARSER_PARAMETER_TABLE_SIZE 4u
+constexpr size_t kMsgCmdAnimationParserParameterTableSize{4u};
 
 /*!
  * \brief The parser of command 9, the animation command: selects the animation of a word change and
@@ -49,8 +49,7 @@
  * 0 moves the commands behind it down by one.
  */
 class MsgCmdAnimationParser
-    : public MsgParameterParser<MsgCmdAnimationParser,
-                                MSG_CMD_ANIMATION_PARSER_PARAMETER_TABLE_SIZE> {
+    : public MsgParameterParser<MsgCmdAnimationParser, kMsgCmdAnimationParserParameterTableSize> {
  public:
   /*! \brief An animation id, as `-A` takes it: Animations::AnimationIdType. */
   using AnimationIdType = Animations::AnimationIdType;
@@ -58,7 +57,7 @@ class MsgCmdAnimationParser
   using ModeType = Animations::ModeType;
 
  private:
-  friend MsgParameterParser<MsgCmdAnimationParser, MSG_CMD_ANIMATION_PARSER_PARAMETER_TABLE_SIZE>;
+  friend MsgParameterParser<MsgCmdAnimationParser, kMsgCmdAnimationParserParameterTableSize>;
   AnimationIdType animation_id_{Animations::AnimationIdType::kNone};
   ModeType mode_{Animations::ModeType::kFixed};
   byte speed_{0u};

@@ -59,10 +59,9 @@ template <typename Derived>
 // MsgCmdBaseOverlayParser holds no state: only the option names and the one parameter table every
 // overlay command shares in flash, which a template would have repeated per overlay.
 // NOLINTNEXTLINE(misc-multiple-inheritance)
-class MsgCmdOverlayParser
-    : public MsgParameterParser<MsgCmdOverlayParser<Derived>,
-                                MSG_CMD_BASE_OVERLAY_PARSER_PARAMETER_TABLE_SIZE>,
-      public MsgCmdBaseOverlayParser {
+class MsgCmdOverlayParser : public MsgParameterParser<MsgCmdOverlayParser<Derived>,
+                                                      kMsgCmdBaseOverlayParserParameterTableSize>,
+                            public MsgCmdBaseOverlayParser {
  public:
   /*! \brief Not copied: a parser is made for one message, where it is used. */
   MsgCmdOverlayParser(MsgCmdOverlayParser const&) = delete;
@@ -71,8 +70,7 @@ class MsgCmdOverlayParser
 
   /*! \brief The parameter parser this class derives from. */
   using MsgParameterParserType =
-      MsgParameterParser<MsgCmdOverlayParser<Derived>,
-                         MSG_CMD_BASE_OVERLAY_PARSER_PARAMETER_TABLE_SIZE>;
+      MsgParameterParser<MsgCmdOverlayParser<Derived>, kMsgCmdBaseOverlayParserParameterTableSize>;
   /*! \brief A position in the options, MsgParameterParser::PositionType. */
   using PositionType = typename MsgParameterParserType::PositionType;
   /*! \brief The length of the text of `-T`, its terminator included, string_tools::LengthType. */
@@ -120,7 +118,7 @@ class MsgCmdOverlayParser
 
  private:
   friend class MsgParameterParser<MsgCmdOverlayParser<Derived>,
-                                  MSG_CMD_BASE_OVERLAY_PARSER_PARAMETER_TABLE_SIZE>;
+                                  kMsgCmdBaseOverlayParserParameterTableSize>;
 
   Derived& Underlying() { return static_cast<Derived&>(*this); }
   [[nodiscard]] Derived const& Underlying() const { return static_cast<Derived const&>(*this); }
