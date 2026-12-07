@@ -74,6 +74,11 @@ class Uptime {
     return singleton_instance;
   }
 
+  /*! \brief Not copied: GetInstance() hands out the one there is. */
+  Uptime(Uptime const&) = delete;
+  /*! \brief Not assigned, for the same reason. */
+  Uptime& operator=(Uptime const&) = delete;
+
   /*! \brief Returns the scheduler ticks between two calls of Task(), UPTIME_TASK_CYCLE. */
   static constexpr byte GetTaskCycle() { return kTaskCycle; }
 

@@ -66,9 +66,6 @@ class AnimationRoll : public Animation {
   /*! \brief Makes the animation, with GetState() kNone until Init(). */
   constexpr AnimationRoll() = default;
 
-  /*! \brief Destroys the animation. */
-  ~AnimationRoll() = default;
-
   /*! \brief Returns the direction of the roll that runs, or kRight while none runs. */
   DirectionType GetDirection() const { return direction_; }
 

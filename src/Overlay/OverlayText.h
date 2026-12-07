@@ -73,9 +73,6 @@ class OverlayText : public Overlay<OverlayText> {
   /*! \brief Makes the text overlay, switched off and with an empty text. */
   constexpr OverlayText() : text_{string_tools::kNullCharacter} {}
 
-  /*! \brief Destroys the text overlay. */
-  ~OverlayText() = default;
-
   /*! \brief Returns the text the overlay shows, ended by a null character. */
   char const* GetText() const { return text_; }
 

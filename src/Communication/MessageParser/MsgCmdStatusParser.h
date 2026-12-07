@@ -83,9 +83,6 @@ class MsgCmdStatusParser
   explicit constexpr MsgCmdStatusParser(char const* parameter)
       : MsgParameterParser{kParameterTable, parameter} {}
 
-  /*! \brief Destroys the parser. */
-  ~MsgCmdStatusParser() = default;
-
   /*!
    * \brief Sends a number field of the answer, or the field empty where there is no number.
    *

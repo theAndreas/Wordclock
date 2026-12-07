@@ -40,9 +40,6 @@ class AnimationTeletype : public Animation {
   /*! \brief Makes the animation, with GetState() kNone until Init(). */
   constexpr AnimationTeletype() = default;
 
-  /*! \brief Destroys the animation. */
-  ~AnimationTeletype() = default;
-
   /*!
    * \brief Makes the animation idle and resets its progress.
    *

@@ -48,6 +48,11 @@ class Illuminance {
     return singleton_instance;
   }
 
+  /*! \brief Not copied: GetInstance() hands out the one there is. */
+  Illuminance(Illuminance const&) = delete;
+  /*! \brief Not assigned, for the same reason. */
+  Illuminance& operator=(Illuminance const&) = delete;
+
   /*! \brief Returns the scheduler ticks between two calls of Task(). */
   byte GetTaskCycle() const { return sensor_.GetTaskCycle(); }
 

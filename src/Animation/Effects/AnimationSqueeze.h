@@ -64,9 +64,6 @@ class AnimationSqueeze : public Animation {
   /*! \brief Makes the animation, with GetState() kNone until Init(). */
   constexpr AnimationSqueeze() = default;
 
-  /*! \brief Destroys the animation. */
-  ~AnimationSqueeze() = default;
-
   /*!
    * \brief Makes the animation idle and resets its progress.
    *

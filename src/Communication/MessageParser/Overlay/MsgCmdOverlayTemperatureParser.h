@@ -41,9 +41,6 @@ class MsgCmdOverlayTemperatureParser : public MsgCmdOverlayParser<MsgCmdOverlayT
   explicit constexpr MsgCmdOverlayTemperatureParser(char const* parameter)
       : MsgCmdOverlayParser{parameter} {}
 
-  /*! \brief Destroys the parser. */
-  ~MsgCmdOverlayTemperatureParser() = default;
-
   /*! \brief Returns the period of the temperature overlay, in minutes, for the `P` field. */
   static MinuteType GetPeriodInMinutes() {
     return Overlays::GetInstance().GetTemperaturePeriodInMinutes();

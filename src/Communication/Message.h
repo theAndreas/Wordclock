@@ -38,8 +38,6 @@ class Message {
  public:
   /*! \brief Makes an empty line. */
   Message() { Clear(); }
-  /*! \brief Destroys the line. */
-  ~Message() = default;
 
   /*! \brief Returns the line, a terminated string. */
   char const* GetMessage() const { return buffer_; }

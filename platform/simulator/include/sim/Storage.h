@@ -71,6 +71,11 @@ class Storage {
     return singleton_instance;
   }
 
+  /*! \brief Not copied: GetInstance() hands out the one there is. */
+  Storage(Storage const&) = delete;
+  /*! \brief Not assigned, for the same reason. */
+  Storage& operator=(Storage const&) = delete;
+
   /*!
    * \brief Reads the stored blob into `buffer`, if it is `size` bytes long.
    *

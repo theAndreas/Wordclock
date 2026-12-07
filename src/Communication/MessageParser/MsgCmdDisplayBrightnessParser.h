@@ -97,9 +97,6 @@ class MsgCmdDisplayBrightnessParser
   explicit constexpr MsgCmdDisplayBrightnessParser(char const* parameter)
       : MsgParameterParser{kParameterTable, parameter} {}
 
-  /*! \brief Destroys the parser. */
-  ~MsgCmdDisplayBrightnessParser() = default;
-
   /*!
    * \brief Sends the answer: the fields that follow the command number.
    *

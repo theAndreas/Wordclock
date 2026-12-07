@@ -142,6 +142,11 @@ class Clock {
     return singleton_instance;
   }
 
+  /*! \brief Not copied: GetInstance() hands out the one there is. */
+  Clock(Clock const&) = delete;
+  /*! \brief Not assigned, for the same reason. */
+  Clock& operator=(Clock const&) = delete;
+
   /*! \brief Returns the mode. */
   ModeType GetMode() const { return mode_; }
 

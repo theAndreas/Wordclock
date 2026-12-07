@@ -122,9 +122,6 @@ class MsgCmdNetworkParser
   explicit constexpr MsgCmdNetworkParser(char const* parameter)
       : MsgParameterParser{kParameterTable, parameter} {}
 
-  /*! \brief Destroys the parser. */
-  ~MsgCmdNetworkParser() = default;
-
   /*!
    * \brief Sends the answer: the fields that follow the command number.
    *

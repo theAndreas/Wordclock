@@ -91,9 +91,6 @@ class MsgCmdClockModeParser
   explicit constexpr MsgCmdClockModeParser(char const* parameter)
       : MsgParameterParser{kParameterTable, parameter} {}
 
-  /*! \brief Destroys the parser. */
-  ~MsgCmdClockModeParser() = default;
-
   /*!
    * \brief Sends the answer: the fields that follow the command number.
    *

@@ -106,9 +106,6 @@ class MsgCmdConsoleParser
   explicit constexpr MsgCmdConsoleParser(char const* parameter)
       : MsgParameterParser{kParameterTable, parameter} {}
 
-  /*! \brief Destroys the parser. */
-  ~MsgCmdConsoleParser() = default;
-
   /*!
    * \brief Sends the answer: the fields that follow the command number.
    *

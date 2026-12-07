@@ -62,6 +62,11 @@ class DisplayManager {
     return singleton_instance;
   }
 
+  /*! \brief Not copied: GetInstance() hands out the one there is. */
+  DisplayManager(DisplayManager const&) = delete;
+  /*! \brief Not assigned, for the same reason. */
+  DisplayManager& operator=(DisplayManager const&) = delete;
+
   /*! \brief Returns the ticks between two calls of Task(), DISPLAY_MANAGER_TASK_CYCLE. */
   static constexpr byte GetTaskCycle() { return kTaskCycle; }
 

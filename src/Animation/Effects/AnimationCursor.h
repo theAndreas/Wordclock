@@ -37,9 +37,6 @@ class AnimationCursor : public Animation {
   /*! \brief Makes the animation, with GetState() kNone until Init(). */
   constexpr AnimationCursor() = default;
 
-  /*! \brief Destroys the animation. */
-  ~AnimationCursor() = default;
-
   /*!
    * \brief Makes the animation idle and resets its progress.
    *

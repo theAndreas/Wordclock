@@ -129,9 +129,6 @@ class MsgCmdParser {
    */
   explicit constexpr MsgCmdParser(Message const& message) : incoming_message_{message} {}
 
-  /*! \brief Destroys the parser. */
-  ~MsgCmdParser() = default;
-
   /*!
    * \brief Reads the command number of the message, runs the command's parser on the rest, and ends
    *        the answer line.

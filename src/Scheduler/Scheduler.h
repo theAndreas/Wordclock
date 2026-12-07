@@ -65,9 +65,6 @@ class Scheduler {
   /*! \brief Makes a scheduler on whose first tick every task that is switched on is due. */
   constexpr Scheduler() = default;
 
-  /*! \brief Destroys the scheduler. */
-  ~Scheduler() = default;
-
   /*! \brief Returns the milliseconds between two Task() calls, SCHEDULER_TASK_INTERVAL_MS. */
   static constexpr byte GetTaskIntervalMs() { return kTaskIntervalMs; }
 

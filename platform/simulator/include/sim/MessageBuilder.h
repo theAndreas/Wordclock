@@ -129,6 +129,11 @@ class MessageBuilder : public wxDialog {
   void UpdatePreview() { preview_->SetValue(BuildMessage()); }
 
  public:
+  /*! \brief Not copied: a window belongs to its parent, which destroys it. */
+  MessageBuilder(MessageBuilder const&) = delete;
+  /*! \brief Not assigned, for the same reason. */
+  MessageBuilder& operator=(MessageBuilder const&) = delete;
+
   /*!
    * \brief Returns the one message builder, which the first call creates, hidden and centred over
    *        the window of PixelsFrame, with the first command of the catalog selected.

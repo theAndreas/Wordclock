@@ -62,9 +62,6 @@ class AnimationShift : public Animation {
   /*! \brief Makes the animation, with GetState() kNone until Init(). */
   constexpr AnimationShift() = default;
 
-  /*! \brief Destroys the animation. */
-  ~AnimationShift() = default;
-
   /*!
    * \brief Makes the animation idle and resets its progress.
    *

@@ -39,9 +39,6 @@ class MsgCmdOverlayDateParser : public MsgCmdOverlayParser<MsgCmdOverlayDatePars
   explicit constexpr MsgCmdOverlayDateParser(char const* parameter)
       : MsgCmdOverlayParser{parameter} {}
 
-  /*! \brief Destroys the parser. */
-  ~MsgCmdOverlayDateParser() = default;
-
   /*! \brief Returns the period of the date overlay, in minutes, for the `P` field. */
   static MinuteType GetPeriodInMinutes() {
     return Overlays::GetInstance().GetDatePeriodInMinutes();

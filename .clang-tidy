@@ -80,7 +80,6 @@ Checks: >
   -modernize-avoid-c-arrays,
   -modernize-use-designated-initializers,
   -cppcoreguidelines-pro-bounds-pointer-arithmetic,
-  -cppcoreguidelines-special-member-functions,
   -readability-magic-numbers,
   -readability-math-missing-parentheses,
   -house-operator-precedence,
@@ -223,7 +222,6 @@ Checks: >
 #     161 modernize-avoid-c-arrays
 #     131 modernize-use-designated-initializers
 #     124 cppcoreguidelines-pro-bounds-pointer-arithmetic
-#     116 cppcoreguidelines-special-member-functions
 #      65 readability-magic-numbers
 # These came with the update to the template's v0.19.1 - its checks of its own, house-*, and the
 # C library's functions that MISRA C++:2023 bans - and are answered the same way. The number is of

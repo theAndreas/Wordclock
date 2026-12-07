@@ -71,6 +71,11 @@ class System {
     return singleton_instance;
   }
 
+  /*! \brief Not copied: GetInstance() hands out the one there is. */
+  System(System const&) = delete;
+  /*! \brief Not assigned, for the same reason. */
+  System& operator=(System const&) = delete;
+
   /*
    * Not static, though nothing in them reads a member: these stand in for the backends the
    * clock really runs on, and there the same call reaches a peripheral through instance

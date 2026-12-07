@@ -96,9 +96,6 @@ class MsgCmdDisplayColorParser
   explicit constexpr MsgCmdDisplayColorParser(char const* parameter)
       : MsgParameterParser{kParameterTable, parameter} {}
 
-  /*! \brief Destroys the parser. */
-  ~MsgCmdDisplayColorParser() = default;
-
   /*!
    * \brief Sends the answer: the fields that follow the command number.
    *

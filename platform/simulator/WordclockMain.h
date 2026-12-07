@@ -27,8 +27,6 @@ class WordclockMain {
    * The host's time is read this once; from here the real time clock keeps it.
    */
   WordclockMain();
-  /*! \brief Destroys the firmware's runner. */
-  ~WordclockMain() = default;
 
   /*! \brief Runs one tick: the real time clock's task, then the scheduler's. */
   void Task();

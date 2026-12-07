@@ -142,6 +142,11 @@ class WebFrontend {
     return singleton_instance;
   }
 
+  /*! \brief Not copied: GetInstance() hands out the one there is. */
+  WebFrontend(WebFrontend const&) = delete;
+  /*! \brief Not assigned, for the same reason. */
+  WebFrontend& operator=(WebFrontend const&) = delete;
+
   /*!
    * \brief The most files GetNumberOfAssets() can return.
    *

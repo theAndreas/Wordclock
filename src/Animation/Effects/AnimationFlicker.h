@@ -50,9 +50,6 @@ class AnimationFlicker : public Animation {
   /*! \brief Makes the animation, with GetState() kNone until Init(). */
   constexpr AnimationFlicker() = default;
 
-  /*! \brief Destroys the animation. */
-  ~AnimationFlicker() = default;
-
   /*!
    * \brief Makes the animation idle and resets its progress.
    *

@@ -227,6 +227,11 @@ class Display {
     return singleton_instance;
   }
 
+  /*! \brief Not copied: GetInstance() hands out the one there is. */
+  Display(Display const&) = delete;
+  /*! \brief Not assigned, for the same reason. */
+  Display& operator=(Display const&) = delete;
+
   /*! \brief Returns the state of the display: kUninit until Init(), kInit after it. */
   StateType GetState() const { return state_; }
 

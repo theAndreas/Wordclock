@@ -64,6 +64,11 @@ class MsgCmdOverlayParser
                                 MSG_CMD_BASE_OVERLAY_PARSER_PARAMETER_TABLE_SIZE>,
       public MsgCmdBaseOverlayParser {
  public:
+  /*! \brief Not copied: a parser is made for one message, where it is used. */
+  MsgCmdOverlayParser(MsgCmdOverlayParser const&) = delete;
+  /*! \brief Not assigned, for the same reason. */
+  MsgCmdOverlayParser& operator=(MsgCmdOverlayParser const&) = delete;
+
   /*! \brief The parameter parser this class derives from. */
   using MsgParameterParserType =
       MsgParameterParser<MsgCmdOverlayParser<Derived>,

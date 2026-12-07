@@ -86,6 +86,11 @@ class WebInterface {
     return singleton_instance;
   }
 
+  /*! \brief Not copied: GetInstance() hands out the one there is. */
+  WebInterface(WebInterface const&) = delete;
+  /*! \brief Not assigned, for the same reason. */
+  WebInterface& operator=(WebInterface const&) = delete;
+
   /*!
    * \brief Starts the server, registers its routes, and takes over the finished output lines.
    *

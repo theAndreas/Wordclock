@@ -93,9 +93,6 @@ class MsgCmdColorCycleParser
   explicit constexpr MsgCmdColorCycleParser(char const* parameter)
       : MsgParameterParser{kParameterTable, parameter} {}
 
-  /*! \brief Destroys the parser. */
-  ~MsgCmdColorCycleParser() = default;
-
   /*!
    * \brief Sends the answer: the fields that follow the command number.
    *

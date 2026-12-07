@@ -95,6 +95,11 @@ class Power {
     return singleton_instance;
   }
 
+  /*! \brief Not copied: GetInstance() hands out the one there is. */
+  Power(Power const&) = delete;
+  /*! \brief Not assigned, for the same reason. */
+  Power& operator=(Power const&) = delete;
+
   /*! \brief Returns the scheduler ticks between two calls of Task(), POWER_TASK_CYCLE. */
   static constexpr byte GetTaskCycle() { return kTaskCycle; }
 

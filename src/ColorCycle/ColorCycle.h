@@ -85,6 +85,11 @@ class ColorCycle {
     return singleton_instance;
   }
 
+  /*! \brief Not copied: GetInstance() hands out the one there is. */
+  ColorCycle(ColorCycle const&) = delete;
+  /*! \brief Not assigned, for the same reason. */
+  ColorCycle& operator=(ColorCycle const&) = delete;
+
   /*!
    * \brief Returns the scheduler ticks per step of hue.
    *
