@@ -51,7 +51,9 @@ void MsgCmdParser::Parse() {
   CommandType command = GetCommand();
   char const* parameter = GetParameter();
 
-  if (command != CommandType::kNone) SendAnswer(command);
+  if (command != CommandType::kNone) {
+    SendAnswer(command);
+  }
 
   switch (command) {
     case CommandType::kRemoteProcedureCall:

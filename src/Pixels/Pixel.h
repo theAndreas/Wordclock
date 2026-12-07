@@ -148,32 +148,44 @@ class Pixel {
 
   /*! \brief Raises the red value by one, unless it is 255 already. */
   void IncrementRed() {
-    if (pixel_raw_[kColorOffsetRed] < kColorMaxValue) pixel_raw_[kColorOffsetRed]++;
+    if (pixel_raw_[kColorOffsetRed] < kColorMaxValue) {
+      pixel_raw_[kColorOffsetRed]++;
+    }
   }
 
   /*! \brief Raises the green value by one, unless it is 255 already. */
   void IncrementGreen() {
-    if (pixel_raw_[kColorOffsetGreen] < kColorMaxValue) pixel_raw_[kColorOffsetGreen]++;
+    if (pixel_raw_[kColorOffsetGreen] < kColorMaxValue) {
+      pixel_raw_[kColorOffsetGreen]++;
+    }
   }
 
   /*! \brief Raises the blue value by one, unless it is 255 already. */
   void IncrementBlue() {
-    if (pixel_raw_[kColorOffsetBlue] < kColorMaxValue) pixel_raw_[kColorOffsetBlue]++;
+    if (pixel_raw_[kColorOffsetBlue] < kColorMaxValue) {
+      pixel_raw_[kColorOffsetBlue]++;
+    }
   }
 
   /*! \brief Lowers the red value by one, unless it is 0 already. */
   void DecrementRed() {
-    if (pixel_raw_[kColorOffsetRed] > 0u) pixel_raw_[kColorOffsetRed]--;
+    if (pixel_raw_[kColorOffsetRed] > 0u) {
+      pixel_raw_[kColorOffsetRed]--;
+    }
   }
 
   /*! \brief Lowers the green value by one, unless it is 0 already. */
   void DecrementGreen() {
-    if (pixel_raw_[kColorOffsetGreen] > 0u) pixel_raw_[kColorOffsetGreen]--;
+    if (pixel_raw_[kColorOffsetGreen] > 0u) {
+      pixel_raw_[kColorOffsetGreen]--;
+    }
   }
 
   /*! \brief Lowers the blue value by one, unless it is 0 already. */
   void DecrementBlue() {
-    if (pixel_raw_[kColorOffsetBlue] > 0u) pixel_raw_[kColorOffsetBlue]--;
+    if (pixel_raw_[kColorOffsetBlue] > 0u) {
+      pixel_raw_[kColorOffsetBlue]--;
+    }
   }
 };
 

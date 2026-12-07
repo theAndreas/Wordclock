@@ -93,12 +93,13 @@ bool AnimationWipe::SetNextIndex() {
   byte column{Display::IndexToColumn(index_)};
   byte row{Display::IndexToRow(index_)};
 
-  if (column < DISPLAY_NUMBER_OF_COLUMNS - 1u)
+  if (column < DISPLAY_NUMBER_OF_COLUMNS - 1u) {
     column++;
-  else if (row < DISPLAY_NUMBER_OF_ROWS - 1u)
+  } else if (row < DISPLAY_NUMBER_OF_ROWS - 1u) {
     row++;
-  else
+  } else {
     return_value = false;
+  }
 
   index_ = Display::GetInstance().ColumnAndRowToIndex(column, row);
   return return_value;

@@ -86,8 +86,6 @@ Checks: >
   -clang-diagnostic-unreachable-code-break,
   -readability-magic-numbers,
   -readability-function-size,
-  -readability-braces-around-statements,
-  -google-readability-braces-around-statements,
   -readability-math-missing-parentheses,
   -house-operator-precedence,
   -house-bitwise-in-bit-class,
@@ -235,8 +233,6 @@ Checks: >
 #      66 clang-diagnostic-unreachable-code-break
 #      65 readability-magic-numbers
 #      59 readability-function-size
-#      55 readability-braces-around-statements
-#      43 google-readability-braces-around-statements
 # These came with the update to the template's v0.19.1 - its checks of its own, house-*, and the
 # C library's functions that MISRA C++:2023 bans - and are answered the same way. The number is of
 # the places found, each once however many targets read it.
