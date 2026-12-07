@@ -81,7 +81,6 @@ Checks: >
   -readability-math-missing-parentheses,
   -house-operator-precedence,
   -house-bitwise-in-bit-class,
-  -bugprone-unsafe-functions,
   -house-arduino-byte
 # house-*: the checks of our own, in tools/lib/tidy/tidy_module/; tools/tidy.sh loads them. Without
 #   the module, as in clangd, the name matches nothing. house-bitwise-in-bit-class takes the
@@ -194,12 +193,10 @@ Checks: >
 #   function-local static CLAUDE.md keeps in the class body. It is made on the first call, after
 #   every static of the image is, so the order of initialisation the check is about does not
 #   arise; the template turned the check on in v0.10.0.
-# cppcoreguidelines-owning-memory: it wants what new and fopen() hand out held as gsl::owner<>,
-#   and there is no GSL here. Every finding is on the host: the simulator's wxWidgets controls and
-#   sizers, which the window they are given to deletes, so the pointer kept to one is rightly not
-#   its owner; and the FILE of the simulator's store, of a test and of a fuzzer, each closed in the
-#   function that opens it. An owner<T> of our own, written for the check alone, would say nothing
-#   the code does not.
+# cppcoreguidelines-owning-memory: it wants what new hands out held as gsl::owner<>, and there is
+#   no GSL here. Every finding is on the host: the simulator's wxWidgets controls and sizers, which
+#   the window they are given to deletes, so the pointer kept to one is rightly not its owner. An
+#   owner<T> of our own, written for the check alone, would say nothing the code does not.
 #
 # Wordclock's own, for now: every check after readability-enum-initial-value found
 # something when Wordclock came onto the template, the number given below. Each is answered in a
@@ -222,7 +219,6 @@ Checks: >
 # the places found, each once however many targets read it.
 #     255 house-operator-precedence
 #     169 house-bitwise-in-bit-class
-#     121 bugprone-unsafe-functions
 # This came with the update to the template's v0.23.0, which checks CodingStyle T-17: never
 # Arduino's byte. It is the move from byte to uint8_t, or to a type of a byte for raw data, that the
 # template's ROADMAP R-4 lists for Wordclock, and is answered in a pull request of its own.

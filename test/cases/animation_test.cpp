@@ -4,6 +4,7 @@
 // That every animation ends on the time it was started for.
 
 #include <array>
+#include <string>
 
 #include "AnimationError.h"
 #include "AnimationExplodeWords.h"
@@ -67,7 +68,7 @@ void TestEveryAnimationEndsOnTheNewTime() {
 
   for (byte id = 1u; id < Animations::kNumberOfAnimations; id++) {
     auto const animation_id{static_cast<Animations::AnimationIdType>(id)};
-    char description[64];
+    std::string description;
 
     // The display holds the previous time when a word change starts, which is what
     // the animations transition away from.
@@ -81,21 +82,11 @@ void TestEveryAnimationEndsOnTheNewTime() {
       ticks++;
     }
 
-    {
-      int const length =
-          snprintf(description, sizeof(description), "animation %u must come to an end", id);
-      Expect(length >= 0 && static_cast<size_t>(length) < sizeof(description),
-             "test description must fit its buffer");
-    }
-    Expect(ticks < kTickLimit, description);
+    description = "animation " + std::to_string(id) + " must come to an end";
+    Expect(ticks < kTickLimit, description.c_str());
 
-    {
-      int const length = snprintf(description, sizeof(description),
-                                  "animation %u must leave the new time behind", id);
-      Expect(length >= 0 && static_cast<size_t>(length) < sizeof(description),
-             "test description must fit its buffer");
-    }
-    Expect(ArePixelsEqual(ReadPixels(), target), description);
+    description = "animation " + std::to_string(id) + " must leave the new time behind";
+    Expect(ArePixelsEqual(ReadPixels(), target), description.c_str());
   }
 
   animations.SetAnimation(Animations::AnimationIdType::kNone);

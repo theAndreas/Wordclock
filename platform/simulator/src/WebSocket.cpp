@@ -16,8 +16,6 @@
 
 #include "sim/WebSocket.h"
 
-#include <cctype>
-
 bool WebSocket::GetHandshakeAnswer(std::string const& request, std::string& answer) {
   std::string key;
 
@@ -156,8 +154,11 @@ std::string WebSocket::ConvertToBase64(uint8_t const* bytes, size_t length) {
  */
 bool WebSocket::GetKey(std::string const& request, std::string& key) {
   std::string lowered(request);
+  // ASCII alone, which header names are, and not tolower()'s locale.
   for (char& character : lowered) {
-    character = static_cast<char>(tolower(static_cast<unsigned char>(character)));
+    if ((character >= 'A') && (character <= 'Z')) {
+      character = static_cast<char>(character - 'A' + 'a');
+    }
   }
 
   size_t const found = lowered.find(kKeyHeader);

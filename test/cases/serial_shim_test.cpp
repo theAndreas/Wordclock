@@ -3,7 +3,7 @@
 
 // The simulator's port speaks the firmware's Latin-1, as the hardware's ports do.
 
-#include <cstring>
+#include <string_view>
 
 #include "sim/SerialShim.h"
 #include "test/cases.h"
@@ -23,7 +23,7 @@ void TestSerialShimSpeaksLatin1() {
   Expect(text == wxString::FromUTF8("7 T=Gl\xC3\xBC"
                                     "ck"),
          "an answer with an umlaut must convert whole");
-  Expect(strcmp(SerialShim::ToFirmware(text).data(), answer) == 0,
+  Expect(answer == std::string_view{SerialShim::ToFirmware(text).data()},
          "and must reach the line sink as the same Latin-1 bytes");
   Expect(SerialShim::FromFirmware('\xFC') == wxString::FromUTF8("\xC3\xBC"),
          "a single umlaut must convert as well");

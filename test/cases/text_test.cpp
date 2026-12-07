@@ -5,6 +5,8 @@
 
 #include "Text.h"
 
+#include <string>
+
 #include "Display.h"
 #include "Pixels.h"
 #include "TextError.h"
@@ -61,17 +63,12 @@ void TestCharacterToGlyphMapping() {
    */
   for (byte font = 0u; font < Text::kNumberOfFonts; font++) {
     auto const font_type{static_cast<Text::FontType>(font)};
-    char description[64];
+    std::string description;
 
     Display::GetInstance().Clear();
-    {
-      int const length =
-          snprintf(description, sizeof(description), "font %u must draw the degree sign", font);
-      Expect(length >= 0 && static_cast<size_t>(length) < sizeof(description),
-             "test description must fit its buffer");
-    }
+    description = "font " + std::to_string(font) + " must draw the degree sign";
     Expect(text.SetChar(0u, 0u, '\xB0', font_type).IsOk() && IsAnyPixelLit(ReadPixels()),
-           description);
+           description.c_str());
   }
 
   /*
@@ -96,23 +93,13 @@ void TestCharacterToGlyphMapping() {
   // table read as the wrong packing.
   for (byte font = 0u; font < Text::kNumberOfFonts; font++) {
     auto const font_type{static_cast<Text::FontType>(font)};
-    char description[64];
+    std::string description;
 
-    {
-      int const length = snprintf(description, sizeof(description),
-                                  "font %u must have a width for a letter", font);
-      Expect(length >= 0 && static_cast<size_t>(length) < sizeof(description),
-             "test description must fit its buffer");
-    }
-    Expect(Text::GetFontCharWidth(font_type, 'A') > 0u, description);
+    description = "font " + std::to_string(font) + " must have a width for a letter";
+    Expect(Text::GetFontCharWidth(font_type, 'A') > 0u, description.c_str());
 
-    {
-      int const length =
-          snprintf(description, sizeof(description), "font %u must be able to draw a letter", font);
-      Expect(length >= 0 && static_cast<size_t>(length) < sizeof(description),
-             "test description must fit its buffer");
-    }
-    Expect(text.SetChar(0u, 0u, 'A', font_type).IsOk(), description);
+    description = "font " + std::to_string(font) + " must be able to draw a letter";
+    Expect(text.SetChar(0u, 0u, 'A', font_type).IsOk(), description.c_str());
   }
 
   Display::GetInstance().Clear();

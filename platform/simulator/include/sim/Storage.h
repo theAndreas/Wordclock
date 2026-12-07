@@ -80,7 +80,8 @@ class Storage {
    * \brief Reads the stored blob into `buffer`, if it is `size` bytes long.
    *
    * A file of a different length is refused rather than read as far as it goes: it belongs to
-   * another build of the settings, and half of one is worse than none.
+   * another build of the settings, and half of one is worse than none. In the simulator, a file
+   * that cannot be opened is no blob either, so the answer is kNotFound and never kUnavailable.
    *
    * \param[out] buffer A buffer of `size` bytes.
    * \param[in] size The length of the blob, from 1 to kCapacity.
@@ -109,7 +110,8 @@ class Storage {
    * \brief Forgets the stored blob.
    *
    * A store that was empty to begin with counts as cleared, so calling this twice is not an
-   * error.
+   * error. In the simulator, the file is removed without being opened first, so the answer is
+   * never kUnavailable, and a file that cannot be read is removed all the same.
    *
    * \return Ok if nothing is stored afterwards, or StorageError::kUnavailable if the store could
    *         not be opened, or StorageError::kNotRemoved if the blob could not be removed; the store

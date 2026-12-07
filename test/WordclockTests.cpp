@@ -138,6 +138,7 @@ int main() {
   TestWebSocketDecodesWhatABrowserSends();
   /* Last, because it hands the output lines to the host for the rest of the run. */
   TestWebHostOutlastsAnIdleConnection();
+  TestWebHostReadsTheAnnouncedLength();
 
   if (failures == 0) {
     std::cout << "All Wordclock tests passed.\n";

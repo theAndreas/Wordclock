@@ -24,8 +24,10 @@
 
 #include <cstddef>
 #include <cstdint>
-#include <cstdio>
 #include <cstdlib>
+#include <fstream>
+#include <ios>
+#include <iostream>
 #include <vector>
 
 #include "Storage.h"
@@ -41,13 +43,23 @@ using BlobType = std::vector<byte>;
 
 BlobType ReadStoredBlob() {
   BlobType blob(Storage::kCapacity);
-  std::FILE* file = std::fopen(STORAGE_FILE_NAME, "rb");
-  if (file == nullptr) {
+  std::ifstream file{STORAGE_FILE_NAME, std::ios::binary};
+  if (!file) {
     return {};
   }
-  blob.resize(std::fread(blob.data(), 1u, blob.size(), file));
-  (void)std::fclose(file);
+  // The whole file or less, so a short read is what ends it.
+  file.read(reinterpret_cast<char*>(blob.data()), static_cast<std::streamsize>(blob.size()));
+  blob.resize(static_cast<size_t>(file.gcount()));
   return blob;
+}
+
+/*
+ * Ends the run with `reason` as a crash, which is how libFuzzer is told of a finding: it keeps the
+ * input and stops. std::abort() is what the check bans, and what a fuzzer exists to call.
+ */
+[[noreturn]] void Stop(char const* reason) {
+  std::cerr << "SettingsFuzz: " << reason << '\n';
+  std::abort();  // NOLINT(bugprone-unsafe-functions)
 }
 
 byte SumAllBut(BlobType const& blob, size_t skipped) {
@@ -81,8 +93,7 @@ struct LayoutType {
 LayoutType FindLayout() {
   StartFromANewClock();
   if (!persistence::Save().IsOk()) {
-    (void)std::fputs("SettingsFuzz: the store took no blob\n", stderr);
-    std::abort();
+    Stop("the store took no blob");
   }
   BlobType const fresh_blob = ReadStoredBlob();
 
@@ -95,8 +106,7 @@ LayoutType FindLayout() {
       return {fresh_blob, offset};
     }
   }
-  (void)std::fputs("SettingsFuzz: the stored blob no longer has its checksum at its end\n", stderr);
-  std::abort();
+  Stop("the stored blob no longer has its checksum at its end");
 }
 
 LayoutType const& GetLayout() {
@@ -147,9 +157,7 @@ extern "C" int LLVMFuzzerTestOneInput(uint8_t const* data, size_t size) {
     return 0;
   }
   if (!persistence::Load().IsOk()) {
-    (void)std::fputs("SettingsFuzz: a blob with the right header and checksum was refused\n",
-                     stderr);
-    std::abort();
+    Stop("a blob with the right header and checksum was refused");
   }
   RunTicks(kTicksAfterTheLoad);
   ShowEveryOverlay();

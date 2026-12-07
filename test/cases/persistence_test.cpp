@@ -6,7 +6,9 @@
 #include "Persistence/persistence.h"
 
 #include <array>
-#include <cstdio>
+#include <fstream>
+#include <ios>
+#include <string_view>
 // Google keeps it out of production code; here it is the one portable way to make a directory.
 #include <filesystem>  // NOLINT(build/c++17)
 
@@ -33,16 +35,17 @@ bool DamageStoredChecksum() {
   std::array<byte, Storage::kCapacity> blob{};
   size_t size{0u};
 
-  std::FILE* file = std::fopen(STORAGE_FILE_NAME, "rb");
-  if (file == nullptr) {
-    return false;
-  }
-  size = std::fread(blob.data(), 1u, blob.size(), file);
-  bool const read_failed = std::ferror(file) != 0;
-  int const read_close_result = std::fclose(file);
-
-  if (read_failed || read_close_result != 0 || size == 0u) {
-    return false;
+  {
+    std::ifstream file{STORAGE_FILE_NAME, std::ios::binary};
+    if (!file) {
+      return false;
+    }
+    // The whole file or less, so a short read is what ends it and not a failure.
+    file.read(reinterpret_cast<char*>(blob.data()), static_cast<std::streamsize>(blob.size()));
+    if (file.bad() || (file.gcount() == 0)) {
+      return false;
+    }
+    size = static_cast<size_t>(file.gcount());
   }
 
   /*
@@ -52,14 +55,10 @@ bool DamageStoredChecksum() {
    */
   blob[size - 1u] = static_cast<byte>(blob[size - 1u] + 1u);
 
-  file = std::fopen(STORAGE_FILE_NAME, "wb");
-  if (file == nullptr) {
-    return false;
-  }
-  size_t const written = std::fwrite(blob.data(), 1u, size, file);
-  int const write_close_result = std::fclose(file);
-
-  return written == size && write_close_result == 0;
+  std::ofstream file{STORAGE_FILE_NAME, std::ios::binary | std::ios::trunc};
+  file.write(reinterpret_cast<char const*>(blob.data()), static_cast<std::streamsize>(size));
+  file.close();
+  return static_cast<bool>(file);
 }
 
 }  // namespace
@@ -195,7 +194,7 @@ void TestPersistenceSaveAndReset() {
   overlays.SetDateIsActive(false);
 
   Expect(persistence::Load().IsOk(), "the stored overlays must come back");
-  Expect(strcmp(overlays.GetTextText(), "Herzlichen Glueckwunsch") == 0,
+  Expect("Herzlichen Glueckwunsch" == std::string_view{overlays.GetTextText()},
          "the overlay text must come back whole");
   Expect(overlays.GetTextPeriodInMinutes() == 17u, "and its period");
   Expect(overlays.GetTextEnduranceInSeconds() == 9u, "and its endurance");

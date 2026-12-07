@@ -10,10 +10,8 @@
 
 #if WEB_FRONTEND_SUPPORT
 
-#include <cctype>
 #include <cerrno>
-#include <cstdio>
-#include <cstdlib>
+#include <charconv>
 #include <string>
 
 #include "SystemError.h"
@@ -121,16 +119,19 @@ void WebHost::SendToEveryClient(bool is_binary, char const* payload, size_t leng
 }
 
 void WebHost::SendResponse(SocketType socket, ResponseType const& response) {
-  // The status line and the headers, whose values are all short.
-  static constexpr size_t kHeaderCapacity{256u};
-  char header[kHeaderCapacity];
-  int const written = snprintf(
-      header, sizeof(header),
-      "HTTP/1.1 %s\r\nContent-Type: %s\r\nContent-Length: %zu\r\n%sConnection: close\r\n\r\n",
-      response.status, response.content_type, response.length,
-      response.is_gzipped ? "Content-Encoding: gzip\r\n" : "");
+  std::string header{"HTTP/1.1 "};
+  header += response.status;
+  header += "\r\nContent-Type: ";
+  header += response.content_type;
+  header += "\r\nContent-Length: ";
+  header += std::to_string(response.length);
+  header += "\r\n";
+  if (response.is_gzipped) {
+    header += "Content-Encoding: gzip\r\n";
+  }
+  header += "Connection: close\r\n\r\n";
 
-  if (!SendAll(socket, header, static_cast<size_t>(written))) {
+  if (!SendAll(socket, header.data(), header.size())) {
     return;
   }
   SendAll(socket, response.body, response.length);
@@ -308,15 +309,11 @@ void WebHost::AnswerUpdate(SocketType socket, size_t received) {
     return;
   }
 
-  // The frame of the refusal and its reason, with room to spare.
-  static constexpr size_t kRefusedCapacity{160u};
-  char refused[kRefusedCapacity];
-  int const written = snprintf(
-      refused, sizeof(refused),
-      "{\"ok\":false,\"error\":\"%zu bytes is too small to be a firmware image\"}", received);
+  std::string const refused{"{\"ok\":false,\"error\":\"" + std::to_string(received) +
+                            " bytes is too small to be a firmware image\"}"};
 
-  SendResponse(socket, ResponseType{"400 Bad Request", "application/json", refused,
-                                    static_cast<size_t>(written), false});
+  SendResponse(socket, ResponseType{"400 Bad Request", "application/json", refused.data(),
+                                    refused.size(), false});
 }
 
 // Sends the embedded file served on `path`; false, with nothing sent, if no file is served
@@ -424,8 +421,11 @@ bool WebHost::IsUpdateRequest(std::string const& request) {
  */
 size_t WebHost::GetAnnouncedLength(std::string const& request) {
   std::string lowered(request);
+  // ASCII alone, which header names are, and not tolower()'s locale.
   for (char& character : lowered) {
-    character = static_cast<char>(tolower(static_cast<unsigned char>(character)));
+    if ((character >= 'A') && (character <= 'Z')) {
+      character = static_cast<char>(character - 'A' + 'a');
+    }
   }
 
   size_t const found = lowered.find(kLengthHeader);
@@ -433,7 +433,16 @@ size_t WebHost::GetAnnouncedLength(std::string const& request) {
     return 0u;
   }
 
-  return static_cast<size_t>(strtoul(&request[found + sizeof(kLengthHeader) - 1u], nullptr, 10));
+  size_t position{found + sizeof(kLengthHeader) - 1u};
+  // The blanks HTTP allows before the value, which strtoul() used to skip.
+  while ((position < request.size()) &&
+         ((request[position] == ' ') || (request[position] == '\t'))) {
+    position++;
+  }
+  // No digits leave it 0, the same as no header.
+  size_t length{0u};
+  (void)std::from_chars(request.data() + position, request.data() + request.size(), length);
+  return length;
 }
 
 // Returns how much of the body came along in the packets that carried the headers: the bytes

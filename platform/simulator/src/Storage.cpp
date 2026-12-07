@@ -8,7 +8,12 @@
 
 #include "sim/Storage.h"
 
-#include <cstdio>
+// Google keeps it out of production code; the simulator is not, and std::remove() of <cstdio>
+// is banned.
+#include <filesystem>  // NOLINT(build/c++17)
+#include <fstream>
+#include <ios>
+#include <system_error>
 
 #include "StorageError.h"
 
@@ -24,22 +29,22 @@ utl::Status Storage::Read(byte* buffer, size_t size) const {
     return StorageError::kInvalidBlob;
   }
 
-  std::FILE* file = std::fopen(STORAGE_FILE_NAME, "rb");
-  if (file == nullptr) {
+  std::ifstream file{STORAGE_FILE_NAME, std::ios::binary};
+  if (!file) {
     return StorageError::kNotFound;
   }
 
-  size_t const read = std::fread(buffer, 1u, size, file);
+  auto const wanted{static_cast<std::streamsize>(size)};
+  file.read(reinterpret_cast<char*>(buffer), wanted);
+  bool const is_whole{file.gcount() == wanted};
   /*
    * One byte more would mean the file outgrew what is being asked for, which is the
-   * same mismatch as one byte less. Only asked when the read delivered, because after a
-   * failed one the standard stops saying where the position is.
+   * same mismatch as one byte less. Only asked when the read delivered, because a failed
+   * one leaves the stream refusing every read after it.
    */
-  bool const is_at_end = (read == size) && (std::fgetc(file) == EOF);
-  /* Nothing to report from closing a stream that was only read. */
-  (void)std::fclose(file);
+  bool const is_at_end{is_whole && (file.peek() == std::ifstream::traits_type::eof())};
 
-  if ((read != size) || !is_at_end) {
+  if (!is_whole || !is_at_end) {
     return StorageError::kNotFound;
   }
 
@@ -51,15 +56,16 @@ utl::Status Storage::Write(byte const* buffer, size_t size) {
     return StorageError::kInvalidBlob;
   }
 
-  std::FILE* file = std::fopen(STORAGE_FILE_NAME, "wb");
-  if (file == nullptr) {
+  std::ofstream file{STORAGE_FILE_NAME, std::ios::binary | std::ios::trunc};
+  if (!file) {
     return StorageError::kUnavailable;
   }
 
-  size_t const written = std::fwrite(buffer, 1u, size, file);
-  bool const is_flushed = (std::fclose(file) == 0);
+  file.write(reinterpret_cast<char const*>(buffer), static_cast<std::streamsize>(size));
+  // Closing flushes, and a write or a flush that failed leaves the stream failed.
+  file.close();
 
-  if ((written != size) || !is_flushed) {
+  if (!file) {
     return StorageError::kNotStored;
   }
 
@@ -67,13 +73,10 @@ utl::Status Storage::Write(byte const* buffer, size_t size) {
 }
 
 utl::Status Storage::Clear() {
-  std::FILE* file = std::fopen(STORAGE_FILE_NAME, "rb");
-  if (file == nullptr) {
-    return utl::Status::Ok();
-  }
-  (void)std::fclose(file);
-
-  if (std::remove(STORAGE_FILE_NAME) != 0) {
+  // A file that is not there is cleared already; remove() answers false for it, not an error.
+  std::error_code error{};
+  (void)std::filesystem::remove(STORAGE_FILE_NAME, error);
+  if (error) {
     return StorageError::kNotRemoved;
   }
 
