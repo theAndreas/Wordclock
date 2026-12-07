@@ -17,6 +17,7 @@
 #include "WordclockConfiguration.h"
 
 #include "Communication/string_tools.h"
+#include "utl/bit.h"
 #include "utl/charconv.h"
 #include "utl/null_character.h"
 #include "utl/string_view.h"
@@ -59,7 +60,9 @@ void ToBase64(char const* plain, size_t length, char* target, size_t capacity) {
   static constexpr char kAlphabet[]{
       "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"};
   // Three bytes of the input are four characters of six bits each, the first in the top bits.
-  static constexpr unsigned kSextetBits{6u};
+  using TripleBits = utl::Bit<uint32_t>;  // Three bytes, read as four sextets.
+  static constexpr uint8_t kByteBits{8u};
+  static constexpr uint8_t kSextetBits{6u};
   static constexpr uint32_t kSextetMask{0x3Fu};
   size_t out = 0u;
 
@@ -67,16 +70,20 @@ void ToBase64(char const* plain, size_t length, char* target, size_t capacity) {
     uint32_t const byte0 = static_cast<uint8_t>(plain[in]);
     uint32_t const byte1 = ((in + 1u) < length) ? static_cast<uint8_t>(plain[in + 1u]) : 0u;
     uint32_t const byte2 = ((in + 2u) < length) ? static_cast<uint8_t>(plain[in + 2u]) : 0u;
-    uint32_t const triple = (byte0 << 16u) | (byte1 << 8u) | byte2;
+    uint32_t const triple{TripleBits::Combine(TripleBits::ShiftUp(byte0, 2u * kByteBits),
+                                              TripleBits::ShiftUp(byte1, kByteBits), byte2)};
 
     if ((out + 4u) >= capacity) {
       break;
     }
 
-    target[out++] = kAlphabet[(triple >> (3u * kSextetBits)) & kSextetMask];
-    target[out++] = kAlphabet[(triple >> (2u * kSextetBits)) & kSextetMask];
-    target[out++] = ((in + 1u) < length) ? kAlphabet[(triple >> kSextetBits) & kSextetMask] : '=';
-    target[out++] = ((in + 2u) < length) ? kAlphabet[triple & kSextetMask] : '=';
+    target[out++] = kAlphabet[TripleBits::ReadBitGroup(triple, kSextetMask, 3u * kSextetBits)];
+    target[out++] = kAlphabet[TripleBits::ReadBitGroup(triple, kSextetMask, 2u * kSextetBits)];
+    target[out++] = ((in + 1u) < length)
+                        ? kAlphabet[TripleBits::ReadBitGroup(triple, kSextetMask, kSextetBits)]
+                        : '=';
+    target[out++] =
+        ((in + 2u) < length) ? kAlphabet[TripleBits::ReadBitGroup(triple, kSextetMask)] : '=';
   }
   target[out] = utl::kNullCharacter;
 }

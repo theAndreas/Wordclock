@@ -37,6 +37,9 @@ Settings::Settings(wxWindow* parent, wxString const& title) : wxDialog{parent, w
 
 Settings::~Settings() = default;
 
+// wxWidgets takes its styles and sizer flags as an int of flags or'ed together, its own idiom:
+// through the bit class each would go to unsigned and back.
+// NOLINTBEGIN(house-bitwise-in-bit-class)
 wxBoxSizer* Settings::CreateSizerAll(wxWindow* parent) {
   auto* sizer_all{new wxBoxSizer(wxVERTICAL)};
 
@@ -45,7 +48,10 @@ wxBoxSizer* Settings::CreateSizerAll(wxWindow* parent) {
 
   return sizer_all;
 }
+// NOLINTEND(house-bitwise-in-bit-class)
 
+// wxWidgets' flags again, as above.
+// NOLINTBEGIN(house-bitwise-in-bit-class)
 wxBoxSizer* Settings::CreateSizerIlluminance(wxWindow* parent) {
   auto* static_box{new wxStaticBox(parent, kIdStaticBoxIlluminance, _T("Light sensor"))};
   auto* sizer_illuminance{new wxStaticBoxSizer(static_box, wxVERTICAL)};
@@ -63,6 +69,7 @@ wxBoxSizer* Settings::CreateSizerIlluminance(wxWindow* parent) {
 
   return sizer_illuminance;
 }
+// NOLINTEND(house-bitwise-in-bit-class)
 
 /*
  * Builds the group that stands in for the clock chip's thermometer. The check box is what the
@@ -71,6 +78,8 @@ wxBoxSizer* Settings::CreateSizerIlluminance(wxWindow* parent) {
  * behaviour that has to be tryable here. It starts cleared for the same reason - the simulator
  * has no chip until somebody says it has.
  */
+// wxWidgets' flags again, as above.
+// NOLINTBEGIN(house-bitwise-in-bit-class)
 wxBoxSizer* Settings::CreateSizerTemperature(wxWindow* parent) {
   auto* static_box{new wxStaticBox(parent, kIdStaticBoxTemperature, _T("Clock chip"))};
   auto* sizer_temperature{new wxStaticBoxSizer(static_box, wxVERTICAL)};
@@ -91,6 +100,7 @@ wxBoxSizer* Settings::CreateSizerTemperature(wxWindow* parent) {
 
   return sizer_temperature;
 }
+// NOLINTEND(house-bitwise-in-bit-class)
 
 void Settings::OnClose(wxCloseEvent& /*event*/) {
   /*

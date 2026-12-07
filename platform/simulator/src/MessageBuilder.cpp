@@ -71,6 +71,9 @@ wxBoxSizer* MessageBuilder::CreateOptionRow(wxWindow* parent, uint_fast8_t index
   return sizer_option;
 }
 
+// wxWidgets takes its styles and sizer flags as an int of flags or'ed together, its own idiom:
+// through the bit class each would go to unsigned and back.
+// NOLINTBEGIN(house-bitwise-in-bit-class)
 wxBoxSizer* MessageBuilder::CreateSizerAll(wxWindow* parent) {
   auto* static_box{new wxStaticBox(parent, kIdStaticBoxMessage, _T("Command"))};
   auto* sizer_all{new wxStaticBoxSizer(static_box, wxVERTICAL)};
@@ -102,6 +105,7 @@ wxBoxSizer* MessageBuilder::CreateSizerAll(wxWindow* parent) {
 
   return sizer_all;
 }
+// NOLINTEND(house-bitwise-in-bit-class)
 
 void MessageBuilder::FillOptionRow(OptionRowType const& row,
                                    message_catalog::OptionType const& option) {
