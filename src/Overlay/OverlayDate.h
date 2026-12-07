@@ -56,9 +56,6 @@ class OverlayDate : public Overlay<OverlayDate> {
   /*! \brief Makes the date overlay, switched off. */
   constexpr OverlayDate() = default;
 
-  /*! \brief Destroys the date overlay. */
-  ~OverlayDate() = default;
-
   /*!
    * \brief Returns the date the overlay wrote at its last start.
    *

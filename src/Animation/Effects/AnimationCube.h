@@ -78,9 +78,6 @@ class AnimationCube : public Animation {
   /*! \brief Makes the animation, with GetState() kNone until Init(). */
   constexpr AnimationCube() = default;
 
-  /*! \brief Destroys the animation. */
-  ~AnimationCube() = default;
-
   /*!
    * \brief Makes the animation idle and resets its progress.
    *

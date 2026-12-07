@@ -108,6 +108,11 @@
 template <typename Derived, size_t ParameterTableSize>
 class MsgParameterParser {
  public:
+  /*! \brief Not copied: a parser is made for one message, where it is used. */
+  MsgParameterParser(MsgParameterParser const&) = delete;
+  /*! \brief Not assigned, for the same reason. */
+  MsgParameterParser& operator=(MsgParameterParser const&) = delete;
+
   /*! \brief An entry of the parameter table: one option, with the type of its argument. */
   using ParameterTableElementType = MsgParameter;
   /*! \brief The parameter table: one entry for each option of the command. */

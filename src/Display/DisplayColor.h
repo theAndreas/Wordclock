@@ -82,9 +82,6 @@ class DisplayColor {
   /*! \brief Makes the colour of a new clock: white, with the colour cycle stopped. */
   DisplayColor() = default;
 
-  /*! \brief Destroys the colour. */
-  ~DisplayColor() = default;
-
   /*! \brief Returns the colour set, also while the colour cycle shows another. */
   Pixel GetColor() const { return color_; }
 

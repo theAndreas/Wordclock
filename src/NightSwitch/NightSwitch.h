@@ -150,6 +150,11 @@ class NightSwitch {
     return singleton_instance;
   }
 
+  /*! \brief Not copied: GetInstance() hands out the one there is. */
+  NightSwitch(NightSwitch const&) = delete;
+  /*! \brief Not assigned, for the same reason. */
+  NightSwitch& operator=(NightSwitch const&) = delete;
+
   /*! \brief Returns the scheduler ticks between two calls of Task(), NIGHT_SWITCH_TASK_CYCLE. */
   static constexpr byte GetTaskCycle() { return kTaskCycle; }
 

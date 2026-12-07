@@ -95,6 +95,11 @@ class WS2812 {
     return singleton_instance;
   }
 
+  /*! \brief Not copied: GetInstance() hands out the one there is. */
+  WS2812(WS2812 const&) = delete;
+  /*! \brief Not assigned, for the same reason. */
+  WS2812& operator=(WS2812 const&) = delete;
+
   /*!
    * \brief Builds the transmitter out of USART, event system, timers and look-up table.
    *

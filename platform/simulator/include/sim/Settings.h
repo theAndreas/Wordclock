@@ -78,6 +78,11 @@ class Settings : public wxDialog {
   wxBoxSizer* CreateSizerTemperature(wxWindow* parent);
 
  public:
+  /*! \brief Not copied: a window belongs to its parent, which destroys it. */
+  Settings(Settings const&) = delete;
+  /*! \brief Not assigned, for the same reason. */
+  Settings& operator=(Settings const&) = delete;
+
   /*!
    * \brief Returns the one settings window, which the first call creates, hidden and centred over
    *        the window of PixelsFrame, its parent.

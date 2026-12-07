@@ -145,6 +145,11 @@ class Overlays {
     return singleton_instance;
   }
 
+  /*! \brief Not copied: GetInstance() hands out the one there is. */
+  Overlays(Overlays const&) = delete;
+  /*! \brief Not assigned, for the same reason. */
+  Overlays& operator=(Overlays const&) = delete;
+
   /*! \brief Returns the scheduler ticks between two calls of Task(), OVERLAYS_TASK_CYCLE. */
   static byte GetTaskCycle() { return kTaskCycle; }
 

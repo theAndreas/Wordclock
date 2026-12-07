@@ -75,6 +75,11 @@ class PowerSwitch {
     return singleton_instance;
   }
 
+  /*! \brief Not copied: GetInstance() hands out the one there is. */
+  PowerSwitch(PowerSwitch const&) = delete;
+  /*! \brief Not assigned, for the same reason. */
+  PowerSwitch& operator=(PowerSwitch const&) = delete;
+
   /*! \brief Returns whether the board has the switch, as POWER_SWITCH_IS_FITTED says. */
   static constexpr bool IsFitted() { return POWER_SWITCH_IS_FITTED != 0; }
 

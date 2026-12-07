@@ -179,9 +179,6 @@ class MsgCmdAnimationParser
             Animations::GetInstance().GetTaskCycle(animation_id_))},
         favourite_{Animations::GetInstance().IsFavourite(animation_id_)} {}
 
-  /*! \brief Destroys the parser. */
-  ~MsgCmdAnimationParser() = default;
-
   /*!
    * \brief Sends the answer: the fields that follow the command number.
    *

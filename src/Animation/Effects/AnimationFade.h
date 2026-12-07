@@ -47,9 +47,6 @@ class AnimationFade : public Animation {
   /*! \brief Makes the animation, with GetState() kNone until Init(). */
   constexpr AnimationFade() = default;
 
-  /*! \brief Destroys the animation. */
-  ~AnimationFade() = default;
-
   /*!
    * \brief Makes the animation idle and resets its progress.
    *

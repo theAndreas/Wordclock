@@ -47,9 +47,6 @@ class AnimationDrop : public Animation {
   /*! \brief Makes the animation, with GetState() kNone until Init(). */
   constexpr AnimationDrop() = default;
 
-  /*! \brief Destroys the animation. */
-  ~AnimationDrop() = default;
-
   /*!
    * \brief Makes the animation idle and resets its progress.
    *

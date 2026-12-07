@@ -95,6 +95,11 @@ class __FlashStringHelper;  // NOLINT(bugprone-reserved-identifier): the Arduino
  */
 class Print {
  public:
+  /*! \brief Not copied: what derives from it is the one serial port. */
+  Print(Print const&) = delete;
+  /*! \brief Not assigned, for the same reason. */
+  Print& operator=(Print const&) = delete;
+
   /*!
    * \brief Writes one byte.
    *
@@ -224,6 +229,11 @@ class SerialPort {
     static SerialPort singleton_instance;
     return singleton_instance;
   }
+
+  /*! \brief Not copied: GetInstance() hands out the one there is. */
+  SerialPort(SerialPort const&) = delete;
+  /*! \brief Not assigned, for the same reason. */
+  SerialPort& operator=(SerialPort const&) = delete;
 
   /*!
    * \brief Opens the port at `baudrate`, with 8 data bits, no parity and 1 stop bit, as Arduino's

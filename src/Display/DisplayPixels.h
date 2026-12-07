@@ -50,9 +50,6 @@ class DisplayPixels {
   /*! \brief Makes a buffer with every pixel unlit. */
   DisplayPixels() : pixels_buffer_{} {}
 
-  /*! \brief Destroys the buffer. */
-  ~DisplayPixels() = default;
-
   /*!
    * \brief Returns whether the pixel at `column` and `row` is lit.
    *

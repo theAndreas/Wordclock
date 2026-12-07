@@ -121,9 +121,6 @@ class MsgCmdDateParser
     date_ = RealTimeClock::GetInstance().GetDate();
   }
 
-  /*! \brief Destroys the parser. */
-  ~MsgCmdDateParser() = default;
-
   /*!
    * \brief Sends the answer: the fields that follow the command number.
    *

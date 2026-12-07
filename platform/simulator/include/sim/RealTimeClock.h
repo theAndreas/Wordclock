@@ -65,6 +65,11 @@ class RealTimeClock {
     return singleton_instance;
   }
 
+  /*! \brief Not copied: GetInstance() hands out the one there is. */
+  RealTimeClock(RealTimeClock const&) = delete;
+  /*! \brief Not assigned, for the same reason. */
+  RealTimeClock& operator=(RealTimeClock const&) = delete;
+
   /*!
    * \brief Converts a wxWidgets date and time into the firmware's.
    *

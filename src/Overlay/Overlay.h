@@ -52,6 +52,11 @@
 template <typename Derived>
 class Overlay {
  public:
+  /*! \brief Not copied: each overlay is one of the three Overlays holds. */
+  Overlay(Overlay const&) = delete;
+  /*! \brief Not assigned, for the same reason. */
+  Overlay& operator=(Overlay const&) = delete;
+
   /*! \brief The state of an overlay. */
   enum class StateType {
     kDisabled, /*!< Switched off: Task() does nothing. */

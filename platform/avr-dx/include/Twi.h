@@ -75,6 +75,11 @@ class Twi {
     return singleton_instance;
   }
 
+  /*! \brief Not copied: GetInstance() hands out the one there is. */
+  Twi(Twi const&) = delete;
+  /*! \brief Not assigned, for the same reason. */
+  Twi& operator=(Twi const&) = delete;
+
   /*!
    * \brief Brings the bus up: its baud rate for TWI_FREQUENCY_HZ, the host enabled and the bus
    *        state set to idle.

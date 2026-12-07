@@ -203,9 +203,6 @@ class MsgCmdRemoteProcedureCallParser
   explicit constexpr MsgCmdRemoteProcedureCallParser(char const* parameter)
       : MsgParameterParser{kParameterTable, parameter} {}
 
-  /*! \brief Destroys the parser. */
-  ~MsgCmdRemoteProcedureCallParser() = default;
-
   /*!
    * \brief Sends the answer: the fields that follow the command number.
    *

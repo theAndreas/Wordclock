@@ -282,6 +282,11 @@ class Animations {
     return singleton_instance;
   }
 
+  /*! \brief Not copied: GetInstance() hands out the one there is. */
+  Animations(Animations const&) = delete;
+  /*! \brief Not assigned, for the same reason. */
+  Animations& operator=(Animations const&) = delete;
+
   /*!
    * \brief Returns whether an animation runs.
    *

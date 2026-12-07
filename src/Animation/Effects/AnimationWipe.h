@@ -52,9 +52,6 @@ class AnimationWipe : public Animation {
   /*! \brief Makes the animation, with GetState() kNone until Init(). */
   constexpr AnimationWipe() = default;
 
-  /*! \brief Destroys the animation. */
-  ~AnimationWipe() = default;
-
   /*!
    * \brief Makes the animation idle and resets its progress.
    *

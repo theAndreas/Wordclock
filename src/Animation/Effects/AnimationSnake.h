@@ -57,9 +57,6 @@ class AnimationSnake : public Animation {
   /*! \brief Makes the animation, with GetState() kNone until Init(). */
   constexpr AnimationSnake() = default;
 
-  /*! \brief Destroys the animation. */
-  ~AnimationSnake() = default;
-
   /*!
    * \brief Makes the animation idle and resets its progress.
    *

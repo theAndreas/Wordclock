@@ -73,9 +73,6 @@ class AnimationCollapse : public Animation {
   /*! \brief Makes the animation, with GetState() kNone until Init(). */
   constexpr AnimationCollapse() = default;
 
-  /*! \brief Destroys the animation. */
-  ~AnimationCollapse() = default;
-
   /*!
    * \brief Makes the animation idle and resets its progress.
    *

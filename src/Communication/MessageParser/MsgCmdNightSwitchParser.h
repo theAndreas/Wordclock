@@ -113,9 +113,6 @@ class MsgCmdNightSwitchParser
   explicit constexpr MsgCmdNightSwitchParser(char const* parameter)
       : MsgParameterParser{kParameterTable, parameter} {}
 
-  /*! \brief Destroys the parser. */
-  ~MsgCmdNightSwitchParser() = default;
-
   /*!
    * \brief Sends the answer: the fields that follow the command number.
    *

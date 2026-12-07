@@ -57,6 +57,11 @@ class Communication {
     return singleton_instance;
   }
 
+  /*! \brief Not copied: GetInstance() hands out the one there is. */
+  Communication(Communication const&) = delete;
+  /*! \brief Not assigned, for the same reason. */
+  Communication& operator=(Communication const&) = delete;
+
   /*! \brief Returns the character that ends a line, the newline. */
   static constexpr char GetEndOfMessageChar() { return kEndOfMessageChar; }
 

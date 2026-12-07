@@ -146,9 +146,6 @@ class DS3231 {
   /*! \brief Makes a chip that has no reading yet. */
   constexpr DS3231() = default;
 
-  /*! \brief Destroys the chip. */
-  ~DS3231() = default;
-
   /*!
    * \brief Returns the temperature the chip's register pair holds, in tenths of a degree Celsius.
    *

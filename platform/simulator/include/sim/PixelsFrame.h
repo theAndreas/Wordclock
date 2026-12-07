@@ -112,6 +112,11 @@ class PixelsFrame : public wxFrame {
   static wxBoxSizer* CreateSizerControl(wxWindow* parent);
 
  public:
+  /*! \brief Not copied: a window belongs to its parent, which destroys it. */
+  PixelsFrame(PixelsFrame const&) = delete;
+  /*! \brief Not assigned, for the same reason. */
+  PixelsFrame& operator=(PixelsFrame const&) = delete;
+
   /*!
    * \brief Returns the one window, which the first call creates, without a parent and hidden.
    *

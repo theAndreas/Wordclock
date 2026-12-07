@@ -77,6 +77,11 @@ class SerialShim {
     return singleton_instance;
   }
 
+  /*! \brief Not copied: GetInstance() hands out the one there is. */
+  SerialShim(SerialShim const&) = delete;
+  /*! \brief Not assigned, for the same reason. */
+  SerialShim& operator=(SerialShim const&) = delete;
+
   /*!
    * \brief Puts `line` into the input field, ready to be looked over and sent from there.
    *

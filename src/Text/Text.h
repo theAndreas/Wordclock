@@ -151,6 +151,11 @@ class Text {
     return singleton_instance;
   }
 
+  /*! \brief Not copied: GetInstance() hands out the one there is. */
+  Text(Text const&) = delete;
+  /*! \brief Not assigned, for the same reason. */
+  Text& operator=(Text const&) = delete;
+
   /*! \brief Returns what the text output is doing. */
   StateType GetState() const { return state_; }
 

@@ -40,9 +40,6 @@ class MsgCmdOverlayTextParser : public MsgCmdOverlayParser<MsgCmdOverlayTextPars
   explicit constexpr MsgCmdOverlayTextParser(char const* parameter)
       : MsgCmdOverlayParser{parameter} {}
 
-  /*! \brief Destroys the parser. */
-  ~MsgCmdOverlayTextParser() = default;
-
   /*! \brief Returns the period of the text overlay, in minutes, for the `P` field. */
   static MinuteType GetPeriodInMinutes() {
     return Overlays::GetInstance().GetTextPeriodInMinutes();

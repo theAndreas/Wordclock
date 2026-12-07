@@ -97,9 +97,6 @@ class Animation {
   /*! \brief Makes an animation in the state StateType::kNone, before its `Init()`. */
   constexpr Animation() = default;
 
-  /*! \brief Destroys the animation. */
-  ~Animation() = default;
-
   /*! \brief Returns the state the animation is in. */
   StateType GetState() const { return state_; }
 

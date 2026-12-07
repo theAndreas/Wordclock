@@ -146,6 +146,11 @@ class WordclockSerial {
     return singleton_instance;
   }
 
+  /*! \brief Not copied: GetInstance() hands out the one there is. */
+  WordclockSerial(WordclockSerial const&) = delete;
+  /*! \brief Not assigned, for the same reason. */
+  WordclockSerial& operator=(WordclockSerial const&) = delete;
+
   // Here and below, a NOLINT keeps the name Arduino's Serial gives it: the firmware core is
   // written against that API, and this class stands in for it.
   /*!

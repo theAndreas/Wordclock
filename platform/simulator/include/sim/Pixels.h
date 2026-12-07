@@ -103,6 +103,11 @@ class Pixels {
     return singleton_instance;
   }
 
+  /*! \brief Not copied: GetInstance() hands out the one there is. */
+  Pixels(Pixels const&) = delete;
+  /*! \brief Not assigned, for the same reason. */
+  Pixels& operator=(Pixels const&) = delete;
+
   /*! \brief Returns the master brightness, which dims the pixels on the way out; 255 at first. */
   byte GetBrightness() const { return brightness_; }
 

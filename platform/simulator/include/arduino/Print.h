@@ -27,6 +27,11 @@
  */
 class Print {
  public:
+  /*! \brief Not copied: what derives from it is the one serial port. */
+  Print(Print const&) = delete;
+  /*! \brief Not assigned, for the same reason. */
+  Print& operator=(Print const&) = delete;
+
   /*!
    * \brief Writes one byte.
    *
