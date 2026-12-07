@@ -16,6 +16,7 @@
 #include "RealTimeClock.h"
 #include "test/cases.h"
 #include "test/check.h"
+#include "utl/bit.h"
 #include "utl/index_error.h"
 #include "utl/result.h"
 #include "utl/utility.h"
@@ -505,9 +506,11 @@ void TestWordsAreClearedOneOrAll() {
 
 void TestPixelRowsAndColumnsAreWritten() {
   Display& display = Display::GetInstance();
-  Display::PixelRowType const row_bits =
-      (1u << 0u) | (1u << 5u) | (1u << (DISPLAY_NUMBER_OF_COLUMNS - 1u));
-  Display::PixelColumnType const column_bits = (1u << 1u) | (1u << (DISPLAY_NUMBER_OF_ROWS - 1u));
+  using LineBits = utl::Bit<uint16_t>;
+  Display::PixelRowType const row_bits = LineBits::Combine(
+      LineBits::ToMask(0u), LineBits::ToMask(5u), LineBits::ToMask(DISPLAY_NUMBER_OF_COLUMNS - 1u));
+  Display::PixelColumnType const column_bits =
+      LineBits::Combine(LineBits::ToMask(1u), LineBits::ToMask(DISPLAY_NUMBER_OF_ROWS - 1u));
 
   // A pixel lit in the row that the bits leave dark, and one in the row above that is no
   // business of the write.
@@ -515,14 +518,16 @@ void TestPixelRowsAndColumnsAreWritten() {
   display.SetPixel(2u, 3u);
   display.SetPixel(2u, 2u);
 
-  Expect(display.SetPixelRow(3u, row_bits | 0xF800u).IsOk(), "a row must be written");
+  Expect(display.SetPixelRow(3u, LineBits::Combine(row_bits, 0xF800u)).IsOk(),
+         "a row must be written");
   Expect(display.GetPixelRow(3u) == row_bits,
          "lit where its bits are set and dark elsewhere, the bits above the grid unread");
   Expect(display.GetPixel(2u, 2u), "and the row above must be as it was");
 
   display.Clear();
   display.SetPixel(4u, 0u);
-  Expect(display.SetPixelColumn(4u, column_bits | 0xFC00u).IsOk(), "a column must be written");
+  Expect(display.SetPixelColumn(4u, LineBits::Combine(column_bits, 0xFC00u)).IsOk(),
+         "a column must be written");
   Expect(display.GetPixelColumn(4u) == column_bits,
          "lit where its bits are set and dark elsewhere");
   Expect((display.GetPixelColumn(3u) == 0u) && (display.GetPixelColumn(5u) == 0u),

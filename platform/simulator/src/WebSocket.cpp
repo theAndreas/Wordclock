@@ -16,6 +16,8 @@
 
 #include "sim/WebSocket.h"
 
+#include "utl/bit.h"
+
 bool WebSocket::GetHandshakeAnswer(std::string const& request, std::string& answer) {
   std::string key;
 
@@ -38,8 +40,9 @@ std::string WebSocket::EncodeFrame(bool is_binary, char const* payload, size_t l
     frame.push_back(static_cast<char>(length));
   } else {
     frame.push_back(static_cast<char>(kLength16Bit));
-    frame.push_back(static_cast<char>((length >> 8) & 0xFFu));
-    frame.push_back(static_cast<char>(length & 0xFFu));
+    // The high byte first; each cast keeps the low byte of what it is given.
+    frame.push_back(static_cast<char>(utl::Bit<size_t>::ShiftDown(length, kByteBits)));
+    frame.push_back(static_cast<char>(length));
   }
   frame.append(payload, length);
   return frame;
@@ -48,9 +51,16 @@ std::string WebSocket::EncodeFrame(bool is_binary, char const* payload, size_t l
 // A browser masks every frame it sends, each byte by one of the four of the key in turn.
 void WebSocket::Unmask(std::string& payload, char const* key) {
   for (size_t index{0u}; index < payload.size(); index++) {
-    payload[index] = static_cast<char>(static_cast<uint8_t>(payload[index]) ^
-                                       static_cast<uint8_t>(key[index % kMaskLength]));
+    payload[index] = static_cast<char>(utl::Bit<uint8_t>::ToggleBitGroup(
+        static_cast<uint8_t>(payload[index]), static_cast<uint8_t>(key[index % kMaskLength])));
   }
+}
+
+// The extended length of a frame, in the two bytes after the header, the high byte first.
+size_t WebSocket::ReadLength16Bit(std::string const& buffer) {
+  return utl::Bit<size_t>::Combine(
+      utl::Bit<size_t>::ShiftUp(static_cast<uint8_t>(buffer[kHeaderLength]), kByteBits),
+      static_cast<uint8_t>(buffer[kHeaderLength + 1u]));
 }
 
 bool WebSocket::DecodeFrame(std::string& buffer, uint8_t& opcode, std::string& payload) {
@@ -60,8 +70,8 @@ bool WebSocket::DecodeFrame(std::string& buffer, uint8_t& opcode, std::string& p
 
   auto const first{static_cast<uint8_t>(buffer[0])};
   auto const second{static_cast<uint8_t>(buffer[1])};
-  size_t const mask = ((second & kMaskFlag) != 0u) ? kMaskLength : 0u;
-  size_t length = second & kLengthMask;
+  size_t const mask = (utl::Bit<uint8_t>::ReadBitGroup(second, kMaskFlag) != 0u) ? kMaskLength : 0u;
+  size_t length = utl::Bit<uint8_t>::ReadBitGroup(second, kLengthMask);
   size_t offset = kHeaderLength;
 
   if (length == kLength64Bit) {
@@ -77,8 +87,7 @@ bool WebSocket::DecodeFrame(std::string& buffer, uint8_t& opcode, std::string& p
     if (buffer.size() < kHeaderLength16Bit) {
       return false;
     }
-    length = (static_cast<size_t>(static_cast<uint8_t>(buffer[2])) << 8) |
-             static_cast<uint8_t>(buffer[3]);
+    length = ReadLength16Bit(buffer);
     offset = kHeaderLength16Bit;
   }
   if (buffer.size() < (offset + mask + length)) {
@@ -90,7 +99,7 @@ bool WebSocket::DecodeFrame(std::string& buffer, uint8_t& opcode, std::string& p
     Unmask(payload, &buffer[offset]);
   }
 
-  opcode = first & kOpcodeMask;
+  opcode = utl::Bit<uint8_t>::ReadBitGroup(first, kOpcodeMask);
   buffer.erase(0u, offset + mask + length);
   return true;
 }
@@ -102,6 +111,13 @@ std::string WebSocket::ConvertKeyToAcceptKey(std::string const& key) {
   return ConvertToBase64(digest, sizeof(digest));
 }
 
+/*
+ * SHA-1, here and in the header, is written as FIPS 180-4 writes it: its rounds, its schedule and
+ * its padding are formulas of &, |, ^, ~ and rotations on 32-bit words, which through the bit
+ * class would no longer read against the standard. Nothing promotes there, as every operand is a
+ * uint32_t or a byte taken out of one.
+ */
+// NOLINTBEGIN(house-bitwise-in-bit-class)
 void WebSocket::CalculateSha1(std::string const& message, uint8_t* digest) {
   // SHA-1's initial hash value, FIPS 180-4 5.3.1.
   // NOLINTNEXTLINE(readability-magic-numbers)
@@ -119,11 +135,14 @@ void WebSocket::CalculateSha1(std::string const& message, uint8_t* digest) {
   }
 }
 
+// NOLINTEND(house-bitwise-in-bit-class)
+
 std::string WebSocket::ConvertToBase64(uint8_t const* bytes, size_t length) {
   static constexpr char kAlphabet[]{
       "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"};
   // Three bytes of the input are four characters of six bits each, the first in the top bits.
-  static constexpr unsigned kSextetBits{6u};
+  using GroupBits = utl::Bit<uint32_t>;
+  static constexpr uint8_t kSextetBits{6u};
   static constexpr uint32_t kSextetMask{0x3Fu};
   std::string encoded;
 
@@ -133,16 +152,19 @@ std::string WebSocket::ConvertToBase64(uint8_t const* bytes, size_t length) {
 
     // The three bytes, the first in the top; a missing one is zero.
     for (uint_fast8_t index{0u}; index < 3u; index++) {
-      group <<= 8u;
+      group = GroupBits::ShiftUp(group, kByteBits);
       if (index < remaining) {
-        group |= static_cast<uint32_t>(bytes[offset + index]);
+        group = GroupBits::Combine(group, bytes[offset + index]);
       }
     }
 
-    encoded.push_back(kAlphabet[(group >> (3u * kSextetBits)) & kSextetMask]);
-    encoded.push_back(kAlphabet[(group >> (2u * kSextetBits)) & kSextetMask]);
-    encoded.push_back((remaining > 1u) ? kAlphabet[(group >> kSextetBits) & kSextetMask] : '=');
-    encoded.push_back((remaining > 2u) ? kAlphabet[group & kSextetMask] : '=');
+    encoded.push_back(kAlphabet[GroupBits::ReadBitGroup(group, kSextetMask, 3u * kSextetBits)]);
+    encoded.push_back(kAlphabet[GroupBits::ReadBitGroup(group, kSextetMask, 2u * kSextetBits)]);
+    encoded.push_back((remaining > 1u)
+                          ? kAlphabet[GroupBits::ReadBitGroup(group, kSextetMask, kSextetBits)]
+                          : '=');
+    encoded.push_back((remaining > 2u) ? kAlphabet[GroupBits::ReadBitGroup(group, kSextetMask)]
+                                       : '=');
   }
   return encoded;
 }
@@ -178,6 +200,9 @@ bool WebSocket::GetKey(std::string const& request, std::string& key) {
   key = request.substr(start, end - start);
   return true;
 }
+
+// SHA-1 again, see CalculateSha1().
+// NOLINTBEGIN(house-bitwise-in-bit-class)
 
 // Pads a message to whole blocks of kSha1BlockLength: the message, its terminator bit and its
 // length in bits, which is what SHA-1 hashes.
@@ -240,3 +265,5 @@ void WebSocket::ProcessSha1Block(uint8_t const* block, uint32_t* state) {
   state[3] += d;
   state[4] += e;
 }
+
+// NOLINTEND(house-bitwise-in-bit-class)

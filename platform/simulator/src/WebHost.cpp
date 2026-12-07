@@ -475,6 +475,9 @@ size_t WebHost::DrainBody(SocketType socket, size_t received, size_t announced) 
 }
 
 // Lets a socket return at once, so that polling it from the tick never stops the firmware.
+// fcntl() takes and gives its flags as an int, POSIX's: through the bit class they would go to
+// unsigned and back.
+// NOLINTBEGIN(house-bitwise-in-bit-class)
 void WebHost::SetNonBlocking(SocketType socket) {
 #ifdef _WIN32
   u_long mode{1u};
@@ -485,6 +488,7 @@ void WebHost::SetNonBlocking(SocketType socket) {
   fcntl(socket, F_SETFL, fcntl(socket, F_GETFL, 0) | O_NONBLOCK);
 #endif
 }
+// NOLINTEND(house-bitwise-in-bit-class)
 
 /*
  * Lets a socket wait for its bytes. For a connection fresh from accept(), which on Windows has
@@ -494,6 +498,8 @@ void WebHost::SetNonBlocking(SocketType socket) {
  * socket heeds, would not have applied there at all. Said on both platforms, so that both read
  * the same way.
  */
+// fcntl()'s flags again, as above.
+// NOLINTBEGIN(house-bitwise-in-bit-class)
 void WebHost::SetBlocking(SocketType socket) {
 #ifdef _WIN32
   u_long mode{0u};
@@ -503,6 +509,7 @@ void WebHost::SetBlocking(SocketType socket) {
   fcntl(socket, F_SETFL, fcntl(socket, F_GETFL, 0) & ~O_NONBLOCK);
 #endif
 }
+// NOLINTEND(house-bitwise-in-bit-class)
 
 /*
  * Lets recv() on a blocking socket give up after `milliseconds` without bytes. A timeout on the

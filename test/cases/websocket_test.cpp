@@ -12,6 +12,7 @@
 
 #include "test/cases.h"
 #include "test/check.h"
+#include "utl/bit.h"
 
 namespace {
 std::string ToSha1Hex(std::string const& message) {
@@ -34,20 +35,26 @@ std::string ToBase64(std::string const& text) {
 // A text frame as a browser sends it: final, masked, and with a mask that is not zeros,
 // which would leave a decoder that unmasks wrongly undetected.
 std::string ToClientFrame(std::string const& payload) {
+  using ByteBits = utl::Bit<uint8_t>;
+  // The flag of a masked frame, which a client's always is, in its second byte.
+  static constexpr uint8_t kMasked{0x80u};
   uint8_t const mask[4]{0x12u, 0x34u, 0x56u, 0x78u};
   std::string frame;
 
   frame.push_back(static_cast<char>(0x81));
   if (payload.size() < 126u) {
-    frame.push_back(static_cast<char>(0x80u | payload.size()));
+    frame.push_back(
+        static_cast<char>(ByteBits::Combine(kMasked, static_cast<uint8_t>(payload.size()))));
   } else {
-    frame.push_back(static_cast<char>(0x80u | 126u));
-    frame.push_back(static_cast<char>(payload.size() >> 8));
-    frame.push_back(static_cast<char>(payload.size() & 0xFFu));
+    frame.push_back(static_cast<char>(ByteBits::Combine(kMasked, 126u)));
+    // The high byte first; the casts keep the low byte of what they are given.
+    frame.push_back(static_cast<char>(utl::Bit<size_t>::ShiftDown(payload.size(), 8u)));
+    frame.push_back(static_cast<char>(payload.size()));
   }
   frame.append(reinterpret_cast<char const*>(mask), sizeof(mask));
   for (size_t index = 0u; index < payload.size(); index++) {
-    frame.push_back(static_cast<char>(static_cast<uint8_t>(payload[index]) ^ mask[index % 4u]));
+    frame.push_back(static_cast<char>(
+        ByteBits::ToggleBitGroup(static_cast<uint8_t>(payload[index]), mask[index % 4u])));
   }
   return frame;
 }
@@ -112,8 +119,8 @@ void TestWebSocketEncodesBothLengths() {
   std::string const long_frame = ToServerFrame(std::string(330u, 'x'));
   Expect(long_frame.size() == (4u + 330u), "a long frame has a four-byte header");
   Expect(static_cast<uint8_t>(long_frame[1]) == 126u, "and says so in the second byte");
-  Expect((static_cast<uint8_t>(long_frame[2]) == (330u >> 8)) &&
-             (static_cast<uint8_t>(long_frame[3]) == (330u & 0xFFu)),
+  Expect((static_cast<uint8_t>(long_frame[2]) == (330u / 256u)) &&
+             (static_cast<uint8_t>(long_frame[3]) == (330u % 256u)),
          "and carries its length big-endian in the next two");
   Expect(long_frame.substr(4u) == std::string(330u, 'x'), "the payload follows unmasked");
 

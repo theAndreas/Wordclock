@@ -11,6 +11,7 @@
 #include "Pixels.h"
 #include "test/cases.h"
 #include "test/check.h"
+#include "utl/bit.h"
 #include "utl/index_error.h"
 #include "utl/result.h"
 
@@ -186,8 +187,11 @@ void TestGridRowsAndColumnsReadTheLitPixels() {
   display.SetPixel(kLastColumn, 0u);
   display.SetPixel(3u, kLastRow);
 
-  Display::PixelRowType const top_row = (1u << 0u) | (1u << 3u) | (1u << kLastColumn);
-  Display::PixelColumnType const column_3 = (1u << 0u) | (1u << kLastRow);
+  using LineBits = utl::Bit<uint16_t>;
+  Display::PixelRowType const top_row =
+      LineBits::Combine(LineBits::ToMask(0u), LineBits::ToMask(3u), LineBits::ToMask(kLastColumn));
+  Display::PixelColumnType const column_3 =
+      LineBits::Combine(LineBits::ToMask(0u), LineBits::ToMask(kLastRow));
 
   Expect(display.GetPixelRow(0u) == top_row, "a row must read bit n for column n");
   Expect(display.GetPixelRow(1u) == 0u, "and an empty row as none");

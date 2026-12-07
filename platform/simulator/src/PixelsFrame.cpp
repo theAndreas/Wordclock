@@ -91,6 +91,9 @@ wxMenuBar* PixelsFrame::CreateMenuBar() {
   return menu_bar;
 }
 
+// wxWidgets takes its styles and sizer flags as an int of flags or'ed together, its own idiom:
+// through the bit class each would go to unsigned and back.
+// NOLINTBEGIN(house-bitwise-in-bit-class)
 wxBoxSizer* PixelsFrame::CreateSizerAll(wxWindow* parent) {
   auto* sizer_all{new wxBoxSizer(wxHORIZONTAL)};
   wxBoxSizer* sizer_control = CreateSizerControl(parent);
@@ -100,6 +103,7 @@ wxBoxSizer* PixelsFrame::CreateSizerAll(wxWindow* parent) {
 
   return sizer_all;
 }
+// NOLINTEND(house-bitwise-in-bit-class)
 
 wxBoxSizer* PixelsFrame::CreateSizerCharacters(wxWindow* parent) {
   auto* sizer_characters{new wxBoxSizer(wxVERTICAL)};
@@ -141,6 +145,8 @@ wxBoxSizer* PixelsFrame::CreateSizerCharacter(wxWindow* parent, int row) {
   return sizer_character;
 }
 
+// wxWidgets' flags again, as above.
+// NOLINTBEGIN(house-bitwise-in-bit-class)
 wxBoxSizer* PixelsFrame::CreateSizerControl(wxWindow* parent) {
   auto* static_box{new wxStaticBox(parent, kIdStaticBox, _T("Control"))};
   auto* sizer_control{new wxStaticBoxSizer(static_box, wxVERTICAL)};
@@ -179,6 +185,7 @@ wxBoxSizer* PixelsFrame::CreateSizerControl(wxWindow* parent) {
 
   return sizer_control;
 }
+// NOLINTEND(house-bitwise-in-bit-class)
 
 PixelsFrame::~PixelsFrame() = default;
 

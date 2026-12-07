@@ -46,6 +46,7 @@ class WebSocket {
   static constexpr uint8_t kMaskFlag{0x80u};
   static constexpr size_t kMaskLength{4u};
   static constexpr uint8_t kLengthMask{0x7Fu};
+  static constexpr uint8_t kByteBits{8u};
   static constexpr size_t kLength16Bit{126u};
   static constexpr size_t kLength64Bit{127u};
   static constexpr size_t kHeaderLength{2u};
@@ -61,8 +62,11 @@ class WebSocket {
   static bool GetKey(std::string const& request, std::string& key);
   static std::string PadSha1Message(std::string const& message);
   static void Unmask(std::string& payload, char const* key);
+  static size_t ReadLength16Bit(std::string const& buffer);
   static void ProcessSha1Block(uint8_t const* block, uint32_t* state);
 
+  // SHA-1's, written as FIPS 180-4 writes them; see CalculateSha1().
+  // NOLINTBEGIN(house-bitwise-in-bit-class)
   static constexpr uint32_t RotateLeft(uint32_t value, unsigned bits) {
     return (value << bits) | (value >> (std::numeric_limits<uint32_t>::digits - bits));
   }
@@ -85,6 +89,7 @@ class WebSocket {
     return (b ^ c ^ d) + 0xCA62C1D6u;
     // NOLINTEND(readability-magic-numbers)
   }
+  // NOLINTEND(house-bitwise-in-bit-class)
 
  public:
   /*!
