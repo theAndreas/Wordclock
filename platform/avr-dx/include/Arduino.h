@@ -323,7 +323,7 @@ class SerialPort {
   }
 
   /*! \brief Returns whether a received character is waiting to be read. */
-  bool available() const;  // NOLINT(readability-identifier-naming)
+  [[nodiscard]] bool available() const;  // NOLINT(readability-identifier-naming)
 
   /*!
    * \brief Takes the next character out of the receive queue.

@@ -112,7 +112,7 @@ class Temperature {
     return AppendChar(kDegreeSign, string);
   }
 
-  utl::Status AppendReading(utl::span<char> string, bool with_degree_sign) const;
+  [[nodiscard]] utl::Status AppendReading(utl::span<char> string, bool with_degree_sign) const;
   static char* AppendNumber(uint16_t value, char* position, char const* end);
 
  public:
@@ -128,7 +128,7 @@ class Temperature {
   Temperature& operator=(Temperature const&) = delete;
 
   /*! \brief Returns the scheduler ticks between two calls of Task(). */
-  byte GetTaskCycle() const { return sensor_.GetTaskCycle(); }
+  [[nodiscard]] byte GetTaskCycle() const { return sensor_.GetTaskCycle(); }
 
   /*!
    * \brief Gives the temperature last read.
@@ -139,7 +139,7 @@ class Temperature {
   utl::Result<TemperatureType> GetTemperature() const { return sensor_.GetTemperature(); }
 
   /*! \brief Returns whether there is a reading. */
-  bool IsTemperatureAvailable() const { return GetTemperature().IsOk(); }
+  [[nodiscard]] bool IsTemperatureAvailable() const { return GetTemperature().IsOk(); }
 
   /*!
    * \brief Writes the reading as it is reported, "23.4C".
@@ -158,7 +158,7 @@ class Temperature {
    *         measurement. Or utl::IndexError::kOutOfRange if `string` is shorter; it then holds an
    *         empty string too, if it has room for one.
    */
-  utl::Status GetTemperatureString(utl::span<char> string) const {
+  [[nodiscard]] utl::Status GetTemperatureString(utl::span<char> string) const {
     return AppendReading(string, false);
   }
 
@@ -173,7 +173,7 @@ class Temperature {
    *         Or utl::IndexError::kOutOfRange if `string` is shorter; it then holds an empty string
    *         too, if it has room for one.
    */
-  utl::Status GetTemperatureStringToShow(utl::span<char> string) const {
+  [[nodiscard]] utl::Status GetTemperatureStringToShow(utl::span<char> string) const {
     return AppendReading(string, true);
   }
 

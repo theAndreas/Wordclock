@@ -46,31 +46,31 @@ class ClockDateTime {
   constexpr ClockDateTime() = default;
 
   /*! \brief Returns the time of day. */
-  ClockTime GetTime() const { return time_; }
+  [[nodiscard]] ClockTime GetTime() const { return time_; }
 
   /*! \copydoc ClockTime::GetHour() */
-  HourType GetTimeHour() const { return time_.GetHour(); }
+  [[nodiscard]] HourType GetTimeHour() const { return time_.GetHour(); }
 
   /*! \copydoc ClockTime::GetMinute() */
-  MinuteType GetTimeMinute() const { return time_.GetMinute(); }
+  [[nodiscard]] MinuteType GetTimeMinute() const { return time_.GetMinute(); }
 
   /*! \copydoc ClockTime::GetSecond() */
-  SecondType GetTimeSecond() const { return time_.GetSecond(); }
+  [[nodiscard]] SecondType GetTimeSecond() const { return time_.GetSecond(); }
 
   /*! \brief Returns the date. */
-  ClockDate GetDate() const { return date_; }
+  [[nodiscard]] ClockDate GetDate() const { return date_; }
 
   /*! \copydoc ClockDate::GetYear() */
-  YearType GetDateYear() const { return date_.GetYear(); }
+  [[nodiscard]] YearType GetDateYear() const { return date_.GetYear(); }
 
   /*! \copydoc ClockDate::GetMonth() */
-  MonthType GetDateMonth() const { return date_.GetMonth(); }
+  [[nodiscard]] MonthType GetDateMonth() const { return date_.GetMonth(); }
 
   /*! \copydoc ClockDate::GetDay() */
-  DayType GetDateDay() const { return date_.GetDay(); }
+  [[nodiscard]] DayType GetDateDay() const { return date_.GetDay(); }
 
   /*! \copydoc ClockDate::GetWeekday() const */
-  WeekdayType GetDateWeekday() const { return date_.GetWeekday(); }
+  [[nodiscard]] WeekdayType GetDateWeekday() const { return date_.GetWeekday(); }
 
   /*!
    * \brief Sets the time of day.

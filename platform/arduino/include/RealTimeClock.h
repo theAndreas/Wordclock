@@ -104,13 +104,13 @@ class RealTimeClock {
   RealTimeClock& operator=(RealTimeClock const&) = delete;
 
   /*! \brief Returns the date and time. */
-  ClockDateTime GetDateTime() const { return date_time_; }
+  [[nodiscard]] ClockDateTime GetDateTime() const { return date_time_; }
 
   /*! \brief Returns the time of day. */
-  ClockTime GetTime() const { return date_time_.GetTime(); }
+  [[nodiscard]] ClockTime GetTime() const { return date_time_.GetTime(); }
 
   /*! \brief Returns the date. */
-  ClockDate GetDate() const { return date_time_.GetDate(); }
+  [[nodiscard]] ClockDate GetDate() const { return date_time_.GetDate(); }
 
   /*!
    * \brief Returns whether the system clock holds a date yet: one whose year ClockDate accepts.

@@ -83,13 +83,13 @@ class Uptime {
   static constexpr byte GetTaskCycle() { return kTaskCycle; }
 
   /*! \brief Returns the whole days counted so far, up to 65535. */
-  uint16_t GetDays() const { return days_; }
+  [[nodiscard]] uint16_t GetDays() const { return days_; }
 
   /*! \brief Returns the whole hours counted so far beyond the days, 0 to 23. */
-  byte GetHours() const { return hours_; }
+  [[nodiscard]] byte GetHours() const { return hours_; }
 
   /*! \brief Returns the whole minutes counted so far beyond the hours, 0 to 59. */
-  byte GetMinutes() const { return minutes_; }
+  [[nodiscard]] byte GetMinutes() const { return minutes_; }
 
   /*!
    * \brief Counts one second.

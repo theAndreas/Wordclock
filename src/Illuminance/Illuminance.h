@@ -54,21 +54,23 @@ class Illuminance {
   Illuminance& operator=(Illuminance const&) = delete;
 
   /*! \brief Returns the scheduler ticks between two calls of Task(). */
-  byte GetTaskCycle() const { return sensor_.GetTaskCycle(); }
+  [[nodiscard]] byte GetTaskCycle() const { return sensor_.GetTaskCycle(); }
 
   /*! \brief Returns the illuminance last read, in lux. */
-  IlluminanceType GetIlluminance() const { return sensor_.GetIlluminance(); }
+  [[nodiscard]] IlluminanceType GetIlluminance() const { return sensor_.GetIlluminance(); }
 
   /*! \brief Returns both bounds of the calibration. */
-  CalibrationValuesType GetCalibrationValues() const { return sensor_.GetCalibrationValues(); }
+  [[nodiscard]] CalibrationValuesType GetCalibrationValues() const {
+    return sensor_.GetCalibrationValues();
+  }
 
   /*! \brief Returns the upper bound of the calibration, in lux. */
-  IlluminanceType GetCalibrationValuesMaxValue() const {
+  [[nodiscard]] IlluminanceType GetCalibrationValuesMaxValue() const {
     return sensor_.GetCalibrationValues().max_value;
   }
 
   /*! \brief Returns the lower bound of the calibration, in lux. */
-  IlluminanceType GetCalibrationValuesMinValue() const {
+  [[nodiscard]] IlluminanceType GetCalibrationValuesMinValue() const {
     return sensor_.GetCalibrationValues().min_value;
   }
 

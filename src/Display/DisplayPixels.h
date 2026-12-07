@@ -57,7 +57,9 @@ class DisplayPixels {
    * \param[in] row The row of the grid, counted from 0.
    * \return True if the pixel is lit.
    */
-  boolean GetPixel(byte column, byte row) const { return pixels_buffer_[row][column]; }
+  [[nodiscard]] boolean GetPixel(byte column, byte row) const {
+    return pixels_buffer_[row][column];
+  }
 
   /*!
    * \brief Lights the pixel at `column` and `row`.

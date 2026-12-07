@@ -128,8 +128,8 @@ class Overlays {
   constexpr Overlays() {}
   ~Overlays() = default;
 
-  bool IsShow() const;
-  bool IsIdle() const;
+  [[nodiscard]] bool IsShow() const;
+  [[nodiscard]] bool IsIdle() const;
 
   void TaskIdle(ClockDate date, ClockTime time);
   void TaskShow(ClockDate date, ClockTime time);
@@ -162,63 +162,67 @@ class Overlays {
    * \return StateType::kShow while an overlay shows, StateType::kIdle while none shows and at least
    *         one is switched on, and StateType::kDisabled while all are switched off.
    */
-  StateType GetState() const;
+  [[nodiscard]] StateType GetState() const;
 
 #if OVERLAYS_SUPPORT_DATE
   /*! \brief Returns the period of the date overlay, in minutes. */
-  MinuteType GetDatePeriodInMinutes() const { return date_.GetPeriodInMinutes(); }
+  [[nodiscard]] MinuteType GetDatePeriodInMinutes() const { return date_.GetPeriodInMinutes(); }
 
   /*! \brief Returns the endurance of the date overlay, in seconds. */
-  SecondType GetDateEnduranceInSeconds() const { return date_.GetEnduranceInSeconds(); }
+  [[nodiscard]] SecondType GetDateEnduranceInSeconds() const {
+    return date_.GetEnduranceInSeconds();
+  }
 
   /*! \brief Returns the month the date overlay starts in, 0 for every month. */
-  MonthType GetDateMonth() const { return date_.GetMonth(); }
+  [[nodiscard]] MonthType GetDateMonth() const { return date_.GetMonth(); }
 
   /*! \brief Returns the day of the month the date overlay starts on, 0 for every day. */
-  DayType GetDateDay() const { return date_.GetDay(); }
+  [[nodiscard]] DayType GetDateDay() const { return date_.GetDay(); }
 
   /*!
    * \brief Returns the text of the date overlay: the date as it wrote it at its last start.
    *
    * It is empty until the overlay has started once.
    */
-  char const* GetDateString() const { return date_.GetDateString(); }
+  [[nodiscard]] char const* GetDateString() const { return date_.GetDateString(); }
 
   /*! \brief Returns the valid-in-days of the date overlay, 0 for none. */
-  DayType GetDateValidInDays() const { return date_.GetValidInDays(); }
+  [[nodiscard]] DayType GetDateValidInDays() const { return date_.GetValidInDays(); }
 
   /*! \brief Returns the speed the date overlay shifts its text at, 0 for none. */
-  byte GetDateSpeed() const { return date_.GetSpeed(); }
+  [[nodiscard]] byte GetDateSpeed() const { return date_.GetSpeed(); }
 
   /*! \brief Returns the font the date overlay draws in. */
-  Text::FontType GetDateFont() const { return date_.GetFont(); }
+  [[nodiscard]] Text::FontType GetDateFont() const { return date_.GetFont(); }
 
   /*! \brief Returns whether the date overlay is switched on. */
-  bool GetDateIsActive() const { return date_.GetIsActive(); }
+  [[nodiscard]] bool GetDateIsActive() const { return date_.GetIsActive(); }
 #endif
 #if OVERLAYS_SUPPORT_TEMPERATURE
   /*! \brief Returns the period of the temperature overlay, in minutes. */
-  MinuteType GetTemperaturePeriodInMinutes() const { return temperature_.GetPeriodInMinutes(); }
+  [[nodiscard]] MinuteType GetTemperaturePeriodInMinutes() const {
+    return temperature_.GetPeriodInMinutes();
+  }
 
   /*! \brief Returns the endurance of the temperature overlay, in seconds. */
-  SecondType GetTemperatureEnduranceInSeconds() const {
+  [[nodiscard]] SecondType GetTemperatureEnduranceInSeconds() const {
     return temperature_.GetEnduranceInSeconds();
   }
 
   /*! \brief Returns the month the temperature overlay starts in, 0 for every month. */
-  MonthType GetTemperatureMonth() const { return temperature_.GetMonth(); }
+  [[nodiscard]] MonthType GetTemperatureMonth() const { return temperature_.GetMonth(); }
 
   /*! \brief Returns the day of the month the temperature overlay starts on, 0 for every day. */
-  DayType GetTemperatureDay() const { return temperature_.GetDay(); }
+  [[nodiscard]] DayType GetTemperatureDay() const { return temperature_.GetDay(); }
 
   /*! \brief Returns the valid-in-days of the temperature overlay, 0 for none. */
-  DayType GetTemperatureValidInDays() const { return temperature_.GetValidInDays(); }
+  [[nodiscard]] DayType GetTemperatureValidInDays() const { return temperature_.GetValidInDays(); }
 
   /*! \brief Returns the speed the temperature overlay shifts its text at, 0 for none. */
-  byte GetTemperatureSpeed() const { return temperature_.GetSpeed(); }
+  [[nodiscard]] byte GetTemperatureSpeed() const { return temperature_.GetSpeed(); }
 
   /*! \brief Returns the font the temperature overlay draws in. */
-  Text::FontType GetTemperatureFont() const { return temperature_.GetFont(); }
+  [[nodiscard]] Text::FontType GetTemperatureFont() const { return temperature_.GetFont(); }
 
   /*!
    * \brief Returns the text of the temperature overlay: the reading as it took it at its last
@@ -227,38 +231,42 @@ class Overlays {
    * It is empty until the overlay has started once. The degree sign is the Latin-1 byte 0xB0
    * the font tables use, which Temperature::GetTemperatureString() leaves out.
    */
-  char const* GetTemperatureString() const { return temperature_.GetTemperatureString(); }
+  [[nodiscard]] char const* GetTemperatureString() const {
+    return temperature_.GetTemperatureString();
+  }
 
   /*! \brief Returns whether the temperature overlay is switched on. */
-  bool GetTemperatureIsActive() const { return temperature_.GetIsActive(); }
+  [[nodiscard]] bool GetTemperatureIsActive() const { return temperature_.GetIsActive(); }
 #endif
 #if OVERLAYS_SUPPORT_TEXT
   /*! \brief Returns the period of the text overlay, in minutes. */
-  MinuteType GetTextPeriodInMinutes() const { return text_.GetPeriodInMinutes(); }
+  [[nodiscard]] MinuteType GetTextPeriodInMinutes() const { return text_.GetPeriodInMinutes(); }
 
   /*! \brief Returns the endurance of the text overlay, in seconds. */
-  SecondType GetTextEnduranceInSeconds() const { return text_.GetEnduranceInSeconds(); }
+  [[nodiscard]] SecondType GetTextEnduranceInSeconds() const {
+    return text_.GetEnduranceInSeconds();
+  }
 
   /*! \brief Returns the month the text overlay starts in, 0 for every month. */
-  MonthType GetTextMonth() const { return text_.GetMonth(); }
+  [[nodiscard]] MonthType GetTextMonth() const { return text_.GetMonth(); }
 
   /*! \brief Returns the day of the month the text overlay starts on, 0 for every day. */
-  DayType GetTextDay() const { return text_.GetDay(); }
+  [[nodiscard]] DayType GetTextDay() const { return text_.GetDay(); }
 
   /*! \brief Returns the valid-in-days of the text overlay, 0 for none. */
-  DayType GetTextValidInDays() const { return text_.GetValidInDays(); }
+  [[nodiscard]] DayType GetTextValidInDays() const { return text_.GetValidInDays(); }
 
   /*! \brief Returns the speed the text overlay shifts its text at, 0 for none. */
-  byte GetTextSpeed() const { return text_.GetSpeed(); }
+  [[nodiscard]] byte GetTextSpeed() const { return text_.GetSpeed(); }
 
   /*! \brief Returns the font the text overlay draws in. */
-  Text::FontType GetTextFont() const { return text_.GetFont(); }
+  [[nodiscard]] Text::FontType GetTextFont() const { return text_.GetFont(); }
 
   /*! \brief Returns whether the text overlay is switched on. */
-  bool GetTextIsActive() const { return text_.GetIsActive(); }
+  [[nodiscard]] bool GetTextIsActive() const { return text_.GetIsActive(); }
 
   /*! \brief Returns the text the text overlay shows, empty until one is set. */
-  char const* GetTextText() const { return text_.GetText(); }
+  [[nodiscard]] char const* GetTextText() const { return text_.GetText(); }
 #endif
 
 #if OVERLAYS_SUPPORT_DATE

@@ -125,36 +125,41 @@ class Overlay {
   FontType font_{kFontInitValue};
 
   Derived& Underlying() { return static_cast<Derived&>(*this); }
-  Derived const& Underlying() const { return static_cast<Derived const&>(*this); }
+  [[nodiscard]] Derived const& Underlying() const { return static_cast<Derived const&>(*this); }
 
   static bool IsPeriodValid(MinuteType period) { return period > 0u; }
   static bool IsEnduranceValid(SecondType endurance) { return endurance > 0u; }
-  bool IsDateSet() const { return (month_ != 0u) || (day_ != 0u); }
-  bool IsDayAndMonthSet() const { return IsDaySet() && IsMonthSet(); }
-  bool IsMonthMatching(MonthType current_month) const { return current_month == month_; }
-  bool IsDayMatching(DayType current_day) const { return current_day == day_; }
-  bool IsDateMatchingDayAndMonthSet(MonthType current_month, DayType current_day) const {
+  [[nodiscard]] bool IsDateSet() const { return (month_ != 0u) || (day_ != 0u); }
+  [[nodiscard]] bool IsDayAndMonthSet() const { return IsDaySet() && IsMonthSet(); }
+  [[nodiscard]] bool IsMonthMatching(MonthType current_month) const {
+    return current_month == month_;
+  }
+  [[nodiscard]] bool IsDayMatching(DayType current_day) const { return current_day == day_; }
+  [[nodiscard]] bool IsDateMatchingDayAndMonthSet(MonthType current_month,
+                                                  DayType current_day) const {
     return IsMonthMatching(current_month) && IsDayMatching(current_day);
   }
-  bool IsDateMatchingMonthSet(MonthType current_month) const { return current_month == month_; }
-  bool IsDateMatchingDaySet(DayType current_day) const { return current_day == day_; }
-  bool IsMinuteMatching(MinuteType current_minute) const {
+  [[nodiscard]] bool IsDateMatchingMonthSet(MonthType current_month) const {
+    return current_month == month_;
+  }
+  [[nodiscard]] bool IsDateMatchingDaySet(DayType current_day) const { return current_day == day_; }
+  [[nodiscard]] bool IsMinuteMatching(MinuteType current_minute) const {
     return (current_minute % period_in_minutes_) == 0;
   }
   static bool IsSecondMatching(SecondType current_second) {
     return current_second == kSecondToStartShow;
   }
-  bool IsDaySet() const { return day_ != 0u; }
-  bool IsMonthSet() const { return month_ != 0u; }
-  bool IsValidInDaysSet() const { return valid_in_days_ != 0; }
-  bool IsBeforeInYear(MonthType current_month, DayType current_day) const {
+  [[nodiscard]] bool IsDaySet() const { return day_ != 0u; }
+  [[nodiscard]] bool IsMonthSet() const { return month_ != 0u; }
+  [[nodiscard]] bool IsValidInDaysSet() const { return valid_in_days_ != 0; }
+  [[nodiscard]] bool IsBeforeInYear(MonthType current_month, DayType current_day) const {
     return (current_month < month_) || ((current_month == month_) && (current_day < day_));
   }
 
-  bool IsTimeMatching(MinuteType current_minute, SecondType current_second) const {
+  [[nodiscard]] bool IsTimeMatching(MinuteType current_minute, SecondType current_second) const {
     return IsMinuteMatching(current_minute) && IsSecondMatching(current_second);
   }
-  bool IsDateMatching(MonthType current_month, DayType current_day) const {
+  [[nodiscard]] bool IsDateMatching(MonthType current_month, DayType current_day) const {
     if (IsDayAndMonthSet()) {
       return IsDateMatchingDayAndMonthSet(current_month, current_day);
     }
@@ -172,7 +177,7 @@ class Overlay {
    * it in the year, last year's. GetPassedDays() counts in either direction, and against this
    * year's date alone the window also took in the days before the date within its month.
    */
-  bool IsDateValid(ClockDate current_date) const {
+  [[nodiscard]] bool IsDateValid(ClockDate current_date) const {
     YearType year = current_date.GetYear();
     if (IsBeforeInYear(current_date.GetMonth(), current_date.GetDay())) {
       year--;
@@ -320,34 +325,34 @@ class Overlay {
    *       this one, and a caller outside the overlays - Overlays itself - would then reach the
    *       private hook instead of this.
    */
-  bool CanShow() const { return Underlying().IsReady(); }
+  [[nodiscard]] bool CanShow() const { return Underlying().IsReady(); }
 
   /*! \brief Returns the state the overlay is in. */
-  StateType GetState() const { return state_; }
+  [[nodiscard]] StateType GetState() const { return state_; }
 
   /*! \brief Returns the period, in minutes; see SetPeriodInMinutes(). */
-  MinuteType GetPeriodInMinutes() const { return period_in_minutes_; }
+  [[nodiscard]] MinuteType GetPeriodInMinutes() const { return period_in_minutes_; }
 
   /*! \brief Returns the endurance, in seconds; see SetEnduranceInSeconds(). */
-  SecondType GetEnduranceInSeconds() const { return endurance_in_seconds_; }
+  [[nodiscard]] SecondType GetEnduranceInSeconds() const { return endurance_in_seconds_; }
 
   /*! \brief Returns the month the overlay is limited to, 0 for none. */
-  MonthType GetMonth() const { return month_; }
+  [[nodiscard]] MonthType GetMonth() const { return month_; }
 
   /*! \brief Returns the day of the month the overlay is limited to, 0 for none. */
-  DayType GetDay() const { return day_; }
+  [[nodiscard]] DayType GetDay() const { return day_; }
 
   /*! \brief Returns the days after its date on which the overlay starts; see SetValidInDays(). */
-  DayType GetValidInDays() const { return valid_in_days_; }
+  [[nodiscard]] DayType GetValidInDays() const { return valid_in_days_; }
 
   /*! \brief Returns the speed the text scrolls at; see SetSpeed(). */
-  byte GetSpeed() const { return speed_; }
+  [[nodiscard]] byte GetSpeed() const { return speed_; }
 
   /*! \brief Returns the font the overlay's text is drawn in. */
-  FontType GetFont() const { return font_; }
+  [[nodiscard]] FontType GetFont() const { return font_; }
 
   /*! \brief Returns whether the overlay is switched on: in any state but StateType::kDisabled. */
-  bool GetIsActive() const { return state_ != StateType::kDisabled; }
+  [[nodiscard]] bool GetIsActive() const { return state_ != StateType::kDisabled; }
 
   /*!
    * \brief Sets the period: the overlay starts in each minute of the hour that `period_in_minutes`

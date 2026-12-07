@@ -105,7 +105,7 @@ class Animation {
   constexpr Animation() = default;
 
   /*! \brief Returns the state the animation is in. */
-  StateType GetState() const { return state_; }
+  [[nodiscard]] StateType GetState() const { return state_; }
 
   /*! \copydoc Display::Show() */
   static utl::Status Show();

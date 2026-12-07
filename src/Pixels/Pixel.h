@@ -90,13 +90,13 @@ class Pixel {
   static constexpr byte GetNumberOfColors() { return kNumberOfColors; }
 
   /*! \brief Returns the red value. */
-  ColorType GetRed() const { return pixel_raw_[kColorOffsetRed]; }
+  [[nodiscard]] ColorType GetRed() const { return pixel_raw_[kColorOffsetRed]; }
 
   /*! \brief Returns the blue value. */
-  ColorType GetBlue() const { return pixel_raw_[kColorOffsetBlue]; }
+  [[nodiscard]] ColorType GetBlue() const { return pixel_raw_[kColorOffsetBlue]; }
 
   /*! \brief Returns the green value. */
-  ColorType GetGreen() const { return pixel_raw_[kColorOffsetGreen]; }
+  [[nodiscard]] ColorType GetGreen() const { return pixel_raw_[kColorOffsetGreen]; }
 
   /*!
    * \brief Sets the red value.

@@ -122,7 +122,7 @@ class System {
   }
 
   /*! \brief Returns whether a network is configured for the clock to join; always false here. */
-  bool IsNetworkConfigured() const { return false; }
+  [[nodiscard]] bool IsNetworkConfigured() const { return false; }
 
   /*!
    * \brief Stores the network the clock is to join, and joins it.
@@ -151,7 +151,7 @@ class System {
    *
    * \return False.
    */
-  bool IsConsoleProtected() const { return false; }
+  [[nodiscard]] bool IsConsoleProtected() const { return false; }
 
   /*!
    * \brief Stores the password the web console asks for, or clears it for an empty one.

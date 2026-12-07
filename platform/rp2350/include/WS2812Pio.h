@@ -131,7 +131,7 @@ class WS2812Pio {
   void Init(uint8_t pin);
 
   /*! \brief Returns whether Init() has set the transmitter up; false at first. */
-  bool IsReady() const { return is_ready_; }
+  [[nodiscard]] bool IsReady() const { return is_ready_; }
 
   /*!
    * \brief Returns whether DMA is still feeding the previous frame to the state machine.
@@ -146,7 +146,7 @@ class WS2812Pio {
    *       out after that. A caller that sends at most one frame per tick, as Pixels does, keeps the
    *       frames apart.
    */
-  bool IsBusy() const;
+  [[nodiscard]] bool IsBusy() const;
 
   /*!
    * \brief Starts sending one frame to the strip.

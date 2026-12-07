@@ -60,9 +60,9 @@ class MsgParameter {
   constexpr MsgParameter() : option_short_name_{' '}, argument_type_{ArgumentTypeType::kNone} {}
 
   /*! \brief Returns the short name, the character behind the `-`. */
-  char GetOptionShortName() const { return option_short_name_; }
+  [[nodiscard]] char GetOptionShortName() const { return option_short_name_; }
   /*! \brief Returns the type of the argument. */
-  constexpr ArgumentTypeType GetArgumentType() const { return argument_type_; }
+  [[nodiscard]] constexpr ArgumentTypeType GetArgumentType() const { return argument_type_; }
 
   /*!
    * \brief Sets the short name.

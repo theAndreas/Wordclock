@@ -93,6 +93,7 @@ void AnimationFade::SetTimeTask() {
 void AnimationFade::SetStateToSetTime() {
   state_ = StateType::kSetTime;
   Display::GetInstance().Clear();
-  Clock::GetInstance().SetTime(hour_, minute_);
+  // The time was checked when Init() took it.
+  (void)Clock::GetInstance().SetTime(hour_, minute_);
   level_ = 0u;
 }

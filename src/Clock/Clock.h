@@ -113,7 +113,7 @@ class Clock {
    * covers, and cost 54 bytes of flash that way; an hour, two bytes and one pgm_read_word(), saved
    * 12.
    */
-  MinuteTableElementType GetMinutesTableElement(byte minute) const {
+  [[nodiscard]] MinuteTableElementType GetMinutesTableElement(byte minute) const {
     MinuteTableElementType minutes_table_element;
     memcpy_P(&minutes_table_element,
              &kMinutesTable[utl::to_underlying(mode_)][minute / CLOCK_MINUTE_STEP_IN_MINUTES],
@@ -148,13 +148,13 @@ class Clock {
   Clock& operator=(Clock const&) = delete;
 
   /*! \brief Returns the mode. */
-  ModeType GetMode() const { return mode_; }
+  [[nodiscard]] ModeType GetMode() const { return mode_; }
 
   /*!
    * \brief Returns whether ES IST stands at every time, rather than only at the full and the half
    *        hour.
    */
-  bool GetShowItIsPermanently() const { return show_it_is_permanently_; }
+  [[nodiscard]] bool GetShowItIsPermanently() const { return show_it_is_permanently_; }
 
   /*!
    * \brief Returns in `clock_words` the words that say `hour`:`minute` in the current mode.
@@ -251,7 +251,7 @@ class Clock {
    * \return Ok, or ClockError::kInvalidTime if the hour is above 23 or the minute above 59; nothing
    *         is then lit.
    */
-  utl::Status SetTime(TimeType time) const { return SetTime(time.hour, time.minute); }
+  [[nodiscard]] utl::Status SetTime(TimeType time) const { return SetTime(time.hour, time.minute); }
 
   /*!
    * \brief Lights the words that say `hour`:`minute` in the current mode.
@@ -264,7 +264,7 @@ class Clock {
    * \return Ok, or ClockError::kInvalidTime if `hour` is above 23 or `minute` above 59; nothing is
    *         then lit.
    */
-  utl::Status SetTime(byte hour, byte minute) const;
+  [[nodiscard]] utl::Status SetTime(byte hour, byte minute) const;
 
   /*!
    * \brief Lights the words of `clock_words_table`, each word whole.
@@ -304,7 +304,7 @@ class Clock {
    * \return Ok, or the error of SetTime(byte, byte), else that of Show(); Show() is called either
    *         way.
    */
-  utl::Status Refresh(byte hour, byte minute) const;
+  [[nodiscard]] utl::Status Refresh(byte hour, byte minute) const;
 };
 
 #endif  // WORDCLOCK_SRC_CLOCK_CLOCK_H_

@@ -151,7 +151,7 @@ class BH1750 {
   // NOLINTBEGIN(readability-convert-member-functions-to-static)
   // Divided by 1.2 alone, so the result is smaller than the raw value and fits; the backends
   // divide by as little as 0.54 and clamp for that.
-  IlluminanceType ConvertRawToLux(IlluminanceType illuminance_raw) const {
+  [[nodiscard]] IlluminanceType ConvertRawToLux(IlluminanceType illuminance_raw) const {
     return static_cast<IlluminanceType>(static_cast<float>(illuminance_raw) /
                                         BH1750_ILLUMINANCE_RAW_VALUE_DIVIDER);
   }
@@ -180,7 +180,7 @@ class BH1750 {
    *
    * \return The measurement mode.
    */
-  ModeType GetMode() const { return mode_; }
+  [[nodiscard]] ModeType GetMode() const { return mode_; }
 
   /*!
    * \brief Returns the illuminance last read, in lux; BH1750_ILLUMINANCE_MIN_LX_VALUE until the
@@ -190,16 +190,20 @@ class BH1750 {
    *
    * \return The illuminance, in lux.
    */
-  IlluminanceType GetIlluminance() const { return illuminance_; }
+  [[nodiscard]] IlluminanceType GetIlluminance() const { return illuminance_; }
 
   /*! \brief Returns both bounds of the calibration. */
-  CalibrationValuesType GetCalibrationValues() const { return calibration_values_; }
+  [[nodiscard]] CalibrationValuesType GetCalibrationValues() const { return calibration_values_; }
 
   /*! \brief Returns the upper bound of the calibration, in lux. */
-  IlluminanceType GetCalibrationValuesMaxValue() const { return calibration_values_.max_value; }
+  [[nodiscard]] IlluminanceType GetCalibrationValuesMaxValue() const {
+    return calibration_values_.max_value;
+  }
 
   /*! \brief Returns the lower bound of the calibration, in lux. */
-  IlluminanceType GetCalibrationValuesMinValue() const { return calibration_values_.min_value; }
+  [[nodiscard]] IlluminanceType GetCalibrationValuesMinValue() const {
+    return calibration_values_.min_value;
+  }
 
   /*!
    * \brief Puts the sensor into the measurement mode `mode`.

@@ -73,7 +73,7 @@ class AnimationMatrix : public Animation {
   void Reset();
   void SetTimeTask();
   void DrawColumn(byte column, byte head);
-  byte StartFrame(byte column) const;
+  [[nodiscard]] byte StartFrame(byte column) const;
 
  public:
   /*! \brief Makes the animation, with GetState() kNone until Init(). */

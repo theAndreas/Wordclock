@@ -130,7 +130,7 @@ class WS2812 {
    *       WS2812_RESET_DURATION_US after the last byte. A caller that sends at most one frame per
    *       tick, as Pixels does, keeps the frames apart.
    */
-  bool IsBusy() const;
+  [[nodiscard]] bool IsBusy() const;
 
   /*!
    * \brief Starts sending one frame to the strip.

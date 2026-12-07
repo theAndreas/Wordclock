@@ -93,10 +93,10 @@ class WebTransport {
   static WebTransport& GetInstance();
 
   /*! \brief Returns whether the server is listening for connections. */
-  bool IsListening() const;
+  [[nodiscard]] bool IsListening() const;
 
   /*! \brief Returns whether a client is connected to the web socket. */
-  bool HasClients() const;
+  [[nodiscard]] bool HasClients() const;
 
   /*!
    * \brief Sends `length` bytes of `text` to every client of the web socket, as a text frame.

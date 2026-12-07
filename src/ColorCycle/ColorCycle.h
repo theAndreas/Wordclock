@@ -98,13 +98,13 @@ class ColorCycle {
    *
    * \return The ticks per step, or 0 for a cycle standing still.
    */
-  byte GetTaskCycle() const { return task_cycle_; }
+  [[nodiscard]] byte GetTaskCycle() const { return task_cycle_; }
 
   /*! \brief Returns whether the cycle runs. */
-  bool GetIsActive() const { return is_active_; }
+  [[nodiscard]] bool GetIsActive() const { return is_active_; }
 
   /*! \brief Returns the hue the cycle has reached, one of 256 steps round the wheel. */
-  byte GetHue() const { return hue_; }
+  [[nodiscard]] byte GetHue() const { return hue_; }
 
   /*!
    * \brief Sets the scheduler ticks per step of hue.

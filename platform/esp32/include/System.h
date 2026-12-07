@@ -180,7 +180,7 @@ class System {
    *
    * \return True if a network is configured.
    */
-  bool IsNetworkConfigured() const;
+  [[nodiscard]] bool IsNetworkConfigured() const;
 
   /*!
    * \brief Stores the network the clock is to join, and joins it.
@@ -221,7 +221,7 @@ class System {
    *
    * \return True if a password is stored.
    */
-  bool IsConsoleProtected() const;
+  [[nodiscard]] bool IsConsoleProtected() const;
 
   /*!
    * \brief Returns whether `credential` is what a browser sends for the console's password.

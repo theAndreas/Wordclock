@@ -198,10 +198,10 @@ class Display {
   void ApplyCurrentLimit();
   void ResumeAtCurrentLimit();
 
-  byte GetNumberOfLitPixels() const;
-  byte GetCurrentLimit() const;
+  [[nodiscard]] byte GetNumberOfLitPixels() const;
+  [[nodiscard]] byte GetCurrentLimit() const;
 
-  Pixel GetColorDimmed(byte brightness) const;
+  [[nodiscard]] Pixel GetColorDimmed(byte brightness) const;
 
   /*
    * The colour a lit pixel is written in, decided here once rather than at every writer -
@@ -210,7 +210,7 @@ class Display {
    * dimming that is its dimmed copy; where the strip does it, the colour as it is to be
    * shown, which the strip's master then scales on the way out.
    */
-  Pixel GetColorToWrite() const {
+  [[nodiscard]] Pixel GetColorToWrite() const {
 #if DISPLAY_USE_PIXELS_DIMMING
     return color_.GetColorToShow();
 #else
@@ -231,25 +231,27 @@ class Display {
   Display& operator=(Display const&) = delete;
 
   /*! \brief Returns the state of the display: kUninit until Init(), kInit after it. */
-  StateType GetState() const { return state_; }
+  [[nodiscard]] StateType GetState() const { return state_; }
 
   /*! \brief Returns whether the brightness follows the light sensor. */
-  bool GetBrightnessUseAutomatic() const { return brightness_.GetUseAutomatic(); }
+  [[nodiscard]] bool GetBrightnessUseAutomatic() const { return brightness_.GetUseAutomatic(); }
 
   /*! \brief Returns whether the brightness is gamma corrected. */
-  bool GetBrightnessUseGammaCorrection() const { return brightness_.GetUseGammaCorrection(); }
+  [[nodiscard]] bool GetBrightnessUseGammaCorrection() const {
+    return brightness_.GetUseGammaCorrection();
+  }
 
   /*! \brief Returns the colour set, which a running colour cycle does not change. */
-  Pixel GetColor() const { return color_.GetColor(); }
+  [[nodiscard]] Pixel GetColor() const { return color_.GetColor(); }
 
   /*! \brief Returns the red value of the colour set. */
-  ColorType GetColorRed() const { return color_.GetColorRed(); }
+  [[nodiscard]] ColorType GetColorRed() const { return color_.GetColorRed(); }
 
   /*! \brief Returns the green value of the colour set. */
-  ColorType GetColorGreen() const { return color_.GetColorGreen(); }
+  [[nodiscard]] ColorType GetColorGreen() const { return color_.GetColorGreen(); }
 
   /*! \brief Returns the blue value of the colour set. */
-  ColorType GetColorBlue() const { return color_.GetColorBlue(); }
+  [[nodiscard]] ColorType GetColorBlue() const { return color_.GetColorBlue(); }
 
   /*!
    * \brief Returns the brightness that was asked for, not the one on the strip.
@@ -262,7 +264,7 @@ class Display {
    *
    * \return The brightness setting, from 0 to 255.
    */
-  byte GetBrightness() const { return brightness_.GetBrightness(); }
+  [[nodiscard]] byte GetBrightness() const { return brightness_.GetBrightness(); }
 
   /*!
    * \brief Sets whether the brightness follows the light sensor, and applies it at once.
@@ -395,7 +397,7 @@ class Display {
    * \param[in] character_id The letter.
    * \return True if the letter is lit; false if `character_id` is not a letter of the grid.
    */
-  PixelValueType GetCharacter(CharacterIdType character_id) const {
+  [[nodiscard]] PixelValueType GetCharacter(CharacterIdType character_id) const {
     return GetPixel(utl::to_underlying(character_id));
   }
 
@@ -554,7 +556,7 @@ class Display {
    * \param[in] row The row of the grid, counted from 0.
    * \return True if the pixel is lit; false if `column` or `row` lies off the grid.
    */
-  PixelValueType GetPixel(byte column, byte row) const;
+  [[nodiscard]] PixelValueType GetPixel(byte column, byte row) const;
 
   /*!
    * \brief Returns whether the pixel at `index` is lit.
@@ -562,7 +564,7 @@ class Display {
    * \param[in] index The index of the pixel.
    * \return True if the pixel is lit; false if `index` lies off the grid.
    */
-  PixelValueType GetPixel(IndexType index) const;
+  [[nodiscard]] PixelValueType GetPixel(IndexType index) const;
 
   /*!
    * \brief Returns which pixels of the row `row` are lit, or why not.
@@ -579,7 +581,7 @@ class Display {
    * \param[in] row The row of the grid, counted from 0.
    * \return The pixels, bit n for column n; 0 if `row` lies off the grid.
    */
-  PixelRowType GetPixelRow(byte row) const;
+  [[nodiscard]] PixelRowType GetPixelRow(byte row) const;
 
   /*!
    * \brief Returns which pixels of the column `column` are lit, or why not.
@@ -596,7 +598,7 @@ class Display {
    * \param[in] column The column of the grid, counted from 0.
    * \return The pixels, bit n for row n; 0 if `column` lies off the grid.
    */
-  PixelColumnType GetPixelColumn(byte column) const;
+  [[nodiscard]] PixelColumnType GetPixelColumn(byte column) const;
 
   /*!
    * \brief Lights the pixels of the row `row` whose bits are set, and turns the others off.
@@ -625,7 +627,9 @@ class Display {
    * \param[in] index The index.
    * \return True if `index` lies below the number of pixels of the strip.
    */
-  bool IsIndexValid(IndexType index) const { return pixel_stripe_.get().IsIndexValid(index); }
+  [[nodiscard]] bool IsIndexValid(IndexType index) const {
+    return pixel_stripe_.get().IsIndexValid(index);
+  }
 
   /*!
    * \brief Returns whether `column` and `row` lie on the grid.
@@ -687,7 +691,7 @@ class Display {
   }
 
   /*! \brief Returns whether the display was last enabled rather than disabled; true at first. */
-  bool IsEnabled() const { return enabled_; }
+  [[nodiscard]] bool IsEnabled() const { return enabled_; }
 
   /*!
    * \brief Disables the display if it is enabled, and enables it otherwise.
@@ -721,16 +725,16 @@ class Display {
    * \return True while the buffer is marked: from Show(), or a write that marks it, until the
    *         application's tick has sent it.
    */
-  bool IsDirty() const { return pixel_stripe_.get().IsDirty(); }
+  [[nodiscard]] bool IsDirty() const { return pixel_stripe_.get().IsDirty(); }
 
   /*!
    * \brief Returns whether a frame is still going out on the strip's data line; always false in the
    *        simulator.
    */
-  bool IsFrameOnTheWire() const { return pixel_stripe_.get().IsFrameOnTheWire(); }
+  [[nodiscard]] bool IsFrameOnTheWire() const { return pixel_stripe_.get().IsFrameOnTheWire(); }
 
   /*! \brief Returns whether the output to the strip is suspended. */
-  bool IsOutputSuspended() const { return pixel_stripe_.get().IsOutputSuspended(); }
+  [[nodiscard]] bool IsOutputSuspended() const { return pixel_stripe_.get().IsOutputSuspended(); }
 
   /*! \brief Stops every frame from going out to the strip, until ResumeOutput(). */
   void SuspendOutput() { pixel_stripe_.get().SuspendOutput(); }
@@ -782,7 +786,7 @@ class Display {
   void Clear() { pixel_stripe_.get().ClearPixels(); }
 
   /*! \brief Returns whether every pixel is off. */
-  bool IsCleared() const {
+  [[nodiscard]] bool IsCleared() const {
     for (uint_fast8_t index{0}; index < DISPLAY_NUMBER_OF_PIXELS; index++) {
       if (GetPixel(static_cast<IndexType>(index))) {
         return false;
@@ -893,10 +897,10 @@ class Display {
   }
 
   /*! \brief Returns whether a colour cycle is shown in place of the colour set. */
-  bool IsColorCycleActive() const { return color_.IsCycleActive(); }
+  [[nodiscard]] bool IsColorCycleActive() const { return color_.IsCycleActive(); }
 
   /*! \brief Returns the colour of the colour cycle, the one SetColorCycle() was last given. */
-  Pixel GetColorCycle() const { return color_.GetCycleColor(); }
+  [[nodiscard]] Pixel GetColorCycle() const { return color_.GetCycleColor(); }
 
   /*!
    * \brief Sets the colour back to white, and rewrites the lit pixels in it.
@@ -944,7 +948,7 @@ class Display {
   }
 
   /*! \brief Returns the night level, 255 while the night does not dim the display. */
-  byte GetBrightnessNightLevel() const { return brightness_.GetNightLevel(); }
+  [[nodiscard]] byte GetBrightnessNightLevel() const { return brightness_.GetNightLevel(); }
 
   /*!
    * \brief Dims the display by the night level `level`, and applies it at once.

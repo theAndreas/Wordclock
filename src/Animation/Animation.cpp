@@ -58,9 +58,10 @@ void Animation::FinishWithClockWords(ClockWords::WordsListType const& clock_word
   state_ = StateType::kIdle;
 }
 
+// The time was checked when the animation took it, by its Init().
 void Animation::FinishWithTime(byte hour, byte minute) {
   Display::GetInstance().Clear();
-  Clock::GetInstance().SetTime(hour, minute);
+  (void)Clock::GetInstance().SetTime(hour, minute);
   state_ = StateType::kIdle;
 }
 

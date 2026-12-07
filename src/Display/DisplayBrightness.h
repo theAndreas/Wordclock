@@ -94,9 +94,11 @@ class DisplayBrightness {
     return static_cast<byte>((static_cast<uint16_t>(value) * (level + 1u)) >> 8u);
   }
 
-  byte CalcBrightnessCorrected() const;
-  byte CalcBrightnessAutomatic() const { return CalcBrightnessAutomatic(brightness_); }
-  byte CalcBrightnessAutomaticCorrected() const;
+  [[nodiscard]] byte CalcBrightnessCorrected() const;
+  [[nodiscard]] byte CalcBrightnessAutomatic() const {
+    return CalcBrightnessAutomatic(brightness_);
+  }
+  [[nodiscard]] byte CalcBrightnessAutomaticCorrected() const;
 
  public:
   /*!
@@ -106,7 +108,7 @@ class DisplayBrightness {
   constexpr DisplayBrightness() = default;
 
   /*! \brief Returns the brightness set, 0 to 255, before anything is applied to it. */
-  byte GetBrightness() const { return brightness_; }
+  [[nodiscard]] byte GetBrightness() const { return brightness_; }
 
   /*!
    * \brief Returns the brightness set after the gamma correction and the automatic, where each is
@@ -118,13 +120,13 @@ class DisplayBrightness {
    *
    * \return The brightness, 0 to 255.
    */
-  byte CalcConfiguredBrightness() const;
+  [[nodiscard]] byte CalcConfiguredBrightness() const;
 
   /*! \brief Returns whether the automatic follows the light sensor. */
-  bool GetUseAutomatic() const { return use_automatic_; }
+  [[nodiscard]] bool GetUseAutomatic() const { return use_automatic_; }
 
   /*! \brief Returns whether the gamma correction is on. */
-  bool GetUseGammaCorrection() const { return use_gamma_correction_; }
+  [[nodiscard]] bool GetUseGammaCorrection() const { return use_gamma_correction_; }
 
   /*!
    * \brief Sets the brightness.
@@ -196,10 +198,10 @@ class DisplayBrightness {
    *
    * \return The brightness, 0 to 255.
    */
-  byte CalcBrightness() const;
+  [[nodiscard]] byte CalcBrightness() const;
 
   /*! \brief Returns how dark a fade has made the display, 255 being not at all. */
-  byte GetFadeLevel() const { return fade_level_; }
+  [[nodiscard]] byte GetFadeLevel() const { return fade_level_; }
 
   /*!
    * \brief Sets how dark a fade makes the display.
@@ -215,7 +217,7 @@ class DisplayBrightness {
   void ClearFade() { fade_level_ = kFadeLevelFull; }
 
   /*! \brief Returns how dark the night switch has made the display, 255 being not at all. */
-  byte GetNightLevel() const { return night_level_; }
+  [[nodiscard]] byte GetNightLevel() const { return night_level_; }
 
   /*!
    * \brief Sets how dark the night switch makes the display.

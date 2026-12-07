@@ -159,22 +159,22 @@ class NightSwitch {
   static constexpr byte GetTaskCycle() { return kTaskCycle; }
 
   /*! \brief Returns whether the night switch acts on its window. */
-  bool GetIsActive() const { return is_active_; }
+  [[nodiscard]] bool GetIsActive() const { return is_active_; }
 
   /*! \brief Returns the hour the night starts at. */
-  HourType GetStartHour() const { return start_hour_; }
+  [[nodiscard]] HourType GetStartHour() const { return start_hour_; }
 
   /*! \brief Returns the minute the night starts at. */
-  MinuteType GetStartMinute() const { return start_minute_; }
+  [[nodiscard]] MinuteType GetStartMinute() const { return start_minute_; }
 
   /*! \brief Returns the hour the night ends at. */
-  HourType GetEndHour() const { return end_hour_; }
+  [[nodiscard]] HourType GetEndHour() const { return end_hour_; }
 
   /*! \brief Returns the minute the night ends at. */
-  MinuteType GetEndMinute() const { return end_minute_; }
+  [[nodiscard]] MinuteType GetEndMinute() const { return end_minute_; }
 
   /*! \brief Returns the night brightness: 0 for off, anything else the level to dim to. */
-  byte GetNightBrightness() const { return night_brightness_; }
+  [[nodiscard]] byte GetNightBrightness() const { return night_brightness_; }
 
   /*!
    * \brief Returns whether the clock considers it night now.
@@ -186,7 +186,7 @@ class NightSwitch {
    *
    * \return True if the time of the real-time clock lies inside the window.
    */
-  bool IsNight() const;
+  [[nodiscard]] bool IsNight() const;
 
   /*!
    * \brief Sets the hour the night starts at.

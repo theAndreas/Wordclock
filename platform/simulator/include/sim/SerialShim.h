@@ -65,7 +65,7 @@ class SerialShim {
    * happen if the firmware runs before the window is built, which it does not, but a
    * null pointer is not worth a crash.
    */
-  bool IsAttached() const { return (output_ != nullptr) && (input_ != nullptr); }
+  [[nodiscard]] bool IsAttached() const { return (output_ != nullptr) && (input_ != nullptr); }
 
   void AppendOutput(wxString const& text);
   void FinishOutputLine();
@@ -214,7 +214,7 @@ class SerialShim {
   static wxCharBuffer ToFirmware(wxString const& text) { return text.mb_str(wxConvISO8859_1); }
 
   /*! \brief Returns whether a character is waiting to be read. */
-  bool available() const {  // NOLINT(readability-identifier-naming)
+  [[nodiscard]] bool available() const {  // NOLINT(readability-identifier-naming)
     return !send_buffer_.IsEmpty();
   }
   /*!

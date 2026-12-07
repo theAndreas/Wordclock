@@ -157,10 +157,10 @@ class Text {
   Text& operator=(Text const&) = delete;
 
   /*! \brief Returns what the text output is doing. */
-  StateType GetState() const { return state_; }
+  [[nodiscard]] StateType GetState() const { return state_; }
 
   /*! \brief Returns the scheduler ticks between two calls of Task(). */
-  byte GetTaskCycle() const { return task_cycle_; }
+  [[nodiscard]] byte GetTaskCycle() const { return task_cycle_; }
 
   /*!
    * \brief Returns the font of the shift, the one SetTextWithShift() without a font draws in.
@@ -168,7 +168,7 @@ class Text {
    * It is the font the last of SetFontShift(), SetCharWithShift() and SetTextWithShift() was
    * given, and FontType::kFont10x10 before any of them.
    */
-  FontType GetFontShift() const { return shift_.font; }
+  [[nodiscard]] FontType GetFontShift() const { return shift_.font; }
 
   /*!
    * \brief Sets the scheduler ticks between two calls of Task().

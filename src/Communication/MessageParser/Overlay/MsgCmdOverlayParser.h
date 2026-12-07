@@ -123,7 +123,7 @@ class MsgCmdOverlayParser
                                   MSG_CMD_BASE_OVERLAY_PARSER_PARAMETER_TABLE_SIZE>;
 
   Derived& Underlying() { return static_cast<Derived&>(*this); }
-  Derived const& Underlying() const { return static_cast<Derived const&>(*this); }
+  [[nodiscard]] Derived const& Underlying() const { return static_cast<Derived const&>(*this); }
 
   void HandleParameter(char parameter_short_name, byte argument) {
     if (parameter_short_name == kPeriodOptionShortName) {

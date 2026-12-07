@@ -92,7 +92,7 @@ class PowerSwitch {
    *
    * \return True while the supply is on.
    */
-  bool IsSupplyOn() const {
+  [[nodiscard]] bool IsSupplyOn() const {
     if (!IsFitted()) {
       return true;
     }

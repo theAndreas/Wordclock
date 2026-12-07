@@ -74,7 +74,6 @@ Checks: >
   -cppcoreguidelines-owning-memory,
   -house-braced-var-init,
   -modernize-macro-to-enum,
-  -modernize-use-nodiscard,
   -cppcoreguidelines-macro-usage,
   -readability-static-accessed-through-instance,
   -modernize-avoid-c-arrays,
@@ -215,7 +214,6 @@ Checks: >
 # reason: std::array is there on every target, the AVR's from platform/avr-dx/include/stl.
 #    1014 house-braced-var-init
 #     343 modernize-macro-to-enum
-#     323 modernize-use-nodiscard
 #     281 cppcoreguidelines-macro-usage
 #     199 readability-static-accessed-through-instance
 #     161 modernize-avoid-c-arrays

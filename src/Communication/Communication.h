@@ -69,7 +69,7 @@ class Communication {
   static constexpr byte GetTaskCycle() { return kTaskCycle; }
 
   /*! \brief Returns whether the line in the buffer is complete. */
-  StateType GetState() const { return state_; }
+  [[nodiscard]] StateType GetState() const { return state_; }
 
   /*!
    * \brief Reads the characters the port has, or parses the line once it is complete.
@@ -89,7 +89,7 @@ class Communication {
   void Task();
 
   /*! \brief Returns whether the line is complete and waits for the next Task() to parse it. */
-  bool IsMessageComplete() const { return state_ == StateType::kMessageComplete; }
+  [[nodiscard]] bool IsMessageComplete() const { return state_ == StateType::kMessageComplete; }
 };
 
 #endif  // WORDCLOCK_SRC_COMMUNICATION_COMMUNICATION_H_
