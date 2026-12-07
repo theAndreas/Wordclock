@@ -25,14 +25,14 @@ class FontChar {
 
  protected:
   /*! \brief Makes a glyph zero columns wide. */
-  constexpr FontChar() : width_(0u) {}
+  constexpr FontChar() : width_{0u} {}
 
   /*!
    * \brief Makes a glyph `width` columns wide.
    *
    * \param[in] width The width in columns.
    */
-  explicit constexpr FontChar(byte width) : width_(width) {}
+  explicit constexpr FontChar(byte width) : width_{width} {}
 
  public:
   /*! \brief Returns the width of the glyph in columns. */
@@ -62,10 +62,10 @@ class FontCharHorizontal : public FontChar {
    * \param[in] rows The rows, from the top.
    */
   constexpr FontCharHorizontal(byte width, utl::array<RowType, RowsSize> rows)
-      : FontChar(width), rows_(rows) {}
+      : FontChar{width}, rows_{rows} {}
 
   /*! \brief Makes an empty glyph: zero columns wide, every row cleared. */
-  constexpr FontCharHorizontal() : FontChar(0u), rows_{} {}
+  constexpr FontCharHorizontal() : FontChar{0u}, rows_{} {}
 
   /*! \brief Returns the number of rows, RowsSize: the height of the font. */
   static constexpr byte GetNumberOfRows() { return RowsSize; }
@@ -120,10 +120,10 @@ class FontCharVertical : public FontChar {
    * \param[in] columns The columns, from the left.
    */
   constexpr FontCharVertical(byte width, utl::array<ColumnType, ColumnsSize> columns)
-      : FontChar(width), columns_(columns) {}
+      : FontChar{width}, columns_{columns} {}
 
   /*! \brief Makes an empty glyph: zero columns wide, every column cleared. */
-  constexpr FontCharVertical() : FontChar(0), columns_{} {}
+  constexpr FontCharVertical() : FontChar{0}, columns_{} {}
 
   /*!
    * \brief Returns the column at `index`.

@@ -26,7 +26,7 @@ END_EVENT_TABLE()
 /*! \endcond */
 
 MessageBuilder::MessageBuilder(wxWindow* parent, wxString const& title)
-    : wxDialog(parent, wxID_ANY, title) {
+    : wxDialog{parent, wxID_ANY, title} {
   /*
    * Not SetSizerAndFit(): that also pins the minimum size to the height fitted here,
    * and the window then cannot shrink again when a command with fewer options is

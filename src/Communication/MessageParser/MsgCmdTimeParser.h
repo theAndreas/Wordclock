@@ -113,7 +113,7 @@ class MsgCmdTimeParser
    *                      pointer and reads it in Parse().
    */
   explicit MsgCmdTimeParser(char const* parameter)
-      : MsgParameterParser(kParameterTable, parameter) {
+      : MsgParameterParser{kParameterTable, parameter} {
     time_ = RealTimeClock::GetInstance().GetTime();
   }
 

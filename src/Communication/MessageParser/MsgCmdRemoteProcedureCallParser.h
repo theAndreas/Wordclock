@@ -201,7 +201,7 @@ class MsgCmdRemoteProcedureCallParser
    *                      pointer and reads it in Parse().
    */
   explicit constexpr MsgCmdRemoteProcedureCallParser(char const* parameter)
-      : MsgParameterParser(kParameterTable, parameter) {}
+      : MsgParameterParser{kParameterTable, parameter} {}
 
   /*! \brief Destroys the parser. */
   ~MsgCmdRemoteProcedureCallParser() = default;

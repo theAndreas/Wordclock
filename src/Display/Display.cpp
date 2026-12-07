@@ -359,7 +359,7 @@ utl::Status Display::SetPixelColumn(byte column, PixelRowType pixel_column) {
   return utl::Status::Ok();
 }
 
-Display::Display(Pixel color) : state_(StateType::kUninit), pixel_stripe_{Pixels::GetInstance()} {
+Display::Display(Pixel color) : state_{StateType::kUninit}, pixel_stripe_{Pixels::GetInstance()} {
   color_.SetColor(color);
 
 #if !DISPLAY_USE_PIXELS_DIMMING
@@ -368,7 +368,7 @@ Display::Display(Pixel color) : state_(StateType::kUninit), pixel_stripe_{Pixels
 }
 
 Display::Display(ColorType red, ColorType green, ColorType blue)
-    : state_(StateType::kUninit), pixel_stripe_{Pixels::GetInstance()} {
+    : state_{StateType::kUninit}, pixel_stripe_{Pixels::GetInstance()} {
   color_.SetColorRed(red);
   color_.SetColorGreen(green);
   color_.SetColorBlue(blue);

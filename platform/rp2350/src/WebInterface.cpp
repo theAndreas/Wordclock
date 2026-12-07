@@ -557,7 +557,7 @@ void WebTransport::SendBinary(byte const* bytes, size_t length) {
 // written and Finish() hands it to the request, which is when the library sends it.
 
 WebResponseBody::WebResponseBody(AsyncWebServerRequest* request, char const* content_type)
-    : request_(request), stream_(request->beginResponseStream(content_type)) {}
+    : request_{request}, stream_{request->beginResponseStream(content_type)} {}
 
 void WebResponseBody::Write(char const* data, size_t length) {
   stream_->write(reinterpret_cast<uint8_t const*>(data), length);

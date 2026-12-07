@@ -95,7 +95,7 @@ class MsgCmdDisplayBrightnessParser
    *                      pointer and reads it in Parse().
    */
   explicit constexpr MsgCmdDisplayBrightnessParser(char const* parameter)
-      : MsgParameterParser(kParameterTable, parameter) {}
+      : MsgParameterParser{kParameterTable, parameter} {}
 
   /*! \brief Destroys the parser. */
   ~MsgCmdDisplayBrightnessParser() = default;

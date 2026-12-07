@@ -44,7 +44,7 @@ BEGIN_EVENT_TABLE(PixelsFrame, wxFrame)
   EVT_MENU(wxID_EXIT, PixelsFrame::OnQuit)
 END_EVENT_TABLE()
 
-PixelsFrame::PixelsFrame(wxWindow* parent, wxString const& title) : wxFrame(parent, -1, title) {
+PixelsFrame::PixelsFrame(wxWindow* parent, wxString const& title) : wxFrame{parent, -1, title} {
   SetIcon(wxICON(WordclockIcon));
   SetBackgroundColour(wxSystemSettings::GetColour(wxSYS_COLOUR_3DFACE));
   SetMenuBar(CreateMenuBar());

@@ -97,7 +97,7 @@ class MsgCmdOverlayParser
    */
   // NOLINTNEXTLINE(bugprone-crtp-constructor-accessibility)
   explicit constexpr MsgCmdOverlayParser(char const* parameter)
-      : MsgParameterParserType(kParameterTable, parameter) {
+      : MsgParameterParserType{kParameterTable, parameter} {
     /*
      * Protected rather than private with the derived class as a friend, which is what
      * clang-tidy asks for: a friend would open this base's whole private side to it, where

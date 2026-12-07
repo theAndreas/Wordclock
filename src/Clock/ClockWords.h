@@ -46,7 +46,7 @@ class ClockWords {
  public:
   /*! \brief Makes the words of no time: without ES IST, and `kNone` in every place. */
   constexpr ClockWords()
-      : show_it_is_(false),
+      : show_it_is_{false},
         hour_words_{display_words::WordIdType::kNone},
         minute_words_{display_words::WordIdType::kNone} {}
 
@@ -58,7 +58,7 @@ class ClockWords {
    * \param[in] minute_words The minute words.
    */
   constexpr ClockWords(bool show_it_is, HourWordsType hour_words, MinutesWordsType minute_words)
-      : show_it_is_(show_it_is), hour_words_(hour_words), minute_words_(minute_words) {}
+      : show_it_is_{show_it_is}, hour_words_{hour_words}, minute_words_{minute_words} {}
 
   /*!
    * \brief Returns whether `left` and `right` hold the same words.

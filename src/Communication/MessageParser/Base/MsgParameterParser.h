@@ -134,7 +134,7 @@ class MsgParameterParser {
    */
   // NOLINTNEXTLINE(bugprone-crtp-constructor-accessibility)
   constexpr MsgParameterParser(ParameterTableType const& parameter_table, char const* parameter)
-      : parameter_buffer_(parameter), parameter_table_(parameter_table) {
+      : parameter_buffer_{parameter}, parameter_table_{parameter_table} {
     /*
      * Protected rather than private with the derived class as a friend, which is what
      * clang-tidy asks for: a friend would open this base's whole private side to it, where

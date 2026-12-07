@@ -54,10 +54,10 @@ class MsgParameter {
    * \param[in] argument_type The type of the argument.
    */
   constexpr MsgParameter(char option_short_name, ArgumentTypeType argument_type)
-      : option_short_name_(option_short_name), argument_type_(argument_type) {}
+      : option_short_name_{option_short_name}, argument_type_{argument_type} {}
 
   /*! \brief Makes an option with a space as its short name and no argument, kNone. */
-  constexpr MsgParameter() : option_short_name_(' '), argument_type_(ArgumentTypeType::kNone) {}
+  constexpr MsgParameter() : option_short_name_{' '}, argument_type_{ArgumentTypeType::kNone} {}
 
   /*! \brief Returns the short name, the character behind the `-`. */
   char GetOptionShortName() const { return option_short_name_; }

@@ -91,7 +91,7 @@ class MsgCmdColorCycleParser
    *                      pointer and reads it in Parse().
    */
   explicit constexpr MsgCmdColorCycleParser(char const* parameter)
-      : MsgParameterParser(kParameterTable, parameter) {}
+      : MsgParameterParser{kParameterTable, parameter} {}
 
   /*! \brief Destroys the parser. */
   ~MsgCmdColorCycleParser() = default;

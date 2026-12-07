@@ -292,7 +292,7 @@ class Timer {
   uint16_t pwm_duty_[TimerTraits::kNumberOfChannels]{};
 
   constexpr Timer()
-      : state_(StateType::kNone), clock_select_bit_group_(TimerClockSelectType::kNoPrescaler) {}
+      : state_{StateType::kNone}, clock_select_bit_group_{TimerClockSelectType::kNoPrescaler} {}
 
   static typename TimerTraits::RegisterType& GetTimer() { return TimerTraits::GetTimer(); }
 

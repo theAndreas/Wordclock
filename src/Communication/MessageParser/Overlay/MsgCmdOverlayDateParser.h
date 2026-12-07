@@ -37,7 +37,7 @@ class MsgCmdOverlayDateParser : public MsgCmdOverlayParser<MsgCmdOverlayDatePars
    *                      pointer and reads it in Parse().
    */
   explicit constexpr MsgCmdOverlayDateParser(char const* parameter)
-      : MsgCmdOverlayParser(parameter) {}
+      : MsgCmdOverlayParser{parameter} {}
 
   /*! \brief Destroys the parser. */
   ~MsgCmdOverlayDateParser() = default;
