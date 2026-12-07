@@ -184,7 +184,7 @@ wxString MessageBuilder::BuildMessage() const {
 
     if (option.value_names != nullptr) {
       // The names run upwards from Minimum, so the position in the dropdown is the
-      // offset from it — what goes on the wire stays the number.
+      // offset from it - what goes on the wire stays the number.
       argument =
           wxString::Format(wxT("%u"), option.minimum + option_rows_[index].choice->GetSelection());
     } else {

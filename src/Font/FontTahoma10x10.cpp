@@ -208,17 +208,17 @@ FontTahoma10x10::FontTableType const FontTahoma10x10::kFontTable PROGMEM{
     FontTableElementType(3, {0x0000, 0x0007, 0x0005, 0x0005, 0x0005, 0x0005, 0x0005, 0x0005, 0x0007,
                              0x0000}),  // Code for char 
     FontTableElementType(6, {0x0012, 0x0000, 0x000c, 0x000c, 0x0012, 0x0012, 0x0012, 0x003f, 0x0021,
-                             0x0021}),  // Code for char Ä
+                             0x0021}),  // Code for char Ae
     FontTableElementType(7, {0x0014, 0x0000, 0x001c, 0x0022, 0x0041, 0x0041, 0x0041, 0x0041, 0x0022,
-                             0x001c}),  // Code for char Ö
+                             0x001c}),  // Code for char Oe
     FontTableElementType(6, {0x0012, 0x0000, 0x0021, 0x0021, 0x0021, 0x0021, 0x0021, 0x0021, 0x0021,
-                             0x001e}),  // Code for char Ü
+                             0x001e}),  // Code for char Ue
     FontTableElementType(5, {0x0000, 0x0000, 0x000a, 0x0000, 0x000e, 0x0010, 0x001e, 0x0011, 0x0011,
-                             0x001e}),  // Code for char ä
+                             0x001e}),  // Code for char ae
     FontTableElementType(5, {0x0000, 0x0000, 0x000a, 0x0000, 0x000e, 0x0011, 0x0011, 0x0011, 0x0011,
-                             0x000e}),  // Code for char ö
+                             0x000e}),  // Code for char oe
     FontTableElementType(5, {0x0000, 0x0000, 0x000a, 0x0000, 0x0011, 0x0011, 0x0011, 0x0011, 0x0011,
-                             0x001e}),  // Code for char ü
+                             0x001e}),  // Code for char ue
     FontTableElementType(5, {0x0000, 0x0006, 0x0009, 0x0006, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
-                             0x0000}),  // Code for char °
+                             0x0000}),  // Code for char degree
 };

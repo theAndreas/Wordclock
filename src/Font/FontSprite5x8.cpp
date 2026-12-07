@@ -112,16 +112,17 @@ FontSprite5x8::FontTableType const FontSprite5x8::kFontTable PROGMEM{
     FontTableElementType(3, {0b01000001, 0b00110110, 0b00001000, 0b00000000, 0b00000000}),  // }
     FontTableElementType(4, {0b00001000, 0b00000100, 0b00001000, 0b00000100, 0b00000000}),  // ~
     FontTableElementType(4, {0b01111111, 0b01000001, 0b01000001, 0b01111111, 0b00000000}),  // 
-    FontTableElementType(4, {0b01111100, 0b00010011, 0b00010011, 0b01111100, 0b00000000}),  // Ä
-    FontTableElementType(4, {0b00111100, 0b01000011, 0b01000011, 0b00111100, 0b00000000}),  // Ö
-    FontTableElementType(4, {0b00111110, 0b01000001, 0b01000001, 0b00111110, 0b00000000}),  // Ü
-    FontTableElementType(4, {0b00100000, 0b01010110, 0b01010110, 0b01111000, 0b00000000}),  // ä
-    FontTableElementType(4, {0b00111000, 0b01000110, 0b01000110, 0b00111000, 0b00000000}),  // ö
-    FontTableElementType(4, {0b00111100, 0b01000010, 0b01000010, 0b01111100, 0b00000000}),  // ü
+    FontTableElementType(4, {0b01111100, 0b00010011, 0b00010011, 0b01111100, 0b00000000}),  // Ae
+    FontTableElementType(4, {0b00111100, 0b01000011, 0b01000011, 0b00111100, 0b00000000}),  // Oe
+    FontTableElementType(4, {0b00111110, 0b01000001, 0b01000001, 0b00111110, 0b00000000}),  // Ue
+    FontTableElementType(4, {0b00100000, 0b01010110, 0b01010110, 0b01111000, 0b00000000}),  // ae
+    FontTableElementType(4, {0b00111000, 0b01000110, 0b01000110, 0b00111000, 0b00000000}),  // oe
+    FontTableElementType(4, {0b00111100, 0b01000010, 0b01000010, 0b01111100, 0b00000000}),  // ue
     /*
-     * Drawn by hand rather than regenerated: FontCreator rasterises the Windows faces this
-     * table came from, so producing one new glyph with it would reproduce the other 102 as
-     * whatever the host renders them - a diff over the whole file to add a ring.
+     * The degree sign, Latin-1 0xB0, drawn by hand rather than regenerated: FontCreator
+     * rasterises the Windows faces this table came from, so producing one new glyph with it would
+     * reproduce the other 102 as whatever the host renders them - a diff over the whole file to
+     * add a ring.
      */
-    FontTableElementType(3, {0b00000010, 0b00000101, 0b00000010, 0b00000000, 0b00000000}),  // °
+    FontTableElementType(3, {0b00000010, 0b00000101, 0b00000010, 0b00000000, 0b00000000}),
 };

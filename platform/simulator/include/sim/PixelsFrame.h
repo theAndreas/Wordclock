@@ -61,8 +61,8 @@ class PixelsFrame : public wxFrame {
 
   /*
    * The brightest channel decides how far the letter is pulled from the unlit colour
-   * towards black. Colour itself cannot be shown on a light background — a white LED
-   * at full would be invisible — so only the brightness is rendered.
+   * towards black. Colour itself cannot be shown on a light background - a white LED
+   * at full would be invisible - so only the brightness is rendered.
    */
   static byte GetIntensity(PixelType pixel) {
     byte intensity = pixel.GetRed();

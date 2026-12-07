@@ -66,8 +66,8 @@ void DisplayManager::Task() {
   }
 
   /*
-   * The overlay has ended. Nothing else brings the clock back — Overlay's transition
-   * to idle only stops the Text — so without this the grid would keep the last
+   * The overlay has ended. Nothing else brings the clock back - Overlay's transition
+   * to idle only stops the Text - so without this the grid would keep the last
    * overlay frame until the next word change, which can be nearly five minutes away.
    * Updating last_clock_words_ keeps that change from drawing a second time.
    */

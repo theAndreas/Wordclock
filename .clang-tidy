@@ -96,7 +96,8 @@ Checks: >
   -readability-math-missing-parentheses,
   -house-operator-precedence,
   -house-bitwise-in-bit-class,
-  -bugprone-unsafe-functions
+  -bugprone-unsafe-functions,
+  -house-arduino-byte
 # house-*: the checks of our own, in tools/lib/tidy/tidy_module/; tools/tidy.sh loads them. Without
 #   the module, as in clangd, the name matches nothing. house-bitwise-in-bit-class takes the
 #   bit class to be any class named Bit (docs/CodingStyle.md H-9); a project whose class has
@@ -247,6 +248,10 @@ Checks: >
 #     255 house-operator-precedence
 #     169 house-bitwise-in-bit-class
 #     121 bugprone-unsafe-functions
+# This came with the update to the template's v0.23.0, which checks CodingStyle T-17: never
+# Arduino's byte. It is the move from byte to uint8_t, or to a type of a byte for raw data, that the
+# template's ROADMAP R-4 lists for Wordclock, and is answered in a pull request of its own.
+#    1717 house-arduino-byte
 WarningsAsErrors: '*'
 # clang's warnings beyond -Wall -Wextra, which tools/tidy.sh passes: what an IDE such as CLion
 # finds with its own analysis of the code, reported here by clang-tidy as clang-diagnostic-*
@@ -352,6 +357,9 @@ CheckOptions:
   # cores/xmega/ of XMegaForArduino's, where Serial comes from. And
   # avr/common.h, which <avr/io.h> includes as well, for the registers every
   # AVR has, SREG and the stack pointer among them.
+  # house-unused-core-include reads this list as well: an include of a header
+  # it names, which this check leaves out, used or not, is reported where the
+  # file names nothing that a header of the list declares.
   misc-include-cleaner.IgnoreHeaders: '.*/cores/[^/]+/.*;.*/variants/.*;.*/avr/io[^/]*\.h;.*/avr/common\.h'
   # Google's names, which readability-identifier-naming checks only once it is told them; the
   # same block in every project, so that every project names alike. Two exceptions Google

@@ -208,17 +208,17 @@ FontLucidaSans9x10::FontTableType const FontLucidaSans9x10::kFontTable PROGMEM{
     FontTableElementType(2, {0x00fc, 0x00fc, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
                              0x0000}),  // Code for char 
     FontTableElementType(7, {0x0200, 0x01c0, 0x00b9, 0x0084, 0x00b9, 0x01c0, 0x0200, 0x0000,
-                             0x0000}),  // Code for char Ä
+                             0x0000}),  // Code for char Ae
     FontTableElementType(8, {0x0000, 0x00f0, 0x0108, 0x0205, 0x0204, 0x0205, 0x0108, 0x00f0,
-                             0x0000}),  // Code for char Ö
+                             0x0000}),  // Code for char Oe
     FontTableElementType(7, {0x0000, 0x01fc, 0x0200, 0x0201, 0x0200, 0x0201, 0x01fc, 0x0000,
-                             0x0000}),  // Code for char Ü
+                             0x0000}),  // Code for char Ue
     FontTableElementType(6, {0x0000, 0x0190, 0x0254, 0x0250, 0x03e4, 0x0200, 0x0000, 0x0000,
-                             0x0000}),  // Code for char ä
+                             0x0000}),  // Code for char ae
     FontTableElementType(6, {0x0000, 0x01e0, 0x0214, 0x0210, 0x0214, 0x01e0, 0x0000, 0x0000,
-                             0x0000}),  // Code for char ö
+                             0x0000}),  // Code for char oe
     FontTableElementType(6, {0x0000, 0x01f0, 0x0204, 0x0200, 0x0104, 0x03f0, 0x0000, 0x0000,
-                             0x0000}),  // Code for char ü
+                             0x0000}),  // Code for char ue
     FontTableElementType(6, {0x0000, 0x0004, 0x000a, 0x000a, 0x0004, 0x0000, 0x0000, 0x0000,
-                             0x0000}),  // Code for char °
+                             0x0000}),  // Code for char degree
 };
