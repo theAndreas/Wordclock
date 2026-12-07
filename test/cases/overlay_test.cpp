@@ -4,7 +4,8 @@
 // The three overlays - when they may start, what they show, and how long they hold the display.
 
 #include <stdint.h>
-#include <string.h>
+
+#include <string_view>
 
 #include "Animations.h"
 #include "Clock.h"
@@ -124,10 +125,10 @@ void TestTemperatureOverlayWithoutSensor() {
   Expect(overlays.ShowTemperatureNow().IsOk(), "a reading must let the overlay start");
   // Split around the escape on purpose: "\xB0C" would swallow the C as a third hex digit
   // and stop compiling, which is the trap this string invites.
-  Expect(strcmp(overlays.GetTemperatureString(),
-                "21.5\xB0"
-                "C") == 0,
-         "the overlay must show the dialled-in reading");
+  Expect(
+      "21.5\xB0"
+      "C" == std::string_view{overlays.GetTemperatureString()},
+      "the overlay must show the dialled-in reading");
 
   /*
    * The reported form must stay free of the degree sign: it travels the web socket, and
@@ -136,7 +137,7 @@ void TestTemperatureOverlayWithoutSensor() {
    */
   char reported[Temperature::kStringLength]{0};
   Expect(Temperature::GetInstance().GetTemperatureString(reported).IsOk() &&
-             strcmp(reported, "21.5C") == 0,
+             "21.5C" == std::string_view{reported},
          "the reported reading must carry no degree sign");
 
   // Below zero and below one degree: the sign and each part of the number are written apart,
@@ -144,7 +145,7 @@ void TestTemperatureOverlayWithoutSensor() {
   DS3231::SetSimulatedTemperature(-5);
   Temperature::GetInstance().Task();
   Expect(Temperature::GetInstance().GetTemperatureString(reported).IsOk() &&
-             strcmp(reported, "-0.5C") == 0,
+             "-0.5C" == std::string_view{reported},
          "a reading below zero must keep its sign and its leading zero");
 
   // The lowest reading the type holds, which the buffers are sized for, and whose magnitude
@@ -152,13 +153,13 @@ void TestTemperatureOverlayWithoutSensor() {
   DS3231::SetSimulatedTemperature(INT16_MIN);
   Temperature::GetInstance().Task();
   Expect(Temperature::GetInstance().GetTemperatureString(reported).IsOk() &&
-             strcmp(reported, "-3276.8C") == 0,
+             "-3276.8C" == std::string_view{reported},
          "the lowest reading must be written whole");
   char shown[Temperature::kStringToShowLength]{0};
   // \260 is the degree sign, 0xB0: an octal escape ends after three digits, a hex one would take
   // the C as a digit too.
   Expect(Temperature::GetInstance().GetTemperatureStringToShow(shown).IsOk() &&
-             strcmp(shown, "-3276.8\260C") == 0,
+             "-3276.8\260C" == std::string_view{shown},
          "and so must its shown form");
 
   // One char short of what each form needs: refused, and left an empty string.
@@ -198,14 +199,14 @@ void TestDateOverlayWritesTheDate() {
   // A day and a month of one digit each, with no leading zero.
   clock.SetDate(ClockDate{2026u, 3u, 1u});
   Expect(overlays.ShowDateNow().IsOk(), "the date overlay must start");
-  Expect(strcmp(overlays.GetDateString(), "1.3.2026") == 0,
+  Expect("1.3.2026" == std::string_view{overlays.GetDateString()},
          "the date must be written without leading zeros");
   Expect(overlays.Abort().IsOk(), "the overlay must end again");
 
   // The longest date there is, which fills the buffer to its terminator.
   clock.SetDate(ClockDate{2099u, 12u, 31u});
   Expect(overlays.ShowDateNow().IsOk(), "the date overlay must start");
-  Expect(strcmp(overlays.GetDateString(), "31.12.2099") == 0,
+  Expect("31.12.2099" == std::string_view{overlays.GetDateString()},
          "the longest date must be written whole");
   Expect(overlays.Abort().IsOk(), "the overlay must end again");
 

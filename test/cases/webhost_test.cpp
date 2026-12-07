@@ -5,9 +5,11 @@
 
 #include "sim/WebHost.h"
 
+#include <array>     // NOLINT(build/include_order)
 #include <chrono>    // NOLINT(build/include_order)
 #include <future>    // NOLINT(build/include_order)
 #include <iostream>  // NOLINT(build/include_order)
+#include <string>    // NOLINT(build/include_order)
 #include <thread>    // NOLINT(build/include_order)
 
 #include "test/cases.h"
@@ -70,5 +72,68 @@ void TestWebHostOutlastsAnIdleConnection() {
 
   Expect(elapsed < std::chrono::seconds(1),
          "an idle connection must not hold the tick until it closes");
+#endif
+}
+
+#ifndef _WIN32
+namespace {
+
+// Sends `request` to the host over the loopback, runs one tick, and returns the whole answer;
+// empty if the case could not get a connection.
+std::string Exchange(WebHost& host, std::string const& request) {
+  int const client{socket(AF_INET, SOCK_STREAM, 0)};
+  if (client < 0) {
+    return {};
+  }
+  sockaddr_in address{};
+  address.sin_family = AF_INET;
+  address.sin_port = htons(WEB_HOST_PORT);
+  address.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+
+  std::string answer;
+  if ((connect(client, reinterpret_cast<sockaddr*>(&address), sizeof(address)) == 0) &&
+      (send(client, request.data(), request.size(), 0) == static_cast<ssize_t>(request.size()))) {
+    host.Task();
+    static constexpr size_t kChunkLength{512u};
+    std::array<char, kChunkLength> chunk{};
+    for (ssize_t read{recv(client, chunk.data(), chunk.size(), 0)}; read > 0;
+         read = recv(client, chunk.data(), chunk.size(), 0)) {
+      answer.append(chunk.data(), static_cast<size_t>(read));
+    }
+  }
+  close(client);
+  return answer;
+}
+
+}  // namespace
+#endif
+
+/*
+ * The length an upload announces is read behind the blanks HTTP allows before it, a tab among
+ * them, and one without digits counts as none - so the upload is not drained, and its request is
+ * answered as any other that has no route. Needs the port, as the case above.
+ */
+void TestWebHostReadsTheAnnouncedLength() {
+#ifndef _WIN32
+  WebHost& host = WebHost::GetInstance();
+
+  if (!host.Begin().IsOk()) {
+    std::cerr << "skipped: port " << WEB_HOST_PORT << " is taken, the web host case needs it\n";
+    return;
+  }
+
+  std::string const refused{
+      Exchange(host, "POST /update HTTP/1.1\r\nContent-Length: \t5\r\n\r\nhello")};
+  Expect(refused.find("HTTP/1.1 400 Bad Request\r\n") == 0u,
+         "a short upload must be refused with a 400");
+  Expect(refused.find("{\"ok\":false,\"error\":\"5 bytes is too small to be a firmware image\"}") !=
+             std::string::npos,
+         "the refusal must name the bytes that arrived");
+
+  std::string const unread{Exchange(host, "POST /update HTTP/1.1\r\nContent-Length: abc\r\n\r\n")};
+  Expect(unread.find("HTTP/1.1 404 Not Found\r\n") == 0u,
+         "a length without digits must count as none");
+
+  host.End();
 #endif
 }

@@ -56,6 +56,13 @@ class __FlashStringHelper;  // NOLINT(bugprone-reserved-identifier): the Arduino
  */
 inline uint8_t pgm_read_byte(void const* address) { return *static_cast<uint8_t const*>(address); }
 
+/*
+ * What avr-libc does in flash, done here in RAM by the C functions it mirrors: a stand-in that
+ * reached for anything else would be a second implementation to keep in step. The callers are
+ * where the check's exception is decided, as Font.h decides it.
+ */
+// NOLINTBEGIN(bugprone-unsafe-functions)
+
 /*!
  * \brief Reads the 16 bits at `address` in flash, as avr-libc's pgm_read_word().
  *
@@ -121,6 +128,8 @@ inline int memcmp_P(void const* ram, void const* flash, size_t count) {
  * \return The number of characters before the terminating null character.
  */
 inline size_t strlen_P(char const* flash) { return strlen(flash); }
+
+// NOLINTEND(bugprone-unsafe-functions)
 
 // NOLINTEND(readability-identifier-naming)
 

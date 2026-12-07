@@ -164,5 +164,6 @@ void TestFloatConversionKeepsToTheType();
 
 /* webhost_test.cpp */
 void TestWebHostOutlastsAnIdleConnection();
+void TestWebHostReadsTheAnnouncedLength();
 
 #endif  // WORDCLOCK_TEST_CASES_H_

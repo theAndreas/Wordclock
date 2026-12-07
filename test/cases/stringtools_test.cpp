@@ -3,8 +3,8 @@
 
 // The conversions of string_tools at the ends of their ranges.
 
-#include <cstring>
 #include <limits>
+#include <string_view>
 
 #include "Communication/string_tools.h"
 #include "test/cases.h"
@@ -43,25 +43,25 @@ bool Reads(char const* text, ResultType result, string_tools::PositionType read,
 void TestStringCopyIntoNoRoom() {
   char buffer[4]{"xyz"};
   string_tools::StringCopy(buffer + 1, "abc", 0);
-  Expect(std::strcmp(buffer, "xyz") == 0, "a copy of size 0 writes nothing");
+  Expect("xyz" == std::string_view{buffer}, "a copy of size 0 writes nothing");
 
   string_tools::StringCopy(buffer, "abcdef", sizeof(buffer));
-  Expect(std::strcmp(buffer, "abc") == 0, "a copy is cut to the buffer and terminated");
+  Expect("abc" == std::string_view{buffer}, "a copy is cut to the buffer and terminated");
 }
 
 // An append that does not fit keeps what does and says so, which is what ends a chain of them.
 void TestStringAppendStopsAtTheEnd() {
   char buffer[6]{"ab"};
   Expect(string_tools::StringAppend(buffer, "cd", sizeof(buffer)), "an append that fits is whole");
-  Expect(std::strcmp(buffer, "abcd") == 0, "an append goes behind the string");
+  Expect("abcd" == std::string_view{buffer}, "an append goes behind the string");
   Expect(!string_tools::StringAppend(buffer, "efg", sizeof(buffer)), "a cut append says so");
-  Expect(std::strcmp(buffer, "abcde") == 0, "a cut append keeps what fits, terminated");
+  Expect("abcde" == std::string_view{buffer}, "a cut append keeps what fits, terminated");
   Expect(!string_tools::StringAppend(buffer, "h", sizeof(buffer)), "a full buffer takes nothing");
   Expect(string_tools::StringAppend(buffer, "", sizeof(buffer)),
          "nothing is whole in a full buffer");
-  Expect(std::strcmp(buffer, "abcde") == 0, "a full buffer is left as it was");
+  Expect("abcde" == std::string_view{buffer}, "a full buffer is left as it was");
   Expect(!string_tools::StringAppend(buffer + 1, "x", 0), "an append of size 0 says it is cut");
-  Expect(std::strcmp(buffer, "abcde") == 0, "an append of size 0 writes nothing");
+  Expect("abcde" == std::string_view{buffer}, "an append of size 0 writes nothing");
 
   char unterminated[3]{'a', 'b', 'c'};
   Expect(!string_tools::StringAppend(unterminated, "x", sizeof(unterminated)),

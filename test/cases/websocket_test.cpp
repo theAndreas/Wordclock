@@ -5,8 +5,10 @@
 
 #include "sim/WebSocket.h"
 
-#include <cstdio>  // NOLINT(build/include_order)
-#include <string>  // NOLINT(build/include_order)
+#include <iomanip>  // NOLINT(build/include_order)
+#include <ios>      // NOLINT(build/include_order)
+#include <sstream>  // NOLINT(build/include_order)
+#include <string>   // NOLINT(build/include_order)
 
 #include "test/cases.h"
 #include "test/check.h"
@@ -14,16 +16,15 @@
 namespace {
 std::string ToSha1Hex(std::string const& message) {
   uint8_t digest[WebSocket::kSha1Length];
-  char hex[3];
-  std::string text;
+  std::ostringstream text;
 
   WebSocket::CalculateSha1(message, digest);
+  text << std::hex << std::setfill('0');
   for (uint8_t const byte : digest) {
-    /* Two hex digits always fit the three bytes, so there is no truncation to report. */
-    (void)snprintf(hex, sizeof(hex), "%02x", byte);
-    text += hex;
+    // Widened, as a uint8_t would go out as a character rather than as a number.
+    text << std::setw(2) << static_cast<unsigned>(byte);
   }
-  return text;
+  return text.str();
 }
 
 std::string ToBase64(std::string const& text) {
