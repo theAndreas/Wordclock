@@ -100,7 +100,7 @@ class MsgCmdColorCycleParser
    * last; MsgCmdParser ends the line.
    */
   static void SendAnswer() {
-    ColorCycle const& color_cycle = ColorCycle::GetInstance();
+    ColorCycle const& color_cycle{ColorCycle::GetInstance()};
 
     SendAnswerParameter(kActiveShortName, static_cast<byte>(color_cycle.GetIsActive() ? 1u : 0u));
     SendAnswerParameter(kSpeedShortName, color_cycle.GetTaskCycle());

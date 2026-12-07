@@ -82,7 +82,7 @@ class AnimationExplodeWords : public Animation {
   // NOLINTEND(readability-static-accessed-through-instance)
 
   [[nodiscard]] byte GetNextColumn(byte final_column) const {
-    byte next_column = current_column_;
+    byte next_column{current_column_};
     if (current_column_ < final_column) {
       next_column++;
     }
@@ -93,7 +93,7 @@ class AnimationExplodeWords : public Animation {
   }
 
   [[nodiscard]] byte GetNextRow(byte final_row) const {
-    byte next_row = current_row_;
+    byte next_row{current_row_};
     if (current_row_ < final_row) {
       next_row++;
     }

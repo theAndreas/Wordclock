@@ -85,7 +85,7 @@ void NightSwitch::FollowTheDisplayBackOn() {
 }
 
 bool NightSwitch::IsNight() const {
-  ClockTime const now = RealTimeClock::GetInstance().GetTime();
+  ClockTime const now{RealTimeClock::GetInstance().GetTime()};
 
   return IsWithinWindow(ToTimeOfDay(now.GetHour(), now.GetMinute()),
                         ToTimeOfDay(start_hour_, start_minute_),
@@ -114,7 +114,7 @@ void NightSwitch::Task() {
     return;
   }
 
-  bool const is_night_now = IsNight();
+  bool const is_night_now{IsNight()};
 
   if (is_night_now == was_night_) {
     FollowTheDisplayBackOn();

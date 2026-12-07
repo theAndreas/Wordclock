@@ -39,10 +39,10 @@ utl::Status WordclockSerial::Inject(char const* characters, size_t length) {
     return CommunicationError::kNoCharacters;
   }
 
-  size_t head = inject_head_.load(std::memory_order_relaxed);
+  size_t head{inject_head_.load(std::memory_order_relaxed)};
 
-  for (size_t index = 0u; index < length; index++) {
-    size_t const next = NextIndex(head);
+  for (size_t index{0u}; index < length; index++) {
+    size_t const next{NextIndex(head)};
 
     /* One slot stays empty, which is what tells a full buffer from an empty one. */
     if (next == inject_tail_.load(std::memory_order_acquire)) {
@@ -60,7 +60,7 @@ utl::Status WordclockSerial::Inject(char const* characters, size_t length) {
 }
 
 int WordclockSerial::available() const {
-  int const from_port = wordclock_platform::HardwarePort().available();
+  int const from_port{wordclock_platform::HardwarePort().available()};
 
   if (from_port > 0) {
     return from_port;
@@ -70,7 +70,7 @@ int WordclockSerial::available() const {
 }
 
 int WordclockSerial::read() {
-  Stream& port = wordclock_platform::HardwarePort();
+  Stream& port{wordclock_platform::HardwarePort()};
 
   if (port.available() > 0) {
     return port.read();
@@ -88,7 +88,7 @@ void WordclockSerial::print(char const* text) {
     return;
   }
 
-  for (char const* character = text; *character != '\0'; character++) {
+  for (char const* character{text}; *character != '\0'; character++) {
     print(*character);
   }
 }
@@ -154,8 +154,8 @@ void WordclockSerial::flush() { wordclock_platform::HardwarePort().flush(); }
 // NOLINTEND(readability-convert-member-functions-to-static)
 
 char WordclockSerial::ReadInjected() {
-  size_t const tail = inject_tail_.load(std::memory_order_relaxed);
-  char const character = inject_buffer_[tail];
+  size_t const tail{inject_tail_.load(std::memory_order_relaxed)};
+  char const character{inject_buffer_[tail]};
 
   // Published after the character was taken, so the producer cannot refill the slot
   // while it is still being read.

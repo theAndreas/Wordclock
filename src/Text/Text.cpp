@@ -322,9 +322,9 @@ void Text::CharShiftTask() {
       }
     } else {
       shift_.counter--;
-      byte const column =
-          static_cast<byte>(DISPLAY_NUMBER_OF_COLUMNS - shift_.char_width + shift_.counter);
-      byte const row = GetRowCenter(shift_.font);
+      byte const column{
+          static_cast<byte>(DISPLAY_NUMBER_OF_COLUMNS - shift_.char_width + shift_.counter)};
+      byte const row{GetRowCenter(shift_.font)};
       /*
        * A character SetChar refuses is shifted through as a space, which is the blank
        * glyph and therefore clears the cells the previous step wrote. Leaving it out

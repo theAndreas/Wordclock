@@ -178,7 +178,7 @@ class Overlay {
    * year's date alone the window also took in the days before the date within its month.
    */
   [[nodiscard]] bool IsDateValid(ClockDate current_date) const {
-    YearType year = current_date.GetYear();
+    YearType year{current_date.GetYear()};
     if (IsBeforeInYear(current_date.GetMonth(), current_date.GetDay())) {
       year--;
     }
@@ -243,7 +243,7 @@ class Overlay {
   // start; asked first, it ran a second longer.
   SecondType ShowTask(SecondType show_timer_in_seconds, ClockDate current_date,
                       ClockTime current_time) {
-    SecondType const remaining_seconds = ShowTimerTask(show_timer_in_seconds);
+    SecondType const remaining_seconds{ShowTimerTask(show_timer_in_seconds)};
     if (IsShowTimerExpired(remaining_seconds)) {
       SetStateToIdle(current_date, current_time);
     }

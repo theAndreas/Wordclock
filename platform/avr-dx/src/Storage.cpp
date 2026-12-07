@@ -47,7 +47,7 @@ utl::Status Storage::Read(byte* data, size_t size) const {
     return StorageError::kInvalidBlob;
   }
 
-  byte const stored_length = eeprom_read_byte(ToEepromAddress(kLengthAddress));
+  byte const stored_length{eeprom_read_byte(ToEepromAddress(kLengthAddress))};
 
   if (stored_length != static_cast<byte>(size)) {
     return StorageError::kNotFound;

@@ -165,10 +165,10 @@ class DS3231 {
    * \return The temperature, in tenths of a degree Celsius.
    */
   static constexpr TemperatureType ToTenths(int8_t degrees, byte fraction_register) {
-    TemperatureType const quarters =
+    TemperatureType const quarters{static_cast<TemperatureType>(
         static_cast<TemperatureType>(degrees * kQuartersPerDegree) +
         utl::Bit<byte>::ReadBitGroup(fraction_register, DS3231_TEMPERATURE_FRACTION_GM,
-                                     DS3231_TEMPERATURE_FRACTION_GP);
+                                     DS3231_TEMPERATURE_FRACTION_GP))};
     return static_cast<TemperatureType>((quarters * kTenthsPerDegree) / kQuartersPerDegree);
   }
 

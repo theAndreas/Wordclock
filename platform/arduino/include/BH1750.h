@@ -248,7 +248,7 @@ class BH1750 {
    * that does not fit the integer it is cast to is undefined behaviour, not a wrap.
    */
   [[nodiscard]] IlluminanceType ConvertRawToLux(IlluminanceType illuminance_raw) const {
-    float const lux = static_cast<float>(illuminance_raw) / ToLuxDivider();
+    float const lux{static_cast<float>(illuminance_raw) / ToLuxDivider()};
     if (lux >= static_cast<float>(BH1750_ILLUMINANCE_MAX_LX_VALUE)) {
       return BH1750_ILLUMINANCE_MAX_LX_VALUE;
     }

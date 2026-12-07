@@ -131,9 +131,9 @@ ISR(USART1_DRE_vect) {
  * a truncated line, while overwriting would hand it a line spliced from two.
  */
 ISR(USART1_RXC_vect) {
-  char const character = static_cast<char>(ARDUINO_SERIAL_USART.RXDATAL);
-  uint16_t const next_head = utl::Bit<uint16_t>::ReadBitGroup(
-      static_cast<uint16_t>(receive_head + 1u), kReceiveBufferMask);
+  char const character{static_cast<char>(ARDUINO_SERIAL_USART.RXDATAL)};
+  uint16_t const next_head{utl::Bit<uint16_t>::ReadBitGroup(
+      static_cast<uint16_t>(receive_head + 1u), kReceiveBufferMask)};
 
   if (next_head != receive_tail) {
     receive_buffer[receive_head] = character;
@@ -198,8 +198,8 @@ void SerialPort::begin(uint32_t baudrate) {
  * feeds the LED strip.
  */
 void SerialPort::write(char character) {
-  uint16_t const next_head = utl::Bit<uint16_t>::ReadBitGroup(
-      static_cast<uint16_t>(transmit_head + 1u), kTransmitBufferMask);
+  uint16_t const next_head{utl::Bit<uint16_t>::ReadBitGroup(
+      static_cast<uint16_t>(transmit_head + 1u), kTransmitBufferMask)};
 
   while (next_head == transmit_tail) {
     // The handler that drains the queue may be the one being waited for, so it has to
@@ -228,9 +228,9 @@ void SerialPort::print(__FlashStringHelper const* text) {
     return;
   }
 
-  char const* address = reinterpret_cast<char const*>(text);
+  char const* address{reinterpret_cast<char const*>(text)};
 
-  for (char character = static_cast<char>(pgm_read_byte(address)); character != '\0';
+  for (char character{static_cast<char>(pgm_read_byte(address))}; character != '\0';
        character = static_cast<char>(pgm_read_byte(++address))) {
     write(character);
   }
@@ -269,7 +269,7 @@ char SerialPort::read() {
     return '\0';
   }
 
-  char const character = receive_buffer[receive_tail];
+  char const character{receive_buffer[receive_tail]};
   receive_tail = utl::Bit<uint16_t>::ReadBitGroup(static_cast<uint16_t>(receive_tail + 1u),
                                                   kReceiveBufferMask);
 

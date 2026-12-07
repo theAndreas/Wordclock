@@ -73,8 +73,8 @@ class DisplayColor {
      * as in the other scalings by a byte: newlib makes that an unsigned short where the compiler
      * names none, as clang reading the ESP32 does, and an unsigned short promotes to int again.
      */
-    byte const dimmed_color = static_cast<byte>(
-        utl::Bit<unsigned>::ShiftDown(static_cast<unsigned>(color) * brightness, 8u));
+    byte const dimmed_color{static_cast<byte>(
+        utl::Bit<unsigned>::ShiftDown(static_cast<unsigned>(color) * brightness, 8u))};
     // A channel that is on is never dimmed to off.
     return (dimmed_color == 0u) ? byte{1u} : dimmed_color;
   }

@@ -271,12 +271,12 @@ Animations::AnimationIdType Animations::CalcRandomAnimation() {
   unsigned const state{random_state_};
   unsigned const folded_state{utl::Bit<unsigned>::ToggleBitGroup(
       state, utl::Bit<unsigned>::ShiftDown(state, kStateHalfBits))};
-  byte hash = static_cast<byte>(folded_state * kRandomHashFactor);
+  byte hash{static_cast<byte>(folded_state * kRandomHashFactor)};
   hash = static_cast<byte>(Animation::FoldHash(hash) * kRandomHashFactor);
 
   // Drawn among the favourites only, so the draw counts them and then walks to the one it landed
   // on.
-  byte offset = Animation::ScaleHash(hash, NumberOfFavourites());
+  byte offset{Animation::ScaleHash(hash, NumberOfFavourites())};
 
   for (uint_fast8_t animation_id{kFirstAnimation}; animation_id < kNumberOfAnimations;
        animation_id++) {
@@ -293,7 +293,7 @@ Animations::AnimationIdType Animations::CalcRandomAnimation() {
 }
 
 Animations::AnimationIdType Animations::CalcNextAnimation() const {
-  byte next = utl::to_underlying(current_animation_id_);
+  byte next{utl::to_underlying(current_animation_id_)};
 
   // Walks on until it finds a favourite. It cannot loop forever, because at least
   // one favourite is always set and there are only that many animations to try.

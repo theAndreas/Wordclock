@@ -40,7 +40,7 @@ constexpr char const* kPasswordKey{"password"};
 constexpr char const* kConsolePasswordKey{"console-pass"};
 // Fixed, and printed in the 401's realm so nobody has to guess it. Not a secret: what is
 // secret is the password beside it.
-constexpr char kConsoleUserName[]{"wordclock"};
+constexpr char kConsoleUserName[] = "wordclock";
 
 constexpr uint32_t kBytesPerKibibyte{1024u};
 
@@ -57,19 +57,19 @@ bool IsNetworkJoined() { return WiFi.status() == WL_CONNECTED; }
  * see the same string.
  */
 void ToBase64(char const* plain, size_t length, char* target, size_t capacity) {
-  static constexpr char kAlphabet[]{
-      "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"};
+  static constexpr char kAlphabet[] =
+      "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
   // Three bytes of the input are four characters of six bits each, the first in the top bits.
   using TripleBits = utl::Bit<uint32_t>;  // Three bytes, read as four sextets.
   static constexpr uint8_t kByteBits{8u};
   static constexpr uint8_t kSextetBits{6u};
   static constexpr uint32_t kSextetMask{0x3Fu};
-  size_t out = 0u;
+  size_t out{0u};
 
-  for (size_t in = 0u; in < length; in += 3u) {
-    uint32_t const byte0 = static_cast<uint8_t>(plain[in]);
-    uint32_t const byte1 = ((in + 1u) < length) ? static_cast<uint8_t>(plain[in + 1u]) : 0u;
-    uint32_t const byte2 = ((in + 2u) < length) ? static_cast<uint8_t>(plain[in + 2u]) : 0u;
+  for (size_t in{0u}; in < length; in += 3u) {
+    uint32_t const byte0{static_cast<uint8_t>(plain[in])};
+    uint32_t const byte1{((in + 1u) < length) ? static_cast<uint8_t>(plain[in + 1u]) : 0u};
+    uint32_t const byte2{((in + 2u) < length) ? static_cast<uint8_t>(plain[in + 2u]) : 0u};
     uint32_t const triple{TripleBits::Combine(TripleBits::ShiftUp(byte0, 2u * kByteBits),
                                               TripleBits::ShiftUp(byte1, kByteBits), byte2)};
 
@@ -102,7 +102,7 @@ utl::Status ReadStoredString(char const* key, char* string, size_t capacity) {
     return SystemError::kNotStored;
   }
 
-  size_t const length = store.getString(key, string, capacity);
+  size_t const length{store.getString(key, string, capacity)};
   store.end();
 
   if (length == 0u) {
@@ -371,10 +371,10 @@ utl::Status System::SetConsolePassword(char const* password) {
 
   // An empty password removes the key rather than storing nothing under it, so that
   // IsConsoleProtected() has one state to recognise instead of two.
-  bool const stored =
+  bool const stored{
       (password[0u] == utl::kNullCharacter)
           ? store.remove(kConsolePasswordKey)
-          : (store.putString(kConsolePasswordKey, password) == utl::string_view{password}.size());
+          : (store.putString(kConsolePasswordKey, password) == utl::string_view{password}.size())};
   store.end();
 
   if (!stored) {

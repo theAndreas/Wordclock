@@ -34,7 +34,7 @@ utl::Status AnimationSnake::SetTime(byte hour, byte minute) {
 
 void AnimationSnake::Task() {
   if (state_ == StateType::kSetTime) {
-    byte const snake_end_index_trans = Display::TransformToSerpentine(snake_end_index_);
+    byte const snake_end_index_trans{Display::TransformToSerpentine(snake_end_index_)};
     Display::GetInstance().SetPixel(Display::TransformToSerpentine(snake_begin_index_));
 
     if (((snake_begin_index_ - snake_end_index_) == ANIMATION_SNAKE_LENGTH) ||

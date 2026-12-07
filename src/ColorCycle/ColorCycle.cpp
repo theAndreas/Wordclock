@@ -30,11 +30,11 @@ Display& GetDisplay() { return Display::GetInstance(); }
  * this one before the clock runs.
  */
 Pixel ColorCycle::ToColour(HueType hue) {
-  uint16_t const scaled = static_cast<uint16_t>(hue) * kNumberOfSegments;
-  byte const segment = static_cast<byte>(utl::Bit<uint16_t>::ShiftDown(scaled, 8u));
+  uint16_t const scaled{static_cast<uint16_t>(static_cast<uint16_t>(hue) * kNumberOfSegments)};
+  byte const segment{static_cast<byte>(utl::Bit<uint16_t>::ShiftDown(scaled, 8u))};
   // The low byte, which the cast keeps.
-  byte const rising = static_cast<byte>(scaled);
-  byte const falling = static_cast<byte>(kFullChannel - rising);
+  byte const rising{static_cast<byte>(scaled)};
+  byte const falling{static_cast<byte>(kFullChannel - rising)};
 
   switch (segment) {
     case 0u:

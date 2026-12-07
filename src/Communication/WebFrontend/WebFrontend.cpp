@@ -118,7 +118,7 @@ constexpr bool IsLatin1Lead(byte lead) {
 
 // The sequence of `taken` bytes at `sequence` as one Latin-1 byte, or kUnrepresentable.
 constexpr char ToLatin1Character(char const* sequence, size_t taken) {
-  byte const lead = static_cast<byte>(sequence[0u]);
+  byte const lead{static_cast<byte>(sequence[0u])};
 
   if (lead < kAsciiEnd) {
     return static_cast<char>(lead);
@@ -154,7 +154,7 @@ size_t ToLatin1(char const* utf8, size_t length, char* target) {
   size_t index{0u};
 
   while (index < length) {
-    byte const sequence_length = ToUtf8SequenceLength(static_cast<byte>(utf8[index]));
+    byte const sequence_length{ToUtf8SequenceLength(static_cast<byte>(utf8[index]))};
     size_t taken{1u};
 
     while ((taken < sequence_length) && ((index + taken) < length) &&
@@ -213,7 +213,7 @@ class ChunkWriter {
       return;
     }
 
-    for (char const* character = text; *character != '\0'; character++) {
+    for (char const* character{text}; *character != '\0'; character++) {
       Put(*character);
     }
   }
@@ -236,7 +236,7 @@ class ChunkWriter {
   // the browser refuses whole, and that failure looks like a server fault.
   void PutString(char const* text) {
     Put('"');
-    for (char const* character = text; (text != nullptr) && (*character != '\0'); character++) {
+    for (char const* character{text}; (text != nullptr) && (*character != '\0'); character++) {
       if ((*character == '"') || (*character == '\\')) {
         Put('\\');
       }
@@ -328,11 +328,11 @@ void WriteOption(ChunkWriter& writer, message_catalog::OptionType const& option)
 void GatherFrame(byte* frame) {
   // The check takes the writes through *target++ below for reads (clang-tidy 23).
   // NOLINTNEXTLINE(misc-const-correctness)
-  byte* target = frame;
-  Pixels const& strip = Pixels::GetInstance();
+  byte* target{frame};
+  Pixels const& strip{Pixels::GetInstance()};
 
   for (uint_fast8_t index{0u}; index < PIXELS_NUMBER_OF_LEDS; index++) {
-    Pixel const colour = strip.GetOutputPixel(static_cast<byte>(index));
+    Pixel const colour{strip.GetOutputPixel(static_cast<byte>(index))};
 
     *target++ = colour.GetGreen();
     *target++ = colour.GetRed();
@@ -349,12 +349,12 @@ byte WebFrontend::GetNumberOfAssets() {
 WebFrontend::AssetType const& WebFrontend::GetAsset(byte index) { return kAssets[index]; }
 
 void WebFrontend::WriteCommands(WebResponseBody& body) {
-  ChunkWriter writer(body);
+  ChunkWriter writer{body};
   writer.Put('[');
 
   for (uint_fast8_t index{0u}; index < message_catalog::GetNumberOfCommands(); index++) {
-    message_catalog::CommandType const& command =
-        message_catalog::GetCommand(static_cast<byte>(index));
+    message_catalog::CommandType const& command{
+        message_catalog::GetCommand(static_cast<byte>(index))};
 
     if (index > 0u) {
       writer.Put(',');
@@ -379,7 +379,7 @@ void WebFrontend::WriteCommands(WebResponseBody& body) {
 }
 
 void WebFrontend::WriteDisplay(WebResponseBody& body) {
-  ChunkWriter writer(body);
+  ChunkWriter writer{body};
 
   writer.Put("{\"columns\":");
   writer.PutNumber(DISPLAY_CHARACTERS_NUMBER_OF_COLUMNS);
@@ -389,8 +389,8 @@ void WebFrontend::WriteDisplay(WebResponseBody& body) {
 
   for (uint_fast8_t index{0u}; index < DISPLAY_CHARACTERS_NUMBER_OF_CHARACTERS; index++) {
     char utf8[2u];
-    byte const length =
-        ToUtf8(static_cast<byte>(display_characters::GetCharacter(static_cast<byte>(index))), utf8);
+    byte const length{ToUtf8(
+        static_cast<byte>(display_characters::GetCharacter(static_cast<byte>(index))), utf8)};
 
     for (uint_fast8_t position{0u}; position < length; position++) {
       writer.Put(utf8[position]);
@@ -407,18 +407,18 @@ void WebFrontend::InjectCommand(char const* text, size_t length) {
   }
 
   char narrowed[WEB_FRONTEND_MAX_FRAME_LENGTH];
-  size_t const narrowed_length = ToLatin1(text, length, narrowed);
-  WordclockSerial& port = WordclockSerial::GetInstance();
+  size_t const narrowed_length{ToLatin1(text, length, narrowed)};
+  WordclockSerial& port{WordclockSerial::GetInstance()};
   port.Inject(narrowed, narrowed_length);
 
   if (narrowed[narrowed_length - 1u] != Communication::GetEndOfMessageChar()) {
-    char const terminator = Communication::GetEndOfMessageChar();
+    char const terminator{Communication::GetEndOfMessageChar()};
     port.Inject(&terminator, 1u);
   }
 }
 
 void WebFrontend::BroadcastLine(char const* line) {
-  WebTransport& transport = WebTransport::GetInstance();
+  WebTransport& transport{WebTransport::GetInstance()};
 
   if (!transport.IsListening() || (line == nullptr)) {
     return;
@@ -437,7 +437,7 @@ void WebFrontend::BroadcastLine(char const* line) {
   char payload[2u * WORDCLOCK_SERIAL_LINE_LENGTH];
   size_t used{0u};
 
-  for (char const* character = line; (*character != '\0') && ((used + 2u) <= sizeof(payload));
+  for (char const* character{line}; (*character != '\0') && ((used + 2u) <= sizeof(payload));
        character++) {
     used += ToUtf8(static_cast<byte>(*character), &payload[used]);
   }
@@ -450,13 +450,13 @@ void WebFrontend::BroadcastLine(char const* line) {
 }
 
 void WebFrontend::BroadcastFrame() {
-  WebTransport& transport = WebTransport::GetInstance();
+  WebTransport& transport{WebTransport::GetInstance()};
 
   if (!transport.IsListening()) {
     return;
   }
 
-  bool const forced = force_frame_.exchange(false, std::memory_order_acq_rel);
+  bool const forced{force_frame_.exchange(false, std::memory_order_acq_rel)};
 
   if ((!forced) && (frame_countdown_ > 0u)) {
     frame_countdown_--;

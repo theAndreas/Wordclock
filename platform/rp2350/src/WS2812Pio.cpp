@@ -84,8 +84,8 @@ pio_program_t Program() {
 }  // namespace
 
 void WS2812Pio::StartStateMachine(uint8_t pin, unsigned program_offset) {
-  PIO block = Block();
-  pio_sm_config config = pio_get_default_sm_config();
+  PIO block{Block()};
+  pio_sm_config config{pio_get_default_sm_config()};
   sm_config_set_wrap(&config, program_offset + kWrapTargetOffset, program_offset + kWrapOffset);
   // One bit, not optional and not a direction: every instruction carries it, which is
   // what lets the four of them above describe the whole waveform.
@@ -111,7 +111,7 @@ void WS2812Pio::Init(uint8_t pin) {
     return;
   }
 
-  PIO block = Block();
+  PIO block{Block()};
 
   // pio_sm_claim() panics on a state machine that is claimed already, so it is asked first.
   if (pio_sm_is_claimed(block, kStateMachine)) {
@@ -121,7 +121,7 @@ void WS2812Pio::Init(uint8_t pin) {
   pio_sm_claim(block, kStateMachine);
 
   pio_program_t const program{Program()};
-  int const offset = pio_add_program(block, &program);
+  int const offset{pio_add_program(block, &program)};
   if (offset < 0) {
     pio_sm_unclaim(block, kStateMachine);
     Serial.println(F("Pixels: no room for the PIO program"));
@@ -165,8 +165,7 @@ utl::Status WS2812Pio::Transmit(WordType const* frame, size_t count) {
     return PixelsError::kBusy;
   }
 
-  dma_channel_config configuration =
-      dma_channel_get_default_config(static_cast<uint>(dma_channel_));
+  dma_channel_config configuration{dma_channel_get_default_config(static_cast<uint>(dma_channel_))};
   channel_config_set_transfer_data_size(&configuration, DMA_SIZE_32);
   channel_config_set_read_increment(&configuration, true);
   channel_config_set_write_increment(&configuration, false);

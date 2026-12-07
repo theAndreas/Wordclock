@@ -69,10 +69,10 @@ utl::Status BH1750::ChangeMeasurementTime(byte mt_reg_value) {
     return IlluminanceError::kInvalidMeasurementTime;
   }
 
-  byte const high_bits = utl::Bit<byte>::ReadBitGroup(
-      mt_reg_value, BH1750_MT_REG_VALUE_HIGH_BITS_GM, BH1750_MT_REG_VALUE_HIGH_BITS_GP);
-  byte const low_bits = utl::Bit<byte>::ReadBitGroup(mt_reg_value, BH1750_MT_REG_VALUE_LOW_BITS_GM,
-                                                     BH1750_MT_REG_VALUE_LOW_BITS_GP);
+  byte const high_bits{utl::Bit<byte>::ReadBitGroup(mt_reg_value, BH1750_MT_REG_VALUE_HIGH_BITS_GM,
+                                                    BH1750_MT_REG_VALUE_HIGH_BITS_GP)};
+  byte const low_bits{utl::Bit<byte>::ReadBitGroup(mt_reg_value, BH1750_MT_REG_VALUE_LOW_BITS_GM,
+                                                   BH1750_MT_REG_VALUE_LOW_BITS_GP)};
 
   /* The measurement time only takes effect with the next mode command. */
   utl::Status const status{
@@ -147,8 +147,8 @@ utl::Status BH1750::ReadIlluminance() {
     return I2cError::kShortRead;
   }
 
-  byte const high_byte = static_cast<byte>(Wire.read());
-  byte const low_byte = static_cast<byte>(Wire.read());
+  byte const high_byte{static_cast<byte>(Wire.read())};
+  byte const low_byte{static_cast<byte>(Wire.read())};
 
   illuminance_ = ConvertRawToLux(CombineRawValueParts(high_byte, low_byte));
   return utl::Status::Ok();

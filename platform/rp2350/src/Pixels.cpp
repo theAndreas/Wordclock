@@ -138,7 +138,7 @@ void Pixels::SetBrightness(byte brightness, bool /*gamma_correction*/) {
  */
 void Pixels::FillFrameBuffer() const {
   for (uint_fast8_t index{0u}; index < PIXELS_NUMBER_OF_LEDS; index++) {
-    PixelType const pixel = GetOutputPixel(static_cast<byte>(index));
+    PixelType const pixel{GetOutputPixel(static_cast<byte>(index))};
 
     /*
      * Left-aligned into the word rather than packed at the bottom: the state machine
@@ -160,7 +160,7 @@ void Pixels::FillFrameBuffer() const {
  * rather than that the strip needs a moment.
  */
 utl::Status Pixels::TransmitFrame() {
-  WS2812Pio& driver = WS2812Pio::GetInstance();
+  WS2812Pio& driver{WS2812Pio::GetInstance()};
 
   if (driver.IsBusy()) {
     return PixelsError::kBusy;

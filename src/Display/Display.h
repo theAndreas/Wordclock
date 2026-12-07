@@ -221,7 +221,7 @@ class Display {
  public:
   /*! \brief Returns the one display. */
   static Display& GetInstance() {
-    static Display singleton_instance(255u, 255u, 255u);
+    static Display singleton_instance{255u, 255u, 255u};
     return singleton_instance;
   }
 

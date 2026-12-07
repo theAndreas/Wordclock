@@ -98,16 +98,16 @@ void AnimationExplodePixels::ShiftIfLit(byte column, byte row) {
 }
 
 void AnimationExplodePixels::ShiftQuadrantUpperLeft() {
-  for (int8_t column = kColumnCenter; column >= 0; column--) {
-    for (int8_t row = kRowCenter; row >= 0; row--) {
+  for (int8_t column{kColumnCenter}; column >= 0; column--) {
+    for (int8_t row{kRowCenter}; row >= 0; row--) {
       ShiftIfLit<ShiftDownRight>(ToCoordinate(column), ToCoordinate(row));
     }
   }
 }
 
 void AnimationExplodePixels::ShiftDownRight(byte column, byte row) {
-  byte column_next = column;
-  byte row_next = row;
+  byte column_next{column};
+  byte row_next{row};
 
   if (column < kColumnCenter) {
     column_next++;
@@ -120,15 +120,15 @@ void AnimationExplodePixels::ShiftDownRight(byte column, byte row) {
 
 void AnimationExplodePixels::ShiftQuadrantUpperRight() {
   for (uint_fast8_t column{kColumnCenter + 1u}; column < DISPLAY_NUMBER_OF_COLUMNS; column++) {
-    for (int8_t row = kRowCenter - 1u; row >= 0; row--) {
+    for (int8_t row{kRowCenter - 1u}; row >= 0; row--) {
       ShiftIfLit<ShiftDownLeft>(static_cast<byte>(column), ToCoordinate(row));
     }
   }
 }
 
 void AnimationExplodePixels::ShiftDownLeft(byte column, byte row) {
-  byte column_next = column;
-  byte row_next = row;
+  byte column_next{column};
+  byte row_next{row};
 
   if (column > kColumnCenter) {
     column_next--;
@@ -140,16 +140,16 @@ void AnimationExplodePixels::ShiftDownLeft(byte column, byte row) {
 }
 
 void AnimationExplodePixels::ShiftQuadrantLowerLeft() {
-  for (int8_t column = kColumnCenter - 1u; column >= 0; column--) {
-    for (int8_t row = kRowCenter + 1u; row < static_cast<int8_t>(DISPLAY_NUMBER_OF_ROWS); row++) {
+  for (int8_t column{kColumnCenter - 1u}; column >= 0; column--) {
+    for (int8_t row{kRowCenter + 1u}; row < static_cast<int8_t>(DISPLAY_NUMBER_OF_ROWS); row++) {
       ShiftIfLit<ShiftUpRight>(ToCoordinate(column), ToCoordinate(row));
     }
   }
 }
 
 void AnimationExplodePixels::ShiftUpRight(byte column, byte row) {
-  byte column_next = column;
-  byte row_next = row;
+  byte column_next{column};
+  byte row_next{row};
 
   if (column < kColumnCenter) {
     column_next++;
@@ -162,15 +162,15 @@ void AnimationExplodePixels::ShiftUpRight(byte column, byte row) {
 
 void AnimationExplodePixels::ShiftQuadrantLowerRight() {
   for (uint_fast8_t column{kColumnCenter}; column < DISPLAY_NUMBER_OF_COLUMNS; column++) {
-    for (int8_t row = kRowCenter; row < static_cast<int8_t>(DISPLAY_NUMBER_OF_ROWS); row++) {
+    for (int8_t row{kRowCenter}; row < static_cast<int8_t>(DISPLAY_NUMBER_OF_ROWS); row++) {
       ShiftIfLit<ShiftUpLeft>(static_cast<byte>(column), ToCoordinate(row));
     }
   }
 }
 
 void AnimationExplodePixels::ShiftUpLeft(byte column, byte row) {
-  byte column_next = column;
-  byte row_next = row;
+  byte column_next{column};
+  byte row_next{row};
 
   if (column > kColumnCenter) {
     column_next--;

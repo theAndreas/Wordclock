@@ -53,7 +53,7 @@ static_assert(TWI_TIMEOUT_LOOPS > 0u,
  */
 utl::Status Twi::WaitForWrite() {
   for (uint_fast16_t loops{TWI_TIMEOUT_LOOPS}; loops > 0u; loops--) {
-    uint8_t const status = TWI_PERIPHERAL.MSTATUS;
+    uint8_t const status{TWI_PERIPHERAL.MSTATUS};
 
     if (utl::Bit<uint8_t>::ReadBitGroup(status, kBusFailure) != 0u) {
       return TwiError::kBusError;
@@ -74,7 +74,7 @@ utl::Status Twi::WaitForWrite() {
 
 utl::Status Twi::WaitForRead() {
   for (uint_fast16_t loops{TWI_TIMEOUT_LOOPS}; loops > 0u; loops--) {
-    uint8_t const status = TWI_PERIPHERAL.MSTATUS;
+    uint8_t const status{TWI_PERIPHERAL.MSTATUS};
 
     if (utl::Bit<uint8_t>::ReadBitGroup(status, kBusFailure) != 0u) {
       return TwiError::kBusError;

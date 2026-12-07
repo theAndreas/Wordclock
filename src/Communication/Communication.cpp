@@ -22,7 +22,7 @@ void Communication::Task() {
       error_message::Send(error_message::ErrorType::kMessageTooLong, false);
       Serial.println();
     } else {
-      MsgCmdParser cmd_parser(incoming_message_);
+      MsgCmdParser cmd_parser{incoming_message_};
       cmd_parser.Parse();
     }
     incoming_message_.Clear();
@@ -36,7 +36,7 @@ void Communication::Task() {
 void Communication::AddMessagePart() {
   while (Serial.available()) {
     // get the new byte from uart
-    char const in_char = static_cast<char>(Serial.read());
+    char const in_char{static_cast<char>(Serial.read())};
     // The end-of-message marker terminates the message but is not part of
     // it, so stop before appending it to the buffer.
     if (in_char == kEndOfMessageChar) {
