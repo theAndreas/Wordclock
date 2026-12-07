@@ -117,7 +117,7 @@ void Settings::OnIlluminance(wxCommandEvent& /*event*/) {
    * brightness automatic spreads between. The sensor's own range would put every useful
    * room in the bottom percent of the slider.
    */
-  BH1750::IlluminanceType const maximum = BH1750_CALIBRATION_MAX_DEFAULT_LX_VALUE;
+  BH1750::IlluminanceType const maximum{BH1750_CALIBRATION_MAX_DEFAULT_LX_VALUE};
   BH1750::SetSimulatedIlluminance(static_cast<BH1750::IlluminanceType>(
       (maximum / kIlluminancePercentMax) * illuminance_slider_->GetValue()));
 }

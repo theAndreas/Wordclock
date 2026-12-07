@@ -41,12 +41,12 @@ char const* const MessageDecoder::kApiValueNames[]{"None",
                                                    "Animation set clock task cycle"};
 
 wxString MessageDecoder::Describe(wxString const& line) {
-  wxString answer = DescribeAnswer(line);
+  wxString answer{DescribeAnswer(line)};
   if (!answer.IsEmpty()) {
     return answer;
   }
 
-  wxString remote_procedure_call = DescribeRemoteProcedureCall(line);
+  wxString remote_procedure_call{DescribeRemoteProcedureCall(line)};
   if (!remote_procedure_call.IsEmpty()) {
     return remote_procedure_call;
   }
@@ -61,7 +61,7 @@ wxString MessageDecoder::Describe(wxString const& line) {
  * whatever happens to look similar would be worse than leaving it alone.
  */
 wxString MessageDecoder::DescribeAnswer(wxString const& line) {
-  wxStringTokenizer tokenizer(line, _T(" "));
+  wxStringTokenizer tokenizer{line, _T(" ")};
   if (!tokenizer.HasMoreTokens()) {
     return wxEmptyString;
   }
@@ -74,8 +74,8 @@ wxString MessageDecoder::DescribeAnswer(wxString const& line) {
     return wxEmptyString;
   }
 
-  message_catalog::CommandType const* command =
-      message_catalog::FindCommandByNumber(static_cast<byte>(number));
+  message_catalog::CommandType const* command{
+      message_catalog::FindCommandByNumber(static_cast<byte>(number))};
   if (command == nullptr) {
     return wxEmptyString;
   }
@@ -83,7 +83,7 @@ wxString MessageDecoder::DescribeAnswer(wxString const& line) {
   wxString arguments;
 
   while (tokenizer.HasMoreTokens()) {
-    wxString const argument = DescribeArgument(*command, tokenizer.GetNextToken());
+    wxString const argument{DescribeArgument(*command, tokenizer.GetNextToken())};
     if (argument.IsEmpty()) {
       continue;
     }
@@ -110,9 +110,9 @@ wxString MessageDecoder::DescribeArgument(message_catalog::CommandType const& co
     return wxEmptyString;
   }
 
-  char const short_name = static_cast<char>(token[0]);
-  wxString const value = token.Mid(kDelimiterPosition + 1);
-  message_catalog::OptionType const* option = message_catalog::FindOption(command, short_name);
+  char const short_name{static_cast<char>(token[0])};
+  wxString const value{token.Mid(kDelimiterPosition + 1)};
+  message_catalog::OptionType const* option{message_catalog::FindOption(command, short_name)};
 
   if (option == nullptr) {
     return token;
@@ -134,7 +134,7 @@ wxString MessageDecoder::DescribeArgument(message_catalog::CommandType const& co
  * rather than a second list.
  */
 wxString MessageDecoder::DescribeRemoteProcedureCall(wxString const& line) {
-  wxStringTokenizer tokenizer(line, _T(" "));
+  wxStringTokenizer tokenizer{line, _T(" ")};
   if (!tokenizer.HasMoreTokens()) {
     return wxEmptyString;
   }
@@ -151,18 +151,18 @@ wxString MessageDecoder::DescribeRemoteProcedureCall(wxString const& line) {
     return wxEmptyString;
   }
 
-  message_catalog::CommandType const* command = message_catalog::FindRemoteProcedureCallCommand();
+  message_catalog::CommandType const* command{message_catalog::FindRemoteProcedureCallCommand()};
   if ((command == nullptr) || (command->number_of_options == 0u)) {
     return wxEmptyString;
   }
 
   /* The procedure is the command's only option. */
-  message_catalog::OptionType const& option = command->options[0];
-  wxString described = kCommandIndent + wxString(command->label) + _T("\n") + kArgumentIndent +
-                       DescribeValue(option.label, number,
-                                     ValueNamesType{option.value_names,
-                                                    option.number_of_value_names, option.minimum}) +
-                       _T("\n");
+  message_catalog::OptionType const& option{command->options[0]};
+  wxString described{kCommandIndent + wxString(command->label) + _T("\n") + kArgumentIndent +
+                     DescribeValue(option.label, number,
+                                   ValueNamesType{option.value_names, option.number_of_value_names,
+                                                  option.minimum}) +
+                     _T("\n")};
 
   while (tokenizer.HasMoreTokens()) {
     described += DescribeErrorPart(tokenizer.GetNextToken(), kArgumentIndent);
@@ -178,7 +178,7 @@ wxString MessageDecoder::DescribeRemoteProcedureCall(wxString const& line) {
  */
 wxString MessageDecoder::DescribeError(wxString const& line) {
   wxString described;
-  wxStringTokenizer tokenizer(line, _T(" "));
+  wxStringTokenizer tokenizer{line, _T(" ")};
 
   while (tokenizer.HasMoreTokens()) {
     described += DescribeErrorPart(tokenizer.GetNextToken(), kCommandIndent);
@@ -206,14 +206,14 @@ wxString MessageDecoder::DescribeErrorPart(wxString const& part, char const* ind
   }
 
   if (part.StartsWith(kErrorPrefix, &rest)) {
-    wxString described =
+    wxString described{
         indent +
         DescribeValue(kErrorPrefix, rest.BeforeFirst(kErrorPartDelimiter),
                       ValueNamesType{kErrorValueNames, NUMBER_OF(kErrorValueNames)}) +
-        _T("\n");
+        _T("\n")};
 
     /* Only the shape that names an option has anything after the delimiter. */
-    wxString const option = rest.AfterFirst(kErrorPartDelimiter);
+    wxString const option{rest.AfterFirst(kErrorPartDelimiter)};
     if (!option.IsEmpty()) {
       described += indent + wxString(kOptionLabel) + kNameValueSeparator + option + _T("\n");
     }
@@ -233,7 +233,7 @@ wxString MessageDecoder::DescribeValue(char const* label, wxString const& value,
                                        ValueNamesType const& value_names) {
   // The labels of the error shapes carry the delimiter the firmware prints them with,
   // which would read oddly in front of one of ours.
-  wxString described = wxString(label);
+  wxString described{label};
   described.Replace(wxString(kOptionArgumentDelimiter), wxEmptyString);
   described += kNameValueSeparator;
 

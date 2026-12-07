@@ -26,9 +26,9 @@
  * the compiler rather than the code.
  */
 void TestSchedulerSpeedRoundTrip() {
-  for (unsigned int speed = 0u; speed <= UINT8_MAX; speed++) {
-    byte const original_speed = static_cast<byte>(speed);
-    byte const cycle = Scheduler::ConvertSpeedToTaskCycle(original_speed);
+  for (unsigned int speed{0u}; speed <= UINT8_MAX; speed++) {
+    byte const original_speed{static_cast<byte>(speed)};
+    byte const cycle{Scheduler::ConvertSpeedToTaskCycle(original_speed)};
     Expect(Scheduler::ConvertTaskCycleToSpeed(cycle) == original_speed,
            "speed and task cycle conversion must round-trip");
   }
@@ -42,12 +42,12 @@ void TestSchedulerSpeedRoundTrip() {
  * that a day's worth of ticks lands exactly on one day, not near it.
  */
 void TestUptimeCountsWithoutWrapping() {
-  Uptime& uptime = Uptime::GetInstance();
+  Uptime& uptime{Uptime::GetInstance()};
 
   Expect((uptime.GetDays() == 0u) && (uptime.GetHours() == 0u) && (uptime.GetMinutes() == 0u),
          "a clock that just started has been up for no time at all");
 
-  for (unsigned int second = 0u; second < 59u; second++) {
+  for (unsigned int second{0u}; second < 59u; second++) {
     uptime.Task();
   }
   Expect(uptime.GetMinutes() == 0u, "the minute must not turn before the sixtieth second");
@@ -55,13 +55,13 @@ void TestUptimeCountsWithoutWrapping() {
   Expect(uptime.GetMinutes() == 1u, "and must turn on it");
 
   /* On to the hour, from the one minute already counted. */
-  for (unsigned int second = 0u; second < (59u * 60u); second++) {
+  for (unsigned int second{0u}; second < (59u * 60u); second++) {
     uptime.Task();
   }
   Expect((uptime.GetHours() == 1u) && (uptime.GetMinutes() == 0u),
          "sixty minutes must be one hour and no minutes");
 
-  for (unsigned int second = 0u; second < (23u * 60u * 60u); second++) {
+  for (unsigned int second{0u}; second < (23u * 60u * 60u); second++) {
     uptime.Task();
   }
   Expect((uptime.GetDays() == 1u) && (uptime.GetHours() == 0u) && (uptime.GetMinutes() == 0u),
@@ -69,7 +69,7 @@ void TestUptimeCountsWithoutWrapping() {
 
   // A second day, because a carry that works once can still be a carry that only works
   // from zero.
-  for (unsigned int second = 0u; second < (24u * 60u * 60u); second++) {
+  for (unsigned int second{0u}; second < (24u * 60u * 60u); second++) {
     uptime.Task();
   }
   Expect((uptime.GetDays() == 2u) && (uptime.GetHours() == 0u) && (uptime.GetMinutes() == 0u),
@@ -85,7 +85,7 @@ namespace {
 byte RunsSince(byte from) { return static_cast<byte>(ColorCycle::GetInstance().GetHue() - from); }
 
 void Tick(Scheduler& scheduler, unsigned ticks) {
-  for (unsigned tick = 0u; tick < ticks; tick++) {
+  for (unsigned tick{0u}; tick < ticks; tick++) {
     scheduler.Task();
   }
 }
@@ -113,11 +113,11 @@ void StopColourCycle(byte task_cycle_before) {
 }  // namespace
 
 void TestSchedulerRunsATaskFirstThenEveryCycle() {
-  byte const task_cycle_before = ColorCycle::GetInstance().GetTaskCycle();
+  byte const task_cycle_before{ColorCycle::GetInstance().GetTaskCycle()};
   Scheduler scheduler;
 
   StartColourCycle(5u);
-  byte const hue = ColorCycle::GetInstance().GetHue();
+  byte const hue{ColorCycle::GetInstance().GetHue()};
 
   Tick(scheduler, 1u);
   Expect(RunsSince(hue) == 1u, "every task is due on the scheduler's first tick");
@@ -136,11 +136,11 @@ void TestSchedulerRunsATaskFirstThenEveryCycle() {
  * finished at the old length - what the slider of a front end changes is the next period.
  */
 void TestSchedulerTakesANewCycleOnTheNextRun() {
-  byte const task_cycle_before = ColorCycle::GetInstance().GetTaskCycle();
+  byte const task_cycle_before{ColorCycle::GetInstance().GetTaskCycle()};
   Scheduler scheduler;
 
   StartColourCycle(5u);
-  byte const hue = ColorCycle::GetInstance().GetHue();
+  byte const hue{ColorCycle::GetInstance().GetHue()};
   Tick(scheduler, 1u);
 
   ColorCycle::GetInstance().SetTaskCycle(2u);
@@ -155,11 +155,11 @@ void TestSchedulerTakesANewCycleOnTheNextRun() {
 }
 
 void TestSchedulerCycleZeroSwitchesATaskOff() {
-  byte const task_cycle_before = ColorCycle::GetInstance().GetTaskCycle();
+  byte const task_cycle_before{ColorCycle::GetInstance().GetTaskCycle()};
   Scheduler scheduler;
 
   StartColourCycle(5u);
-  byte const hue = ColorCycle::GetInstance().GetHue();
+  byte const hue{ColorCycle::GetInstance().GetHue()};
   Tick(scheduler, 1u);
 
   ColorCycle::GetInstance().SetTaskCycle(0u);
@@ -191,12 +191,12 @@ void TickAll() {
 // The sensor before the display manager, so the automatic works on this tick's reading: a
 // room that went dark is dimmed for on the tick it is measured, not on the next.
 void TestSchedulerReadsTheSensorBeforeTheBrightness() {
-  Display& display = Display::GetInstance();
-  Illuminance& illuminance = Illuminance::GetInstance();
-  byte const brightness_before = display.GetBrightness();
-  bool const automatic_before = display.GetBrightnessUseAutomatic();
-  auto const calibration_before = illuminance.GetCalibrationValues();
-  BH1750::IlluminanceType const illuminance_before = BH1750::GetSimulatedIlluminance();
+  Display& display{Display::GetInstance()};
+  Illuminance& illuminance{Illuminance::GetInstance()};
+  byte const brightness_before{display.GetBrightness()};
+  bool const automatic_before{display.GetBrightnessUseAutomatic()};
+  auto const calibration_before{illuminance.GetCalibrationValues()};
+  BH1750::IlluminanceType const illuminance_before{BH1750::GetSimulatedIlluminance()};
 
   NightSwitch::GetInstance().SetIsActive(false);
   display.Enable();
@@ -210,12 +210,12 @@ void TestSchedulerReadsTheSensorBeforeTheBrightness() {
   DrawClockFace(10u, 0u);
   BH1750::SetSimulatedIlluminance(1000u);
   TickAll();
-  PixelBufferType const bright = ReadPixels();
+  PixelBufferType const bright{ReadPixels()};
   Expect(IsAnyPixelLit(bright), "the clock face must be lit to compare");
 
   BH1750::SetSimulatedIlluminance(10u);
   TickAll();
-  PixelBufferType const dimmed_at_once = ReadPixels();
+  PixelBufferType const dimmed_at_once{ReadPixels()};
   TickAll();
   Expect(!ArePixelsEqual(dimmed_at_once, bright) && ArePixelsEqual(dimmed_at_once, ReadPixels()),
          "a room gone dark must be dimmed for on the tick it is measured, not one later");
@@ -231,15 +231,15 @@ void TestSchedulerReadsTheSensorBeforeTheBrightness() {
 // The colour cycle after the night switch: on the tick the night switches the display off, a
 // cycle stepping after it would mark a buffer for a display that is meant to be dark.
 void TestSchedulerLetsTheNightGoBeforeTheColourCycle() {
-  NightSwitch& night_switch = NightSwitch::GetInstance();
-  ColorCycle& cycle = ColorCycle::GetInstance();
-  Display& display = Display::GetInstance();
-  byte const task_cycle_before = cycle.GetTaskCycle();
-  NightSwitch::HourType const start_hour_before = night_switch.GetStartHour();
-  NightSwitch::MinuteType const start_minute_before = night_switch.GetStartMinute();
-  NightSwitch::HourType const end_hour_before = night_switch.GetEndHour();
-  NightSwitch::MinuteType const end_minute_before = night_switch.GetEndMinute();
-  byte const night_brightness_before = night_switch.GetNightBrightness();
+  NightSwitch& night_switch{NightSwitch::GetInstance()};
+  ColorCycle& cycle{ColorCycle::GetInstance()};
+  Display& display{Display::GetInstance()};
+  byte const task_cycle_before{cycle.GetTaskCycle()};
+  NightSwitch::HourType const start_hour_before{night_switch.GetStartHour()};
+  NightSwitch::MinuteType const start_minute_before{night_switch.GetStartMinute()};
+  NightSwitch::HourType const end_hour_before{night_switch.GetEndHour()};
+  NightSwitch::MinuteType const end_minute_before{night_switch.GetEndMinute()};
+  byte const night_brightness_before{night_switch.GetNightBrightness()};
 
   Animations::GetInstance().SetAnimation(Animations::AnimationIdType::kNone);
   Animations::GetInstance().SetMode(Animations::ModeType::kFixed);
@@ -257,7 +257,7 @@ void TestSchedulerLetsTheNightGoBeforeTheColourCycle() {
   night_switch.SetIsActive(true);
   TickAll();
   Expect(display.IsEnabled(), "the minute before the night must leave the display on");
-  byte const hue = cycle.GetHue();
+  byte const hue{cycle.GetHue()};
 
   SetTime(22u, 0u, 0u);
   TickAll();
@@ -273,7 +273,7 @@ void TestSchedulerLetsTheNightGoBeforeTheColourCycle() {
   night_switch.SetEndMinute(end_minute_before);
   night_switch.SetNightBrightness(night_brightness_before);
   Power::GetInstance().SwitchSupplyOn();
-  for (byte tick = 0u; tick < 4u; tick++) {
+  for (byte tick{0u}; tick < 4u; tick++) {
     Pixels::GetInstance().ClearDirty();
     Power::GetInstance().Task();
   }
@@ -286,8 +286,8 @@ void TestSchedulerLetsTheNightGoBeforeTheColourCycle() {
 // The persistence after everything that may change a setting: a command that arrives over the
 // line is saved on the tick it is carried out, not one cycle of the persistence later.
 void TestSchedulerSavesWhatATickChanged() {
-  Display& display = Display::GetInstance();
-  byte const brightness_before = display.GetBrightness();
+  Display& display{Display::GetInstance()};
+  byte const brightness_before{display.GetBrightness()};
 
   display.SetBrightness(100u);
   TickAll();

@@ -146,17 +146,17 @@ class RealTimeClock {
    * with them. The part of a second left over counts towards the next call.
    */
   void Task() {
-    std::chrono::steady_clock::time_point const now = std::chrono::steady_clock::now();
-    auto const elapsed_seconds =
-        std::chrono::duration_cast<std::chrono::seconds>(now - last_update_);
+    std::chrono::steady_clock::time_point const now{std::chrono::steady_clock::now()};
+    auto const elapsed_seconds{
+        std::chrono::duration_cast<std::chrono::seconds>(now - last_update_)};
     if (elapsed_seconds.count() == 0) {
       return;
     }
 
-    wxDateTime current(date_time_.GetDateDay(),
-                       static_cast<wxDateTime::Month>(date_time_.GetDateMonth() - 1u),
-                       date_time_.GetDateYear(), date_time_.GetTimeHour(),
-                       date_time_.GetTimeMinute(), date_time_.GetTimeSecond());
+    wxDateTime current{
+        date_time_.GetDateDay(),    static_cast<wxDateTime::Month>(date_time_.GetDateMonth() - 1u),
+        date_time_.GetDateYear(),   date_time_.GetTimeHour(),
+        date_time_.GetTimeMinute(), date_time_.GetTimeSecond()};
     current += wxTimeSpan::Seconds(elapsed_seconds.count());
     UpdateDateTime(current);
     last_update_ += elapsed_seconds;

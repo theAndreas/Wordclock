@@ -86,9 +86,9 @@ class WebHost {
   static constexpr size_t kFrameChunkLength{2048u};
   static constexpr unsigned kRequestTimeoutMs{100u};
   static constexpr unsigned kBodyTimeoutMs{2000u};
-  static constexpr char kWebSocketPath[]{"/ws"};
-  static constexpr char kUpdateRequestLine[]{"POST /update "};
-  static constexpr char kLengthHeader[]{"content-length:"};
+  static constexpr char kWebSocketPath[] = "/ws";
+  static constexpr char kUpdateRequestLine[] = "POST /update ";
+  static constexpr char kLengthHeader[] = "content-length:";
 
   /*
    * A slot holds a connection that has finished its handshake and is being broadcast to.

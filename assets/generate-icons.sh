@@ -61,9 +61,12 @@ magick "$WORK/16.png" "$WORK/32.png" "$WORK/48.png" "$WORK/64.png" "$WORK/128.pn
 # The XPM is what wxWidgets uses on GTK and macOS, and SetIcon() takes a single image -
 # so this is a compromise size. 48 is where the grid still reads and a title bar still
 # has something to shrink. The array name has to stay WordclockIcon_xpm, which is what
-# the wxICON(WordclockIcon) in PixelsFrame.cpp expands to.
+# the wxICON(WordclockIcon) in PixelsFrame.cpp expands to. The line above it tells clang-tidy that
+# the file is an image in its own format, compiled in as it is: not in an anonymous namespace, and
+# '= {' rather than braces alone.
 magick "$WORK/48.png" -colors 255 +dither "$WORK/icon.xpm"
-sed 's/^static char \*icon\[\]/static const char * WordclockIcon_xpm[]/; s/^static const char \*icon\[\]/static const char * WordclockIcon_xpm[]/' \
+NOLINT='/* An XPM image, compiled in as ImageMagick writes it. NOLINTNEXTLINE(misc-use-anonymous-namespace,house-braced-var-init) */'
+sed "s|^static \\(const \\)\\{0,1\\}char \\*icon\\[\\]|$NOLINT\\nstatic const char * WordclockIcon_xpm[]|" \
     "$WORK/icon.xpm" > "$SIMULATOR/WordclockIcon.xpm"
 
 if ! grep -q 'WordclockIcon_xpm' "$SIMULATOR/WordclockIcon.xpm"; then

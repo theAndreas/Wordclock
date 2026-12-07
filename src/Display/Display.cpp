@@ -51,7 +51,7 @@ void Display::ApplyBrightness() {
    * once, so the two are combined here rather than kept apart as ApplyCurrentLimit() does
    * for the other path.
    */
-  byte const limit = GetCurrentLimit();
+  byte const limit{GetCurrentLimit()};
   pixel_stripe_.get().SetBrightness((brightness < limit) ? brightness : limit);
   applied_current_limit_ = limit;
 #else

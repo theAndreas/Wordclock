@@ -27,7 +27,7 @@ WordclockApp::WordclockApp() : timer_{this, kTimerId} {
 }
 
 bool WordclockApp::OnInit() {
-  PixelsFrame& frame = PixelsFrame::GetInstance();
+  PixelsFrame& frame{PixelsFrame::GetInstance()};
 
   /*
    * Bound to the window rather than listed in the application's table, where it never ran:

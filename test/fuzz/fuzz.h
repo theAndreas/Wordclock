@@ -51,7 +51,7 @@ inline void StartFromANewClock() {
 }
 
 inline void RunTicks(unsigned ticks) {
-  for (unsigned tick = 0u; tick < ticks; tick++) {
+  for (unsigned tick{0u}; tick < ticks; tick++) {
     GetScheduler().Task();
   }
 }

@@ -15,10 +15,10 @@
  * answer, and handed the line on as UTF-8, which the web front end then encoded a second time.
  */
 void TestSerialShimSpeaksLatin1() {
-  char const* const answer =
+  char const* const answer{
       "7 T=Gl\xFC"
-      "ck";
-  wxString const text = SerialShim::FromFirmware(answer);
+      "ck"};
+  wxString const text{SerialShim::FromFirmware(answer)};
 
   Expect(text == wxString::FromUTF8("7 T=Gl\xC3\xBC"
                                     "ck"),

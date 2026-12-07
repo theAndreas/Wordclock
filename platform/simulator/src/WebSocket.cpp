@@ -70,9 +70,9 @@ bool WebSocket::DecodeFrame(std::string& buffer, uint8_t& opcode, std::string& p
 
   auto const first{static_cast<uint8_t>(buffer[0])};
   auto const second{static_cast<uint8_t>(buffer[1])};
-  size_t const mask = (utl::Bit<uint8_t>::ReadBitGroup(second, kMaskFlag) != 0u) ? kMaskLength : 0u;
-  size_t length = utl::Bit<uint8_t>::ReadBitGroup(second, kLengthMask);
-  size_t offset = kHeaderLength;
+  size_t const mask{(utl::Bit<uint8_t>::ReadBitGroup(second, kMaskFlag) != 0u) ? kMaskLength : 0u};
+  size_t length{utl::Bit<uint8_t>::ReadBitGroup(second, kLengthMask)};
+  size_t offset{kHeaderLength};
 
   if (length == kLength64Bit) {
     /*
@@ -124,11 +124,11 @@ void WebSocket::CalculateSha1(std::string const& message, uint8_t* digest) {
   uint32_t state[kSha1StateLength]{0x67452301u, 0xEFCDAB89u, 0x98BADCFEu, 0x10325476u, 0xC3D2E1F0u};
   std::string const padded = PadSha1Message(message);
 
-  for (size_t offset = 0u; offset < padded.size(); offset += kSha1BlockLength) {
+  for (size_t offset{0u}; offset < padded.size(); offset += kSha1BlockLength) {
     ProcessSha1Block(reinterpret_cast<uint8_t const*>(&padded[offset]), state);
   }
-  for (size_t word = 0u; word < kSha1StateLength; word++) {
-    for (size_t byte = 0u; byte < 4u; byte++) {
+  for (size_t word{0u}; word < kSha1StateLength; word++) {
+    for (size_t byte{0u}; byte < 4u; byte++) {
       // The most significant byte first.
       digest[(word * 4u) + byte] = static_cast<uint8_t>(state[word] >> (8u * (3u - byte)));
     }
@@ -138,16 +138,16 @@ void WebSocket::CalculateSha1(std::string const& message, uint8_t* digest) {
 // NOLINTEND(house-bitwise-in-bit-class)
 
 std::string WebSocket::ConvertToBase64(uint8_t const* bytes, size_t length) {
-  static constexpr char kAlphabet[]{
-      "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"};
+  static constexpr char kAlphabet[] =
+      "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
   // Three bytes of the input are four characters of six bits each, the first in the top bits.
   using GroupBits = utl::Bit<uint32_t>;
   static constexpr uint8_t kSextetBits{6u};
   static constexpr uint32_t kSextetMask{0x3Fu};
   std::string encoded;
 
-  for (size_t offset = 0u; offset < length; offset += 3u) {
-    size_t const remaining = length - offset;
+  for (size_t offset{0u}; offset < length; offset += 3u) {
+    size_t const remaining{length - offset};
     uint32_t group{0u};
 
     // The three bytes, the first in the top; a missing one is zero.
@@ -183,16 +183,16 @@ bool WebSocket::GetKey(std::string const& request, std::string& key) {
     }
   }
 
-  size_t const found = lowered.find(kKeyHeader);
+  size_t const found{lowered.find(kKeyHeader)};
   if (found == std::string::npos) {
     return false;
   }
 
-  size_t start = found + sizeof(kKeyHeader) - 1u;
+  size_t start{found + sizeof(kKeyHeader) - 1u};
   while ((start < request.size()) && (request[start] == ' ')) {
     start++;
   }
-  size_t const end = request.find("\r\n", start);
+  size_t const end{request.find("\r\n", start)};
   if (end == std::string::npos) {
     return false;
   }
@@ -207,7 +207,7 @@ bool WebSocket::GetKey(std::string const& request, std::string& key) {
 // Pads a message to whole blocks of kSha1BlockLength: the message, its terminator bit and its
 // length in bits, which is what SHA-1 hashes.
 std::string WebSocket::PadSha1Message(std::string const& message) {
-  uint64_t const bits = static_cast<uint64_t>(message.size()) * 8u;
+  uint64_t const bits{static_cast<uint64_t>(message.size()) * 8u};
   std::string padded(message);
 
   // The terminator bit, the top bit of the byte behind the message.
@@ -233,8 +233,8 @@ void WebSocket::ProcessSha1Block(uint8_t const* block, uint32_t* state) {
   uint32_t d{state[3]};
   uint32_t e{state[4]};
 
-  for (size_t index = 0u; index < kSha1WordsPerBlock; index++) {
-    uint8_t const* chunk = &block[index * 4u];
+  for (size_t index{0u}; index < kSha1WordsPerBlock; index++) {
+    uint8_t const* chunk{&block[index * 4u]};
     uint32_t value{0u};
 
     // The most significant byte first.
@@ -245,12 +245,12 @@ void WebSocket::ProcessSha1Block(uint8_t const* block, uint32_t* state) {
   }
   // The schedule's offsets and the rounds' rotations are SHA-1's own, FIPS 180-4 6.1.2.
   // NOLINTBEGIN(readability-magic-numbers)
-  for (size_t index = kSha1WordsPerBlock; index < kSha1Rounds; index++) {
+  for (size_t index{kSha1WordsPerBlock}; index < kSha1Rounds; index++) {
     word[index] =
         RotateLeft(word[index - 3u] ^ word[index - 8u] ^ word[index - 14u] ^ word[index - 16u], 1u);
   }
-  for (size_t round = 0u; round < kSha1Rounds; round++) {
-    uint32_t const next = RotateLeft(a, 5u) + MixSha1(round, b, c, d) + e + word[round];
+  for (size_t round{0u}; round < kSha1Rounds; round++) {
+    uint32_t const next{RotateLeft(a, 5u) + MixSha1(round, b, c, d) + e + word[round]};
     e = d;
     d = c;
     c = RotateLeft(b, 30u);

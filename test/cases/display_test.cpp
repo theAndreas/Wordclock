@@ -30,7 +30,7 @@ byte ExpectedDimmed(unsigned channel, unsigned brightness) {
   if (channel == 0u) {
     return 0u;
   }
-  uint32_t const scaled = (static_cast<uint32_t>(channel) * brightness) / 256u;
+  uint32_t const scaled{(static_cast<uint32_t>(channel) * brightness) / 256u};
   return (scaled == 0u) ? 1u : static_cast<byte>(scaled);
 }
 
@@ -42,13 +42,13 @@ byte ExpectedDimmed(unsigned channel, unsigned brightness) {
 void TestColourDimmingAcrossByteRange() {
 #if DISPLAY_COLOR_SUPPORT_DIMMING
   DisplayColor color;
-  bool all_match = true;
-  for (unsigned channel = 0u; channel <= 255u; ++channel) {
-    byte const level = static_cast<byte>(channel);
+  bool all_match{true};
+  for (unsigned channel{0u}; channel <= 255u; ++channel) {
+    byte const level{static_cast<byte>(channel)};
     color.SetColor(Pixel(level, level, level));
-    for (unsigned brightness = 0u; brightness <= 255u; ++brightness) {
+    for (unsigned brightness{0u}; brightness <= 255u; ++brightness) {
       color.DimmColors(static_cast<byte>(brightness));
-      byte const expected = ExpectedDimmed(channel, brightness);
+      byte const expected{ExpectedDimmed(channel, brightness)};
       all_match = all_match && (color.GetColorRedDimmed() == expected) &&
                   (color.GetColorGreenDimmed() == expected) &&
                   (color.GetColorBlueDimmed() == expected);
@@ -82,8 +82,8 @@ void TestGammaCorrectionCurve() {
          "the first step above 0 must be the faintest light there is");
   Expect(gamma_correction::Correct(255u) == 255u, "the full setting must stay full");
 
-  bool rising = true;
-  for (unsigned value = 1u; value <= 255u; ++value) {
+  bool rising{true};
+  for (unsigned value{1u}; value <= 255u; ++value) {
     rising = rising && (gamma_correction::Correct(static_cast<byte>(value - 1u)) <=
                         gamma_correction::Correct(static_cast<byte>(value)));
   }
@@ -102,9 +102,9 @@ namespace {
 // How much light the whole display is putting out, which is what a fade changes and a
 // redraw does not.
 uint32_t TotalIntensity(PixelBufferType const& pixels) {
-  uint32_t total = 0u;
+  uint32_t total{0u};
 
-  for (byte index = 0u; index < PIXELS_NUMBER_OF_PIXELS; index++) {
+  for (byte index{0u}; index < PIXELS_NUMBER_OF_PIXELS; index++) {
     total += pixels[index].GetRed();
     total += pixels[index].GetGreen();
     total += pixels[index].GetBlue();
@@ -127,15 +127,15 @@ void TestDisplayManagerLatch() {
   Animations::GetInstance().SetMode(Animations::ModeType::kFixed);
   Animations::GetInstance().SetAnimation(Animations::AnimationIdType::kNone);
 
-  Pixels& pixels = Pixels::GetInstance();
-  DisplayManager& display_manager = DisplayManager::GetInstance();
+  Pixels& pixels{Pixels::GetInstance()};
+  DisplayManager& display_manager{DisplayManager::GetInstance()};
 
   SetTime(10u, 4u, 0u);
   pixels.ClearDirty();
   display_manager.Task();
   Expect(pixels.IsDirty(), "the first task must draw the time it finds");
 
-  PixelBufferType const after_first_task = ReadPixels();
+  PixelBufferType const after_first_task{ReadPixels()};
   Expect(IsAnyPixelLit(after_first_task), "the first task must light some letters");
 
   /* Same five-minute step, one task later. */
@@ -153,7 +153,7 @@ void TestDisplayManagerLatch() {
   Expect(!ArePixelsEqual(ReadPixels(), after_first_task), "a word change must reach the letters");
 
   /* And back to standing still on the new step. */
-  PixelBufferType const after_change = ReadPixels();
+  PixelBufferType const after_change{ReadPixels()};
   SetTime(10u, 9u, 59u);
   pixels.ClearDirty();
   display_manager.Task();
@@ -171,21 +171,21 @@ void TestDisplayManagerLatch() {
  * save its own half-way value as what the user asked for.
  */
 void TestFadeDimsAndComesBack() {
-  Animations& animations = Animations::GetInstance();
-  Display const& display = Display::GetInstance();
+  Animations& animations{Animations::GetInstance()};
+  Display const& display{Display::GetInstance()};
 
-  PixelBufferType const target = DrawClockFace(10u, 35u);
-  byte const brightness_before = display.GetBrightness();
+  PixelBufferType const target{DrawClockFace(10u, 35u)};
+  byte const brightness_before{display.GetBrightness()};
 
   DrawClockFace(10u, 4u);
-  uint32_t const intensity_before = TotalIntensity(ReadOutputPixels());
+  uint32_t const intensity_before{TotalIntensity(ReadOutputPixels())};
 
   animations.SetAnimation(Animations::AnimationIdType::kFade);
   animations.SetTime(10u, 35u);
 
   // Far enough in to be measurable, far short of the swap: the level counts down one per
   // task from 255.
-  for (int tick = 0; tick < 64; tick++) {
+  for (int tick{0}; tick < 64; tick++) {
     animations.Task(true);
   }
   /*
@@ -196,7 +196,7 @@ void TestFadeDimsAndComesBack() {
   Expect(TotalIntensity(ReadOutputPixels()) < intensity_before,
          "the fade must dim what is on the display");
 
-  int ticks = 0;
+  int ticks{0};
   while ((animations.GetState() == Animations::StateType::kPending) && (ticks < 5000)) {
     animations.Task(true);
     ticks++;
@@ -215,7 +215,7 @@ void TestFadeDimsAndComesBack() {
  * brightness to zero, so a check on the buffer alone would call a dark clock lit.
  */
 void TestDisplayOffAndOnAgain() {
-  Display& display = Display::GetInstance();
+  Display& display{Display::GetInstance()};
 
   // Switched on first rather than assumed on: the flicker animation leaves it off, and
   // until this test there was nothing that could notice.
@@ -225,7 +225,7 @@ void TestDisplayOffAndOnAgain() {
   Expect(display.Show().IsOk(), "the clock face must reach the strip");
   Expect(IsAnyOutputPixelLit(), "a display that is on must put something out");
 
-  PixelBufferType const lit = ReadPixels();
+  PixelBufferType const lit{ReadPixels()};
 
   display.Disable();
   Expect(!IsAnyOutputPixelLit(), "a display that is off must put nothing out");
@@ -245,8 +245,8 @@ void TestDisplayOffAndOnAgain() {
  * first time both were used.
  */
 void TestDisplayToggleFollowsTheState() {
-  Display& display = Display::GetInstance();
-  byte const brightness_before = display.GetBrightness();
+  Display& display{Display::GetInstance()};
+  byte const brightness_before{display.GetBrightness()};
 
   display.Enable();
   display.SetBrightness(120u);
@@ -278,7 +278,7 @@ void TestDisplayToggleFollowsTheState() {
  * toggle does not need a task to take effect.
  */
 void TestBrightnessTogglesInvertTheSetting() {
-  Display& display = Display::GetInstance();
+  Display& display{Display::GetInstance()};
 
   display.SetBrightnessUseAutomatic(false);
   display.ToggleBrightnessAutomatic();
@@ -301,13 +301,13 @@ void TestBrightnessTogglesInvertTheSetting() {
  * happened to touch the brightness. A redraw did not help: it wrote the same stale copy.
  */
 void TestColourChangesReachTheStrip() {
-  Display& display = Display::GetInstance();
-  byte const brightness_before = display.GetBrightness();
+  Display& display{Display::GetInstance()};
+  byte const brightness_before{display.GetBrightness()};
 
   display.Enable();
   display.SetBrightness(200u);
   display.ResetColor();
-  PixelBufferType const white = DrawClockFace(10u, 5u);
+  PixelBufferType const white{DrawClockFace(10u, 5u)};
   Expect(IsAnyPixelLit(white), "a clock face must light some letters to compare");
 
   /* No brightness change anywhere between here and the check, which is the whole point. */
@@ -317,10 +317,10 @@ void TestColourChangesReachTheStrip() {
 
   // Red, and the other two channels as far down as they go: DisplayColor's dimming
   // rounds a channel up to one rather than to nothing, so "off" is a one here.
-  PixelBufferType const red = ReadPixels();
-  bool any_lit_pixel_is_red = false;
-  bool every_lit_pixel_is_red = true;
-  for (byte index = 0u; index < PIXELS_NUMBER_OF_PIXELS; index++) {
+  PixelBufferType const red{ReadPixels()};
+  bool any_lit_pixel_is_red{false};
+  bool every_lit_pixel_is_red{true};
+  for (byte index{0u}; index < PIXELS_NUMBER_OF_PIXELS; index++) {
     if (red[index].GetRed() <= 1u) {
       continue;
     }
@@ -351,7 +351,7 @@ void TestColourChangesReachTheStrip() {
  * which hides it again - it would first have appeared on the strip.
  */
 void TestPixelColorChannels() {
-  Pixel const color(10u, 20u, 30u);
+  Pixel const color{10u, 20u, 30u};
 
   Expect(color.GetRed() == 10u, "the first constructor argument must be red");
   Expect(color.GetGreen() == 20u, "the second constructor argument must be green");
@@ -403,8 +403,8 @@ void TestDisplayCharacterLookup() {
 
   // Every position has to read the same whether it is asked for by index or by column
   // and row - that is what the two broken entry points disagreed on.
-  bool all_agree = true;
-  for (byte index = 0u; index < DISPLAY_CHARACTERS_NUMBER_OF_CHARACTERS; index++) {
+  bool all_agree{true};
+  for (byte index{0u}; index < DISPLAY_CHARACTERS_NUMBER_OF_CHARACTERS; index++) {
     byte column{0u};
     byte row{0u};
     display_characters::IndexToColumnAndRow(index, column, row);
@@ -431,10 +431,10 @@ namespace {
 // Whether the pixel at `column` and `row` is a letter of some word, which is what ClearWords()
 // turns off and what it has to leave alone otherwise.
 bool IsPixelOfAWord(byte column, byte row) {
-  for (byte id = utl::to_underlying(display_words::WordIdType::kEs);
+  for (byte id{utl::to_underlying(display_words::WordIdType::kEs)};
        id < display_words::kNumberOfWords; id++) {
-    DisplayWord const word =
-        display_words::GetDisplayWord(static_cast<display_words::WordIdType>(id));
+    DisplayWord const word{
+        display_words::GetDisplayWord(static_cast<display_words::WordIdType>(id))};
     if ((word.GetRow() == row) && (column >= word.GetColumn()) &&
         (column < (word.GetColumn() + word.GetLength()))) {
       return true;
@@ -446,10 +446,10 @@ bool IsPixelOfAWord(byte column, byte row) {
 // How many letters of the word are lit: all of them for a word that is shown, none for one
 // that is cleared, and anything in between for a clear that stopped half-way.
 byte LitLettersOf(display_words::WordIdType word_id) {
-  DisplayWord const word = display_words::GetDisplayWord(word_id);
-  byte lit = 0u;
+  DisplayWord const word{display_words::GetDisplayWord(word_id)};
+  byte lit{0u};
 
-  for (byte letter = 0u; letter < word.GetLength(); letter++) {
+  for (byte letter{0u}; letter < word.GetLength(); letter++) {
     if (Display::GetInstance().GetPixel(static_cast<byte>(word.GetColumn() + letter),
                                         word.GetRow())) {
       lit++;
@@ -465,11 +465,11 @@ byte LitLettersOf(display_words::WordIdType word_id) {
  * the rest of its interface is, so they are run here.
  */
 void TestWordsAreClearedOneOrAll() {
-  Display& display = Display::GetInstance();
+  Display& display{Display::GetInstance()};
 
   // A letter that belongs to no word, the first one there is.
-  byte stray_column = 0u;
-  byte stray_row = 0u;
+  byte stray_column{0u};
+  byte stray_row{0u};
   while (IsPixelOfAWord(stray_column, stray_row)) {
     if (++stray_column == DISPLAY_NUMBER_OF_COLUMNS) {
       stray_column = 0u;
@@ -489,7 +489,7 @@ void TestWordsAreClearedOneOrAll() {
              display_words::GetDisplayWordLength(display_words::WordIdType::kIst),
          "and nothing of the word beside it");
 
-  PixelBufferType const before = ReadPixels();
+  PixelBufferType const before{ReadPixels()};
   Expect(
       display.ClearWord(display_words::WordIdType::kNumberOfWords) == utl::IndexError::kOutOfRange,
       "a word not in the table must be refused");
@@ -505,12 +505,13 @@ void TestWordsAreClearedOneOrAll() {
 }
 
 void TestPixelRowsAndColumnsAreWritten() {
-  Display& display = Display::GetInstance();
+  Display& display{Display::GetInstance()};
   using LineBits = utl::Bit<uint16_t>;
-  Display::PixelRowType const row_bits = LineBits::Combine(
-      LineBits::ToMask(0u), LineBits::ToMask(5u), LineBits::ToMask(DISPLAY_NUMBER_OF_COLUMNS - 1u));
-  Display::PixelColumnType const column_bits =
-      LineBits::Combine(LineBits::ToMask(1u), LineBits::ToMask(DISPLAY_NUMBER_OF_ROWS - 1u));
+  Display::PixelRowType const row_bits{
+      LineBits::Combine(LineBits::ToMask(0u), LineBits::ToMask(5u),
+                        LineBits::ToMask(DISPLAY_NUMBER_OF_COLUMNS - 1u))};
+  Display::PixelColumnType const column_bits{
+      LineBits::Combine(LineBits::ToMask(1u), LineBits::ToMask(DISPLAY_NUMBER_OF_ROWS - 1u))};
 
   // A pixel lit in the row that the bits leave dark, and one in the row above that is no
   // business of the write.
@@ -533,7 +534,7 @@ void TestPixelRowsAndColumnsAreWritten() {
   Expect((display.GetPixelColumn(3u) == 0u) && (display.GetPixelColumn(5u) == 0u),
          "and nothing beside it");
 
-  PixelBufferType const before = ReadPixels();
+  PixelBufferType const before{ReadPixels()};
   Expect(display.SetPixelRow(DISPLAY_NUMBER_OF_ROWS, 0xFFFFu) == utl::IndexError::kOutOfRange,
          "a row off the grid must be refused");
   Expect(display.SetPixelColumn(DISPLAY_NUMBER_OF_COLUMNS, 0xFFFFu) == utl::IndexError::kOutOfRange,
@@ -544,7 +545,7 @@ void TestPixelRowsAndColumnsAreWritten() {
 }
 
 void TestPixelByIndexTogglesAndReads() {
-  Display& display = Display::GetInstance();
+  Display& display{Display::GetInstance()};
   // Row 2, column 1: the index counts row by row.
   constexpr Display::IndexType kIndex{(2u * DISPLAY_NUMBER_OF_COLUMNS) + 1u};
 
@@ -566,7 +567,7 @@ void TestPixelByIndexTogglesAndReads() {
 void TestEveryWordLiesOnTheGrid() {
   // SetWord() and ClearWord() write the letters of a word without asking whether each lies on
   // the grid; this is what lets them.
-  for (byte id = utl::to_underlying(display_words::WordIdType::kEs);
+  for (byte id{utl::to_underlying(display_words::WordIdType::kEs)};
        id < display_words::kNumberOfWords; id++) {
     DisplayWord const word{
         display_words::GetDisplayWord(static_cast<display_words::WordIdType>(id))};
@@ -577,7 +578,7 @@ void TestEveryWordLiesOnTheGrid() {
 }
 
 void TestInitTurnsEveryPixelOff() {
-  Display& display = Display::GetInstance();
+  Display& display{Display::GetInstance()};
 
   display.SetWord(display_words::WordIdType::kEs);
   display.Init();

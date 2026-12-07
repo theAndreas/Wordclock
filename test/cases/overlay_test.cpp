@@ -33,17 +33,17 @@
  */
 void TestShowNowProcedures() {
   Clock::GetInstance().SetMode(Clock::ModeType::kWessi);
-  Animations& animations = Animations::GetInstance();
+  Animations& animations{Animations::GetInstance()};
   animations.SetMode(Animations::ModeType::kFixed);
   animations.SetAnimation(Animations::AnimationIdType::kNone);
 
-  DisplayManager& display_manager = DisplayManager::GetInstance();
-  Overlays& overlays = Overlays::GetInstance();
-  Display& display = Display::GetInstance();
+  DisplayManager& display_manager{DisplayManager::GetInstance()};
+  Overlays& overlays{Overlays::GetInstance()};
+  Display& display{Display::GetInstance()};
 
   SetTime(10u, 4u, 0u);
   display_manager.Task();
-  PixelBufferType const clock_face = ReadPixels();
+  PixelBufferType const clock_face{ReadPixels()};
 
   display.Test();
   Expect(!ArePixelsEqual(ReadPixels(), clock_face), "the display test must reach the letters");
@@ -104,12 +104,12 @@ void TestShowNowProcedures() {
  * it with.
  */
 void TestTemperatureOverlayWithoutSensor() {
-  Overlays& overlays = Overlays::GetInstance();
+  Overlays& overlays{Overlays::GetInstance()};
 
   DS3231::ClearSimulatedTemperature();
   Temperature::GetInstance().Task();
 
-  Temperature const& temperature = Temperature::GetInstance();
+  Temperature const& temperature{Temperature::GetInstance()};
   char none[Temperature::kStringLength]{'x'};
   Expect((temperature.GetTemperature().status() == TemperatureError::kNoReading) &&
              (temperature.GetTemperatureString(none) == TemperatureError::kNoReading) &&
@@ -220,7 +220,7 @@ void TestDateOverlayWritesTheDate() {
  * the same task. Driven a second at a time, the way the clock does.
  */
 void TestOverlayPeriodAndEndurance() {
-  Overlays& overlays = Overlays::GetInstance();
+  Overlays& overlays{Overlays::GetInstance()};
 
   /* Every fourth minute, for three seconds. */
   Expect(overlays.SetDatePeriodInMinutes(4u).IsOk(), "the period must be accepted");
@@ -256,8 +256,8 @@ void TestOverlayPeriodAndEndurance() {
    * It ends by itself, after exactly the endurance it was given: three seconds, ending on
    * the third. It used to ask whether the time was up before counting, and ran one longer.
    */
-  int seconds = 0;
-  for (byte second = 31u;
+  int seconds{0};
+  for (byte second{31u};
        (second < 59u) && (overlays.GetState() == Overlays::OverlayType::StateType::kShow);
        second++) {
     SetTime(10u, 8u, second);
@@ -288,19 +288,19 @@ namespace {
 // it did; a show it started is ended again. Overlays acts once per second, so the second before
 // is passed through first.
 bool DateOverlayStartsIn(byte minute) {
-  Overlays& overlays = Overlays::GetInstance();
+  Overlays& overlays{Overlays::GetInstance()};
 
   SetTime(10u, minute, 29u);
   overlays.Task();
   SetTime(10u, minute, 30u);
   overlays.Task();
-  bool const started = overlays.GetState() == Overlays::OverlayType::StateType::kShow;
+  bool const started{overlays.GetState() == Overlays::OverlayType::StateType::kShow};
   overlays.Abort();
   return started;
 }
 
 void ConfigureDateOverlayEveryMinute() {
-  Overlays& overlays = Overlays::GetInstance();
+  Overlays& overlays{Overlays::GetInstance()};
 
   overlays.SetDatePeriodInMinutes(1u);
   overlays.SetDateEnduranceInSeconds(10u);
@@ -319,7 +319,7 @@ void ConfigureDateOverlayEveryMinute() {
  * started by its period again until a "show now" had run.
  */
 void TestOverlaySwitchedOffWhileItShows() {
-  Overlays& overlays = Overlays::GetInstance();
+  Overlays& overlays{Overlays::GetInstance()};
 
   ConfigureDateOverlayEveryMinute();
   SetTime(10u, 20u, 29u);
@@ -356,8 +356,8 @@ void TestOverlaySwitchedOffWhileItShows() {
  * speed, any at a low one - drew its pixels into the scrolling text.
  */
 void TestStartingOverlayEndsTheAnimation() {
-  Overlays& overlays = Overlays::GetInstance();
-  Animations& animations = Animations::GetInstance();
+  Overlays& overlays{Overlays::GetInstance()};
+  Animations& animations{Animations::GetInstance()};
 
   ConfigureDateOverlayEveryMinute();
   animations.SetMode(Animations::ModeType::kFixed);
@@ -393,7 +393,7 @@ void TestStartingOverlayEndsTheAnimation() {
  * the date only within its month - 21 December, but not 31 December for 2 January.
  */
 void TestValidInDaysCountsFromTheDate() {
-  Overlays& overlays = Overlays::GetInstance();
+  Overlays& overlays{Overlays::GetInstance()};
 
   ConfigureDateOverlayEveryMinute();
   overlays.SetDateMonth(12u);

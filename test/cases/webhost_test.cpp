@@ -33,14 +33,14 @@
  */
 void TestWebHostOutlastsAnIdleConnection() {
 #ifndef _WIN32
-  WebHost& host = WebHost::GetInstance();
+  WebHost& host{WebHost::GetInstance()};
 
   if (!host.Begin().IsOk()) {
     std::cerr << "skipped: port " << WEB_HOST_PORT << " is taken, the web host case needs it\n";
     return;
   }
 
-  int const idle = socket(AF_INET, SOCK_STREAM, 0);
+  int const idle{socket(AF_INET, SOCK_STREAM, 0)};
   if (idle < 0) {
     Expect(false, "the case must get a socket of its own");
     host.End();
@@ -55,15 +55,15 @@ void TestWebHostOutlastsAnIdleConnection() {
          "the idle connection must reach the host");
 
   std::promise<void> task_done;
-  std::thread closer([idle, done = task_done.get_future()] {
+  std::thread closer{[idle, done = task_done.get_future()] {
     if (done.wait_for(std::chrono::seconds(3)) == std::future_status::timeout) {
       shutdown(idle, SHUT_RDWR);
     }
-  });
+  }};
 
-  auto const start = std::chrono::steady_clock::now();
+  auto const start{std::chrono::steady_clock::now()};
   host.Task();
-  auto const elapsed = std::chrono::steady_clock::now() - start;
+  auto const elapsed{std::chrono::steady_clock::now() - start};
 
   task_done.set_value();
   closer.join();
@@ -115,7 +115,7 @@ std::string Exchange(WebHost& host, std::string const& request) {
  */
 void TestWebHostReadsTheAnnouncedLength() {
 #ifndef _WIN32
-  WebHost& host = WebHost::GetInstance();
+  WebHost& host{WebHost::GetInstance()};
 
   if (!host.Begin().IsOk()) {
     std::cerr << "skipped: port " << WEB_HOST_PORT << " is taken, the web host case needs it\n";
