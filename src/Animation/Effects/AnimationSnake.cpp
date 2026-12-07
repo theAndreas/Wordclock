@@ -57,15 +57,11 @@ void AnimationSnake::Reset() {
 }
 
 byte AnimationSnake::TransformToSerpentine(byte column, byte row) {
-  byte index;
-
-  if (!utl::Bit<byte>::ReadBit(row, 0u))
-    index = static_cast<byte>((row * DISPLAY_NUMBER_OF_COLUMNS) + column);
-  else
-    index = static_cast<byte>((row * DISPLAY_NUMBER_OF_COLUMNS) +
-                              (DISPLAY_NUMBER_OF_COLUMNS - column - 1u));
-
-  return index;
+  // An odd row runs from right to left.
+  byte const column_in_row{utl::Bit<byte>::ReadBit(row, 0u)
+                               ? static_cast<byte>(DISPLAY_NUMBER_OF_COLUMNS - column - 1u)
+                               : column};
+  return static_cast<byte>((row * DISPLAY_NUMBER_OF_COLUMNS) + column_in_row);
 }
 
 byte AnimationSnake::TransformToSerpentine(byte index) {

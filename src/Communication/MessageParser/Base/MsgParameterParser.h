@@ -271,8 +271,10 @@ class MsgParameterParser {
 
   template <typename T, MsgParameter::ArgumentTypeType ArgumentType>
   PositionType ConvertArgument(MsgParameter parameter, char const* argument) {
+    // Read only where StringTo() answers kOk, which has written it then; T value{} cost the
+    // AVR 72 bytes of flash, once for each type every parser is compiled for.
     T value;
-    PositionType position;
+    PositionType position{0u};
     string_tools::ResultType result =
         string_tools::StringTo(argument, position, value, kArgumentNumberBase);
     HandleConvertResult(parameter, result);

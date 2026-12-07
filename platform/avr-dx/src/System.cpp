@@ -37,7 +37,7 @@ constexpr uint16_t kBytesPerKibibyte{1024u};
 // NOLINTBEGIN(readability-convert-member-functions-to-static)
 // NOLINTBEGIN(readability-make-member-function-const)
 utl::Result<uint16_t> System::GetFreeMemoryInKibibytes() const {
-  char stack_mark;
+  char stack_mark{0};
   /*
    * As addresses rather than pointers: the stack and the heap are not one array, and
    * comparing or subtracting pointers into two different objects is undefined - an

@@ -403,8 +403,8 @@ void TestDisplayCharacterLookup() {
   // and row - that is what the two broken entry points disagreed on.
   bool all_agree = true;
   for (byte index = 0u; index < DISPLAY_CHARACTERS_NUMBER_OF_CHARACTERS; index++) {
-    byte column;
-    byte row;
+    byte column{0u};
+    byte row{0u};
     display_characters::IndexToColumnAndRow(index, column, row);
 
     if (display_characters::GetCharacter(index) != display_characters::GetCharacter(column, row)) {
