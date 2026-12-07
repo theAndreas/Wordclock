@@ -127,24 +127,21 @@ void AnimationDrop::SetStateToSetTime() {
 bool AnimationDrop::SetNextRow(byte max_row) {
   if (row_ >= max_row) {
     return false;
-  } else {
-    row_++;
-    return true;
   }
+  row_++;
+  return true;
 }
 
 bool AnimationDrop::SetNextColumn(byte max_column) {
-  if (column_ >= max_column) {
-    if (SetNextWordIndex()) {
-      column_ = display_words::GetDisplayWordColumn(clock_words_table_[current_word_index_]);
-      row_ = 0u;
-      return true;
-    } else {
-      return false;
-    }
-  } else {
+  if (column_ < max_column) {
     column_++;
     row_ = 0u;
     return true;
   }
+  if (!SetNextWordIndex()) {
+    return false;
+  }
+  column_ = display_words::GetDisplayWordColumn(clock_words_table_[current_word_index_]);
+  row_ = 0u;
+  return true;
 }

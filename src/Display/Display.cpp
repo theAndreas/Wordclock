@@ -296,11 +296,7 @@ utl::Status Display::TogglePixel(byte column, byte row) {
    * wiring - and the same branch passed a pointer where a reference was expected, so it
    * would not have compiled if anything had.
    */
-  if (GetPixel(column, row)) {
-    return ClearPixel(column, row);
-  } else {
-    return SetPixel(column, row);
-  }
+  return GetPixel(column, row) ? ClearPixel(column, row) : SetPixel(column, row);
 }
 
 utl::Status Display::TogglePixel(IndexType index) {

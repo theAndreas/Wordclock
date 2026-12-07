@@ -63,11 +63,7 @@ class Message {
    */
   size_t Find(char const* string, size_t position = 0u) const {
     char const* finding = strstr(&buffer_[position], string);
-    if (finding == nullptr) {
-      return npos;
-    } else {
-      return static_cast<size_t>(finding - buffer_);
-    }
+    return (finding == nullptr) ? npos : static_cast<size_t>(finding - buffer_);
   }
 
   /*!
@@ -89,11 +85,7 @@ class Message {
    */
   size_t Find(char character, size_t position = 0u) const {
     char const* finding = strchr(&buffer_[position], character);
-    if (finding == nullptr) {
-      return npos;
-    } else {
-      return static_cast<size_t>(finding - buffer_);
-    }
+    return (finding == nullptr) ? npos : static_cast<size_t>(finding - buffer_);
   }
 
   /*!

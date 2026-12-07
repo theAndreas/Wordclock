@@ -436,10 +436,7 @@ class Display {
    *         are then left as they were.
    */
   utl::Status WritePixel(byte column, byte row, PixelValueType value) {
-    if (value)
-      return SetPixel(column, row);
-    else
-      return ClearPixel(column, row);
+    return value ? SetPixel(column, row) : ClearPixel(column, row);
   }
 
   /*!
@@ -451,10 +448,7 @@ class Display {
    *         left as they were.
    */
   utl::Status WritePixel(IndexType index, PixelValueType value) {
-    if (value)
-      return SetPixel(index);
-    else
-      return ClearPixel(index);
+    return value ? SetPixel(index) : ClearPixel(index);
   }
 
   /*!

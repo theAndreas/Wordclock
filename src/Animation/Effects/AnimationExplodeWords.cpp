@@ -94,15 +94,14 @@ void AnimationExplodeWords::SetTimeTask() {
 }
 
 bool AnimationExplodeWords::ShiftWord(byte final_colum, byte final_row) {
-  if (current_column_ != GetNextColumn(final_colum) || current_row_ != GetNextRow(final_row)) {
-    ToggleWordOnDisplay();
-    current_column_ = GetNextColumn(final_colum);
-    current_row_ = GetNextRow(final_row);
-    ToggleWordOnDisplay();
-    return true;
-  } else {
+  if (current_column_ == GetNextColumn(final_colum) && current_row_ == GetNextRow(final_row)) {
     return false;
   }
+  ToggleWordOnDisplay();
+  current_column_ = GetNextColumn(final_colum);
+  current_row_ = GetNextRow(final_row);
+  ToggleWordOnDisplay();
+  return true;
 }
 
 void AnimationExplodeWords::ToggleWordOnDisplay() const {
@@ -147,16 +146,15 @@ bool AnimationExplodeWords::SetNextWordToClearInColumn() {
 }
 
 bool AnimationExplodeWords::SetNextRowToClear() {
-  if (current_row_ > 0 && current_row_ < DISPLAY_NUMBER_OF_ROWS) {
-    if (current_row_ >= kRowCenter) {
-      current_row_ = DISPLAY_NUMBER_OF_ROWS - current_row_ - 1u;
-    } else {
-      current_row_ = DISPLAY_NUMBER_OF_ROWS - current_row_;
-    }
-    return true;
-  } else {
+  if (current_row_ == 0 || current_row_ >= DISPLAY_NUMBER_OF_ROWS) {
     return false;
   }
+  if (current_row_ >= kRowCenter) {
+    current_row_ = DISPLAY_NUMBER_OF_ROWS - current_row_ - 1u;
+  } else {
+    current_row_ = DISPLAY_NUMBER_OF_ROWS - current_row_;
+  }
+  return true;
 }
 
 bool AnimationExplodeWords::SetNextWordToSet() {

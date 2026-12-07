@@ -307,32 +307,37 @@ utl::Result<byte> Text::ConvertCharToFontIndex(char character) {
   /* for umlauts we need a special treatment */
   if ('\xC4' == character) {
     return byte{96u};
-  } else if ('\xD6' == character) {
+  }
+  if ('\xD6' == character) {
     return byte{97u};
-  } else if ('\xDC' == character) {
+  }
+  if ('\xDC' == character) {
     return byte{98u};
-  } else if ('\xE4' == character) {
+  }
+  if ('\xE4' == character) {
     return byte{99u};
-  } else if ('\xF6' == character) {
+  }
+  if ('\xF6' == character) {
     return byte{100u};
-  } else if ('\xFC' == character) {
+  }
+  if ('\xFC' == character) {
     return byte{101u};
-  } else if ('\xB0' == character) {
+  }
+  if ('\xB0' == character) {
     // The degree sign sits with them for the same reason: Latin-1 0xB0 is nowhere near the
     // ASCII run, so it is appended past its end rather than shifting every index after it.
     return byte{102u};
-  } else {
-    /*
-     * For all others only add the offset - within both bounds, and compared as a byte.
-     * Whether char is signed is the platform's decision: where it is not, and AVR is one
-     * of those, every Latin-1 byte above the six umlauts passes a lower bound on its own
-     * and indexes past the end of a font table that has 102 entries.
-     */
-    byte const value{static_cast<byte>(character)};
+  }
+  /*
+   * For all others only add the offset - within both bounds, and compared as a byte.
+   * Whether char is signed is the platform's decision: where it is not, and AVR is one
+   * of those, every Latin-1 byte above the six umlauts passes a lower bound on its own
+   * and indexes past the end of a font table that has 102 entries.
+   */
+  byte const value{static_cast<byte>(character)};
 
-    if ((value >= kAsciiCharMin) && (value <= kAsciiCharMax)) {
-      return static_cast<byte>(value - kAsciiCharMin);
-    }
+  if ((value >= kAsciiCharMin) && (value <= kAsciiCharMax)) {
+    return static_cast<byte>(value - kAsciiCharMin);
   }
   return TextError::kNoGlyph;
 }
