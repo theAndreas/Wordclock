@@ -13,13 +13,13 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <stdlib.h>
-#include <string.h>
 
 #include <limits>
 #include <type_traits>
 
 #include "utl/charconv.h"
 #include "utl/result.h"
+#include "utl/string_view.h"
 
 /*!
  * \brief The conversions between strings and numbers that the command parsers use, and a copy of a
@@ -102,8 +102,8 @@ char const* SkipNumber(char const* string, char const* last, uint8_t base);
 /*!
  * \brief Copies at most `length` - 1 characters of `source` into `destination`, and terminates it.
  *
- * The copy is done by strncpy(), so a shorter `source` is followed by terminators up to
- * `length` - 1. The terminator at `length` - 1 is written whatever `source` holds.
+ * A shorter `source` is followed by terminators up to `length` - 1, as strncpy() writes them. The
+ * terminator at `length` - 1 is written whatever `source` holds.
  *
  * \param[out] destination The buffer, with room for `length` characters.
  * \param[in] source The string to copy, terminated.
@@ -135,7 +135,7 @@ void StringCopy(char* destination, char const* source, size_t length);
 template <typename Integer, std::enable_if_t<std::is_integral_v<Integer>>* = nullptr>
 ResultType StringTo(char const* string, PositionType& position, Integer& value,
                     uint8_t base = 10u) {
-  char const* const last{string + strlen(string)};
+  char const* const last{string + utl::string_view{string}.size()};
   utl::Result<char const*> const end{utl::from_chars(string, last, value, base)};
   if (end.IsOk()) {
     position = internal::ToPosition(string, end.value());
@@ -175,7 +175,8 @@ template <typename Float, std::enable_if_t<std::is_floating_point_v<Float>>* = n
 ResultType StringTo(char const* string, PositionType& position, Float& value, uint8_t = 10u) {
   char* end{nullptr};
   errno = 0;
-  double const value_big{strtod(string, &end)};
+  // Utl parses no floating point, and `string` is terminated, as every message is.
+  double const value_big{strtod(string, &end)};  // NOLINT(bugprone-unsafe-functions)
   position = internal::ToPosition(string, end);
 
   if (string == end) {

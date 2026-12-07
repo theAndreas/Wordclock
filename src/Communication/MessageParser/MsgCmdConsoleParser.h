@@ -28,6 +28,7 @@
 #include "MsgParameterParser.h"
 #include "System.h"
 #include "utl/null_character.h"
+#include "utl/string_view.h"
 
 /*! \brief The number of options in the parameter table of the console command. */
 #define MSG_CMD_CONSOLE_PARSER_PARAMETER_TABLE_SIZE 1u
@@ -90,7 +91,8 @@ class MsgCmdConsoleParser
   }
 
   static void TrimTrailingBlanks(char* string) {
-    for (size_t index = strlen(string); (index > 0u) && (string[index - 1u] == ' '); index--) {
+    for (size_t index{utl::string_view{string}.size()}; (index > 0u) && (string[index - 1u] == ' ');
+         index--) {
       string[index - 1u] = utl::kNullCharacter;
     }
   }

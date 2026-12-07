@@ -22,7 +22,6 @@
 #define WORDCLOCK_SRC_COMMUNICATION_MESSAGEPARSER_MSGCMDNETWORKPARSER_H_
 
 #include <stddef.h>
-#include <string.h>
 
 #include "Arduino.h"
 #include "Communication/string_tools.h"
@@ -31,6 +30,7 @@
 #include "System.h"
 #include "utl/null_character.h"
 #include "utl/status.h"
+#include "utl/string_view.h"
 
 /*! \brief The number of options in the parameter table of the network command. */
 #define MSG_CMD_NETWORK_PARSER_PARAMETER_TABLE_SIZE 2u
@@ -106,7 +106,8 @@ class MsgCmdNetworkParser
    * down in the command reference.
    */
   static void TrimTrailingBlanks(char* string) {
-    for (size_t index = strlen(string); (index > 0u) && (string[index - 1u] == ' '); index--) {
+    for (size_t index{utl::string_view{string}.size()}; (index > 0u) && (string[index - 1u] == ' ');
+         index--) {
       string[index - 1u] = utl::kNullCharacter;
     }
   }
