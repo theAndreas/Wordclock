@@ -189,7 +189,6 @@ void TestNightSwitchActsOnTheCrossingOnly() {
 void TestNightWithNoBrightnessCutsTheSupply() {
   NightSwitch& night_switch = NightSwitch::GetInstance();
   Display const& display = Display::GetInstance();
-  Power const& power = Power::GetInstance();
 
   Expect(Power::IsSwitchFitted(), "the simulator stands in for a board that has the switch");
 
@@ -197,18 +196,18 @@ void TestNightWithNoBrightnessCutsTheSupply() {
   UseNightWindow(0u);
 
   TickBothAt(22u, 0u);
-  Expect(power.IsSupplyOn(), "before the window the strip is powered");
+  Expect(Power::IsSupplyOn(), "before the window the strip is powered");
 
   TickBothAt(23u, 0u);
   Expect(!IsAnyOutputPixelLit(), "the window darkens the display");
-  Expect(!power.IsSupplyOn(), "and takes the supply with it, which is what saves the current");
+  Expect(!Power::IsSupplyOn(), "and takes the supply with it, which is what saves the current");
   Expect(display.IsOutputSuspended(), "with the data line gated behind it");
 
   TickBothAt(2u, 0u);
-  Expect(!power.IsSupplyOn(), "and the rail stays down for the rest of the night");
+  Expect(!Power::IsSupplyOn(), "and the rail stays down for the rest of the night");
 
   TickBothAt(6u, 0u);
-  Expect(power.IsSupplyOn(), "morning gives the supply back");
+  Expect(Power::IsSupplyOn(), "morning gives the supply back");
   Expect(!display.IsOutputSuspended(), "and releases the data line");
   Expect(IsAnyOutputPixelLit(), "so the clock face reaches the strip again");
   Expect(display.GetBrightness() == 120u, "with the brightness that was set");
@@ -217,7 +216,7 @@ void TestNightWithNoBrightnessCutsTheSupply() {
   // cutting it there would take the dimming that was asked for with it.
   night_switch.SetNightBrightness(16u);
   TickBothAt(23u, 0u);
-  Expect(power.IsSupplyOn(), "a dimmed night keeps the supply, because the strip is still lit");
+  Expect(Power::IsSupplyOn(), "a dimmed night keeps the supply, because the strip is still lit");
   Expect(IsAnyOutputPixelLit(), "and stays lit on it");
 
   TickBothAt(6u, 0u);
@@ -233,36 +232,35 @@ void TestNightWithNoBrightnessCutsTheSupply() {
 void TestDisplaySwitchedOnAtNightGetsItsSupplyBack() {
   NightSwitch& night_switch = NightSwitch::GetInstance();
   Display& display = Display::GetInstance();
-  Power const& power = Power::GetInstance();
 
   StartFromRunningClock();
   UseNightWindow(0u);
 
   TickBothAt(22u, 0u);
   TickBothAt(23u, 0u);
-  Expect(!power.IsSupplyOn() && display.IsOutputSuspended(),
+  Expect(!Power::IsSupplyOn() && display.IsOutputSuspended(),
          "the night has the strip off and gated");
 
   display.Enable();
   Expect(display.IsEnabled(), "a hand switches the display back on");
-  Expect(!power.IsSupplyOn(),
+  Expect(!Power::IsSupplyOn(),
          "which is all it can do - the supply is not the display's to ask for");
 
   TickBothAt(2u, 0u);
-  Expect(power.IsSupplyOn(), "so the next tick hands the rail back");
+  Expect(Power::IsSupplyOn(), "so the next tick hands the rail back");
   Expect(!display.IsOutputSuspended(), "and releases the line");
   Expect(IsAnyOutputPixelLit(),
          "which is what makes that hand mean something at two in the morning");
 
   TickBothAt(3u, 0u);
-  Expect(power.IsSupplyOn(), "and nothing takes it away again before the window ends");
+  Expect(Power::IsSupplyOn(), "and nothing takes it away again before the window ends");
   Expect(IsAnyOutputPixelLit(), "with the display left where the hand put it");
 
   // A hand that switches it off again keeps its rail until the next edge, for the same
   // reason: a tick that undid what somebody just did is the behaviour this module avoids.
   display.Disable();
   TickBothAt(4u, 0u);
-  Expect(power.IsSupplyOn(), "a display switched off by hand does not cut the supply");
+  Expect(Power::IsSupplyOn(), "a display switched off by hand does not cut the supply");
 
   TickBothAt(6u, 0u);
   Expect(IsAnyOutputPixelLit(), "and morning gives the display back as it always did");

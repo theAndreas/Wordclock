@@ -101,7 +101,7 @@ bool AnimationWipe::SetNextIndex() {
     return_value = false;
   }
 
-  index_ = Display::GetInstance().ColumnAndRowToIndex(column, row);
+  index_ = Display::ColumnAndRowToIndex(column, row);
   return return_value;
 }
 

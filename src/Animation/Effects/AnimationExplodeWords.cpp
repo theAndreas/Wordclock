@@ -48,7 +48,7 @@ void AnimationExplodeWords::Task() {
 void AnimationExplodeWords::Reset() {
   clock_words_table_.fill(display_words::WordIdType::kNone);
   clock_words_table_index_ = 0u;
-  current_word_index_ = Display::GetInstance().ColumnAndRowToIndex(0u, kRowCenter);
+  current_word_index_ = Display::ColumnAndRowToIndex(0u, kRowCenter);
   current_word_length_ = 0u;
   current_column_ = 0u;
   current_row_ = 0u;
@@ -119,9 +119,8 @@ void AnimationExplodeWords::SetWordOnDisplay() const {
 }
 
 bool AnimationExplodeWords::SetNextWordToClear() {
-  current_column_ =
-      Display::GetInstance().IndexToColumn(current_word_index_) + current_word_length_;
-  current_row_ = Display::GetInstance().IndexToRow(current_word_index_);
+  current_column_ = Display::IndexToColumn(current_word_index_) + current_word_length_;
+  current_row_ = Display::IndexToRow(current_word_index_);
 
   do {
     if (SetNextWordToClearInColumn()) {
@@ -136,8 +135,7 @@ bool AnimationExplodeWords::SetNextWordToClear() {
 bool AnimationExplodeWords::SetNextWordToClearInColumn() {
   for (; current_column_ < DISPLAY_NUMBER_OF_COLUMNS; current_column_++) {
     if (Display::GetInstance().GetPixel(current_column_, current_row_)) {
-      current_word_index_ =
-          Display::GetInstance().ColumnAndRowToIndex(current_column_, current_row_);
+      current_word_index_ = Display::ColumnAndRowToIndex(current_column_, current_row_);
       SetWordLength();
       return true;
     }
@@ -179,7 +177,7 @@ void AnimationExplodeWords::SetWordToSet(display_words::WordIdType word_id) {
 void AnimationExplodeWords::SetWordIndex(display_words::WordIdType word_id) {
   byte const column = display_words::GetDisplayWordColumn(word_id);
   byte const row = display_words::GetDisplayWordRow(word_id);
-  current_word_index_ = Display::GetInstance().ColumnAndRowToIndex(column, row);
+  current_word_index_ = Display::ColumnAndRowToIndex(column, row);
 }
 
 /*

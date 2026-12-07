@@ -270,9 +270,13 @@ class Pixels {
    * their peripheral, and answering false is what lets the sequence that waits for a frame be
    * tested without one.
    *
+   * A member rather than static, as on the hardware backends: Display asks its strip, whichever
+   * backend that is.
+   *
    * \return False.
    */
-  static constexpr bool IsFrameOnTheWire() { return false; }
+  // NOLINTNEXTLINE(readability-convert-member-functions-to-static)
+  [[nodiscard]] bool IsFrameOnTheWire() const { return false; }
 
   /*! \brief Returns whether the output to the strip is suspended; false at first. */
   [[nodiscard]] bool IsOutputSuspended() const { return output_suspended_; }

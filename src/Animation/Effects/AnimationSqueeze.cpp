@@ -105,7 +105,7 @@ void AnimationSqueeze::ClearLastLetterOfEveryBlock(byte row) {
 }
 
 void AnimationSqueeze::SetTimeTask() {
-  Clock::GetInstance().SetTime(clock_words_table_, current_length_);
+  Clock::SetTime(clock_words_table_, current_length_);
   current_length_++;
 }
 

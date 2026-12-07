@@ -490,9 +490,7 @@ utl::Status WebInterface::Begin() {
  * forward into WebFrontend and stay on this class because the application and the line sink
  * call them by this name.
  */
-void WebInterface::BroadcastLine(char const* line) {
-  WebFrontend::GetInstance().BroadcastLine(line);
-}
+void WebInterface::BroadcastLine(char const* line) { WebFrontend::BroadcastLine(line); }
 
 /*
  * The rate limit, the gathering and the comparison against the last frame are WebFrontend's,

@@ -93,13 +93,14 @@ void TestWritingPastTheEndIsRefused() {
  * the same bytes, for the text that walks the rows up to the font's height.
  */
 void TestGlyphAccessorsRefusePastTheGlyph() {
-  FontCharHorizontal<uint16_t, 3u> const rows(2u, {0b11u, 0b01u, 0b10u});
+  using Glyph = FontCharHorizontal<uint16_t, 3u>;
+  Glyph const rows(2u, {0b11u, 0b01u, 0b10u});
   utl::Result<uint16_t> const row{rows.GetRowAt(0u)};
 
   Expect(row.IsOk() && row.value() == 0b11u, "a row of the glyph must read back");
   Expect(rows.GetRowAt(3u).status() == utl::IndexError::kOutOfRange,
          "a row past the glyph must be refused as out of range");
-  Expect(rows.GetNumberOfRows() == 3u && rows.GetRow(2u) == 0b10u,
+  Expect(Glyph::GetNumberOfRows() == 3u && rows.GetRow(2u) == 0b10u,
          "the unchecked row must read the same as the checked one");
 
   FontCharVertical<uint16_t, 3u> const columns(2u, {0b11u, 0b01u, 0b10u});

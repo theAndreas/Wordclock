@@ -545,9 +545,7 @@ bool WebHost::SendAll(SocketType socket, char const* data, size_t length) {
 
 // Hands a finished output line to the pages. Static because SerialShim takes a plain function
 // pointer.
-void WebHost::SendLineToClients(char const* line) {
-  WebFrontend::GetInstance().BroadcastLine(line);
-}
+void WebHost::SendLineToClients(char const* line) { WebFrontend::BroadcastLine(line); }
 
 /* The simulator's half of the contract WebFrontend.h states, in terms of the host above. */
 

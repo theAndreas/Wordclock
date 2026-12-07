@@ -47,6 +47,13 @@ bool Scheduler::IsDue(TaskIdType task_id, byte cycle) {
 }
 
 /*
+ * A task's cycle is asked of its instance, where some are static: written through the class, the
+ * steps below cost the AVR 52 bytes of flash more, measured, as the inliner then takes the
+ * singletons' GetInstance() otherwise.
+ */
+// NOLINTBEGIN(readability-static-accessed-through-instance)
+
+/*
  * Four steps in a fixed order: the sensors first, so what draws works on a fresh reading; then
  * what draws; then what keeps the books on a settled state; and last what acts on the strip
  * itself, once everything has written its pixels.
@@ -123,3 +130,5 @@ void Scheduler::TriggerStripTasks() {
     Power::GetInstance().Task();
   }
 }
+
+// NOLINTEND(readability-static-accessed-through-instance)

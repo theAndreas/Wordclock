@@ -75,7 +75,6 @@ Checks: >
   -house-braced-var-init,
   -modernize-macro-to-enum,
   -cppcoreguidelines-macro-usage,
-  -readability-static-accessed-through-instance,
   -modernize-avoid-c-arrays,
   -modernize-use-designated-initializers,
   -cppcoreguidelines-pro-bounds-pointer-arithmetic,
@@ -215,7 +214,6 @@ Checks: >
 #    1014 house-braced-var-init
 #     343 modernize-macro-to-enum
 #     281 cppcoreguidelines-macro-usage
-#     199 readability-static-accessed-through-instance
 #     161 modernize-avoid-c-arrays
 #     131 modernize-use-designated-initializers
 #     124 cppcoreguidelines-pro-bounds-pointer-arithmetic
