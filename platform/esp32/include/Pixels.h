@@ -7,7 +7,7 @@
  *
  * Mirrors the public API of the simulator's Pixels so the shared firmware core builds unchanged.
  * The buffer layout is the same too, and it already matches the strip: Pixel stores its colours in
- * the WS2812 wire order (see PIXEL_COLOR_OFFSET_GREEN in Pixel.h), so going from buffer to frame
+ * the WS2812 wire order (see Pixel's colour offsets in Pixel.h), so going from buffer to frame
  * costs a brightness scale and no reordering.
  *
  * The RMT handles and the timing live in the source, not here, so the firmware core does not pull

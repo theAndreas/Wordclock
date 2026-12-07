@@ -19,9 +19,6 @@
 #include "utl/reference_wrapper.h"
 #include "utl/utility.h"
 
-/*! \brief The number of MsgCmdParser::CommandType::kNone, 0, which names no command. */
-#define MSG_COMMAND_NONE_NUMBER 0u
-
 /*!
  * \brief The parser of a whole message: tells the command apart by its number and hands the rest of
  *        the message to that command's parser.
@@ -40,7 +37,7 @@ class MsgCmdParser {
    * message_catalog takes its command numbers from here.
    */
   enum class CommandType {
-    kNone = MSG_COMMAND_NONE_NUMBER, /*!< No command: what a message becomes that names none. */
+    kNone,                /*!< No command: what a message becomes that names none. */
     kRemoteProcedureCall, /*!< A remote procedure call, MsgCmdRemoteProcedureCallParser. */
     kDisplayColor,        /*!< The colour of the display, MsgCmdDisplayColorParser. */
     kDisplayBrightness,   /*!< The brightness of the display, MsgCmdDisplayBrightnessParser. */

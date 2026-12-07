@@ -23,7 +23,7 @@
 #include "MsgParameterParser.h"
 
 /*! \brief The number of options in the parameter table of the colour cycle command. */
-#define MSG_CMD_COLOR_CYCLE_PARSER_PARAMETER_TABLE_SIZE 2u
+constexpr size_t kMsgCmdColorCycleParserParameterTableSize{2u};
 
 /*!
  * \brief The parser of command 15, the colour cycle command: starts and stops the walk of the
@@ -48,11 +48,9 @@
  * 0 moves the commands behind it down by one.
  */
 class MsgCmdColorCycleParser
-    : public MsgParameterParser<MsgCmdColorCycleParser,
-                                MSG_CMD_COLOR_CYCLE_PARSER_PARAMETER_TABLE_SIZE> {
+    : public MsgParameterParser<MsgCmdColorCycleParser, kMsgCmdColorCycleParserParameterTableSize> {
  private:
-  friend MsgParameterParser<MsgCmdColorCycleParser,
-                            MSG_CMD_COLOR_CYCLE_PARSER_PARAMETER_TABLE_SIZE>;
+  friend MsgParameterParser<MsgCmdColorCycleParser, kMsgCmdColorCycleParserParameterTableSize>;
 
   static constexpr char kActiveShortName{'A'};
   static constexpr char kSpeedShortName{'S'};

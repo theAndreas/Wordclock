@@ -86,7 +86,7 @@ wxBoxSizer* MessageBuilder::CreateSizerAll(wxWindow* parent) {
    * only shown or hidden. Creating and destroying them per selection would be the same
    * widgets over and over, with more to go wrong.
    */
-  for (uint_fast8_t index{0u}; index < MESSAGE_CATALOG_MAX_NUMBER_OF_OPTIONS; index++) {
+  for (uint_fast8_t index{0u}; index < message_catalog::kMaxNumberOfOptions; index++) {
     // wxWidgets' flags are int enumerators, ORed as the library documents them.
     // NOLINTNEXTLINE(bugprone-signed-bitwise)
     sizer_all->Add(CreateOptionRow(parent, index), 0, wxLEFT | wxRIGHT | wxBOTTOM | wxEXPAND,
@@ -169,7 +169,7 @@ void MessageBuilder::ShowOptionRow(message_catalog::CommandType const& command,
 void MessageBuilder::ShowOptionsOfSelectedCommand() {
   message_catalog::CommandType const& command{GetSelectedCommand()};
 
-  for (uint_fast8_t index{0u}; index < MESSAGE_CATALOG_MAX_NUMBER_OF_OPTIONS; index++) {
+  for (uint_fast8_t index{0u}; index < message_catalog::kMaxNumberOfOptions; index++) {
     ShowOptionRow(command, index);
   }
 

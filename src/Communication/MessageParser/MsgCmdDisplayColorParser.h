@@ -15,7 +15,7 @@
 #include "utl/status.h"
 
 /*! \brief The number of options in the parameter table of the display colour command. */
-#define MSG_CMD_DISPLAY_COLOR_PARSER_PARAMETER_TABLE_SIZE 3u
+constexpr size_t kMsgCmdDisplayColorParserParameterTableSize{3u};
 
 /*!
  * \brief The parser of command 2, the display colour command: sets the colour the words are lit in.
@@ -37,14 +37,13 @@
  */
 class MsgCmdDisplayColorParser
     : public MsgParameterParser<MsgCmdDisplayColorParser,
-                                MSG_CMD_DISPLAY_COLOR_PARSER_PARAMETER_TABLE_SIZE> {
+                                kMsgCmdDisplayColorParserParameterTableSize> {
  public:
   /*! \brief A red, green or blue value, as the options take it: Pixel::ColorType. */
   using ColorType = Pixel::ColorType;
 
  private:
-  friend MsgParameterParser<MsgCmdDisplayColorParser,
-                            MSG_CMD_DISPLAY_COLOR_PARSER_PARAMETER_TABLE_SIZE>;
+  friend MsgParameterParser<MsgCmdDisplayColorParser, kMsgCmdDisplayColorParserParameterTableSize>;
   static constexpr char kRedOptionShortName{'R'};
   static constexpr char kGreenOptionShortName{'G'};
   static constexpr char kBlueOptionShortName{'B'};

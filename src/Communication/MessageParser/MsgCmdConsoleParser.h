@@ -31,7 +31,7 @@
 #include "utl/string_view.h"
 
 /*! \brief The number of options in the parameter table of the console command. */
-#define MSG_CMD_CONSOLE_PARSER_PARAMETER_TABLE_SIZE 1u
+constexpr size_t kMsgCmdConsoleParserParameterTableSize{1u};
 
 /*!
  * \brief The parser of command 16, the console command: sets the password the web console asks for.
@@ -55,9 +55,9 @@
  * 0 moves the commands behind it down by one.
  */
 class MsgCmdConsoleParser
-    : public MsgParameterParser<MsgCmdConsoleParser, MSG_CMD_CONSOLE_PARSER_PARAMETER_TABLE_SIZE> {
+    : public MsgParameterParser<MsgCmdConsoleParser, kMsgCmdConsoleParserParameterTableSize> {
  private:
-  friend MsgParameterParser<MsgCmdConsoleParser, MSG_CMD_CONSOLE_PARSER_PARAMETER_TABLE_SIZE>;
+  friend MsgParameterParser<MsgCmdConsoleParser, kMsgCmdConsoleParserParameterTableSize>;
 
   static constexpr char kPasswordShortName{'P'};
   static constexpr char kProtectedShortName{'A'};

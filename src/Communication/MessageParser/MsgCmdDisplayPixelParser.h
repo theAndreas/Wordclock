@@ -15,7 +15,7 @@
 #include "utl/status.h"
 
 /*! \brief The number of options in the parameter table of the display pixel command. */
-#define MSG_CMD_DISPLAY_PIXEL_PARSER_PARAMETER_TABLE_SIZE 2u
+constexpr size_t kMsgCmdDisplayPixelParserParameterTableSize{2u};
 
 #if (DISPLAY_NUMBER_OF_LEDS < 255u)
 /*!
@@ -51,7 +51,7 @@
  */
 class MsgCmdDisplayPixelParser
     : public MsgParameterParser<MsgCmdDisplayPixelParser,
-                                MSG_CMD_DISPLAY_PIXEL_PARSER_PARAMETER_TABLE_SIZE> {
+                                kMsgCmdDisplayPixelParserParameterTableSize> {
  public:
   /*! \brief What the command writes to the pixel, as `-S` asks for it or `-I` finds it. */
   enum class StateType {
@@ -64,8 +64,7 @@ class MsgCmdDisplayPixelParser
   using IndexType = Display::IndexType;
 
  private:
-  friend MsgParameterParser<MsgCmdDisplayPixelParser,
-                            MSG_CMD_DISPLAY_PIXEL_PARSER_PARAMETER_TABLE_SIZE>;
+  friend MsgParameterParser<MsgCmdDisplayPixelParser, kMsgCmdDisplayPixelParserParameterTableSize>;
   byte index_{0u};
   // Whether an -I was taken; -S sets a pixel only then.
   bool index_given_{false};

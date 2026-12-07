@@ -16,7 +16,7 @@
 #include "utl/utility.h"
 
 /*! \brief The number of options in the parameter table of the clock mode command. */
-#define MSG_CMD_CLOCK_MODE_PARSER_PARAMETER_TABLE_SIZE 2u
+constexpr size_t kMsgCmdClockModeParserParameterTableSize{2u};
 
 /*!
  * \brief The parser of command 8, the clock mode command: sets the regional way of saying the time,
@@ -40,14 +40,13 @@
  * 0 moves the commands behind it down by one.
  */
 class MsgCmdClockModeParser
-    : public MsgParameterParser<MsgCmdClockModeParser,
-                                MSG_CMD_CLOCK_MODE_PARSER_PARAMETER_TABLE_SIZE> {
+    : public MsgParameterParser<MsgCmdClockModeParser, kMsgCmdClockModeParserParameterTableSize> {
  public:
   /*! \brief A regional mode, as `-M` takes it: Clock::ModeType. */
   using ModeType = Clock::ModeType;
 
  private:
-  friend MsgParameterParser<MsgCmdClockModeParser, MSG_CMD_CLOCK_MODE_PARSER_PARAMETER_TABLE_SIZE>;
+  friend MsgParameterParser<MsgCmdClockModeParser, kMsgCmdClockModeParserParameterTableSize>;
 
   static constexpr char kModeOptionShortName{'M'};
   static constexpr char kShowItIsOptionShortName{'I'};

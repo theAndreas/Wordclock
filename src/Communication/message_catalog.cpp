@@ -424,7 +424,7 @@ constexpr byte kNumberOfCommands{NUMBER_OF(kCommands)};
  */
 constexpr bool AreOptionCountsWithinBounds() {
   for (CommandType const& command : kCommands) {
-    if (command.number_of_options > MESSAGE_CATALOG_MAX_NUMBER_OF_OPTIONS) {
+    if (command.number_of_options > kMaxNumberOfOptions) {
       return false;
     }
   }
@@ -432,9 +432,8 @@ constexpr bool AreOptionCountsWithinBounds() {
   return true;
 }
 
-static_assert(
-    AreOptionCountsWithinBounds(),
-    "a command has more options than MESSAGE_CATALOG_MAX_NUMBER_OF_OPTIONS allows rows for");
+static_assert(AreOptionCountsWithinBounds(),
+              "a command has more options than kMaxNumberOfOptions allows rows for");
 
 /*
  * Naming the values makes the names the range: the dropdown offers one entry per name and

@@ -18,7 +18,7 @@ duplInheritedMember:src/Overlay/OverlayTemperature.h
 duplInheritedMember:src/Overlay/OverlayText.h
 
 # MsgCmdStatusParser is the one command without options, so it instantiates the parameter
-# parser with MSG_CMD_STATUS_PARSER_PARAMETER_TABLE_SIZE = 0 and its table is an empty
+# parser with kMsgCmdStatusParserParameterTableSize = 0 and its table is an empty
 # std::array. cppcheck then reports the indexing in getParameterTableElement() as out of
 # bounds for that instantiation. Its only caller is the loop over ParameterTable.size(),
 # which does not run for an empty table, so the index it complains about is never formed.

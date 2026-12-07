@@ -13,15 +13,6 @@
 #include "Display/display_words.h"
 #include "utl/array.h"
 
-#define CLOCK_WORDS_MAX_NUMBER_OF_HOUR_WORDS 2u   /*!< The places for hour words. */
-#define CLOCK_WORDS_MAX_NUMBER_OF_MINUTE_WORDS 3u /*!< The places for minute words. */
-
-#define CLOCK_WORDS_IT_IS_NUMBER_OF_WORDS 2u /*!< The words of ES IST. */
-/*! \brief The places for all the words of a time: ES IST, the minute words and the hour words. */
-#define CLOCK_WORDS_MAX_NUMBER_OF_WORDS                                            \
-  (CLOCK_WORDS_MAX_NUMBER_OF_HOUR_WORDS + CLOCK_WORDS_MAX_NUMBER_OF_MINUTE_WORDS + \
-   CLOCK_WORDS_IT_IS_NUMBER_OF_WORDS)  // NOLINT(whitespace/indent): as clang-format aligns it
-
 /*!
  * \brief The words that tell one time: whether ES IST stands, the hour words and the minute words.
  *
@@ -30,13 +21,19 @@
  */
 class ClockWords {
  public:
+  static constexpr byte kMaxNumberOfHourWords{2u};   /*!< The places for hour words. */
+  static constexpr byte kMaxNumberOfMinuteWords{3u}; /*!< The places for minute words. */
+  static constexpr byte kItIsNumberOfWords{2u};      /*!< The words of ES IST. */
+  /*! \brief The places for all the words of a time: ES IST, the minute words and the hour words. */
+  static constexpr byte kMaxNumberOfWords{kMaxNumberOfHourWords + kMaxNumberOfMinuteWords +
+                                          kItIsNumberOfWords};
+
   /*! \brief All the words of one time in one list, as GetWordsList() makes it. */
-  using WordsListType = utl::array<display_words::WordIdType, CLOCK_WORDS_MAX_NUMBER_OF_WORDS>;
+  using WordsListType = utl::array<display_words::WordIdType, kMaxNumberOfWords>;
   /*! \brief The hour words of one time, such as ZWEI UHR. */
-  using HourWordsType = utl::array<display_words::WordIdType, CLOCK_WORDS_MAX_NUMBER_OF_HOUR_WORDS>;
+  using HourWordsType = utl::array<display_words::WordIdType, kMaxNumberOfHourWords>;
   /*! \brief The minute words of one time, such as ZEHN VOR HALB. */
-  using MinutesWordsType =
-      utl::array<display_words::WordIdType, CLOCK_WORDS_MAX_NUMBER_OF_MINUTE_WORDS>;
+  using MinutesWordsType = utl::array<display_words::WordIdType, kMaxNumberOfMinuteWords>;
 
  private:
   bool show_it_is_;
@@ -92,8 +89,7 @@ class ClockWords {
   /*!
    * \brief Returns the hour word at `index`.
    *
-   * \param[in] index The place, from 0 and below CLOCK_WORDS_MAX_NUMBER_OF_HOUR_WORDS; it is not
-   *                  checked.
+   * \param[in] index The place, from 0 and below kMaxNumberOfHourWords; it is not checked.
    * \return The word, or `kNone` if the place holds none.
    */
   [[nodiscard]] display_words::WordIdType GetHourWord(byte index) const {
@@ -106,8 +102,7 @@ class ClockWords {
   /*!
    * \brief Returns the minute word at `index`.
    *
-   * \param[in] index The place, from 0 and below CLOCK_WORDS_MAX_NUMBER_OF_MINUTE_WORDS; it is not
-   *                  checked.
+   * \param[in] index The place, from 0 and below kMaxNumberOfMinuteWords; it is not checked.
    * \return The word, or `kNone` if the place holds none.
    */
   [[nodiscard]] display_words::WordIdType GetMinuteWord(byte index) const {

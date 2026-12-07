@@ -51,13 +51,13 @@ class MessageBuilder : public wxDialog {
     kIdButtonInsert,
 
     kIdCheckboxOptionFirst = 3100,
-    kIdCheckboxOptionLast = kIdCheckboxOptionFirst + MESSAGE_CATALOG_MAX_NUMBER_OF_OPTIONS - 1,
+    kIdCheckboxOptionLast = kIdCheckboxOptionFirst + message_catalog::kMaxNumberOfOptions - 1,
 
     kIdTextOptionFirst = 3200,
-    kIdTextOptionLast = kIdTextOptionFirst + MESSAGE_CATALOG_MAX_NUMBER_OF_OPTIONS - 1,
+    kIdTextOptionLast = kIdTextOptionFirst + message_catalog::kMaxNumberOfOptions - 1,
 
     kIdChoiceOptionFirst = 3300,
-    kIdChoiceOptionLast = kIdChoiceOptionFirst + MESSAGE_CATALOG_MAX_NUMBER_OF_OPTIONS - 1
+    kIdChoiceOptionLast = kIdChoiceOptionFirst + message_catalog::kMaxNumberOfOptions - 1
   };
 
   /*
@@ -74,7 +74,7 @@ class MessageBuilder : public wxDialog {
   };
 
   wxOwnerDrawnComboBox* command_choice_{nullptr};
-  std::array<OptionRowType, MESSAGE_CATALOG_MAX_NUMBER_OF_OPTIONS> option_rows_{};
+  std::array<OptionRowType, message_catalog::kMaxNumberOfOptions> option_rows_{};
   wxTextCtrl* preview_{nullptr};
 
   static constexpr int kValueWidth{80};

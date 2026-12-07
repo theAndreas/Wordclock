@@ -15,14 +15,10 @@
 #include "utl/array.h"
 #include "utl/bit.h"
 
-#define PIXEL_COLOR_OFFSET_GREEN 0u /*!< The index of green in a pixel. */
-#define PIXEL_COLOR_OFFSET_RED 1u   /*!< The index of red in a pixel. */
-#define PIXEL_COLOR_OFFSET_BLUE 2u  /*!< The index of blue in a pixel. */
-
 /*!
  * \brief One pixel: its red, green and blue values, stored in the order the LED strip wants.
  *
- * The PIXEL_COLOR_OFFSET macros give the order, green first for the WS2812.
+ * The colour offsets give the order, green first for the WS2812.
  */
 class Pixel {
  public:
@@ -36,9 +32,10 @@ class Pixel {
   PixelRawType pixel_raw_{0u, 0u, 0u};
 
   static constexpr byte kColorMaxValue{255u};
-  static constexpr byte kColorOffsetRed{PIXEL_COLOR_OFFSET_RED};
-  static constexpr byte kColorOffsetGreen{PIXEL_COLOR_OFFSET_GREEN};
-  static constexpr byte kColorOffsetBlue{PIXEL_COLOR_OFFSET_BLUE};
+  // The order the WS2812 takes its colours in: green, red, blue.
+  static constexpr byte kColorOffsetGreen{0u};
+  static constexpr byte kColorOffsetRed{1u};
+  static constexpr byte kColorOffsetBlue{2u};
 
   // The colour of the three that lies at `offset` of the raw array.
   static constexpr ColorType ToColorAt(byte offset, ColorType red, ColorType green,

@@ -17,7 +17,7 @@
 #include "utl/status.h"
 
 /*! \brief The number of options in the parameter table of the date command. */
-#define MSG_CMD_DATE_PARSER_PARAMETER_TABLE_SIZE 3u
+constexpr size_t kMsgCmdDateParserParameterTableSize{3u};
 
 /*!
  * \brief The parser of command 11, the date command: sets the date of the real-time clock.
@@ -40,7 +40,7 @@
  * 0 moves the commands behind it down by one.
  */
 class MsgCmdDateParser
-    : public MsgParameterParser<MsgCmdDateParser, MSG_CMD_DATE_PARSER_PARAMETER_TABLE_SIZE> {
+    : public MsgParameterParser<MsgCmdDateParser, kMsgCmdDateParserParameterTableSize> {
  public:
   /*! \brief A year in full, as `-Y` takes it: RealTimeClock::YearType. */
   using YearType = RealTimeClock::YearType;
@@ -50,7 +50,7 @@ class MsgCmdDateParser
   using DayType = RealTimeClock::DayType;
 
  private:
-  friend MsgParameterParser<MsgCmdDateParser, MSG_CMD_DATE_PARSER_PARAMETER_TABLE_SIZE>;
+  friend MsgParameterParser<MsgCmdDateParser, kMsgCmdDateParserParameterTableSize>;
   ClockDate date_;
 
   static constexpr char kYearOptionShortName{'Y'};

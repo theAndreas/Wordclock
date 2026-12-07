@@ -14,7 +14,7 @@
 #include "utl/status.h"
 
 /*! \brief The number of options in the parameter table of the remote procedure call command. */
-#define MSG_CMD_REMOTE_PROCEDURE_CALL_PARSER_PARAMETER_TABLE_SIZE 1u
+constexpr size_t kMsgCmdRemoteProcedureCallParserParameterTableSize{1u};
 
 /*!
  * \brief The parser of command 1, the remote procedure call command: runs one procedure of the
@@ -42,7 +42,7 @@
  */
 class MsgCmdRemoteProcedureCallParser
     : public MsgParameterParser<MsgCmdRemoteProcedureCallParser,
-                                MSG_CMD_REMOTE_PROCEDURE_CALL_PARSER_PARAMETER_TABLE_SIZE> {
+                                kMsgCmdRemoteProcedureCallParserParameterTableSize> {
  public:
   /*!
    * \brief The procedures, by the id `-P` takes.
@@ -175,7 +175,7 @@ class MsgCmdRemoteProcedureCallParser
 
  private:
   friend MsgParameterParser<MsgCmdRemoteProcedureCallParser,
-                            MSG_CMD_REMOTE_PROCEDURE_CALL_PARSER_PARAMETER_TABLE_SIZE>;
+                            kMsgCmdRemoteProcedureCallParserParameterTableSize>;
   RpcIdType rpc_id_{RpcIdType::kNone};
   utl::Status status_{};
   error_message::ErrorType answer_error_{error_message::ErrorType::kNoError};

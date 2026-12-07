@@ -15,7 +15,7 @@
 #include "utl/status.h"
 
 /*! \brief The number of options in the parameter table of the time command. */
-#define MSG_CMD_TIME_PARSER_PARAMETER_TABLE_SIZE 3u
+constexpr size_t kMsgCmdTimeParserParameterTableSize{3u};
 
 /*!
  * \brief The parser of command 10, the time command: sets the time of the real-time clock.
@@ -37,7 +37,7 @@
  * 0 moves the commands behind it down by one.
  */
 class MsgCmdTimeParser
-    : public MsgParameterParser<MsgCmdTimeParser, MSG_CMD_TIME_PARSER_PARAMETER_TABLE_SIZE> {
+    : public MsgParameterParser<MsgCmdTimeParser, kMsgCmdTimeParserParameterTableSize> {
  public:
   /*! \brief An hour, as `-H` takes it: RealTimeClock::HourType. */
   using HourType = RealTimeClock::HourType;
@@ -47,7 +47,7 @@ class MsgCmdTimeParser
   using SecondType = RealTimeClock::SecondType;
 
  private:
-  friend MsgParameterParser<MsgCmdTimeParser, MSG_CMD_TIME_PARSER_PARAMETER_TABLE_SIZE>;
+  friend MsgParameterParser<MsgCmdTimeParser, kMsgCmdTimeParserParameterTableSize>;
   ClockTime time_;
 
   static constexpr char kHourOptionShortName{'H'};
