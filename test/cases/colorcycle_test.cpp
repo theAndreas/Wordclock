@@ -19,8 +19,8 @@ namespace {
  * leaves the channels recognisable rather than comparing against exact values.
  */
 Pixel FirstLitPixel() {
-  for (byte index = 0u; index < PIXELS_NUMBER_OF_PIXELS; index++) {
-    Pixel const candidate = Pixels::GetInstance().GetPixel(index);
+  for (byte index{0u}; index < PIXELS_NUMBER_OF_PIXELS; index++) {
+    Pixel const candidate{Pixels::GetInstance().GetPixel(index)};
 
     if ((candidate.GetRed() != 0u) || (candidate.GetGreen() != 0u) || (candidate.GetBlue() != 0u)) {
       return candidate;
@@ -57,7 +57,7 @@ byte GetMaster() { return Pixels::GetInstance().GetBrightness(); }
  * after this file start from a white display.
  */
 void StartFromWhiteClockFace() {
-  Display& display = Display::GetInstance();
+  Display& display{Display::GetInstance()};
 
   ColorCycle::GetInstance().SetIsActive(false);
   display.Enable();
@@ -72,17 +72,17 @@ void StartFromWhiteClockFace() {
 // The whole point of the cycle being a level of its own: what it paints is on the strip, and
 // what somebody chose is still what the clock answers and what Persistence would store.
 void TestColourCycleLeavesTheChosenColourAlone() {
-  Display& display = Display::GetInstance();
-  ColorCycle& color_cycle = ColorCycle::GetInstance();
+  Display& display{Display::GetInstance()};
+  ColorCycle& color_cycle{ColorCycle::GetInstance()};
 
   StartFromWhiteClockFace();
   // Deliberately not on the wheel: full saturation is what the cycle paints, so a colour
   // with three unequal channels cannot be one of its.
   display.SetColor(200u, 120u, 60u);
-  Pixel const chosen = FirstLitPixel();
+  Pixel const chosen{FirstLitPixel()};
 
   color_cycle.SetIsActive(true);
-  Pixel const first_of_the_wheel = FirstLitPixel();
+  Pixel const first_of_the_wheel{FirstLitPixel()};
   Expect(!ArePixelsSame(chosen, first_of_the_wheel),
          "switching the cycle on must change what the strip carries");
   Expect((display.GetColorRed() == 200u) && (display.GetColorGreen() == 120u) &&
@@ -109,25 +109,25 @@ void TestColourCycleLeavesTheChosenColourAlone() {
 // What the wheel is: a full round of saturated colours. Checked through the module rather
 // than against the conversion, because the property is what reaches the strip.
 void TestColourCycleWalksTheWholeWheel() {
-  Display const& display = Display::GetInstance();
-  ColorCycle& color_cycle = ColorCycle::GetInstance();
+  Display const& display{Display::GetInstance()};
+  ColorCycle& color_cycle{ColorCycle::GetInstance()};
 
   StartFromWhiteClockFace();
   color_cycle.SetIsActive(true);
 
-  Pixel const start = display.GetColorCycle();
-  bool red_led = false;
-  bool green_led = false;
-  bool blue_led = false;
-  bool every_one_saturated = true;
-  bool none_washed_out = true;
+  Pixel const start{display.GetColorCycle()};
+  bool red_led{false};
+  bool green_led{false};
+  bool blue_led{false};
+  bool every_one_saturated{true};
+  bool none_washed_out{true};
 
   /* 256 steps, which is the round: the hue is a byte and closes by overflowing. */
-  for (uint16_t step = 0u; step < 256u; step++) {
-    Pixel const shown = display.GetColorCycle();
-    byte const red = shown.GetRed();
-    byte const green = shown.GetGreen();
-    byte const blue = shown.GetBlue();
+  for (uint16_t step{0u}; step < 256u; step++) {
+    Pixel const shown{display.GetColorCycle()};
+    byte const red{shown.GetRed()};
+    byte const green{shown.GetGreen()};
+    byte const blue{shown.GetBlue()};
 
     every_one_saturated = every_one_saturated && HasChannelAtFull(shown);
     none_washed_out = none_washed_out && HasChannelDark(shown);
@@ -153,14 +153,14 @@ void TestColourCycleWalksTheWholeWheel() {
  * the night would hold that wait open for as long as the night lasts.
  */
 void TestColourCycleStandsStillOnADarkDisplay() {
-  Display& display = Display::GetInstance();
-  ColorCycle& color_cycle = ColorCycle::GetInstance();
+  Display& display{Display::GetInstance()};
+  ColorCycle& color_cycle{ColorCycle::GetInstance()};
 
   StartFromWhiteClockFace();
   color_cycle.SetIsActive(true);
   color_cycle.Task();
 
-  byte const hue_when_lit = color_cycle.GetHue();
+  byte const hue_when_lit{color_cycle.GetHue()};
 
   display.Disable();
   color_cycle.Task();
@@ -183,8 +183,8 @@ void TestColourCycleStandsStillOnADarkDisplay() {
  * budget of whatever pale value happens to be stored underneath it.
  */
 void TestColourCycleBudgetsTheColourItShows() {
-  Display& display = Display::GetInstance();
-  ColorCycle& color_cycle = ColorCycle::GetInstance();
+  Display& display{Display::GetInstance()};
+  ColorCycle& color_cycle{ColorCycle::GetInstance()};
 
   StartFromWhiteClockFace();
 
@@ -204,8 +204,8 @@ void TestColourCycleBudgetsTheColourItShows() {
    * from the conversion rather than from a number written down here.
    */
   color_cycle.SetIsActive(true);
-  for (uint16_t step = 0u; step < 256u; step++) {
-    Pixel const shown = display.GetColorCycle();
+  for (uint16_t step{0u}; step < 256u; step++) {
+    Pixel const shown{display.GetColorCycle()};
 
     if (display_current_limit::ToChannelSum(shown.GetRed(), shown.GetGreen(), shown.GetBlue()) >=
         500u) {
@@ -214,11 +214,11 @@ void TestColourCycleBudgetsTheColourItShows() {
     color_cycle.Task();
   }
 
-  Pixel const shown = display.GetColorCycle();
-  uint16_t const shown_sum =
-      display_current_limit::ToChannelSum(shown.GetRed(), shown.GetGreen(), shown.GetBlue());
-  byte const shown_limit = display_current_limit::ToBrightnessLimit(
-      PIXELS_NUMBER_OF_LEDS, PIXELS_NUMBER_OF_LEDS, shown_sum);
+  Pixel const shown{display.GetColorCycle()};
+  uint16_t const shown_sum{
+      display_current_limit::ToChannelSum(shown.GetRed(), shown.GetGreen(), shown.GetBlue())};
+  byte const shown_limit{display_current_limit::ToBrightnessLimit(
+      PIXELS_NUMBER_OF_LEDS, PIXELS_NUMBER_OF_LEDS, shown_sum)};
 
   Expect(shown_sum >= 500u, "the wheel must reach a colour with two channels near full");
   Expect(shown_limit < display_current_limit::kNoLimit,

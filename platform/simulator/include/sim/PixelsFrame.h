@@ -65,7 +65,7 @@ class PixelsFrame : public wxFrame {
    * at full would be invisible - so only the brightness is rendered.
    */
   static byte GetIntensity(PixelType pixel) {
-    byte intensity = pixel.GetRed();
+    byte intensity{pixel.GetRed()};
     if (pixel.GetGreen() > intensity) {
       intensity = pixel.GetGreen();
     }

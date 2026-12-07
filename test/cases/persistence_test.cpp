@@ -69,9 +69,9 @@ bool DamageStoredChecksum() {
  * store afterwards so a second run starts where this one did.
  */
 void TestPersistence() {
-  Storage& storage = Storage::GetInstance();
-  Display& display = Display::GetInstance();
-  Clock& clock = Clock::GetInstance();
+  Storage& storage{Storage::GetInstance()};
+  Display& display{Display::GetInstance()};
+  Clock& clock{Clock::GetInstance()};
 
   Expect(storage.Clear().IsOk(), "clearing an empty store must succeed");
   Expect(persistence::Load() == StorageError::kNotFound,
@@ -149,9 +149,9 @@ void TestPersistence() {
  * a clock back to what it left the factory as without erasing its flash over USB.
  */
 void TestPersistenceSaveAndReset() {
-  Storage& storage = Storage::GetInstance();
-  Display& display = Display::GetInstance();
-  Clock& clock = Clock::GetInstance();
+  Storage& storage{Storage::GetInstance()};
+  Display& display{Display::GetInstance()};
+  Clock& clock{Clock::GetInstance()};
 
   display.SetColor(1u, 2u, 3u);
   clock.SetMode(Clock::ModeType::kOssi);
@@ -169,7 +169,7 @@ void TestPersistenceSaveAndReset() {
    * text goes through the store as a whole buffer, so a shorter one written after a
    * longer one must not leave the tail of the longer behind.
    */
-  Overlays& overlays = Overlays::GetInstance();
+  Overlays& overlays{Overlays::GetInstance()};
 
   overlays.SetTextText("Herzlichen Glueckwunsch", 24u);
   (void)overlays.SetTextPeriodInMinutes(17u);

@@ -106,12 +106,12 @@ void Call(unsigned procedure) { Send(CommandType::kRemoteProcedureCall, Option('
 void Call(RpcIdType procedure) { Call(static_cast<unsigned>(utl::to_underlying(procedure))); }
 
 bool IsTime(byte hour, byte minute, byte second) {
-  ClockTime const time = RealTimeClock::GetInstance().GetTime();
+  ClockTime const time{RealTimeClock::GetInstance().GetTime()};
   return (time.GetHour() == hour) && (time.GetMinute() == minute) && (time.GetSecond() == second);
 }
 
 bool IsDate(uint16_t year, byte month, byte day) {
-  ClockDate const date = RealTimeClock::GetInstance().GetDate();
+  ClockDate const date{RealTimeClock::GetInstance().GetDate()};
   return (date.GetYear() == year) && (date.GetMonth() == month) && (date.GetDay() == day);
 }
 
@@ -122,7 +122,7 @@ bool IsColor(Pixel color, byte red, byte green, byte blue) {
 }  // namespace
 
 void TestTimeCommandSetsTheClock() {
-  ClockTime const before = RealTimeClock::GetInstance().GetTime();
+  ClockTime const before{RealTimeClock::GetInstance().GetTime()};
 
   SetTime(8u, 15u, 0u);
   Send(CommandType::kTime, "-H12 -M34 -S56");
@@ -153,7 +153,7 @@ void TestTimeCommandSetsTheClock() {
 }
 
 void TestDateCommandSetsTheCalendar() {
-  ClockDate const before = RealTimeClock::GetInstance().GetDate();
+  ClockDate const before{RealTimeClock::GetInstance().GetDate()};
 
   RealTimeClock::GetInstance().SetDate(ClockDate(2026u, 3u, 1u));
   Send(CommandType::kDate, "-Y2030 -M6 -D15");
@@ -176,9 +176,9 @@ void TestDateCommandSetsTheCalendar() {
 }
 
 void TestClockModeCommandSetsTheWording() {
-  Clock& clock = Clock::GetInstance();
-  Clock::ModeType const mode_before = clock.GetMode();
-  bool const it_is_before = clock.GetShowItIsPermanently();
+  Clock& clock{Clock::GetInstance()};
+  Clock::ModeType const mode_before{clock.GetMode()};
+  bool const it_is_before{clock.GetShowItIsPermanently()};
 
   clock.SetMode(Clock::ModeType::kWessi);
   Send(CommandType::kClockMode, Option('M', utl::to_underlying(Clock::ModeType::kOssi)));
@@ -197,8 +197,8 @@ void TestClockModeCommandSetsTheWording() {
 }
 
 void TestDisplayColorCommandRecoloursTheWords() {
-  Display& display = Display::GetInstance();
-  Pixel const before = display.GetColor();
+  Display& display{Display::GetInstance()};
+  Pixel const before{display.GetColor()};
 
   display.SetColor(255u, 255u, 255u);
   DrawClockFace(10u, 0u);
@@ -206,7 +206,7 @@ void TestDisplayColorCommandRecoloursTheWords() {
   Expect(IsColor(display.GetColor(), 10u, 20u, 30u), "the colour command sets all three channels");
   // Against the same face drawn in the new colour rather than against the three values: the
   // buffer holds the colour already dimmed.
-  PixelBufferType const recoloured = ReadPixels();
+  PixelBufferType const recoloured{ReadPixels()};
   Expect(ArePixelsEqual(recoloured, DrawClockFace(10u, 0u)),
          "and the words already lit take the colour at once");
 
@@ -219,14 +219,14 @@ void TestDisplayColorCommandRecoloursTheWords() {
 }
 
 void TestColorCycleCommandStartsAndStops() {
-  ColorCycle& cycle = ColorCycle::GetInstance();
-  Display& display = Display::GetInstance();
-  Pixel const color_before = display.GetColor();
-  byte const task_cycle_before = cycle.GetTaskCycle();
+  ColorCycle& cycle{ColorCycle::GetInstance()};
+  Display& display{Display::GetInstance()};
+  Pixel const color_before{display.GetColor()};
+  byte const task_cycle_before{cycle.GetTaskCycle()};
 
   cycle.SetIsActive(false);
   display.SetColor(10u, 20u, 30u);
-  PixelBufferType const chosen = DrawClockFace(10u, 0u);
+  PixelBufferType const chosen{DrawClockFace(10u, 0u)};
 
   Send(CommandType::kColorCycle, "-S7");
   Expect(cycle.GetTaskCycle() == 7u, "-S sets the ticks per step of hue");
@@ -237,7 +237,7 @@ void TestColorCycleCommandStartsAndStops() {
   Expect(!ArePixelsEqual(ReadPixels(), chosen), "which paints the words in its own hue at once");
   Expect(IsColor(display.GetColor(), 10u, 20u, 30u), "while the colour of command 2 is kept");
 
-  byte const hue = cycle.GetHue();
+  byte const hue{cycle.GetHue()};
   Send(CommandType::kColorCycle, Option('H', (hue + 1u) % 256u));
   Expect(cycle.GetHue() == hue, "the hue is answered but cannot be set");
 
@@ -251,14 +251,14 @@ void TestColorCycleCommandStartsAndStops() {
 }
 
 void TestNightSwitchCommandSetsTheWindow() {
-  NightSwitch& night_switch = NightSwitch::GetInstance();
-  ClockTime const time_before = RealTimeClock::GetInstance().GetTime();
-  bool const active_before = night_switch.GetIsActive();
-  NightSwitch::HourType const start_hour_before = night_switch.GetStartHour();
-  NightSwitch::MinuteType const start_minute_before = night_switch.GetStartMinute();
-  NightSwitch::HourType const end_hour_before = night_switch.GetEndHour();
-  NightSwitch::MinuteType const end_minute_before = night_switch.GetEndMinute();
-  byte const brightness_before = night_switch.GetNightBrightness();
+  NightSwitch& night_switch{NightSwitch::GetInstance()};
+  ClockTime const time_before{RealTimeClock::GetInstance().GetTime()};
+  bool const active_before{night_switch.GetIsActive()};
+  NightSwitch::HourType const start_hour_before{night_switch.GetStartHour()};
+  NightSwitch::MinuteType const start_minute_before{night_switch.GetStartMinute()};
+  NightSwitch::HourType const end_hour_before{night_switch.GetEndHour()};
+  NightSwitch::MinuteType const end_minute_before{night_switch.GetEndMinute()};
+  byte const brightness_before{night_switch.GetNightBrightness()};
 
   // Noon, well outside the window, so switching it on below has no night to start.
   SetTime(12u, 0u, 0u);
@@ -289,17 +289,17 @@ void TestNightSwitchCommandSetsTheWindow() {
 // Without the overlay its command does not exist, and the case has nothing to send.
 void TestOverlayCommandSetsTheTemperatureOverlay() {
 #if OVERLAYS_SUPPORT_TEMPERATURE
-  Overlays& overlays = Overlays::GetInstance();
-  auto const period_before = overlays.GetTemperaturePeriodInMinutes();
-  auto const endurance_before = overlays.GetTemperatureEnduranceInSeconds();
-  auto const month_before = overlays.GetTemperatureMonth();
-  auto const day_before = overlays.GetTemperatureDay();
-  auto const valid_in_days_before = overlays.GetTemperatureValidInDays();
-  byte const speed_before = overlays.GetTemperatureSpeed();
-  Text::FontType const font_before = overlays.GetTemperatureFont();
-  bool const active_before = overlays.GetTemperatureIsActive();
-  unsigned const font =
-      (static_cast<unsigned>(utl::to_underlying(font_before)) + 1u) % Text::kNumberOfFonts;
+  Overlays& overlays{Overlays::GetInstance()};
+  auto const period_before{overlays.GetTemperaturePeriodInMinutes()};
+  auto const endurance_before{overlays.GetTemperatureEnduranceInSeconds()};
+  auto const month_before{overlays.GetTemperatureMonth()};
+  auto const day_before{overlays.GetTemperatureDay()};
+  auto const valid_in_days_before{overlays.GetTemperatureValidInDays()};
+  byte const speed_before{overlays.GetTemperatureSpeed()};
+  Text::FontType const font_before{overlays.GetTemperatureFont()};
+  bool const active_before{overlays.GetTemperatureIsActive()};
+  unsigned const font{(static_cast<unsigned>(utl::to_underlying(font_before)) + 1u) %
+                      Text::kNumberOfFonts};
 
   Send(CommandType::kOverlayTemperature, "-P15 -E8 -M3 -D4 -V5 -S100 " + Option('F', font));
   Expect(overlays.GetTemperaturePeriodInMinutes() == 15u, "-P sets the period");
@@ -334,12 +334,12 @@ void TestOverlayCommandSetsTheTemperatureOverlay() {
 }
 
 void TestProceduresChangeTheDisplay() {
-  Display& display = Display::GetInstance();
-  Pixel const color_before = display.GetColor();
-  byte const brightness_before = display.GetBrightness();
-  bool const automatic_before = display.GetBrightnessUseAutomatic();
-  bool const gamma_before = display.GetBrightnessUseGammaCorrection();
-  bool const enabled_before = display.IsEnabled();
+  Display& display{Display::GetInstance()};
+  Pixel const color_before{display.GetColor()};
+  byte const brightness_before{display.GetBrightness()};
+  bool const automatic_before{display.GetBrightnessUseAutomatic()};
+  bool const gamma_before{display.GetBrightnessUseGammaCorrection()};
+  bool const enabled_before{display.IsEnabled()};
 
   display.SetColor(100u, 100u, 100u);
   Call(RpcIdType::kDisplayColorRedIncrement);
@@ -401,12 +401,12 @@ void TestProceduresChangeTheDisplay() {
 }
 
 void TestProcedureSelectionsWrapAround() {
-  Animations& animations = Animations::GetInstance();
-  Clock& clock = Clock::GetInstance();
-  Animations::AnimationIdType const animation_before = animations.GetAnimation();
-  Clock::ModeType const mode_before = clock.GetMode();
-  auto const last_animation =
-      static_cast<Animations::AnimationIdType>(Animations::kNumberOfAnimations - 1u);
+  Animations& animations{Animations::GetInstance()};
+  Clock& clock{Clock::GetInstance()};
+  Animations::AnimationIdType const animation_before{animations.GetAnimation()};
+  Clock::ModeType const mode_before{clock.GetMode()};
+  auto const last_animation{
+      static_cast<Animations::AnimationIdType>(Animations::kNumberOfAnimations - 1u)};
 
   Expect(animations.SetAnimation(last_animation).IsOk(), "the last animation must be selectable");
   Call(RpcIdType::kAnimationNext);
@@ -425,10 +425,10 @@ void TestProcedureSelectionsWrapAround() {
 }
 
 void TestUnknownProcedureRunsNothing() {
-  Display const& display = Display::GetInstance();
-  Pixel const color_before = display.GetColor();
-  byte const brightness_before = display.GetBrightness();
-  bool const enabled_before = display.IsEnabled();
+  Display const& display{Display::GetInstance()};
+  Pixel const color_before{display.GetColor()};
+  byte const brightness_before{display.GetBrightness()};
+  bool const enabled_before{display.IsEnabled()};
 
   // 0 is no procedure, the count is one past the last, and 300 does not fit the option's uint8.
   Call(0u);
@@ -444,10 +444,10 @@ void TestUnknownProcedureRunsNothing() {
 }
 
 void TestDisplayBrightnessCommandSetsTheBrightness() {
-  Display& display = Display::GetInstance();
-  byte const brightness_before = display.GetBrightness();
-  bool const automatic_before = display.GetBrightnessUseAutomatic();
-  bool const gamma_before = display.GetBrightnessUseGammaCorrection();
+  Display& display{Display::GetInstance()};
+  byte const brightness_before{display.GetBrightness()};
+  bool const automatic_before{display.GetBrightnessUseAutomatic()};
+  bool const gamma_before{display.GetBrightnessUseGammaCorrection()};
 
   display.SetBrightnessUseAutomatic(false);
   display.SetBrightnessUseGammaCorrection(false);
@@ -469,7 +469,7 @@ void TestDisplayBrightnessCommandSetsTheBrightness() {
 }
 
 void TestDisplayPixelCommandWritesOnePixel() {
-  Display& display = Display::GetInstance();
+  Display& display{Display::GetInstance()};
 
   display.Clear();
   Send(CommandType::kDisplayPixel, "-I12 -S1");
@@ -492,21 +492,21 @@ void TestDisplayPixelCommandWritesOnePixel() {
 }
 
 void TestAnimationCommandSelectsAndTunes() {
-  Animations& animations = Animations::GetInstance();
-  Animations::AnimationIdType const animation_before = animations.GetAnimation();
-  Animations::ModeType const mode_before = animations.GetMode();
+  Animations& animations{Animations::GetInstance()};
+  Animations::AnimationIdType const animation_before{animations.GetAnimation()};
+  Animations::ModeType const mode_before{animations.GetMode()};
   std::array<byte, Animations::kNumberOfAnimations> cycles_before{};
   std::array<bool, Animations::kNumberOfAnimations> favourites_before{};
 
-  for (byte id = 0u; id < Animations::kNumberOfAnimations; id++) {
+  for (byte id{0u}; id < Animations::kNumberOfAnimations; id++) {
     cycles_before[id] = animations.GetTaskCycle(static_cast<Animations::AnimationIdType>(id));
     favourites_before[id] = animations.IsFavourite(static_cast<Animations::AnimationIdType>(id));
   }
 
-  Animations::AnimationIdType const first = FirstAnimation();
-  auto const last = static_cast<Animations::AnimationIdType>(Animations::kNumberOfAnimations - 1u);
-  unsigned const first_id = utl::to_underlying(first);
-  unsigned const last_id = utl::to_underlying(last);
+  Animations::AnimationIdType const first{FirstAnimation()};
+  auto const last{static_cast<Animations::AnimationIdType>(Animations::kNumberOfAnimations - 1u)};
+  unsigned const first_id{utl::to_underlying(first)};
+  unsigned const last_id{utl::to_underlying(last)};
 
   Send(CommandType::kAnimation, Option('A', first_id));
   Expect(animations.GetAnimation() == first, "-A selects the animation");
@@ -536,8 +536,8 @@ void TestAnimationCommandSelectsAndTunes() {
   Expect(!animations.IsFavourite(Animations::AnimationIdType::kNone), "id 0 cannot be a favourite");
 
   // Down to the one favourite, which the modes that pick among them could not do without.
-  for (byte id = 0u; id < Animations::kNumberOfAnimations; id++) {
-    auto const animation = static_cast<Animations::AnimationIdType>(id);
+  for (byte id{0u}; id < Animations::kNumberOfAnimations; id++) {
+    auto const animation{static_cast<Animations::AnimationIdType>(id)};
     if (animation != first) {
       animations.SetFavourite(animation, false);
     }
@@ -546,11 +546,11 @@ void TestAnimationCommandSelectsAndTunes() {
   Expect(animations.IsFavourite(first), "the last favourite cannot be taken out");
 
   // Every favourite on first, so that taking the extra ones out never meets the last.
-  for (byte id = 1u; id < Animations::kNumberOfAnimations; id++) {
+  for (byte id{1u}; id < Animations::kNumberOfAnimations; id++) {
     animations.SetFavourite(static_cast<Animations::AnimationIdType>(id), true);
   }
-  for (byte id = 0u; id < Animations::kNumberOfAnimations; id++) {
-    auto const animation = static_cast<Animations::AnimationIdType>(id);
+  for (byte id{0u}; id < Animations::kNumberOfAnimations; id++) {
+    auto const animation{static_cast<Animations::AnimationIdType>(id)};
     if (!favourites_before[id]) {
       animations.SetFavourite(animation, false);
     }
@@ -567,11 +567,11 @@ void TestAnimationCommandSelectsAndTunes() {
  */
 void TestOverlayCommandsReachTheirOwnOverlay() {
 #if OVERLAYS_SUPPORT_DATE && OVERLAYS_SUPPORT_TEMPERATURE && OVERLAYS_SUPPORT_TEXT
-  Overlays& overlays = Overlays::GetInstance();
-  auto const date_period_before = overlays.GetDatePeriodInMinutes();
-  auto const text_period_before = overlays.GetTextPeriodInMinutes();
-  auto const temperature_period_before = overlays.GetTemperaturePeriodInMinutes();
-  auto const date_endurance_before = overlays.GetDateEnduranceInSeconds();
+  Overlays& overlays{Overlays::GetInstance()};
+  auto const date_period_before{overlays.GetDatePeriodInMinutes()};
+  auto const text_period_before{overlays.GetTextPeriodInMinutes()};
+  auto const temperature_period_before{overlays.GetTemperaturePeriodInMinutes()};
+  auto const date_endurance_before{overlays.GetDateEnduranceInSeconds()};
   std::string const text_before = overlays.GetTextText();
 
   overlays.SetDatePeriodInMinutes(1u);
@@ -614,9 +614,9 @@ void TestOverlayCommandsReachTheirOwnOverlay() {
  */
 void TestWebCommandArrivesInLatin1() {
 #if WEB_FRONTEND_SUPPORT && OVERLAYS_SUPPORT_TEXT
-  Overlays& overlays = Overlays::GetInstance();
+  Overlays& overlays{Overlays::GetInstance()};
   std::string const text_before = overlays.GetTextText();
-  Communication& communication = Communication::GetInstance();
+  Communication& communication{Communication::GetInstance()};
 
   // Split around the escapes, so no letter after one is read as a further hex digit.
   std::string const frame{
@@ -643,10 +643,10 @@ void TestWebCommandArrivesInLatin1() {
  * answered.
  */
 void TestProceduresReachTheirTargets() {
-  Display& display = Display::GetInstance();
-  Animations& animations = Animations::GetInstance();
-  Overlays& overlays = Overlays::GetInstance();
-  Illuminance& illuminance = Illuminance::GetInstance();
+  Display& display{Display::GetInstance()};
+  Animations& animations{Animations::GetInstance()};
+  Overlays& overlays{Overlays::GetInstance()};
+  Illuminance& illuminance{Illuminance::GetInstance()};
 
   Clock::GetInstance().SetMode(Clock::ModeType::kWessi);
   animations.SetMode(Animations::ModeType::kFixed);
@@ -654,11 +654,11 @@ void TestProceduresReachTheirTargets() {
   display.Enable();
   SetTime(10u, 4u, 0u);
   DisplayManager::GetInstance().Task();
-  PixelBufferType const clock_face = ReadPixels();
+  PixelBufferType const clock_face{ReadPixels()};
 
   Call(RpcIdType::kDisplayTest);
-  bool every_pixel_lit = true;
-  for (byte index = 0u; index < DISPLAY_NUMBER_OF_PIXELS; index++) {
+  bool every_pixel_lit{true};
+  for (byte index{0u}; index < DISPLAY_NUMBER_OF_PIXELS; index++) {
     every_pixel_lit = every_pixel_lit && display.GetPixel(index);
   }
   Expect(every_pixel_lit, "the display test lights every pixel");
@@ -680,7 +680,7 @@ void TestProceduresReachTheirTargets() {
   animations.SetAnimation(Animations::AnimationIdType::kNone);
 
 #if OVERLAYS_SUPPORT_DATE
-  bool const date_active_before = overlays.GetDateIsActive();
+  bool const date_active_before{overlays.GetDateIsActive()};
   overlays.SetDateIsActive(true);
   Call(RpcIdType::kOverlayDateShow);
   Expect(overlays.GetState() == Overlays::OverlayType::StateType::kShow,
@@ -689,7 +689,7 @@ void TestProceduresReachTheirTargets() {
   overlays.SetDateIsActive(date_active_before);
 #endif
 #if OVERLAYS_SUPPORT_TEXT
-  bool const text_active_before = overlays.GetTextIsActive();
+  bool const text_active_before{overlays.GetTextIsActive()};
   overlays.SetTextIsActive(true);
   Call(RpcIdType::kOverlayTextShow);
   Expect(overlays.GetState() == Overlays::OverlayType::StateType::kShow,
@@ -704,8 +704,8 @@ void TestProceduresReachTheirTargets() {
          "and the temperature overlay not without a reading");
 
   // Each bound from what the sensor reads at the moment of the call.
-  BH1750::IlluminanceType const illuminance_before = BH1750::GetSimulatedIlluminance();
-  auto const calibration_before = illuminance.GetCalibrationValues();
+  BH1750::IlluminanceType const illuminance_before{BH1750::GetSimulatedIlluminance()};
+  auto const calibration_before{illuminance.GetCalibrationValues()};
   BH1750::SetSimulatedIlluminance(321u);
   Call(RpcIdType::kIlluminanceCalibrationMaxValue);
   BH1750::SetSimulatedIlluminance(12u);
@@ -735,7 +735,7 @@ void TestProceduresReachTheirTargets() {
    * cases write it. A setting saved through the command line has to come back from the store,
    * and the reset has to put the setting back and leave nothing in the store to load.
    */
-  byte const brightness_before = display.GetBrightness();
+  byte const brightness_before{display.GetBrightness()};
   display.SetBrightness(77u);
   Call(RpcIdType::kSettingsSave);
   display.SetBrightness(10u);
@@ -748,7 +748,7 @@ void TestProceduresReachTheirTargets() {
   display.Clear();
 
   // The restart's refusal, asked directly, beside the rest of what only a board can do.
-  System& system = System::GetInstance();
+  System& system{System::GetInstance()};
   Expect((system.Restart() == SystemError::kUnsupported) &&
              (system.SetNetworkCredentials("Home", "homepass") == SystemError::kUnsupported) &&
              (system.SetConsolePassword("hunter2") == SystemError::kUnsupported) &&

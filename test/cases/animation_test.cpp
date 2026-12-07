@@ -35,8 +35,8 @@
  * the buffer either way, and every existing check looked there.
  */
 void TestFlickerLeavesTheDisplayOn() {
-  Display& display = Display::GetInstance();
-  Animations& animations = Animations::GetInstance();
+  Display& display{Display::GetInstance()};
+  Animations& animations{Animations::GetInstance()};
 
   display.Enable();
   animations.SetMode(Animations::ModeType::kFixed);
@@ -45,7 +45,7 @@ void TestFlickerLeavesTheDisplayOn() {
   SetTime(10u, 5u, 0u);
   DisplayManager::GetInstance().Task();
   /* Well past the flicker's own count, so the animation has certainly finished. */
-  for (byte tick = 0u; tick < 64u; tick++) {
+  for (byte tick{0u}; tick < 64u; tick++) {
     animations.Task(true);
   }
 
@@ -60,13 +60,13 @@ void TestEveryAnimationEndsOnTheNewTime() {
   constexpr int kTickLimit{5000};
 
   Clock::GetInstance().SetMode(Clock::ModeType::kWessi);
-  Animations& animations = Animations::GetInstance();
+  Animations& animations{Animations::GetInstance()};
   animations.SetMode(Animations::ModeType::kFixed);
 
   /* Two times whose word sets differ in every part: hour, minute and the "it is". */
-  PixelBufferType const target = DrawClockFace(10u, 35u);
+  PixelBufferType const target{DrawClockFace(10u, 35u)};
 
-  for (byte id = 1u; id < Animations::kNumberOfAnimations; id++) {
+  for (byte id{1u}; id < Animations::kNumberOfAnimations; id++) {
     auto const animation_id{static_cast<Animations::AnimationIdType>(id)};
     std::string description;
 
@@ -76,7 +76,7 @@ void TestEveryAnimationEndsOnTheNewTime() {
     animations.SetAnimation(animation_id);
     animations.SetTime(10u, 35u);
 
-    int ticks = 0;
+    int ticks{0};
     while ((animations.GetState() == Animations::StateType::kPending) && (ticks < kTickLimit)) {
       animations.Task(true);
       ticks++;
@@ -99,19 +99,19 @@ void TestEveryAnimationEndsOnTheNewTime() {
  * an animation that is not one.
  */
 void TestAnimationStepsThroughEveryOne() {
-  Animations& animations = Animations::GetInstance();
+  Animations& animations{Animations::GetInstance()};
   animations.SetMode(Animations::ModeType::kFixed);
   animations.SetAnimation(Animations::AnimationIdType::kNone);
 
   // The round closes, and "no animation" is part of it - a knob is the only way back to
   // it for somebody without a phone.
   bool seen[Animations::kNumberOfAnimations]{};
-  for (byte step = 0u; step < Animations::kNumberOfAnimations; step++) {
+  for (byte step{0u}; step < Animations::kNumberOfAnimations; step++) {
     seen[utl::to_underlying(animations.GetAnimation())] = true;
     animations.NextAnimation();
   }
 
-  bool all_seen = true;
+  bool all_seen{true};
   for (bool const was_seen : seen) {
     if (!was_seen) {
       all_seen = false;
@@ -130,7 +130,7 @@ void TestAnimationStepsThroughEveryOne() {
          "and one forward again must undo it");
 
   /* An animation that no mode would pick has to be reachable by hand. */
-  Animations::AnimationIdType const not_a_favourite = FirstAnimation();
+  Animations::AnimationIdType const not_a_favourite{FirstAnimation()};
   Expect(animations.SetFavourite(not_a_favourite, false).IsOk(),
          "dropping one favourite of many must be allowed");
 
@@ -155,8 +155,8 @@ namespace {
 
 // Runs the current animation to its end, and says how many steps it took.
 int RunAnimationToItsEnd() {
-  Animations& animations = Animations::GetInstance();
-  int ticks = 0;
+  Animations& animations{Animations::GetInstance()};
+  int ticks{0};
 
   while ((animations.GetState() == Animations::StateType::kPending) && (ticks < 5000)) {
     animations.Task(true);
@@ -175,11 +175,11 @@ int RunAnimationToItsEnd() {
  * first on a clock that has one animation selected. The test above selects before every run.
  */
 void TestFixedModeRunsEveryTimeAsTheFirst() {
-  Animations& animations = Animations::GetInstance();
+  Animations& animations{Animations::GetInstance()};
   animations.SetMode(Animations::ModeType::kFixed);
-  PixelBufferType const target = DrawClockFace(10u, 4u);
+  PixelBufferType const target{DrawClockFace(10u, 4u)};
 
-  for (byte id = 1u; id < Animations::kNumberOfAnimations; id++) {
+  for (byte id{1u}; id < Animations::kNumberOfAnimations; id++) {
     auto const animation_id{static_cast<Animations::AnimationIdType>(id)};
 
     DrawClockFace(10u, 4u);
@@ -187,13 +187,13 @@ void TestFixedModeRunsEveryTimeAsTheFirst() {
     animations.SetTime(10u, 35u);
     RunAnimationToItsEnd();
     animations.SetTime(10u, 4u);
-    int const second = RunAnimationToItsEnd();
-    bool const second_ends_on_the_time = ArePixelsEqual(ReadPixels(), target);
+    int const second{RunAnimationToItsEnd()};
+    bool const second_ends_on_the_time{ArePixelsEqual(ReadPixels(), target)};
 
     DrawClockFace(10u, 35u);
     animations.SetAnimation(animation_id);
     animations.SetTime(10u, 4u);
-    int const fresh = RunAnimationToItsEnd();
+    int const fresh{RunAnimationToItsEnd()};
 
     Expect((second == fresh) && second_ends_on_the_time,
            "a second run in mode kFixed must take the steps of a fresh one and end on the time");
@@ -204,10 +204,10 @@ void TestFixedModeRunsEveryTimeAsTheFirst() {
 // Every animation reports a start from idle as one: Drop and Shift reported an error, which RPC
 // 23 hands on as a failure for an animation that runs.
 void TestEveryAnimationReportsItsStart() {
-  Animations& animations = Animations::GetInstance();
+  Animations& animations{Animations::GetInstance()};
   animations.SetMode(Animations::ModeType::kFixed);
 
-  for (byte id = 1u; id < Animations::kNumberOfAnimations; id++) {
+  for (byte id{1u}; id < Animations::kNumberOfAnimations; id++) {
     DrawClockFace(10u, 4u);
     animations.SetAnimation(static_cast<Animations::AnimationIdType>(id));
     Expect(animations.SetTime(10u, 35u).IsOk(), "an animation that starts must say so");
@@ -223,10 +223,10 @@ void TestEveryAnimationReportsItsStart() {
  * check of the settings, which each refusal leaves as they were.
  */
 void TestAnimationSettersSayWhyTheyRefuse() {
-  Animations& animations = Animations::GetInstance();
-  Animations::AnimationIdType const first = FirstAnimation();
-  auto const past_the_last =
-      static_cast<Animations::AnimationIdType>(Animations::kNumberOfAnimations);
+  Animations& animations{Animations::GetInstance()};
+  Animations::AnimationIdType const first{FirstAnimation()};
+  auto const past_the_last{
+      static_cast<Animations::AnimationIdType>(Animations::kNumberOfAnimations)};
 
   animations.SetMode(Animations::ModeType::kFixed);
   animations.SetAnimation(first);
@@ -248,12 +248,12 @@ void TestAnimationSettersSayWhyTheyRefuse() {
   // Down to the one favourite, which the modes that pick among them could not do without.
   // Id 0 is "none" and never one, so the walks start behind it.
   std::array<bool, Animations::kNumberOfAnimations> favourites_before{};
-  for (byte id = 1u; id < Animations::kNumberOfAnimations; id++) {
+  for (byte id{1u}; id < Animations::kNumberOfAnimations; id++) {
     favourites_before[id] = animations.IsFavourite(static_cast<Animations::AnimationIdType>(id));
   }
   animations.SetFavourite(first, true);
-  for (byte id = 1u; id < Animations::kNumberOfAnimations; id++) {
-    auto const animation = static_cast<Animations::AnimationIdType>(id);
+  for (byte id{1u}; id < Animations::kNumberOfAnimations; id++) {
+    auto const animation{static_cast<Animations::AnimationIdType>(id)};
     if (animation != first) {
       animations.SetFavourite(animation, false);
     }
@@ -263,10 +263,10 @@ void TestAnimationSettersSayWhyTheyRefuse() {
          "and the last favourite cannot be taken out");
 
   // Every favourite on first, so that taking the extra ones out never meets the last.
-  for (byte id = 1u; id < Animations::kNumberOfAnimations; id++) {
+  for (byte id{1u}; id < Animations::kNumberOfAnimations; id++) {
     animations.SetFavourite(static_cast<Animations::AnimationIdType>(id), true);
   }
-  for (byte id = 1u; id < Animations::kNumberOfAnimations; id++) {
+  for (byte id{1u}; id < Animations::kNumberOfAnimations; id++) {
     if (!favourites_before[id]) {
       animations.SetFavourite(static_cast<Animations::AnimationIdType>(id), false);
     }
@@ -280,8 +280,8 @@ void TestAnimationSettersSayWhyTheyRefuse() {
  * selected or picked; at night the night switch then gave the supply back as well.
  */
 void TestFlickerLeavesADarkDisplayDark() {
-  Display& display = Display::GetInstance();
-  Animations& animations = Animations::GetInstance();
+  Display& display{Display::GetInstance()};
+  Animations& animations{Animations::GetInstance()};
 
   DrawClockFace(10u, 4u);
   display.Disable();
@@ -290,7 +290,7 @@ void TestFlickerLeavesADarkDisplayDark() {
   Expect(!display.IsEnabled(), "selecting the flicker must leave a dark display dark");
 
   animations.SetTime(10u, 35u);
-  bool ever_enabled = false;
+  bool ever_enabled{false};
   while (animations.GetState() == Animations::StateType::kPending) {
     animations.Task(true);
     ever_enabled = ever_enabled || display.IsEnabled();
@@ -306,7 +306,7 @@ void TestFlickerLeavesADarkDisplayDark() {
  * independent. DisplayManager asked for the selection alone and drew the time without one.
  */
 void TestSelectingModesAnimateWithNothingSelected() {
-  Animations& animations = Animations::GetInstance();
+  Animations& animations{Animations::GetInstance()};
 
   animations.SetAnimation(Animations::AnimationIdType::kNone);
   animations.SetMode(Animations::ModeType::kRandom);
@@ -324,23 +324,23 @@ void TestSelectingModesAnimateWithNothingSelected() {
  * running fade with the new animation, and only the fade's own Init() clears the fade level.
  */
 void TestLeavingAFadeUndimsTheDisplay() {
-  Animations& animations = Animations::GetInstance();
-  Pixels const& pixels = Pixels::GetInstance();
+  Animations& animations{Animations::GetInstance()};
+  Pixels const& pixels{Pixels::GetInstance()};
 
   DrawClockFace(10u, 4u);
-  byte lit = 0u;
+  byte lit{0u};
   while ((lit < PIXELS_NUMBER_OF_PIXELS) && (pixels.GetPixel(lit).GetRed() == 0u)) {
     lit++;
   }
-  Pixel::ColorType const before = pixels.GetPixel(lit).GetRed();
+  Pixel::ColorType const before{pixels.GetPixel(lit).GetRed()};
 
   animations.SetMode(Animations::ModeType::kFixed);
   animations.SetAnimation(Animations::AnimationIdType::kFade);
   animations.SetTime(10u, 35u);
-  for (byte tick = 0u; tick < 32u; tick++) {
+  for (byte tick{0u}; tick < 32u; tick++) {
     animations.Task(true);
   }
-  Pixel::ColorType const faded = pixels.GetPixel(lit).GetRed();
+  Pixel::ColorType const faded{pixels.GetPixel(lit).GetRed()};
 
   animations.SetAnimation(Animations::AnimationIdType::kNone);
   Expect((faded < before) && (pixels.GetPixel(lit).GetRed() == before),
@@ -377,27 +377,27 @@ void TestLeavingAFlickerSwitchesTheDisplayBackOn() {
  * other animation does. The two started over, a fade halfway down coming back up from full.
  */
 void TestAWordChangeRunsAFadeOrFlickerOn() {
-  Animations& animations = Animations::GetInstance();
+  Animations& animations{Animations::GetInstance()};
   animations.SetMode(Animations::ModeType::kFixed);
   Animations::AnimationIdType const ids[]{Animations::AnimationIdType::kFade,
                                           Animations::AnimationIdType::kFlicker};
 
   for (Animations::AnimationIdType const id : ids) {
-    PixelBufferType const target = DrawClockFace(10u, 40u);
+    PixelBufferType const target{DrawClockFace(10u, 40u)};
 
     DrawClockFace(10u, 4u);
     animations.SetAnimation(id);
     animations.SetTime(10u, 35u);
-    int const fresh = RunAnimationToItsEnd();
+    int const fresh{RunAnimationToItsEnd()};
 
     DrawClockFace(10u, 4u);
     animations.SetAnimation(id);
     animations.SetTime(10u, 35u);
-    for (byte tick = 0u; tick < 3u; tick++) {
+    for (byte tick{0u}; tick < 3u; tick++) {
       animations.Task(true);
     }
-    bool const refused = animations.SetTime(10u, 40u) == AnimationError::kBusy;
-    int const interrupted = 3 + RunAnimationToItsEnd();
+    bool const refused{animations.SetTime(10u, 40u) == AnimationError::kBusy};
+    int const interrupted{3 + RunAnimationToItsEnd()};
 
     Expect(refused && (interrupted == fresh) && ArePixelsEqual(ReadPixels(), target),
            "a word change must run a fade or flicker on and end it on the newer time");
@@ -408,8 +408,8 @@ void TestAWordChangeRunsAFadeOrFlickerOn() {
 // Explode words on a dark display lights its first word on its first step. It used to start
 // on a word of no length, and nothing was lit until that had travelled for nothing.
 void TestExplodeWordsLightsItsFirstWordOnADarkDisplay() {
-  Animations& animations = Animations::GetInstance();
-  PixelBufferType const target = DrawClockFace(10u, 35u);
+  Animations& animations{Animations::GetInstance()};
+  PixelBufferType const target{DrawClockFace(10u, 35u)};
 
   Display::GetInstance().Clear();
   animations.SetMode(Animations::ModeType::kFixed);

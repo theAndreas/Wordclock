@@ -64,7 +64,7 @@ BlobType ReadStoredBlob() {
 
 byte SumAllBut(BlobType const& blob, size_t skipped) {
   byte sum{0u};
-  for (size_t index = 0u; index < blob.size(); index++) {
+  for (size_t index{0u}; index < blob.size(); index++) {
     if (index != skipped) {
       sum = static_cast<byte>(sum + blob[index]);
     }
@@ -101,7 +101,7 @@ LayoutType FindLayout() {
     if (fresh_blob.size() <= (kVersionOffset + from_the_end)) {
       break;
     }
-    size_t const offset = fresh_blob.size() - from_the_end;
+    size_t const offset{fresh_blob.size() - from_the_end};
     if (IsAcceptedWithChecksumAt(fresh_blob, offset)) {
       return {fresh_blob, offset};
     }
@@ -110,15 +110,15 @@ LayoutType FindLayout() {
 }
 
 LayoutType const& GetLayout() {
-  static LayoutType const kLayout = FindLayout();
+  static LayoutType const kLayout{FindLayout()};
   return kLayout;
 }
 
 BlobType ToAcceptedBlob(uint8_t const* data, size_t size) {
-  LayoutType const& layout = GetLayout();
+  LayoutType const& layout{GetLayout()};
   BlobType blob = layout.fresh_blob;
 
-  for (size_t index = 0u; (index < size) && (index < blob.size()); index++) {
+  for (size_t index{0u}; (index < size) && (index < blob.size()); index++) {
     blob[index] = data[index];
   }
   blob[0u] = layout.fresh_blob[0u];
@@ -129,7 +129,7 @@ BlobType ToAcceptedBlob(uint8_t const* data, size_t size) {
 }
 
 void ShowEveryOverlay() {
-  Overlays& overlays = Overlays::GetInstance();
+  Overlays& overlays{Overlays::GetInstance()};
 #if OVERLAYS_SUPPORT_DATE
   (void)overlays.ShowDateNow();
   RunTicks(kTicksPerOverlay);

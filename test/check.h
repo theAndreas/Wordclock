@@ -49,7 +49,7 @@ using PixelBufferType =
 inline PixelBufferType ReadPixels() {
   PixelBufferType pixels;
 
-  for (byte index = 0u; index < PIXELS_NUMBER_OF_PIXELS; index++) {
+  for (byte index{0u}; index < PIXELS_NUMBER_OF_PIXELS; index++) {
     pixels[index] = Pixels::GetInstance().GetPixel(index);
   }
   return pixels;
@@ -57,7 +57,7 @@ inline PixelBufferType ReadPixels() {
 
 /* Pixel has no operator==, and comparing the three channels is all this needs. */
 inline bool ArePixelsEqual(PixelBufferType const& left, PixelBufferType const& right) {
-  for (byte index = 0u; index < PIXELS_NUMBER_OF_PIXELS; index++) {
+  for (byte index{0u}; index < PIXELS_NUMBER_OF_PIXELS; index++) {
     if ((left[index].GetRed() != right[index].GetRed()) ||
         (left[index].GetGreen() != right[index].GetGreen()) ||
         (left[index].GetBlue() != right[index].GetBlue())) {
@@ -68,7 +68,7 @@ inline bool ArePixelsEqual(PixelBufferType const& left, PixelBufferType const& r
 }
 
 inline bool IsAnyPixelLit(PixelBufferType const& pixels) {
-  for (byte index = 0u; index < PIXELS_NUMBER_OF_PIXELS; index++) {
+  for (byte index{0u}; index < PIXELS_NUMBER_OF_PIXELS; index++) {
     if ((pixels[index].GetRed() != 0u) || (pixels[index].GetGreen() != 0u) ||
         (pixels[index].GetBlue() != 0u)) {
       return true;
@@ -82,7 +82,7 @@ inline bool IsAnyPixelLit(PixelBufferType const& pixels) {
 inline PixelBufferType ReadOutputPixels() {
   PixelBufferType pixels;
 
-  for (byte index = 0u; index < PIXELS_NUMBER_OF_PIXELS; index++) {
+  for (byte index{0u}; index < PIXELS_NUMBER_OF_PIXELS; index++) {
     pixels[index] = Pixels::GetInstance().GetOutputPixel(index);
   }
   return pixels;
@@ -91,8 +91,8 @@ inline PixelBufferType ReadOutputPixels() {
 // The difference is the whole of what switching the display off does, so a test that
 // asked the buffer would see nothing.
 inline bool IsAnyOutputPixelLit() {
-  for (byte index = 0u; index < PIXELS_NUMBER_OF_PIXELS; index++) {
-    Pixels::PixelType const pixel = Pixels::GetInstance().GetOutputPixel(index);
+  for (byte index{0u}; index < PIXELS_NUMBER_OF_PIXELS; index++) {
+    Pixels::PixelType const pixel{Pixels::GetInstance().GetOutputPixel(index)};
 
     if ((pixel.GetRed() != 0u) || (pixel.GetGreen() != 0u) || (pixel.GetBlue() != 0u)) {
       return true;
@@ -120,7 +120,7 @@ inline void SetTime(byte hour, byte minute, byte second) {
 // Draws a time the way the clock does when no animation is selected: the reference every
 // animation has to arrive at.
 inline PixelBufferType DrawClockFace(byte hour, byte minute) {
-  Display& display = Display::GetInstance();
+  Display& display{Display::GetInstance()};
 
   display.Clear();
   Expect(Clock::GetInstance().SetTime(hour, minute).IsOk(), "clock face time must be accepted");

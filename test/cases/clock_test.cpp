@@ -39,7 +39,7 @@ bool WordsContain(ClockWords const& words, display_words::WordIdType word) {
  * other three.
  */
 void TestRegionalWordings() {
-  Clock& clock = Clock::GetInstance();
+  Clock& clock{Clock::GetInstance()};
 
   // Quarter past four: named after the hour it is past, or after the one it counts
   // towards.
@@ -88,7 +88,7 @@ void TestRegionalWordings() {
    * happens to carry.
    */
   clock.SetMode(Clock::ModeType::kWessi);
-  bool const show_it_is_permanently_before = clock.GetShowItIsPermanently();
+  bool const show_it_is_permanently_before{clock.GetShowItIsPermanently()};
 
   clock.SetShowItIsPermanently(false);
   Expect(WordsAt(4u, 0u).GetShowItIs(), "the full hour says it is");
@@ -114,16 +114,16 @@ void TestRegionalWordings() {
 void TestWordsChangeOnFiveMinuteStepsOnly() {
   Clock::GetInstance().SetMode(Clock::ModeType::kWessi);
 
-  ClockWords previous_words = WordsAt(0u, 0u);
+  ClockWords previous_words{WordsAt(0u, 0u)};
 
-  for (byte hour = 0u; hour < 24u; hour++) {
-    for (byte minute = 0u; minute < 60u; minute++) {
+  for (byte hour{0u}; hour < 24u; hour++) {
+    for (byte minute{0u}; minute < 60u; minute++) {
       if ((hour == 0u) && (minute == 0u)) {
         continue;
       }
 
-      ClockWords const words = WordsAt(hour, minute);
-      bool const is_step = (minute % 5u) == 0u;
+      ClockWords const words{WordsAt(hour, minute)};
+      bool const is_step{(minute % 5u) == 0u};
 
       if (is_step) {
         Expect(words != previous_words, "every five-minute step must change the words");
@@ -136,7 +136,7 @@ void TestWordsChangeOnFiveMinuteStepsOnly() {
 }
 
 void TestInvalidTimeIsRejected() {
-  Clock const& clock = Clock::GetInstance();
+  Clock const& clock{Clock::GetInstance()};
   ClockWords invalid_words;
 
   Expect(clock.GetClockWords(24u, 0u, invalid_words) == ClockError::kInvalidTime,
@@ -146,9 +146,9 @@ void TestInvalidTimeIsRejected() {
 }
 
 void TestClockModes() {
-  Clock& clock = Clock::GetInstance();
+  Clock& clock{Clock::GetInstance()};
   clock.SetMode(Clock::ModeType::kWessi);
-  ClockWords const wessi_words = WordsAt(10u, 15u);
+  ClockWords const wessi_words{WordsAt(10u, 15u)};
 
   clock.SetMode(Clock::ModeType::kOssi);
   Expect(wessi_words != WordsAt(10u, 15u),
@@ -170,16 +170,16 @@ void TestClockModes() {
  * no list in front of it can reach a mode and never leave it.
  */
 void TestClockModeStepsThroughEveryWording() {
-  Clock& clock = Clock::GetInstance();
+  Clock& clock{Clock::GetInstance()};
   clock.SetMode(Clock::ModeType::kWessi);
 
   bool seen[Clock::kNumberOfModes]{};
-  for (byte step = 0u; step < Clock::kNumberOfModes; step++) {
+  for (byte step{0u}; step < Clock::kNumberOfModes; step++) {
     seen[utl::to_underlying(clock.GetMode())] = true;
     clock.NextMode();
   }
 
-  bool all_seen = true;
+  bool all_seen{true};
   for (bool const was_seen : seen) {
     if (!was_seen) {
       all_seen = false;
@@ -200,26 +200,26 @@ void TestClockModeStepsThroughEveryWording() {
 // The comparison the display update hangs on: it has to notice a difference in each
 // of the three fields, or a word change goes unnoticed and the display stays behind.
 void TestClockWordsComparison() {
-  ClockWords const words = WordsAt(10u, 15u);
+  ClockWords const words{WordsAt(10u, 15u)};
 
   // Compared with itself on purpose: the operator is what is under test.
   Expect(words == words,  // NOLINT(misc-redundant-expression)
          "clock words must equal themselves");
 
-  ClockWords different_it_is = words;
+  ClockWords different_it_is{words};
   different_it_is.SetShowItIs(!words.GetShowItIs());
   Expect(different_it_is != words, "a different \"it is\" must compare unequal");
 
-  ClockWords different_hour = words;
-  ClockWords::HourWordsType hour_words = words.GetHourWords();
+  ClockWords different_hour{words};
+  ClockWords::HourWordsType hour_words{words.GetHourWords()};
   hour_words[0] = (hour_words[0] == display_words::WordIdType::kNone)
                       ? display_words::WordIdType::kEs
                       : display_words::WordIdType::kNone;
   different_hour.SetHourWords(hour_words);
   Expect(different_hour != words, "a different hour word must compare unequal");
 
-  ClockWords different_minute = words;
-  ClockWords::MinutesWordsType minute_words = words.GetMinuteWords();
+  ClockWords different_minute{words};
+  ClockWords::MinutesWordsType minute_words{words.GetMinuteWords()};
   minute_words[0] = (minute_words[0] == display_words::WordIdType::kNone)
                         ? display_words::WordIdType::kEs
                         : display_words::WordIdType::kNone;

@@ -79,7 +79,7 @@ void WebHost::Task() {
   }
 
   AcceptClients();
-  for (size_t slot = 0u; slot < WEB_HOST_MAX_CLIENTS; slot++) {
+  for (size_t slot{0u}; slot < WEB_HOST_MAX_CLIENTS; slot++) {
     if (clients_[slot] != kInvalidSocket) {
       ReadClient(slot);
     }
@@ -87,7 +87,7 @@ void WebHost::Task() {
 }
 
 void WebHost::End() {
-  for (size_t slot = 0u; slot < WEB_HOST_MAX_CLIENTS; slot++) {
+  for (size_t slot{0u}; slot < WEB_HOST_MAX_CLIENTS; slot++) {
     DropClient(slot);
   }
 
@@ -144,12 +144,12 @@ void WebHost::SendResponse(SocketType socket, ResponseType const& response) {
  */
 void WebHost::AcceptClients() {
   for (;;) {
-    SocketType const accepted = accept(listener_, nullptr, nullptr);
+    SocketType const accepted{accept(listener_, nullptr, nullptr)};
     if (accepted == kInvalidSocket) {
       return;
     }
 
-    size_t const slot = FindFreeSlot();
+    size_t const slot{FindFreeSlot()};
     if ((slot < WEB_HOST_MAX_CLIENTS) && ServeConnection(accepted)) {
       SetNonBlocking(accepted);
       clients_[slot] = accepted;
@@ -167,7 +167,7 @@ void WebHost::AcceptClients() {
  */
 void WebHost::ReadClient(size_t slot) {
   char chunk[kFrameChunkLength];
-  int const read = static_cast<int>(recv(clients_[slot], chunk, sizeof(chunk), 0));
+  int const read{static_cast<int>(recv(clients_[slot], chunk, sizeof(chunk), 0))};
   uint8_t opcode{0u};
   std::string payload;
 
@@ -228,7 +228,7 @@ bool WebHost::ServeConnection(SocketType socket) {
     return false;
   }
 
-  size_t const announced = IsUpdateRequest(request) ? GetAnnouncedLength(request) : 0u;
+  size_t const announced{IsUpdateRequest(request) ? GetAnnouncedLength(request) : 0u};
   if (announced > 0u) {
     SetReceiveTimeout(socket, kBodyTimeoutMs);
     AnswerUpdate(socket, DrainBody(socket, GetArrivedBodyLength(request), announced));
@@ -263,7 +263,7 @@ bool WebHost::AnswerRequest(SocketType socket, std::string const& request) {
   }
 
   if ((path == "/commands") || (path == "/display")) {
-    WebResponseBody body(socket, "application/json");
+    WebResponseBody body{socket, "application/json"};
 
     if (path == "/commands") {
       WebFrontend::WriteCommands(body);
@@ -277,7 +277,7 @@ bool WebHost::AnswerRequest(SocketType socket, std::string const& request) {
     return false;
   }
 
-  static constexpr char kNotFound[]{"no such route on the simulator\n"};
+  static constexpr char kNotFound[] = "no such route on the simulator\n";
   SendResponse(socket, ResponseType{"404 Not Found", "text/plain", kNotFound,
                                     sizeof(kNotFound) - 1u, false});
   return false;
@@ -298,7 +298,7 @@ void WebHost::AnswerUpdate(SocketType socket, size_t received) {
   static constexpr size_t kSmallestPlausibleImage{size_t{64u} * 1024u};
 
   if (received >= kSmallestPlausibleImage) {
-    static constexpr char kAccepted[]{"{\"ok\":true}"};
+    static constexpr char kAccepted[] = "{\"ok\":true}";
 
     Serial.print("Web: update of ");
     static constexpr size_t kBytesPerKibibyte{1024u};
@@ -320,7 +320,7 @@ void WebHost::AnswerUpdate(SocketType socket, size_t received) {
 // there.
 bool WebHost::SendAsset(SocketType socket, std::string const& path) {
   for (uint_fast8_t index{0u}; index < WebFrontend::GetNumberOfAssets(); index++) {
-    WebFrontend::AssetType const& asset = WebFrontend::GetAsset(index);
+    WebFrontend::AssetType const& asset{WebFrontend::GetAsset(index)};
 
     if (path == asset.path) {
       SendResponse(socket, ResponseType{"200 OK", asset.content_type,
@@ -335,7 +335,7 @@ bool WebHost::SendAsset(SocketType socket, std::string const& path) {
 // Opens a listening socket on loopback, or returns kInvalidSocket. Loopback only, for the
 // reason Begin() gives.
 WebHost::SocketType WebHost::OpenListener() {
-  SocketType const socket = ::socket(AF_INET, SOCK_STREAM, 0);
+  SocketType const socket{::socket(AF_INET, SOCK_STREAM, 0)};
   if (socket == kInvalidSocket) {
     return kInvalidSocket;
   }
@@ -380,7 +380,7 @@ std::string WebHost::ReadRequest(SocketType socket) {
   char chunk[kRequestChunkLength];
 
   while (request.find("\r\n\r\n") == std::string::npos) {
-    int const read = static_cast<int>(recv(socket, chunk, sizeof(chunk), 0));
+    int const read{static_cast<int>(recv(socket, chunk, sizeof(chunk), 0))};
 
     if (read <= 0) {
       break;
@@ -396,9 +396,9 @@ std::string WebHost::ReadRequest(SocketType socket) {
  * it was.
  */
 bool WebHost::GetPath(std::string const& request, std::string& path) {
-  size_t const start = request.find(' ');
-  size_t const end =
-      (start == std::string::npos) ? std::string::npos : request.find(' ', start + 1u);
+  size_t const start{request.find(' ')};
+  size_t const end{(start == std::string::npos) ? std::string::npos
+                                                : request.find(' ', start + 1u)};
 
   if (end == std::string::npos) {
     return false;
@@ -428,7 +428,7 @@ size_t WebHost::GetAnnouncedLength(std::string const& request) {
     }
   }
 
-  size_t const found = lowered.find(kLengthHeader);
+  size_t const found{lowered.find(kLengthHeader)};
   if (found == std::string::npos) {
     return 0u;
   }
@@ -448,7 +448,7 @@ size_t WebHost::GetAnnouncedLength(std::string const& request) {
 // Returns how much of the body came along in the packets that carried the headers: the bytes
 // past the blank line, or 0 when the headers never ended.
 size_t WebHost::GetArrivedBodyLength(std::string const& request) {
-  size_t const header_end = request.find("\r\n\r\n");
+  size_t const header_end{request.find("\r\n\r\n")};
   return (header_end == std::string::npos) ? 0u : (request.size() - header_end - 4u);
 }
 
@@ -464,7 +464,7 @@ size_t WebHost::DrainBody(SocketType socket, size_t received, size_t announced) 
   char chunk[kRequestChunkLength];
 
   while (received < announced) {
-    int const read = static_cast<int>(recv(socket, chunk, sizeof(chunk), 0));
+    int const read{static_cast<int>(recv(socket, chunk, sizeof(chunk), 0))};
 
     if (read <= 0) {
       break;
@@ -542,8 +542,8 @@ bool WebHost::SendAll(SocketType socket, char const* data, size_t length) {
   size_t sent{0u};
 
   while (sent < length) {
-    int const written =
-        static_cast<int>(send(socket, &data[sent], static_cast<SendLengthType>(length - sent), 0));
+    int const written{
+        static_cast<int>(send(socket, &data[sent], static_cast<SendLengthType>(length - sent), 0))};
 
     if (written > 0) {
       sent += static_cast<size_t>(written);

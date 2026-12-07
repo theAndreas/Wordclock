@@ -24,9 +24,9 @@
  * a port would meet.
  */
 void TestCharacterToGlyphMapping() {
-  Text& text = Text::GetInstance();
+  Text& text{Text::GetInstance()};
 
-  for (char character = ' '; character < '\x7F'; character++) {
+  for (char character{' '}; character < '\x7F'; character++) {
     if (!text.SetChar(0u, 0u, character, Text::FontType::kFont5x8).IsOk()) {
       Expect(false, "every printable character must have a glyph");
       break;
@@ -39,7 +39,7 @@ void TestCharacterToGlyphMapping() {
          "and neither has the last one below the space");
 
   /* The umlauts, which sit behind the ASCII range in every table. */
-  char const umlauts[] = {'\xC4', '\xD6', '\xDC', '\xE4', '\xF6', '\xFC'};
+  char const umlauts[]{'\xC4', '\xD6', '\xDC', '\xE4', '\xF6', '\xFC'};
   for (char const umlaut : umlauts) {
     if (!text.SetChar(0u, 0u, umlaut, Text::FontType::kFont5x8).IsOk()) {
       Expect(false, "every umlaut must have a glyph");
@@ -61,7 +61,7 @@ void TestCharacterToGlyphMapping() {
    * than by the width: an unmapped byte falls back to the space, and in the 5x8 table the
    * space is exactly as wide as the sign, so a width test would pass on the fallback.
    */
-  for (byte font = 0u; font < Text::kNumberOfFonts; font++) {
+  for (byte font{0u}; font < Text::kNumberOfFonts; font++) {
     auto const font_type{static_cast<Text::FontType>(font)};
     std::string description;
 
@@ -80,18 +80,18 @@ void TestCharacterToGlyphMapping() {
    */
   Display::GetInstance().Clear();
   text.SetChar(0u, 0u, '\xB0', Text::FontType::kFont5x8);
-  PixelBufferType const sign = ReadPixels();
+  PixelBufferType const sign{ReadPixels()};
 
   Display::GetInstance().Clear();
   text.SetChar(0u, 0u, ' ', Text::FontType::kFont5x8);
-  PixelBufferType const space = ReadPixels();
+  PixelBufferType const space{ReadPixels()};
 
   Expect(!ArePixelsEqual(sign, space),
          "the substituting conversion must not fall back to the space");
 
   // Every font carries the same character set, and a glyph nobody can see would be a
   // table read as the wrong packing.
-  for (byte font = 0u; font < Text::kNumberOfFonts; font++) {
+  for (byte font{0u}; font < Text::kNumberOfFonts; font++) {
     auto const font_type{static_cast<Text::FontType>(font)};
     std::string description;
 
@@ -117,27 +117,27 @@ void TestCharacterToGlyphMapping() {
  * drawing a blank glyph and drawing nothing at all are the same picture.
  */
 void TestUndrawableCharacterShiftsAsASpace() {
-  Text& text = Text::GetInstance();
-  Display& display = Display::GetInstance();
+  Text& text{Text::GetInstance()};
+  Display& display{Display::GetInstance()};
 
-  auto const shift_over = [&](char character) {
+  auto const shift_over{[&](char character) {
     text.Stop();
     display.Clear();
     /* Something to clear, in every pixel the glyph could touch. */
     display.Test();
     text.SetCharWithShift(character, Text::FontType::kFont5x8);
 
-    for (byte step = 0u;
+    for (byte step{0u};
          (step < DISPLAY_NUMBER_OF_COLUMNS) && (text.GetState() != Text::StateType::kIdle);
          step++) {
       text.Task();
     }
     return ReadPixels();
-  };
+  }};
 
-  PixelBufferType const unmapped = shift_over('\xE0');
-  PixelBufferType const space = shift_over(' ');
-  PixelBufferType const letter = shift_over('A');
+  PixelBufferType const unmapped{shift_over('\xE0')};
+  PixelBufferType const space{shift_over(' ')};
+  PixelBufferType const letter{shift_over('A')};
 
   Expect(ArePixelsEqual(unmapped, space),
          "a character with no glyph must shift through as the space");

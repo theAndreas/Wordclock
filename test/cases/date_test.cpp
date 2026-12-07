@@ -22,8 +22,8 @@ byte GetDaysOfMonth(uint16_t year, byte month) {
 uint16_t CountWrongWeekdays(uint16_t year, byte month, byte& weekday) {
   uint16_t wrong{0u};
 
-  for (byte day = 1u; day <= GetDaysOfMonth(year, month); day++) {
-    ClockDate const date(year, month, day);
+  for (byte day{1u}; day <= GetDaysOfMonth(year, month); day++) {
+    ClockDate const date{year, month, day};
     if (utl::to_underlying(date.GetWeekday()) != weekday) {
       wrong++;
     }
@@ -47,8 +47,8 @@ void TestWeekdayOfEveryDate() {
   byte weekday{static_cast<byte>(utl::to_underlying(ClockDate::WeekdayType::kSaturday))};
   uint16_t wrong{0u};
 
-  for (uint16_t year = 2000u; year <= 2099u; year++) {
-    for (byte month = 1u; month <= 12u; month++) {
+  for (uint16_t year{2000u}; year <= 2099u; year++) {
+    for (byte month{1u}; month <= 12u; month++) {
       wrong = static_cast<uint16_t>(wrong + CountWrongWeekdays(year, month, weekday));
     }
   }

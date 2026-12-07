@@ -148,7 +148,7 @@ class Pixels {
    * \return The pixel, dimmed, or an unlit one if `index` is not on the strip.
    */
   [[nodiscard]] PixelType GetOutputPixel(byte index) const {
-    PixelType pixel = GetPixel(index);
+    PixelType pixel{GetPixel(index)};
     pixel.DimmPixel(brightness_);
     return pixel;
   }

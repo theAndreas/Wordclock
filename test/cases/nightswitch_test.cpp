@@ -36,7 +36,7 @@ void TickBothAt(byte hour, byte minute) {
 // A lit clock face with the supply up and the sequence idle, which is where every case about
 // the supply starts and what it has to leave behind for the next one.
 void StartFromRunningClock() {
-  Display& display = Display::GetInstance();
+  Display& display{Display::GetInstance()};
 
   display.ResumeOutput();
   display.Enable();
@@ -48,7 +48,7 @@ void StartFromRunningClock() {
 
 /* The window this module was given a default for, and the one the cases below all use. */
 void UseNightWindow(byte night_brightness) {
-  NightSwitch& night_switch = NightSwitch::GetInstance();
+  NightSwitch& night_switch{NightSwitch::GetInstance()};
 
   night_switch.SetStartHour(23u);
   night_switch.SetStartMinute(0u);
@@ -63,7 +63,7 @@ void UseNightWindow(byte night_brightness) {
 // The window itself, including the one that crosses midnight - which is the ordinary case
 // for a clock, and the only one where the test reads the other way round.
 void TestNightWindowIncludesMidnight() {
-  NightSwitch& night_switch = NightSwitch::GetInstance();
+  NightSwitch& night_switch{NightSwitch::GetInstance()};
 
   night_switch.SetStartHour(23u);
   night_switch.SetStartMinute(0u);
@@ -102,8 +102,8 @@ void TestNightWindowIncludesMidnight() {
 // What the window does to the display, and what it does not do to the brightness setting -
 // which is the whole reason the night dimming is its own level and not the fade.
 void TestNightSwitchDimsWithoutLosingTheSetting() {
-  NightSwitch& night_switch = NightSwitch::GetInstance();
-  Display& display = Display::GetInstance();
+  NightSwitch& night_switch{NightSwitch::GetInstance()};
+  Display& display{Display::GetInstance()};
 
   display.Enable();
   display.SetBrightness(120u);
@@ -147,8 +147,8 @@ void TestNightSwitchDimsWithoutLosingTheSetting() {
 // The edge, not the state. A clock switched on by hand in the small hours has to stay on,
 // or a timer is something people switch off after one night.
 void TestNightSwitchActsOnTheCrossingOnly() {
-  NightSwitch& night_switch = NightSwitch::GetInstance();
-  Display& display = Display::GetInstance();
+  NightSwitch& night_switch{NightSwitch::GetInstance()};
+  Display& display{Display::GetInstance()};
 
   display.Enable();
   display.SetBrightness(120u);
@@ -187,8 +187,8 @@ void TestNightSwitchActsOnTheCrossingOnly() {
 // The whole return on the switch: a night the display spends off is a night the strip need
 // not be powered for, and that is the one state where cutting the rail costs nothing.
 void TestNightWithNoBrightnessCutsTheSupply() {
-  NightSwitch& night_switch = NightSwitch::GetInstance();
-  Display const& display = Display::GetInstance();
+  NightSwitch& night_switch{NightSwitch::GetInstance()};
+  Display const& display{Display::GetInstance()};
 
   Expect(Power::IsSwitchFitted(), "the simulator stands in for a board that has the switch");
 
@@ -230,8 +230,8 @@ void TestNightWithNoBrightnessCutsTheSupply() {
  * nothing - and a wall that stays dark is read as a fault, not as a timer working.
  */
 void TestDisplaySwitchedOnAtNightGetsItsSupplyBack() {
-  NightSwitch& night_switch = NightSwitch::GetInstance();
-  Display& display = Display::GetInstance();
+  NightSwitch& night_switch{NightSwitch::GetInstance()};
+  Display& display{Display::GetInstance()};
 
   StartFromRunningClock();
   UseNightWindow(0u);

@@ -25,16 +25,16 @@
  * of them can be mistaken for something that is on the display.
  */
 void TestReadingPastTheEndIsEmpty() {
-  Pixels const& pixels = Pixels::GetInstance();
+  Pixels const& pixels{Pixels::GetInstance()};
   constexpr byte kPastTheStrip{PIXELS_NUMBER_OF_PIXELS};
 
-  Pixels::PixelType const unlit = pixels.GetPixel(kPastTheStrip);
+  Pixels::PixelType const unlit{pixels.GetPixel(kPastTheStrip)};
   Expect((unlit.GetRed() == 0u) && (unlit.GetGreen() == 0u) && (unlit.GetBlue() == 0u),
          "a pixel past the strip must read as unlit");
 
   // The dimmed form goes through the same reader, so it inherits the check rather than
   // having one of its own - and a dimmed black is still black.
-  Pixels::PixelType const unlit_output = pixels.GetOutputPixel(kPastTheStrip);
+  Pixels::PixelType const unlit_output{pixels.GetOutputPixel(kPastTheStrip)};
   Expect((unlit_output.GetRed() == 0u) && (unlit_output.GetGreen() == 0u) &&
              (unlit_output.GetBlue() == 0u),
          "and so must the dimmed copy of it");
@@ -42,7 +42,7 @@ void TestReadingPastTheEndIsEmpty() {
   Expect(pixels.GetPixelAt(kPastTheStrip).status() == utl::IndexError::kOutOfRange,
          "the checked form must still refuse it, as out of range");
 
-  Display const& display = Display::GetInstance();
+  Display const& display{Display::GetInstance()};
   Expect(!display.GetPixel(DISPLAY_NUMBER_OF_PIXELS),
          "a display pixel past the last one must read as dark");
   Expect(!display.GetPixel(DISPLAY_NUMBER_OF_COLUMNS, 0u),
@@ -67,10 +67,10 @@ void TestReadingPastTheEndIsEmpty() {
  * opts into by picking a name, and an index past the end changes nothing.
  */
 void TestWritingPastTheEndIsRefused() {
-  Display& display = Display::GetInstance();
+  Display& display{Display::GetInstance()};
 
   display.Clear();
-  PixelBufferType const before = ReadPixels();
+  PixelBufferType const before{ReadPixels()};
 
   Expect(Pixels::GetInstance().SetPixel(PIXELS_NUMBER_OF_PIXELS,
                                         Pixels::PixelType(255u, 255u, 255u)) ==
@@ -95,7 +95,7 @@ void TestWritingPastTheEndIsRefused() {
  */
 void TestGlyphAccessorsRefusePastTheGlyph() {
   using Glyph = FontCharHorizontal<uint16_t, 3u>;
-  Glyph const rows(2u, {0b11u, 0b01u, 0b10u});
+  Glyph const rows{2u, {0b11u, 0b01u, 0b10u}};
   utl::Result<uint16_t> const row{rows.GetRowAt(0u)};
 
   Expect(row.IsOk() && (row.value() == 0b11u), "a row of the glyph must read back");
@@ -104,7 +104,7 @@ void TestGlyphAccessorsRefusePastTheGlyph() {
   Expect((Glyph::GetNumberOfRows() == 3u) && (rows.GetRow(2u) == 0b10u),
          "the unchecked row must read the same as the checked one");
 
-  FontCharVertical<uint16_t, 3u> const columns(2u, {0b11u, 0b01u, 0b10u});
+  FontCharVertical<uint16_t, 3u> const columns{2u, {0b11u, 0b01u, 0b10u}};
   utl::Result<uint16_t> const column{columns.GetColumn(2u)};
 
   Expect(column.IsOk() && (column.value() == 0b10u), "a column of the glyph must read back");
@@ -119,9 +119,9 @@ void TestGlyphAccessorsRefusePastTheGlyph() {
  * whole table where there is one, so that a form reading the wrong field of one entry shows.
  */
 void TestWordAccessorsCheckBothWays() {
-  for (byte id = 0u; id < display_words::kNumberOfWords; id++) {
-    auto const word_id = static_cast<display_words::WordIdType>(id);
-    DisplayWord const expected = display_words::GetDisplayWord(word_id);
+  for (byte id{0u}; id < display_words::kNumberOfWords; id++) {
+    auto const word_id{static_cast<display_words::WordIdType>(id)};
+    DisplayWord const expected{display_words::GetDisplayWord(word_id)};
     utl::Result<DisplayWord> const word{display_words::GetDisplayWordAt(word_id)};
     utl::Result<byte> const length{display_words::GetDisplayWordLengthAt(word_id)};
     utl::Result<byte> const column{display_words::GetDisplayWordColumnAt(word_id)};
@@ -161,7 +161,7 @@ void TestWordAccessorsCheckBothWays() {
 void TestFontRefusesAGlyphPastTheTable() {
   FontSprite5x8::FontCharType glyph;
 
-  for (byte index = 0u; index < FontSprite5x8::kTableSize; index++) {
+  for (byte index{0u}; index < FontSprite5x8::kTableSize; index++) {
     Expect(FontSprite5x8::GetChar(index, glyph).IsOk(), "every glyph of the table must read back");
   }
 
@@ -175,7 +175,7 @@ void TestFontRefusesAGlyphPastTheTable() {
 }
 
 void TestGridRowsAndColumnsReadTheLitPixels() {
-  Display& display = Display::GetInstance();
+  Display& display{Display::GetInstance()};
   constexpr byte kLastColumn{DISPLAY_NUMBER_OF_COLUMNS - 1u};
   constexpr byte kLastRow{DISPLAY_NUMBER_OF_ROWS - 1u};
 
@@ -188,10 +188,10 @@ void TestGridRowsAndColumnsReadTheLitPixels() {
   display.SetPixel(3u, kLastRow);
 
   using LineBits = utl::Bit<uint16_t>;
-  Display::PixelRowType const top_row =
-      LineBits::Combine(LineBits::ToMask(0u), LineBits::ToMask(3u), LineBits::ToMask(kLastColumn));
-  Display::PixelColumnType const column_3 =
-      LineBits::Combine(LineBits::ToMask(0u), LineBits::ToMask(kLastRow));
+  Display::PixelRowType const top_row{
+      LineBits::Combine(LineBits::ToMask(0u), LineBits::ToMask(3u), LineBits::ToMask(kLastColumn))};
+  Display::PixelColumnType const column_3{
+      LineBits::Combine(LineBits::ToMask(0u), LineBits::ToMask(kLastRow))};
 
   Expect(display.GetPixelRow(0u) == top_row, "a row must read bit n for column n");
   Expect(display.GetPixelRow(1u) == 0u, "and an empty row as none");

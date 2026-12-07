@@ -50,7 +50,7 @@ PixelsFrame::PixelsFrame(wxWindow* parent, wxString const& title) : wxFrame{pare
   SetMenuBar(CreateMenuBar());
 
   auto* scrolled_window{new wxScrolledWindow(this)};
-  wxBoxSizer* content_sizer = CreateSizerAll(scrolled_window);
+  wxBoxSizer* content_sizer{CreateSizerAll(scrolled_window)};
   scrolled_window->SetSizer(content_sizer);
   // The pixels one step of the scroll bars moves, either way.
   static constexpr int kScrollStep{5};
@@ -96,7 +96,7 @@ wxMenuBar* PixelsFrame::CreateMenuBar() {
 // NOLINTBEGIN(house-bitwise-in-bit-class)
 wxBoxSizer* PixelsFrame::CreateSizerAll(wxWindow* parent) {
   auto* sizer_all{new wxBoxSizer(wxHORIZONTAL)};
-  wxBoxSizer* sizer_control = CreateSizerControl(parent);
+  wxBoxSizer* sizer_control{CreateSizerControl(parent)};
 
   sizer_all->Add(CreateSizerCharacters(parent), 1, wxALL | wxEXPAND, 10);
   sizer_all->Add(sizer_control, 0, wxALL | wxEXPAND, 10);
@@ -108,7 +108,7 @@ wxBoxSizer* PixelsFrame::CreateSizerAll(wxWindow* parent) {
 wxBoxSizer* PixelsFrame::CreateSizerCharacters(wxWindow* parent) {
   auto* sizer_characters{new wxBoxSizer(wxVERTICAL)};
 
-  for (unsigned int row = 0; row < PIXELS_DISPLAY_NUMBER_OF_ROWS; row++) {
+  for (unsigned int row{0}; row < PIXELS_DISPLAY_NUMBER_OF_ROWS; row++) {
     // Proportion 0: rows keep their (square-cell) height instead of being
     // stretched vertically to fill the frame.
     sizer_characters->Add(CreateSizerCharacter(parent, static_cast<int>(row)), 0, wxALIGN_CENTER);
@@ -126,9 +126,9 @@ wxBoxSizer* PixelsFrame::CreateSizerCharacter(wxWindow* parent, int row) {
   // A letter's size, a little smaller than its cell so neighbours do not touch.
   static constexpr int kLetterSize{40};
 
-  for (unsigned int column = 0; column < PIXELS_DISPLAY_NUMBER_OF_COLUMNS; column++) {
-    wxString const label = ToCharacterLabel(
-        display_characters::GetCharacter(static_cast<byte>(column), static_cast<byte>(row)));
+  for (unsigned int column{0}; column < PIXELS_DISPLAY_NUMBER_OF_COLUMNS; column++) {
+    wxString const label{ToCharacterLabel(
+        display_characters::GetCharacter(static_cast<byte>(column), static_cast<byte>(row)))};
 
     characters_[row][column] =
         new wxStaticText(parent, wxID_ANY, label, wxDefaultPosition, wxSize(kCellSize, kCellSize),
@@ -221,16 +221,16 @@ void PixelsFrame::OnAbout(wxCommandEvent& /*event*/) {
 
 wxColour PixelsFrame::ToColour(PixelType pixel) {
   /* Only a pixel's brightness is rendered, as the grey level of its letter. */
-  byte const level = ToLevel(GetWeightedIntensity(GetIntensity(pixel)));
+  byte const level{ToLevel(GetWeightedIntensity(GetIntensity(pixel)))};
 
   return wxColour(level, level, level);
 }
 
 void PixelsFrame::RenderPixel(byte row, byte column) {
-  Pixels const& pixels = Pixels::GetInstance();
-  byte const index = static_cast<byte>((row * PIXELS_DISPLAY_NUMBER_OF_COLUMNS) + column);
-  wxColour const colour =
-      (pixels.GetBrightness() == 0u) ? wxColour(*wxLIGHT_GREY) : ToColour(pixels.GetPixel(index));
+  Pixels const& pixels{Pixels::GetInstance()};
+  byte const index{static_cast<byte>((row * PIXELS_DISPLAY_NUMBER_OF_COLUMNS) + column)};
+  wxColour const colour{(pixels.GetBrightness() == 0u) ? wxColour(*wxLIGHT_GREY)
+                                                       : ToColour(pixels.GetPixel(index))};
 
   /*
    * SetForegroundColour marks the label for repaint even when the colour does not
@@ -253,7 +253,7 @@ void PixelsFrame::RenderAllPixels() {
 }
 
 void PixelsFrame::Render() {
-  Pixels& pixels = Pixels::GetInstance();
+  Pixels& pixels{Pixels::GetInstance()};
 
   /*
    * Before the dirty check rather than after it: while the strip has no supply nothing

@@ -52,7 +52,7 @@ std::string ToClientFrame(std::string const& payload) {
     frame.push_back(static_cast<char>(payload.size()));
   }
   frame.append(reinterpret_cast<char const*>(mask), sizeof(mask));
-  for (size_t index = 0u; index < payload.size(); index++) {
+  for (size_t index{0u}; index < payload.size(); index++) {
     frame.push_back(static_cast<char>(
         ByteBits::ToggleBitGroup(static_cast<uint8_t>(payload[index]), mask[index % 4u])));
   }
@@ -147,7 +147,7 @@ void TestWebSocketDecodesWhatABrowserSends() {
   // buffer.
   std::string const frame = ToClientFrame("hello");
   buffer.clear();
-  for (size_t index = 0u; (index + 1u) < frame.size(); index++) {
+  for (size_t index{0u}; (index + 1u) < frame.size(); index++) {
     buffer.push_back(frame[index]);
     if (WebSocket::DecodeFrame(buffer, opcode, payload) || (buffer.size() != (index + 1u))) {
       Expect(false, "a partial frame must stay in the buffer undecoded");

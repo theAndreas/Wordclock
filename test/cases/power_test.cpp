@@ -24,7 +24,7 @@ void RenderOnce() { Pixels::GetInstance().ClearDirty(); }
 // A clock face on a lit display, with the supply up and the sequence idle - the state every
 // case below starts from, and the one it has to be left in for the next.
 void StartFromRunningClock() {
-  Display& display = Display::GetInstance();
+  Display& display{Display::GetInstance()};
 
   display.ResumeOutput();
   display.Enable();
@@ -38,8 +38,8 @@ void StartFromRunningClock() {
 // The point of the whole module: the port must not drop while the blanked frame is still on
 // its way, or the strip is left holding a frame with no supply to latch it.
 void TestSupplyCutWaitsForTheBlankedFrame() {
-  Power& power = Power::GetInstance();
-  Display const& display = Display::GetInstance();
+  Power& power{Power::GetInstance()};
+  Display const& display{Display::GetInstance()};
 
   StartFromRunningClock();
   Expect(Power::IsSupplyOn(), "a running clock must have its strip powered");
@@ -70,8 +70,8 @@ void TestSupplyCutWaitsForTheBlankedFrame() {
 // Switching on is the same order backwards, and the reason is the same diode: the strip
 // wants its rail before the first frame arrives, not with it.
 void TestSupplyReturnsBeforeTheDataLine() {
-  Power& power = Power::GetInstance();
-  Display const& display = Display::GetInstance();
+  Power& power{Power::GetInstance()};
+  Display const& display{Display::GetInstance()};
 
   StartFromRunningClock();
 
@@ -102,7 +102,7 @@ void TestSupplyReturnsBeforeTheDataLine() {
 // The two pairs of ids are not each other. Ids 3 and 4 darken a powered strip; these cut
 // its supply. Collapsing them would lose the only one that saves any current.
 void TestSupplyOffIsNotDisplayDisable() {
-  Display& display = Display::GetInstance();
+  Display& display{Display::GetInstance()};
 
   StartFromRunningClock();
 
@@ -120,8 +120,8 @@ void TestSupplyOffIsNotDisplayDisable() {
 // Asking twice, and changing one's mind halfway. The states in between are the ones a
 // caller cannot see, so they are the ones that have to behave.
 void TestSupplyRequestsAreReversible() {
-  Power& power = Power::GetInstance();
-  Display const& display = Display::GetInstance();
+  Power& power{Power::GetInstance()};
+  Display const& display{Display::GetInstance()};
 
   StartFromRunningClock();
 

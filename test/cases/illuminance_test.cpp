@@ -67,10 +67,10 @@ void RestoreDefaults() {
 void TestAutomaticDefaultsSuitARoom() {
   RestoreDefaults();
 
-  byte const dark = AutomaticAt(0u, 255u);
-  byte const living_room = AutomaticAt(100u, 255u);
-  byte const bright_room = AutomaticAt(500u, 255u);
-  byte const daylight_brightness = AutomaticAt(BH1750_CALIBRATION_MAX_DEFAULT_LX_VALUE, 255u);
+  byte const dark{AutomaticAt(0u, 255u)};
+  byte const living_room{AutomaticAt(100u, 255u)};
+  byte const bright_room{AutomaticAt(500u, 255u)};
+  byte const daylight_brightness{AutomaticAt(BH1750_CALIBRATION_MAX_DEFAULT_LX_VALUE, 255u)};
 
   Expect(dark == kAutomaticFloor, "an unlit room takes the display to the floor and no further");
   Expect(living_room > (kAutomaticFloor * 2u), "a living room has to be clearly off the floor");
@@ -103,10 +103,10 @@ void TestAutomaticSpreadsBetweenBothBounds() {
   RestoreDefaults();
 
   SetBounds(0u, 1000u);
-  byte const over_a_low_floor = AutomaticAt(500u, 255u);
+  byte const over_a_low_floor{AutomaticAt(500u, 255u)};
 
   SetBounds(400u, 1000u);
-  byte const over_a_high_floor = AutomaticAt(500u, 255u);
+  byte const over_a_high_floor{AutomaticAt(500u, 255u)};
 
   Expect(over_a_high_floor < over_a_low_floor,
          "the calibrated minimum has to change what the display does");

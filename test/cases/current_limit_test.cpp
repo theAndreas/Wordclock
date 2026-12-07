@@ -31,9 +31,9 @@ byte GetMaster() { return Pixels::GetInstance().GetBrightness(); }
 // What the strip would draw with a given master, in microamps. The idle current does not
 // scale: a WS2812 held dark by the master still draws it.
 uint32_t ToCurrentMicroAmps(byte lit_pixels, uint16_t channel_sum, byte master) {
-  uint32_t const idle = display_current_limit::GetIdleCurrentMicroAmps(PIXELS_NUMBER_OF_LEDS);
-  uint32_t const at_full = display_current_limit::GetCurrentAtFullBrightnessMicroAmps(
-      PIXELS_NUMBER_OF_LEDS, lit_pixels, channel_sum);
+  uint32_t const idle{display_current_limit::GetIdleCurrentMicroAmps(PIXELS_NUMBER_OF_LEDS)};
+  uint32_t const at_full{display_current_limit::GetCurrentAtFullBrightnessMicroAmps(
+      PIXELS_NUMBER_OF_LEDS, lit_pixels, channel_sum)};
 
   return idle + ((at_full - idle) * master / 256u);
 }
@@ -41,7 +41,7 @@ uint32_t ToCurrentMicroAmps(byte lit_pixels, uint16_t channel_sum, byte master) 
 // White, enabled, and a clock face on the display - what every case here starts from and has
 // to leave behind, since the cases after this file expect a white display.
 void StartFromWhiteClockFace() {
-  Display& display = Display::GetInstance();
+  Display& display{Display::GetInstance()};
 
   display.Enable();
   display.ResetColor();
@@ -65,10 +65,10 @@ void TestCurrentLimitFitsTheBudgetAtEveryLitCount() {
                                                kWhiteChannelSum) < display_current_limit::kNoLimit,
       "a full white display must be held back, or this budget leaves nothing to test");
 
-  byte previous = display_current_limit::kNoLimit;
-  for (byte lit = 0u; lit <= PIXELS_NUMBER_OF_LEDS; lit++) {
-    byte const limit =
-        display_current_limit::ToBrightnessLimit(PIXELS_NUMBER_OF_LEDS, lit, kWhiteChannelSum);
+  byte previous{display_current_limit::kNoLimit};
+  for (byte lit{0u}; lit <= PIXELS_NUMBER_OF_LEDS; lit++) {
+    byte const limit{
+        display_current_limit::ToBrightnessLimit(PIXELS_NUMBER_OF_LEDS, lit, kWhiteChannelSum)};
 
     Expect(limit <= previous, "one more lit letter must never allow more brightness");
     Expect(ToCurrentMicroAmps(lit, kWhiteChannelSum, limit) <= kBudgetMicroAmps,
@@ -83,14 +83,14 @@ void TestCurrentLimitFitsTheBudgetAtEveryLitCount() {
  * not. A limiter that only counted letters would hold both back equally.
  */
 void TestCurrentLimitFollowsTheColour() {
-  byte const white_limit = display_current_limit::ToBrightnessLimit(
-      PIXELS_NUMBER_OF_LEDS, PIXELS_NUMBER_OF_LEDS, kWhiteChannelSum);
-  byte const red_limit = display_current_limit::ToBrightnessLimit(
-      PIXELS_NUMBER_OF_LEDS, PIXELS_NUMBER_OF_LEDS, kRedChannelSum);
+  byte const white_limit{display_current_limit::ToBrightnessLimit(
+      PIXELS_NUMBER_OF_LEDS, PIXELS_NUMBER_OF_LEDS, kWhiteChannelSum)};
+  byte const red_limit{display_current_limit::ToBrightnessLimit(
+      PIXELS_NUMBER_OF_LEDS, PIXELS_NUMBER_OF_LEDS, kRedChannelSum)};
 
   Expect(white_limit < red_limit, "white must be held back harder than red on the same letters");
 
-  Display& display = Display::GetInstance();
+  Display& display{Display::GetInstance()};
 
   StartFromWhiteClockFace();
   display.Test();
@@ -109,10 +109,10 @@ void TestCurrentLimitFollowsTheColour() {
  * would leave it a fifth darker until the next task run, which is what this case would catch.
  */
 void TestCurrentLimitLeavesTheRestoredFaceAlone() {
-  Display& display = Display::GetInstance();
+  Display& display{Display::GetInstance()};
 
   StartFromWhiteClockFace();
-  PixelBufferType const clock_face = ReadPixels();
+  PixelBufferType const clock_face{ReadPixels()};
   Expect(GetMaster() == display_current_limit::kNoLimit,
          "a clock face on this budget must run uncapped");
 
@@ -131,7 +131,7 @@ void TestCurrentLimitLeavesTheRestoredFaceAlone() {
 // The master is also what Disable() uses, so the two must not fight over it: a task on a dark
 // display must leave it dark rather than write a cap into it.
 void TestCurrentLimitDoesNotSwitchTheDisplayOn() {
-  Display& display = Display::GetInstance();
+  Display& display{Display::GetInstance()};
 
   StartFromWhiteClockFace();
   display.Test();

@@ -92,7 +92,7 @@ def strip_comments(text):
 
 
 def render_bytes(symbol, blob):
-    lines = [f"static const uint8_t {symbol}[] = {{"]
+    lines = [f"static const uint8_t {symbol}[]{{"]
 
     for offset in range(0, len(blob), 16):
         chunk = blob[offset:offset + 16]

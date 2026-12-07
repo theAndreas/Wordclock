@@ -48,7 +48,7 @@ void MessageBuilder::CreateCommandChoice(wxWindow* parent) {
                                wxDefaultSize, 0, nullptr, wxCB_READONLY);
   command_choice_->SetPopupMaxHeight(kPopupMaxHeight);
   for (uint_fast8_t index{0u}; index < message_catalog::GetNumberOfCommands(); index++) {
-    message_catalog::CommandType const& command = message_catalog::GetCommand(index);
+    message_catalog::CommandType const& command{message_catalog::GetCommand(index)};
     command_choice_->Append(wxString::Format(wxT("%u  %s"), command.number, command.label));
   }
   command_choice_->SetSelection(0);
@@ -131,14 +131,14 @@ void MessageBuilder::FillOptionRow(OptionRowType const& row,
 
 void MessageBuilder::ShowOptionRow(message_catalog::CommandType const& command,
                                    uint_fast8_t index) {
-  bool const exists = index < command.number_of_options;
+  bool const exists{index < command.number_of_options};
   /*
    * A read-only field is answered, never sent, so it gets no row of its own. Its
    * name is still in the catalog, which is what lets the decoder put a label on it
    * when the answer comes back.
    */
-  bool const used = exists && !command.options[index].read_only;
-  bool const named = used && (command.options[index].value_names != nullptr);
+  bool const used{exists && !command.options[index].read_only};
+  bool const named{used && (command.options[index].value_names != nullptr)};
 
   /*
    * Cleared for every option this command has, not only for the ones that get a row:
@@ -167,7 +167,7 @@ void MessageBuilder::ShowOptionRow(message_catalog::CommandType const& command,
  * happens to sit at the same position.
  */
 void MessageBuilder::ShowOptionsOfSelectedCommand() {
-  message_catalog::CommandType const& command = GetSelectedCommand();
+  message_catalog::CommandType const& command{GetSelectedCommand()};
 
   for (uint_fast8_t index{0u}; index < MESSAGE_CATALOG_MAX_NUMBER_OF_OPTIONS; index++) {
     ShowOptionRow(command, index);
@@ -190,15 +190,15 @@ void MessageBuilder::ShowOptionsOfSelectedCommand() {
  * settings, so no option needs to be ticked.
  */
 wxString MessageBuilder::BuildMessage() const {
-  message_catalog::CommandType const& command = GetSelectedCommand();
-  wxString message = wxString::Format(wxT("%u"), command.number);
+  message_catalog::CommandType const& command{GetSelectedCommand()};
+  wxString message{wxString::Format(wxT("%u"), command.number)};
 
   for (uint_fast8_t index{0u}; index < command.number_of_options; index++) {
     if (!option_rows_[index].use->IsChecked()) {
       continue;
     }
 
-    message_catalog::OptionType const& option = command.options[index];
+    message_catalog::OptionType const& option{command.options[index]};
     wxString argument;
 
     if (option.value_names != nullptr) {
@@ -221,7 +221,7 @@ void MessageBuilder::OnCommand(wxCommandEvent& /*event*/) { ShowOptionsOfSelecte
 // Follows a ticked or unticked option. The row is taken from the event's id, which is what the
 // contiguous ranges of the option widgets are for.
 void MessageBuilder::OnOptionUsed(wxCommandEvent& event) {
-  byte const index = static_cast<byte>(event.GetId() - kIdCheckboxOptionFirst);
+  byte const index{static_cast<byte>(event.GetId() - kIdCheckboxOptionFirst)};
 
   EnableOptionValue(index, option_rows_[index].use->IsChecked());
   UpdatePreview();
