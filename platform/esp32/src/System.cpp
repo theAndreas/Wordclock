@@ -16,9 +16,10 @@
 #include "SystemError.h"
 #include "WordclockConfiguration.h"
 
-#include <string.h>
+#include "Communication/string_tools.h"
 #include "utl/charconv.h"
 #include "utl/null_character.h"
+#include "utl/string_view.h"
 // clang-format on
 
 namespace {
@@ -124,12 +125,11 @@ constexpr bool IsSsidCompiledIn() { return sizeof(WORDCLOCK_WIFI_SSID) > 1u; }
 utl::Status CopyIfItFits(char const* value, char* string, size_t capacity) {
   string[0u] = utl::kNullCharacter;
 
-  size_t const length = strlen(value);
-  if (length >= capacity) {
+  if (utl::string_view{value}.size() >= capacity) {
     return SystemError::kInvalidString;
   }
 
-  memcpy(string, value, length + 1u);
+  string_tools::StringCopy(string, value, capacity);
   return utl::Status::Ok();
 }
 
@@ -204,10 +204,10 @@ utl::Status System::SetNetworkCredentials(char const* ssid, char const* password
   if ((ssid == nullptr) || (password == nullptr)) {
     return SystemError::kInvalidString;
   }
-  if (strlen(ssid) >= kSsidStringLength) {
+  if (utl::string_view{ssid}.size() >= kSsidStringLength) {
     return SystemError::kInvalidString;
   }
-  if (strlen(password) >= kPasswordStringLength) {
+  if (utl::string_view{password}.size() >= kPasswordStringLength) {
     return SystemError::kInvalidString;
   }
 
@@ -227,8 +227,8 @@ utl::Status System::SetNetworkCredentials(char const* ssid, char const* password
     store.remove(kPasswordKey);
     stored = !store.isKey(kSsidKey);
   } else {
-    stored = (store.putString(kSsidKey, ssid) == strlen(ssid)) &&
-             (store.putString(kPasswordKey, password) == strlen(password));
+    stored = (store.putString(kSsidKey, ssid) == utl::string_view{ssid}.size()) &&
+             (store.putString(kPasswordKey, password) == utl::string_view{password}.size());
   }
   store.end();
 
@@ -334,28 +334,26 @@ bool System::IsConsoleCredentialValid(char const* credential) const {
   }
 
   char expected[kPasswordStringLength + sizeof(kConsoleUserName) + 1u]{};
-  int const length = snprintf(expected, sizeof(expected), "%s:%s", kConsoleUserName, password);
-  if (length <= 0) {
+  // Sized for the longest password, so it cannot be cut; a cut one is refused all the same.
+  if (!(string_tools::StringAppend(expected, kConsoleUserName, sizeof(expected)) &&
+        string_tools::StringAppend(expected, ":", sizeof(expected)) &&
+        string_tools::StringAppend(expected, password, sizeof(expected)))) {
     return false;
   }
 
   char encoded[(sizeof(expected) + 2u) / 3u * 4u + 1u]{};
-  ToBase64(expected, static_cast<size_t>(length), encoded, sizeof(encoded));
+  ToBase64(expected, utl::string_view{expected}.size(), encoded, sizeof(encoded));
 
-  // Same length first, then the whole of it: strncmp on the shorter of two strings would
-  // accept a prefix, which for a password is the one comparison that must not be lenient.
-  if (strlen(credential) != strlen(encoded)) {
-    return false;
-  }
-
-  return strcmp(credential, encoded) == 0;
+  // The whole of both, length included: a comparison on the shorter of the two would accept a
+  // prefix, which for a password is the one comparison that must not be lenient.
+  return utl::string_view{credential} == utl::string_view{encoded};
 }
 
 utl::Status System::SetConsolePassword(char const* password) {
   if (password == nullptr) {
     return SystemError::kInvalidString;
   }
-  if (strlen(password) >= kPasswordStringLength) {
+  if (utl::string_view{password}.size() >= kPasswordStringLength) {
     return SystemError::kInvalidString;
   }
 
@@ -366,9 +364,10 @@ utl::Status System::SetConsolePassword(char const* password) {
 
   // An empty password removes the key rather than storing nothing under it, so that
   // IsConsoleProtected() has one state to recognise instead of two.
-  bool const stored = (password[0u] == utl::kNullCharacter)
-                          ? store.remove(kConsolePasswordKey)
-                          : (store.putString(kConsolePasswordKey, password) == strlen(password));
+  bool const stored =
+      (password[0u] == utl::kNullCharacter)
+          ? store.remove(kConsolePasswordKey)
+          : (store.putString(kConsolePasswordKey, password) == utl::string_view{password}.size());
   store.end();
 
   if (!stored) {

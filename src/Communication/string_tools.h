@@ -23,7 +23,7 @@
 
 /*!
  * \brief The conversions between strings and numbers that the command parsers use, and a copy of a
- *        string into a buffer of a given size.
+ *        string into a buffer of a given size and an append to one.
  */
 namespace string_tools {
 
@@ -111,6 +111,19 @@ char const* SkipNumber(char const* string, char const* last, uint8_t base);
  *                   for the terminator, and `destination` is left as it was.
  */
 void StringCopy(char* destination, char const* source, size_t length);
+
+/*!
+ * \brief Appends `text` behind the string in `destination`, as much of it as fits, and terminates
+ *        it.
+ *
+ * \param[in,out] destination The buffer, with room for `length` characters.
+ * \param[in] text The characters to append.
+ * \param[in] length The size of `destination`, its terminator included.
+ * \return Whether all of `text` fit. If it did not, `destination` holds as much as did, so a chain
+ *         of appends joined by && stops at the first that is cut. False, with nothing written, if
+ *         `destination` holds no terminator within `length` characters, which at 0 it cannot.
+ */
+bool StringAppend(char* destination, utl::string_view text, size_t length);
 
 /*!
  * \brief Converts the number at the start of `string` into the integer `value`, in the base `base`.

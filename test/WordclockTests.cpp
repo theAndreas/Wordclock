@@ -57,6 +57,7 @@ int main() {
   TestWeekdayOfEveryDate();
   TestTimeAndDateRefuseWhatTheyCannotHold();
   TestStringCopyIntoNoRoom();
+  TestStringAppendStopsAtTheEnd();
   TestSignedConversionKeepsToTheType();
   TestUnsignedConversionRefusesANegativeNumber();
   TestIntegerConversionTakesDigitsOnly();

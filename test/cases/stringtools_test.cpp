@@ -49,6 +49,26 @@ void TestStringCopyIntoNoRoom() {
   Expect(std::strcmp(buffer, "abc") == 0, "a copy is cut to the buffer and terminated");
 }
 
+// An append that does not fit keeps what does and says so, which is what ends a chain of them.
+void TestStringAppendStopsAtTheEnd() {
+  char buffer[6]{"ab"};
+  Expect(string_tools::StringAppend(buffer, "cd", sizeof(buffer)), "an append that fits is whole");
+  Expect(std::strcmp(buffer, "abcd") == 0, "an append goes behind the string");
+  Expect(!string_tools::StringAppend(buffer, "efg", sizeof(buffer)), "a cut append says so");
+  Expect(std::strcmp(buffer, "abcde") == 0, "a cut append keeps what fits, terminated");
+  Expect(!string_tools::StringAppend(buffer, "h", sizeof(buffer)), "a full buffer takes nothing");
+  Expect(string_tools::StringAppend(buffer, "", sizeof(buffer)),
+         "nothing is whole in a full buffer");
+  Expect(std::strcmp(buffer, "abcde") == 0, "a full buffer is left as it was");
+  Expect(!string_tools::StringAppend(buffer + 1, "x", 0), "an append of size 0 says it is cut");
+  Expect(std::strcmp(buffer, "abcde") == 0, "an append of size 0 writes nothing");
+
+  char unterminated[3]{'a', 'b', 'c'};
+  Expect(!string_tools::StringAppend(unterminated, "x", sizeof(unterminated)),
+         "a buffer without a terminator takes nothing");
+  Expect(unterminated[2] == 'c', "a buffer without a terminator is left as it was");
+}
+
 /*
  * A number beyond its type is refused, with the value left as it was and the position behind its
  * digits, so that the parser goes on behind them: a digit read as the start of the next option

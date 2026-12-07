@@ -14,15 +14,16 @@
 
 #include "Arduino.h"
 
+#include "Communication/string_tools.h"
 #include "System.h"
 #include "SystemError.h"
 #include "WebFrontend.h"
 #include "WebInterface.h"
 #include "WebTransport.h"
 #include "WordclockSerial.h"
+#include "utl/string_view.h"
 
 #include <atomic>  // NOLINT(build/include_order)
-#include <string.h>  // NOLINT(build/include_order)
 #include <unistd.h>  // NOLINT(build/include_order)
 // clang-format on
 
@@ -122,7 +123,7 @@ bool IsRequestAuthorised(httpd_req_t* request) {
   static constexpr char kScheme[]{"Basic "};
 
   if (httpd_req_get_hdr_value_str(request, "Authorization", header, sizeof(header)) == ESP_OK) {
-    if ((strncmp(header, kScheme, sizeof(kScheme) - 1u) == 0) &&
+    if (utl::string_view{header}.starts_with(kScheme) &&
         System::GetInstance().IsConsoleCredentialValid(&header[sizeof(kScheme) - 1u])) {
       return true;
     }
@@ -175,19 +176,26 @@ esp_err_t HandleAsset(httpd_req_t* request) {
 esp_err_t SendUpdateResult(httpd_req_t* request, bool ok, char const* reason) {
   // The frame of the refusal and the longest reason, with room to spare.
   static constexpr size_t kBodyCapacity{192u};
-  static constexpr int kReasonLength{120};
-  char body[kBodyCapacity];
+  static constexpr size_t kReasonLength{120u};
+  char body[kBodyCapacity]{};
 
   httpd_resp_set_type(request, "application/json");
 
   if (ok) {
     httpd_resp_set_status(request, "200 OK");
-    (void)snprintf(body, sizeof(body), "{\"ok\":true}");
+    string_tools::StringCopy(body, "{\"ok\":true}", sizeof(body));
   } else {
     httpd_resp_set_status(request, "400 Bad Request");
-    // The reason bounded, because errorString() is the framework's text and the buffer is ours -
-    // and with it the answer cannot be cut short, so the length snprintf returns says nothing.
-    (void)snprintf(body, sizeof(body), "{\"ok\":false,\"error\":\"%.*s\"}", kReasonLength, reason);
+    /*
+     * The reason bounded, because errorString() is the framework's text and the buffer is ours -
+     * and with it the answer cannot be cut short, so whether the appends were whole says nothing.
+     */
+    utl::string_view const text{reason};
+    utl::string_view const bounded{text.data(),
+                                   (text.size() < kReasonLength) ? text.size() : kReasonLength};
+    (void)(string_tools::StringAppend(body, "{\"ok\":false,\"error\":\"", sizeof(body)) &&
+           string_tools::StringAppend(body, bounded, sizeof(body)) &&
+           string_tools::StringAppend(body, "\"}", sizeof(body)));
     Serial.print(F("Web: update refused - "));
     Serial.println(reason);
   }
@@ -211,16 +219,19 @@ char const* WriteImage(httpd_req_t* request, size_t announced) {
   while (received < announced) {
     int const read = httpd_req_recv(request, chunk, sizeof(chunk));
 
-    // A dropped connection halfway through, which is the case the abort exists for:
-    // without it the next attempt would find the partition still claimed.
+    /*
+     * A dropped connection halfway through, which is the case the abort exists for: without it
+     * the next attempt would find the partition still claimed. The framework's abort(), which
+     * gives the partition back; the check takes it for std::abort() by its name.
+     */
     if (read <= 0) {
-      Update.abort();
+      Update.abort();  // NOLINT(bugprone-unsafe-functions)
       return "the upload stopped before the image was complete";
     }
     if (Update.write(reinterpret_cast<uint8_t*>(chunk), static_cast<size_t>(read)) !=
         static_cast<size_t>(read)) {
       char const* const reason{Update.errorString()};
-      Update.abort();
+      Update.abort();  // NOLINT(bugprone-unsafe-functions): the framework's, as above
       return reason;
     }
     received += static_cast<size_t>(read);

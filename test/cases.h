@@ -155,6 +155,7 @@ void TestWebSocketDecodesWhatABrowserSends();
 
 /* stringtools_test.cpp */
 void TestStringCopyIntoNoRoom();
+void TestStringAppendStopsAtTheEnd();
 void TestSignedConversionKeepsToTheType();
 void TestUnsignedConversionRefusesANegativeNumber();
 void TestIntegerConversionTakesDigitsOnly();
