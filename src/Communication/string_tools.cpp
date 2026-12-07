@@ -8,8 +8,6 @@
 
 #include "Communication/string_tools.h"
 
-#include <string.h>
-
 namespace string_tools {
 
 namespace internal {
@@ -32,8 +30,15 @@ void StringCopy(char* destination, char const* source, size_t length) {
   if (length == 0u) {
     return;
   }
-  strncpy(destination, source, length - 1u);
-  destination[length - 1u] = kNullCharacter;
+  size_t index{0u};
+  for (; (index < (length - 1u)) && (source[index] != kNullCharacter); index++) {
+    destination[index] = source[index];
+  }
+  // The rest of the buffer cleared, as strncpy() did: the settings are stored and compared as
+  // bytes, and what lay behind an old, longer string would count as a change.
+  for (; index < length; index++) {
+    destination[index] = kNullCharacter;
+  }
 }
 
 }  // namespace string_tools

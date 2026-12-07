@@ -10,9 +10,7 @@
 
 #if WEB_FRONTEND_SUPPORT
 
-#include <stdio.h>
-#include <string.h>
-
+#include <algorithm>
 #include <limits>
 
 #include "Communication.h"
@@ -27,8 +25,12 @@
  */
 #include "WebPage.h"
 #include "WordclockSerial.h"
+#include "utl/array.h"
+#include "utl/charconv.h"
 #include "utl/reference_wrapper.h"
+#include "utl/result.h"
 #include "utl/status.h"
+#include "utl/string_view.h"
 
 namespace {
 /*
@@ -211,22 +213,16 @@ class ChunkWriter {
   }
 
   void PutNumber(uint16_t number) {
-    // The most digits a uint16_t has, and the terminator snprintf writes behind them.
-    static constexpr size_t kDigitsCapacity{std::numeric_limits<uint16_t>::digits10 + 2u};
-    char digits[kDigitsCapacity]{};
-    /*
-     * Taken rather than dropped, and then used: it is the length, so the digits go out
-     * without a second walk to find their terminator. Negative is snprintf's encoding
-     * failure, which cannot happen for "%u" and is refused rather than trusted.
-     */
-    int const length = snprintf(digits, sizeof(digits), "%u", static_cast<unsigned>(number));
+    // The most digits a uint16_t has.
+    static constexpr size_t kDigitsCapacity{std::numeric_limits<uint16_t>::digits10 + 1u};
+    utl::array<char, kDigitsCapacity> digits{};
+    // Cannot fail, as the buffer holds the longest a uint16_t is; nothing goes out if it did.
+    utl::Result<utl::string_view> const text{utl::to_chars(digits, number)};
 
-    if (length <= 0) {
-      return;
-    }
-
-    for (int index = 0; index < length; index++) {
-      Put(digits[index]);
+    if (text.IsOk()) {
+      for (char const digit : text.value()) {
+        Put(digit);
+      }
     }
   }
 
@@ -471,10 +467,10 @@ void WebFrontend::BroadcastFrame() {
   byte frame[kFrameSize];
   GatherFrame(frame);
 
-  if (!forced && (memcmp(frame, last_frame_, kFrameSize) == 0)) {
+  if (!forced && std::equal(frame, frame + kFrameSize, last_frame_)) {
     return;
   }
-  memcpy(last_frame_, frame, kFrameSize);
+  std::copy_n(frame, kFrameSize, last_frame_);
 
   transport.SendBinary(frame, kFrameSize);
 }

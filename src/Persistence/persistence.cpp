@@ -434,9 +434,10 @@ void Task() {
    * All three names, because which of them a finding is reported under depends on the
    * clang-tidy version: 21 leads with the bugprone one and lists the CERT rules beside
    * it, 18 reports only the CERT rules - and a suppression that names the wrong one
-   * silences nothing.
+   * silences nothing. memcmp() itself, which MISRA bans, for the same reason: it is the bytes
+   * that are compared, as Write() stores them.
    */
-  // NOLINTNEXTLINE(bugprone-suspicious-memory-comparison,cert-exp42-c,cert-flp37-c)
+  // NOLINTNEXTLINE(bugprone-suspicious-memory-comparison,cert-exp42-c,cert-flp37-c,bugprone-unsafe-functions)
   if (memcmp(&current, &last_saved, sizeof(current)) == 0) {
     return;
   }

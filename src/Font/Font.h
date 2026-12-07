@@ -60,6 +60,9 @@ class Font {
     if (!IsIndexValid(index)) {
       return utl::IndexError::kOutOfRange;
     }
+    // memcpy_P() rather than utl::flash_span, whose element by value cost the AVR 444 bytes of
+    // flash here, measured.
+    // NOLINTNEXTLINE(bugprone-unsafe-functions)
     memcpy_P(&font_char, &font_table[index], sizeof(font_char));
     return utl::Status::Ok();
   }

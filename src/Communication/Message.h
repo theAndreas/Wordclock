@@ -15,6 +15,7 @@
 #include "CommunicationError.h"
 #include "utl/null_character.h"
 #include "utl/status.h"
+#include "utl/string_view.h"
 
 #define MESSAGE_LENGTH 50u /*!< The size of a line's buffer, its terminator included. */
 
@@ -34,6 +35,8 @@ class Message {
 
  private:
   char buffer_[kMessageLength]{};
+  // The line without its terminator.
+  [[nodiscard]] utl::string_view View() const { return utl::string_view{buffer_}; }
 
  public:
   /*! \brief Makes an empty line. */
@@ -48,7 +51,7 @@ class Message {
   [[nodiscard]] bool IsEmpty() const { return buffer_[0u] == kNullCharacter; }
 
   /*! \brief Returns the number of characters of the line, without its terminator. */
-  [[nodiscard]] size_t Length() const { return strlen(buffer_); }
+  [[nodiscard]] size_t Length() const { return View().size(); }
 
   /*!
    * \brief Returns where `string` first occurs in the line, searched from `position` on.
@@ -59,9 +62,8 @@ class Message {
    *         npos if there is none.
    * \pre `position` is at most Length(); it is not checked.
    */
-  size_t Find(char const* string, size_t position = 0u) const {
-    char const* finding = strstr(&buffer_[position], string);
-    return (finding == nullptr) ? npos : static_cast<size_t>(finding - buffer_);
+  [[nodiscard]] size_t Find(char const* string, size_t position = 0u) const {
+    return View().find(utl::string_view{string}, position);
   }
 
   /*!
@@ -71,7 +73,7 @@ class Message {
    * \return True if it does. Always true for kNullCharacter, as the terminator is found.
    */
   [[nodiscard]] bool Contains(char character) const {
-    return strchr(buffer_, character) != nullptr;
+    return (character == kNullCharacter) || (View().find(character) != npos);
   }
 
   /*!
@@ -84,8 +86,8 @@ class Message {
    * \pre `position` is at most Length(); it is not checked.
    */
   [[nodiscard]] size_t Find(char character, size_t position = 0u) const {
-    char const* finding = strchr(&buffer_[position], character);
-    return (finding == nullptr) ? npos : static_cast<size_t>(finding - buffer_);
+    // The terminator is found where it stands, as strchr() found it.
+    return (character == kNullCharacter) ? Length() : View().find(character, position);
   }
 
   /*!
@@ -98,12 +100,12 @@ class Message {
    *         characters; the line is then left as it was.
    */
   utl::Status AddChar(char character) {
-    size_t const message_length{strlen(buffer_)};
-    if (message_length >= (MESSAGE_LENGTH - 1u)) {
+    size_t const length{Length()};
+    if (length >= (MESSAGE_LENGTH - 1u)) {
       return CommunicationError::kBufferFull;
     }
-    buffer_[message_length] = character;
-    buffer_[message_length + 1u] = kNullCharacter;
+    buffer_[length] = character;
+    buffer_[length + 1u] = kNullCharacter;
     return utl::Status::Ok();
   }
 };

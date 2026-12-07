@@ -115,6 +115,7 @@ class Clock {
    */
   [[nodiscard]] MinuteTableElementType GetMinutesTableElement(byte minute) const {
     MinuteTableElementType minutes_table_element;
+    // NOLINTNEXTLINE(bugprone-unsafe-functions): flash_span costs more, as above.
     memcpy_P(&minutes_table_element,
              &kMinutesTable[utl::to_underlying(mode_)][minute / CLOCK_MINUTE_STEP_IN_MINUTES],
              sizeof(MinuteTableElementType));
