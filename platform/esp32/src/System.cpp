@@ -218,7 +218,7 @@ utl::Status System::SetNetworkCredentials(char const* ssid, char const* password
    * back as stored, and 13 -S -P joined a network with no name instead of opening the access
    * point. An empty pass phrase is kept, as it is an open network's.
    */
-  bool stored;
+  bool stored{false};
   if (ssid[0u] == utl::kNullCharacter) {
     store.remove(kSsidKey);
     store.remove(kPasswordKey);

@@ -48,10 +48,8 @@ void AnimationWipe::Reset() {
 }
 
 void AnimationWipe::ClearTimeTask() {
-  byte column;
-  byte row;
-
-  Display::GetInstance().IndexToColumnAndRow(index_, column, row);
+  byte column{Display::IndexToColumn(index_)};
+  byte row{Display::IndexToRow(index_)};
 
   do {
     if (Display::GetInstance().GetPixel(column, row)) {
@@ -76,10 +74,8 @@ void AnimationWipe::ClearTimeTask() {
 }
 
 void AnimationWipe::SetTimeTask() {
-  byte column;
-  byte row;
-
-  Display::GetInstance().IndexToColumnAndRow(index_, column, row);
+  byte column{Display::IndexToColumn(index_)};
+  byte row{Display::IndexToRow(index_)};
 
   do {
     if (IsPixelPartOfClockWords(clock_words_table_, column, row)) {
@@ -94,10 +90,8 @@ void AnimationWipe::SetTimeTask() {
 
 bool AnimationWipe::SetNextIndex() {
   bool return_value{true};
-  byte column;
-  byte row;
-
-  Display::GetInstance().IndexToColumnAndRow(index_, column, row);
+  byte column{Display::IndexToColumn(index_)};
+  byte row{Display::IndexToRow(index_)};
 
   if (column < DISPLAY_NUMBER_OF_COLUMNS - 1u)
     column++;

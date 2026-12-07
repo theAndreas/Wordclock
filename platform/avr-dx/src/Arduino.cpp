@@ -158,13 +158,11 @@ void InitRuntime() {
 }
 
 uint32_t millis() {
-  uint32_t value;
-
   // Four bytes read against a one-byte-wide interrupt: without the guard a tick landing
   // mid-read returns a number that was never on the clock.
-  uint8_t const stored_status = SREG;
+  uint8_t const stored_status{SREG};
   cli();
-  value = milliseconds;
+  uint32_t const value{milliseconds};
   SREG = stored_status;
 
   return value;

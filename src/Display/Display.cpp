@@ -209,16 +209,14 @@ void Display::ClearWords() {
 }
 
 utl::Result<Display::PixelValueType> Display::GetPixelAt(IndexType index) const {
-  byte row;
-  byte column;
-  IndexToColumnAndRow(index, column, row);
+  byte const column{IndexToColumn(index)};
+  byte const row{IndexToRow(index)};
   return GetPixelAt(column, row);
 }
 
 Display::PixelValueType Display::GetPixel(IndexType index) const {
-  byte row;
-  byte column;
-  IndexToColumnAndRow(index, column, row);
+  byte const column{IndexToColumn(index)};
+  byte const row{IndexToRow(index)};
   return GetPixel(column, row);
 }
 
@@ -266,9 +264,8 @@ utl::Status Display::SetPixel(byte column, byte row, byte brightness) {
 }
 
 utl::Status Display::SetPixel(IndexType index) {
-  byte row;
-  byte column;
-  IndexToColumnAndRow(index, column, row);
+  byte const column{IndexToColumn(index)};
+  byte const row{IndexToRow(index)};
   return SetPixel(column, row);
 }
 
@@ -281,9 +278,8 @@ utl::Status Display::ClearPixel(byte column, byte row) {
 }
 
 utl::Status Display::ClearPixel(IndexType index) {
-  byte row;
-  byte column;
-  IndexToColumnAndRow(index, column, row);
+  byte const column{IndexToColumn(index)};
+  byte const row{IndexToRow(index)};
   return ClearPixel(column, row);
 }
 
@@ -308,9 +304,8 @@ utl::Status Display::TogglePixel(byte column, byte row) {
 }
 
 utl::Status Display::TogglePixel(IndexType index) {
-  byte row;
-  byte column;
-  IndexToColumnAndRow(index, column, row);
+  byte const column{IndexToColumn(index)};
+  byte const row{IndexToRow(index)};
   return TogglePixel(column, row);
 }
 
@@ -388,15 +383,11 @@ Display::Display(ColorType red, ColorType green, ColorType blue)
 }
 
 byte Display::TransformToSerpentine(byte column, byte row) {
-  byte index;
-
-  if (!utl::Bit<byte>::ReadBit(row, 0u))
-    index = static_cast<byte>((row * DISPLAY_NUMBER_OF_COLUMNS) + column);
-  else
-    index = static_cast<byte>((row * DISPLAY_NUMBER_OF_COLUMNS) +
-                              (DISPLAY_NUMBER_OF_COLUMNS - column - 1u));
-
-  return index;
+  // An odd row runs from right to left.
+  byte const column_in_row{utl::Bit<byte>::ReadBit(row, 0u)
+                               ? static_cast<byte>(DISPLAY_NUMBER_OF_COLUMNS - column - 1u)
+                               : column};
+  return static_cast<byte>((row * DISPLAY_NUMBER_OF_COLUMNS) + column_in_row);
 }
 
 byte Display::TransformToSerpentine(IndexType index) {
