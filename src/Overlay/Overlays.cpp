@@ -26,8 +26,8 @@ Overlays::StateType Overlays::GetState() const {
 }
 
 void Overlays::Task() {
-  ClockDate date = RealTimeClock::GetInstance().GetDate();
-  ClockTime time = RealTimeClock::GetInstance().GetTime();
+  ClockDate const date = RealTimeClock::GetInstance().GetDate();
+  ClockTime const time = RealTimeClock::GetInstance().GetTime();
 
   if (last_second_ != time.GetSecond()) {
     last_second_ = time.GetSecond();
@@ -51,8 +51,8 @@ utl::Status Overlays::Abort() {
     return OverlayError::kNoneShowing;
   }
 
-  ClockDate date = RealTimeClock::GetInstance().GetDate();
-  ClockTime time = RealTimeClock::GetInstance().GetTime();
+  ClockDate const date = RealTimeClock::GetInstance().GetDate();
+  ClockTime const time = RealTimeClock::GetInstance().GetTime();
 
 #if OVERLAYS_SUPPORT_DATE
   if (date_.GetState() == OverlayDate::StateType::kShow) {

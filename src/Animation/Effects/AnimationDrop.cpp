@@ -73,7 +73,8 @@ void AnimationDrop::ClearTimeTask() {
 }
 
 void AnimationDrop::SetTimeTask() {
-  DisplayWord current_word = display_words::GetDisplayWord(clock_words_table_[current_word_index_]);
+  DisplayWord const current_word =
+      display_words::GetDisplayWord(clock_words_table_[current_word_index_]);
   byte const max_column = static_cast<byte>(
       display_words::GetDisplayWordColumn(clock_words_table_[current_word_index_]) +
       current_word.GetLength() - 1u);

@@ -56,7 +56,7 @@ bool DisplayManager::UpdateClockWords(HourType hour, MinuteType minute) {
 void DisplayManager::Task() {
   Display::GetInstance().ApplyBrightness();
 
-  ClockTime time = RealTimeClock::GetInstance().GetTime();
+  ClockTime const time = RealTimeClock::GetInstance().GetTime();
 
   // An overlay owns the display while it shows: Text draws its letters there and the
   // clock must not write over them.

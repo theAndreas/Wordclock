@@ -114,7 +114,7 @@ class MsgCmdParser {
    */
   char const* GetParameter() const {
     char const* message = incoming_message_.get().GetMessage();
-    size_t value_pos = incoming_message_.get().Find(kCommandParameterDelimiter);
+    size_t const value_pos = incoming_message_.get().Find(kCommandParameterDelimiter);
 
     return (value_pos == Message::npos) ? &message[incoming_message_.get().Length()]
                                         : &message[value_pos];

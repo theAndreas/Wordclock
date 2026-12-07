@@ -19,7 +19,7 @@ bool Animation::IsPixelPartOfClockWords(ClockWords::WordsListType const clock_wo
     if (word_id == display_words::WordIdType::kNone) {
       break;
     }
-    DisplayWord word = display_words::GetDisplayWord(word_id);
+    DisplayWord const word = display_words::GetDisplayWord(word_id);
     if ((word.GetRow() == row) && (column >= word.GetColumn()) &&
         (column < word.GetColumn() + word.GetLength())) {
       return true;
@@ -30,8 +30,8 @@ bool Animation::IsPixelPartOfClockWords(ClockWords::WordsListType const clock_wo
 
 bool Animation::IsPixelPartOfClockWords(ClockWords::WordsListType const clock_words_table,
                                         byte index) {
-  byte row = index / DISPLAY_NUMBER_OF_COLUMNS;
-  byte column = index % DISPLAY_NUMBER_OF_COLUMNS;
+  byte const row = index / DISPLAY_NUMBER_OF_COLUMNS;
+  byte const column = index % DISPLAY_NUMBER_OF_COLUMNS;
 
   return IsPixelPartOfClockWords(clock_words_table, column, row);
 }

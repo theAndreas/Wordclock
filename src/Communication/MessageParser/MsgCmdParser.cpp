@@ -48,7 +48,7 @@ void DispatchCommand(char const* parameter) {
 }  // namespace
 
 void MsgCmdParser::Parse() {
-  CommandType command = GetCommand();
+  CommandType const command = GetCommand();
   char const* parameter = GetParameter();
 
   if (command != CommandType::kNone) {

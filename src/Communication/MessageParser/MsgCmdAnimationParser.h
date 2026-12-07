@@ -121,8 +121,8 @@ class MsgCmdAnimationParser
   }
 
   static void SendAnswerSpeed(bool append_space) {
-    AnimationIdType animation = Animations::GetInstance().GetAnimation();
-    byte task_cycle = Animations::GetInstance().GetTaskCycle(animation);
+    AnimationIdType const animation = Animations::GetInstance().GetAnimation();
+    byte const task_cycle = Animations::GetInstance().GetTaskCycle(animation);
     SendAnswerParameter(kSpeedOptionShortName, Scheduler::ConvertTaskCycleToSpeed(task_cycle),
                         append_space);
   }
@@ -141,8 +141,8 @@ class MsgCmdAnimationParser
 
   static void SendAnswerFavourite(bool append_space) {
     /* the flag of the selected animation, not of the one a mode is running */
-    AnimationIdType animation = Animations::GetInstance().GetAnimation();
-    byte favourite = Animations::GetInstance().IsFavourite(animation) ? 1u : 0u;
+    AnimationIdType const animation = Animations::GetInstance().GetAnimation();
+    byte const favourite = Animations::GetInstance().IsFavourite(animation) ? 1u : 0u;
     SendAnswerParameter(kFavouriteOptionShortName, favourite, append_space);
   }
 

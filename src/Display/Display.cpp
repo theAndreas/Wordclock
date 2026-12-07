@@ -387,8 +387,8 @@ byte Display::TransformToSerpentine(byte column, byte row) {
 }
 
 byte Display::TransformToSerpentine(IndexType index) {
-  byte column = IndexToColumn(index);
-  byte row = IndexToRow(index);
+  byte const column = IndexToColumn(index);
+  byte const row = IndexToRow(index);
 
   return TransformToSerpentine(column, row);
 }

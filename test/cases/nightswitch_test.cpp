@@ -188,8 +188,8 @@ void TestNightSwitchActsOnTheCrossingOnly() {
 // not be powered for, and that is the one state where cutting the rail costs nothing.
 void TestNightWithNoBrightnessCutsTheSupply() {
   NightSwitch& night_switch = NightSwitch::GetInstance();
-  Display& display = Display::GetInstance();
-  Power& power = Power::GetInstance();
+  Display const& display = Display::GetInstance();
+  Power const& power = Power::GetInstance();
 
   Expect(Power::IsSwitchFitted(), "the simulator stands in for a board that has the switch");
 
@@ -233,7 +233,7 @@ void TestNightWithNoBrightnessCutsTheSupply() {
 void TestDisplaySwitchedOnAtNightGetsItsSupplyBack() {
   NightSwitch& night_switch = NightSwitch::GetInstance();
   Display& display = Display::GetInstance();
-  Power& power = Power::GetInstance();
+  Power const& power = Power::GetInstance();
 
   StartFromRunningClock();
   UseNightWindow(0u);

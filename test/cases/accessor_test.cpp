@@ -24,7 +24,7 @@
  * of them can be mistaken for something that is on the display.
  */
 void TestReadingPastTheEndIsEmpty() {
-  Pixels& pixels = Pixels::GetInstance();
+  Pixels const& pixels = Pixels::GetInstance();
   constexpr byte kPastTheStrip{PIXELS_NUMBER_OF_PIXELS};
 
   Pixels::PixelType const unlit = pixels.GetPixel(kPastTheStrip);
@@ -41,7 +41,7 @@ void TestReadingPastTheEndIsEmpty() {
   Expect(pixels.GetPixelAt(kPastTheStrip).status() == utl::IndexError::kOutOfRange,
          "the checked form must still refuse it, as out of range");
 
-  Display& display = Display::GetInstance();
+  Display const& display = Display::GetInstance();
   Expect(!display.GetPixel(DISPLAY_NUMBER_OF_PIXELS),
          "a display pixel past the last one must read as dark");
   Expect(!display.GetPixel(DISPLAY_NUMBER_OF_COLUMNS, 0u),

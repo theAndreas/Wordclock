@@ -80,7 +80,7 @@ void SendToEveryClient(httpd_ws_type_t type, uint8_t* payload, size_t length) {
   frame.payload = payload;
   frame.len = length;
 
-  for (std::atomic<int>& slot : ClientTable().slots) {
+  for (std::atomic<int> const& slot : ClientTable().slots) {
     int const descriptor = slot.load(std::memory_order_acquire);
 
     if (descriptor != kNoClient) {
@@ -484,7 +484,7 @@ WebTransport& WebTransport::GetInstance() {
 bool WebTransport::IsListening() const { return http_server != nullptr; }
 
 bool WebTransport::HasClients() const {
-  for (std::atomic<int>& slot : ClientTable().slots) {
+  for (std::atomic<int> const& slot : ClientTable().slots) {
     if (slot.load(std::memory_order_acquire) != kNoClient) {
       return true;
     }
@@ -534,7 +534,7 @@ void WebInterface::OnClientOpened(int descriptor) {
    */
   WebFrontend::GetInstance().OnClientOpened();
 
-  for (std::atomic<int>& slot : ClientTable().slots) {
+  for (std::atomic<int> const& slot : ClientTable().slots) {
     if (slot.load(std::memory_order_relaxed) == descriptor) {
       return;
     }

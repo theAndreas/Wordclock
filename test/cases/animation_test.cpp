@@ -334,7 +334,7 @@ void TestSelectingModesAnimateWithNothingSelected() {
  */
 void TestLeavingAFadeUndimsTheDisplay() {
   Animations& animations = Animations::GetInstance();
-  Pixels& pixels = Pixels::GetInstance();
+  Pixels const& pixels = Pixels::GetInstance();
 
   DrawClockFace(10u, 4u);
   byte lit = 0u;

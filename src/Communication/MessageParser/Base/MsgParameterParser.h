@@ -177,7 +177,7 @@ class MsgParameterParser {
   bool GetMsgParameterByOptionShortName(char option_short_name,
                                         ParameterTableElementType& parameter) const {
     for (uint_fast8_t index{0u}; index < parameter_table_.get().size(); index++) {
-      ParameterTableElementType parameter_table_element =
+      ParameterTableElementType const parameter_table_element =
           GetParameterTableElement(static_cast<byte>(index));
       if (parameter_table_element.GetOptionShortName() == option_short_name) {
         parameter = parameter_table_element;
@@ -275,7 +275,7 @@ class MsgParameterParser {
     // AVR 72 bytes of flash, once for each type every parser is compiled for.
     T value;
     PositionType position{0u};
-    string_tools::ResultType result =
+    string_tools::ResultType const result =
         string_tools::StringTo(argument, position, value, kArgumentNumberBase);
     HandleConvertResult(parameter, result);
     /*
@@ -309,7 +309,7 @@ class MsgParameterParser {
     while (!IsEndOfStringReached(argument[position])) {
       position++;
     }
-    LengthType length = position + 1u;
+    LengthType const length = position + 1u;
     Underlying().HandleParameter(parameter.GetOptionShortName(), argument, length);
     return position;
   }

@@ -102,7 +102,7 @@ void WebHost::End() {
 bool WebHost::IsListening() const { return listener_ != kInvalidSocket; }
 
 bool WebHost::HasClients() const {
-  for (int client : clients_) {
+  for (int const client : clients_) {
     if (client != kInvalidSocket) {
       return true;
     }
@@ -113,7 +113,7 @@ bool WebHost::HasClients() const {
 void WebHost::SendToEveryClient(bool is_binary, char const* payload, size_t length) {
   std::string const frame = WebSocket::EncodeFrame(is_binary, payload, length);
 
-  for (int client : clients_) {
+  for (int const client : clients_) {
     if (client != kInvalidSocket) {
       SendAll(client, frame.data(), frame.size());
     }
