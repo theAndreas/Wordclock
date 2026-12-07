@@ -52,6 +52,8 @@ static_assert((ARDUINO_SERIAL_RECEIVE_BUFFER_SIZE & (ARDUINO_SERIAL_RECEIVE_BUFF
  * turns into a build error rather than wrong pulses on the wire.
  */
 constexpr uint8_t ToFrequencySelect(uint32_t frequency) {
+  // The frequencies the datasheet's FRQSEL offers, each beside its setting.
+  // NOLINTBEGIN(readability-magic-numbers)
   switch (frequency) {
     case 1000000uL:
       return CLKCTRL_FRQSEL_1M_gc;
@@ -74,6 +76,7 @@ constexpr uint8_t ToFrequencySelect(uint32_t frequency) {
     default:
       return 0xFFu;
   }
+  // NOLINTEND(readability-magic-numbers)
 }
 
 constexpr uint8_t kFrequencySelect{ToFrequencySelect(F_CPU)};

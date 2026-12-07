@@ -76,22 +76,22 @@ typename Timer<TimerTraits>::TimerClockSelectType Timer<TimerTraits>::ToClockSel
   if (timer_cycles < TIMER_RESOLUTION) {
     return TimerClockSelectType::kNoPrescaler;
   }
-  if ((timer_cycles >> 1u) < TIMER_RESOLUTION) {
+  if ((timer_cycles >> ToPrescalerShift(TimerClockSelectType::kPrescale2)) < TIMER_RESOLUTION) {
     return TimerClockSelectType::kPrescale2;
   }
-  if ((timer_cycles >> 2u) < TIMER_RESOLUTION) {
+  if ((timer_cycles >> ToPrescalerShift(TimerClockSelectType::kPrescale4)) < TIMER_RESOLUTION) {
     return TimerClockSelectType::kPrescale4;
   }
-  if ((timer_cycles >> 3u) < TIMER_RESOLUTION) {
+  if ((timer_cycles >> ToPrescalerShift(TimerClockSelectType::kPrescale8)) < TIMER_RESOLUTION) {
     return TimerClockSelectType::kPrescale8;
   }
-  if ((timer_cycles >> 4u) < TIMER_RESOLUTION) {
+  if ((timer_cycles >> ToPrescalerShift(TimerClockSelectType::kPrescale16)) < TIMER_RESOLUTION) {
     return TimerClockSelectType::kPrescale16;
   }
-  if ((timer_cycles >> 6u) < TIMER_RESOLUTION) {
+  if ((timer_cycles >> ToPrescalerShift(TimerClockSelectType::kPrescale64)) < TIMER_RESOLUTION) {
     return TimerClockSelectType::kPrescale64;
   }
-  if ((timer_cycles >> 8u) < TIMER_RESOLUTION) {
+  if ((timer_cycles >> ToPrescalerShift(TimerClockSelectType::kPrescale256)) < TIMER_RESOLUTION) {
     return TimerClockSelectType::kPrescale256;
   }
   /* TIMER_MAX_PERIOD in SetPeriod() is what keeps this one inside 16 bit */
@@ -107,7 +107,7 @@ utl::Status Timer<TimerTraits>::SetPeriod(uint32_t microseconds) {
     return_value = utl::Status::Ok();
     /* calculate timer cycles to reach timer period, counter runs backwards after TOP, interrupt is
      * at BOTTOM so divide microseconds by 2 */
-    uint32_t timer_cycles = (F_CPU / 2000000uL) * microseconds;
+    uint32_t timer_cycles = (kCyclesPerMicrosecond / 2u) * microseconds;
     clock_select_bit_group_ = ToClockSelect(timer_cycles);
     timer_cycles >>= ToPrescalerShift(clock_select_bit_group_);
 

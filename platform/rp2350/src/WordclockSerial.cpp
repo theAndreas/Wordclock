@@ -16,6 +16,8 @@
 #include <stdio.h>
 #include <string.h>
 
+#include <limits>
+
 #include "CommunicationError.h"
 #include "utl/status.h"
 
@@ -98,9 +100,10 @@ void WordclockSerial::print(__FlashStringHelper const* text) {
 }
 
 void WordclockSerial::print(int number) {
-  char digits[12]{};
+  // The most digits an int has, its sign and the terminator snprintf writes behind them.
+  static constexpr size_t kDigitsCapacity{std::numeric_limits<int>::digits10 + 3u};
+  char digits[kDigitsCapacity]{};
 
-  /* Ten digits and a sign are the most an int can print to; nothing to truncate. */
   (void)snprintf(digits, sizeof(digits), "%d", number);
   print(digits);
 }

@@ -115,8 +115,10 @@ bool IsRequestAuthorised(httpd_req_t* request) {
   }
 
   // "Basic " and the blob. Sized for the longest credential the store can hold, and a
-  // header longer than that cannot be one this clock would accept.
-  char header[SYSTEM_PASSWORD_STRING_LENGTH + 128u]{};
+  // header longer than that cannot be one this clock would accept: the room beyond the password
+  // takes the scheme, the user name and what Base64 adds to both.
+  static constexpr size_t kHeaderBeyondPassword{128u};
+  char header[SYSTEM_PASSWORD_STRING_LENGTH + kHeaderBeyondPassword]{};
   static constexpr char kScheme[]{"Basic "};
 
   if (httpd_req_get_hdr_value_str(request, "Authorization", header, sizeof(header)) == ESP_OK) {
@@ -171,7 +173,10 @@ esp_err_t HandleAsset(httpd_req_t* request) {
  * back somewhere.
  */
 esp_err_t SendUpdateResult(httpd_req_t* request, bool ok, char const* reason) {
-  char body[192u];
+  // The frame of the refusal and the longest reason, with room to spare.
+  static constexpr size_t kBodyCapacity{192u};
+  static constexpr int kReasonLength{120};
+  char body[kBodyCapacity];
 
   httpd_resp_set_type(request, "application/json");
 
@@ -180,9 +185,9 @@ esp_err_t SendUpdateResult(httpd_req_t* request, bool ok, char const* reason) {
     (void)snprintf(body, sizeof(body), "{\"ok\":true}");
   } else {
     httpd_resp_set_status(request, "400 Bad Request");
-    // %.120s, because errorString() is the framework's text and the buffer is ours - and
-    // with it the answer cannot be cut short, so the length snprintf returns says nothing.
-    (void)snprintf(body, sizeof(body), "{\"ok\":false,\"error\":\"%.120s\"}", reason);
+    // The reason bounded, because errorString() is the framework's text and the buffer is ours -
+    // and with it the answer cannot be cut short, so the length snprintf returns says nothing.
+    (void)snprintf(body, sizeof(body), "{\"ok\":false,\"error\":\"%.*s\"}", kReasonLength, reason);
     Serial.print(F("Web: update refused - "));
     Serial.println(reason);
   }
@@ -199,7 +204,8 @@ esp_err_t SendUpdateResult(httpd_req_t* request, bool ok, char const* reason) {
  * the display keeps its frames throughout.
  */
 char const* WriteImage(httpd_req_t* request, size_t announced) {
-  char chunk[1024u];
+  static constexpr size_t kChunkSize{1024u};
+  char chunk[kChunkSize];
   size_t received = 0u;
 
   while (received < announced) {
@@ -394,7 +400,8 @@ httpd_config_t MakeServerConfig() {
    * missing - and the test that counts them is what would find it, on a host, rather than a
    * browser on somebody's wall. The next route to be added has to raise this number with it.
    */
-  config.max_uri_handlers = 9u;
+  static constexpr uint16_t kNumberOfRoutes{9u};
+  config.max_uri_handlers = kNumberOfRoutes;
   config.close_fn = OnSocketClosed;
   /* Its own task, so nothing here runs inside the firmware's tick. */
   config.core_id = 0;

@@ -57,6 +57,9 @@ bool IsNetworkJoined() { return WiFi.status() == WL_CONNECTED; }
 void ToBase64(char const* plain, size_t length, char* target, size_t capacity) {
   static constexpr char kAlphabet[]{
       "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"};
+  // Three bytes of the input are four characters of six bits each, the first in the top bits.
+  static constexpr unsigned kSextetBits{6u};
+  static constexpr uint32_t kSextetMask{0x3Fu};
   size_t out = 0u;
 
   for (size_t in = 0u; in < length; in += 3u) {
@@ -69,10 +72,10 @@ void ToBase64(char const* plain, size_t length, char* target, size_t capacity) {
       break;
     }
 
-    target[out++] = kAlphabet[(triple >> 18u) & 0x3Fu];
-    target[out++] = kAlphabet[(triple >> 12u) & 0x3Fu];
-    target[out++] = ((in + 1u) < length) ? kAlphabet[(triple >> 6u) & 0x3Fu] : '=';
-    target[out++] = ((in + 2u) < length) ? kAlphabet[triple & 0x3Fu] : '=';
+    target[out++] = kAlphabet[(triple >> (3u * kSextetBits)) & kSextetMask];
+    target[out++] = kAlphabet[(triple >> (2u * kSextetBits)) & kSextetMask];
+    target[out++] = ((in + 1u) < length) ? kAlphabet[(triple >> kSextetBits) & kSextetMask] : '=';
+    target[out++] = ((in + 2u) < length) ? kAlphabet[triple & kSextetMask] : '=';
   }
   target[out] = utl::kNullCharacter;
 }

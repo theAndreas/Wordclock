@@ -11,6 +11,8 @@
 
 #include <stdint.h>
 
+#include <limits>
+
 #include "Animation.h"
 #include "AnimationCollapse.h"
 #include "AnimationCube.h"
@@ -221,7 +223,7 @@ class Animations {
   /* odd factor of the hash in CalcRandomAnimation(), see there */
   static constexpr byte kRandomHashFactor{181u};
 
-  static_assert(kNumberOfAnimations <= 16u,
+  static_assert(kNumberOfAnimations <= std::numeric_limits<uint16_t>::digits,
                 "Animations: too many animations for the favourites bit mask, please widen it");
 
   /*

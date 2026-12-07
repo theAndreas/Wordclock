@@ -43,7 +43,7 @@ byte Animation::SelectByTime(byte hour, byte minute, byte number_of_values) {
    * the values in a fixed order; two multiplications with an xor fold in between
    * scatter them as a random generator would.
    */
-  byte hash = static_cast<byte>(((hour * 60u) + minute) * kSelectHashFactor);
+  byte hash = static_cast<byte>(((hour * kMinutesPerHour) + minute) * kSelectHashFactor);
   hash ^= static_cast<byte>(hash >> 4u);
   hash = static_cast<byte>(hash * kSelectHashFactor);
 

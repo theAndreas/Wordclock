@@ -52,6 +52,8 @@ template<class T> struct numeric_limits {
 
   public:
     static constexpr bool is_signed{kIsSigned}; /*!< Whether `T` is signed. */
+    /*! \brief The bits of `T` that hold its value, the sign bit not counted. */
+    static constexpr int digits{static_cast<int>(kBits) - (kIsSigned ? 1 : 0)};
 
     /*! \brief Returns the largest value of `T`. */
     static constexpr T max() {

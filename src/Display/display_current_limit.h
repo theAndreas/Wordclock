@@ -14,6 +14,8 @@
 
 #include <stdint.h>
 
+#include <limits>
+
 #include "Arduino.h"
 
 /*!
@@ -55,9 +57,12 @@ constexpr byte kNoLimit{255u};
 /*! \brief What the functions of the namespace are built from, not part of its interface. */
 namespace internal {
 
+/*! \brief The microamps in a milliamp: the budget is set in the one and counted in the other. */
+constexpr CurrentType kMicroAmpsPerMilliAmp{1000u};
+
 /*! \brief DISPLAY_CURRENT_LIMIT_BUDGET_MILLI_AMPS, in microamps. */
 constexpr CurrentType kBudgetMicroAmps{
-    static_cast<CurrentType>(DISPLAY_CURRENT_LIMIT_BUDGET_MILLI_AMPS) * 1000u};
+    static_cast<CurrentType>(DISPLAY_CURRENT_LIMIT_BUDGET_MILLI_AMPS) * kMicroAmpsPerMilliAmp};
 
 /*
  * The two numbers the whole estimate rests on, both from the WS2812's datasheet and both
@@ -199,7 +204,10 @@ constexpr byte ToBrightnessLimit(byte led_count, byte lit_pixels, uint16_t chann
  * budget at which it would. Far above any word clock, so the assert documents the ceiling
  * rather than guarding a plausible mistake.
  */
-static_assert(DISPLAY_CURRENT_LIMIT_BUDGET_MILLI_AMPS <= 16000u,
-              "display_current_limit: budget beyond 16 A would overflow the brightness solution");
+static_assert(DISPLAY_CURRENT_LIMIT_BUDGET_MILLI_AMPS <=
+                  std::numeric_limits<display_current_limit::CurrentType>::max() /
+                      display_current_limit::internal::kBrightnessScale /
+                      display_current_limit::internal::kMicroAmpsPerMilliAmp,
+              "display_current_limit: budget beyond 16.7 A would overflow the brightness solution");
 
 #endif  // WORDCLOCK_SRC_DISPLAY_DISPLAY_CURRENT_LIMIT_H_

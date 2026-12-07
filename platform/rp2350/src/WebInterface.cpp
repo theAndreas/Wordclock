@@ -60,6 +60,14 @@ constexpr char kImagePath[]{"/firmware.bin"};
  */
 constexpr uint32_t kFilesystemReserve{8u * 1024u};
 
+// The longest reason a refused update carries, in the answer and in the line printed: a longer
+// one is cut, and never the JSON around it.
+constexpr size_t kRefusalReasonLength{100u};
+
+// The HTTP statuses the routes answer with.
+constexpr int kHttpOk{200};
+constexpr int kHttpBadRequest{400};
+
 /*
  * An upload in progress. Static because the body arrives in chunks across several calls and
  * the request object is not the place to hang a file on - what the answer needs afterwards is
@@ -125,7 +133,7 @@ bool IsRequestAuthorised(AsyncWebServerRequest* request) {
  * Written only while no report is pending, so the tick never reads a reason being written.
  */
 std::atomic<bool> update_refusal_pending{false};
-char update_refusal[101]{};
+char update_refusal[kRefusalReasonLength + 1u]{};
 
 void ReportUpdateRefusal(char const* reason) {
   if (update_refusal_pending.load(std::memory_order_acquire)) {
@@ -254,7 +262,7 @@ void HandleAsset(AsyncWebServerRequest* request, WebFrontend::AssetType const& a
   }
 
   AsyncWebServerResponse* response =
-      request->beginResponse(200, asset.content_type, asset.bytes, asset.size);
+      request->beginResponse(kHttpOk, asset.content_type, asset.bytes, asset.size);
 
   if (asset.is_gzipped) {
     response->addHeader("Content-Encoding", "gzip");
@@ -273,22 +281,24 @@ void HandleAsset(AsyncWebServerRequest* request, WebFrontend::AssetType const& a
  * the backend's stub already stands in for.
  */
 void SendUpdateResult(AsyncWebServerRequest* request, bool ok, char const* reason) {
-  char answer[128];
+  // The frame of the refusal and the longest reason, with room to spare.
+  static constexpr size_t kAnswerCapacity{128u};
+  char answer[kAnswerCapacity];
 
   if (ok) {
     strncpy(answer, "{\"ok\":true}", sizeof(answer) - 1u);
   } else {
     /*
-     * %.100s, as on the ESP32: an unbounded reason would be cut off together with the
-     * closing brace, and the page would get an answer that is not JSON at all. 100 is
-     * what the buffer holds beside the frame.
+     * The reason bounded, as on the ESP32: an unbounded one would be cut off together with the
+     * closing brace, and the page would get an answer that is not JSON at all.
      */
-    (void)snprintf(answer, sizeof(answer), "{\"ok\":false,\"error\":\"%.100s\"}", reason);
+    (void)snprintf(answer, sizeof(answer), "{\"ok\":false,\"error\":\"%.*s\"}",
+                   static_cast<int>(kRefusalReasonLength), reason);
     ReportUpdateRefusal(reason);
   }
   answer[sizeof(answer) - 1u] = '\0';
 
-  request->send(request->beginResponse(ok ? 200 : 400, "application/json",
+  request->send(request->beginResponse(ok ? kHttpOk : kHttpBadRequest, "application/json",
                                        reinterpret_cast<uint8_t const*>(answer), strlen(answer)));
 }
 

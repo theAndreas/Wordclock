@@ -106,6 +106,8 @@ class DS3231 {
  private:
   static constexpr byte kTaskCycle{DS3231_TASK_CYCLE};
   static constexpr TemperatureType kQuartersPerDegree{4};
+  // The bits of the lower of the two decimal digits a BCD register holds.
+  static constexpr byte kBcdLowDigitMask{0x0Fu};
 
   TemperatureType temperature_{0};
   // Until the chip has answered once there is nothing to show, and the overlay stays
@@ -156,7 +158,7 @@ class DS3231 {
    * \return The number, the high digit times ten plus the low digit.
    */
   static constexpr byte FromBcd(byte value) {
-    return static_cast<byte>(((value >> 4u) * 10u) + (value & 0x0Fu));
+    return static_cast<byte>(((value >> 4u) * 10u) + (value & kBcdLowDigitMask));
   }
 
   /*!
@@ -244,10 +246,13 @@ static_assert(DS3231::kTenthsPerDegree == 10, "the conversion below is written i
  * The datasheet's own two examples, which are the pair that matters: one above zero, and
  * one below where the fraction counts upwards from a whole degree more negative than the
  * result. Outside the class because a member function cannot be called in a constant
- * expression until the class is complete.
+ * expression until the class is complete. Register contents and what they read as, which are
+ * the data checked.
  */
+// NOLINTBEGIN(readability-magic-numbers)
 static_assert(DS3231::ToTenths(0x19, 0x40u) == 252, "+25.25 degrees must read as 25.2");
 static_assert(DS3231::ToTenths(static_cast<int8_t>(0xFE), 0x80u) == -15,
               "-1.5 degrees must read as -1.5");
+// NOLINTEND(readability-magic-numbers)
 
 #endif  // WORDCLOCK_PLATFORM_AVR_DX_INCLUDE_DS3231_H_

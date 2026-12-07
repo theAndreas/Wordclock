@@ -274,8 +274,15 @@ class Timer {
                     offsetof(TCA_SINGLE_t, CMP2) - offsetof(TCA_SINGLE_t, CMP1) == sizeof(uint16_t),
                 "compare registers are not consecutive");
 
+  static constexpr uint32_t kHertzPerMegahertz{1000000uL};
+  // The timer's cycles in a microsecond: it runs at F_CPU, prescaled only after this.
+  static constexpr uint32_t kCyclesPerMicrosecond{F_CPU / kHertzPerMegahertz};
+  static constexpr uint32_t kMicrosecondsPerMillisecond{1000u};
+  // PER's value after a reset, the datasheet's.
+  static constexpr uint16_t kPeriodResetValue{0xFFFFu};
+
   /* SetPeriod() and Read() convert with whole timer cycles per half and per whole microsecond */
-  static_assert(F_CPU % 2000000uL == 0u, "F_CPU has to be a multiple of 2 MHz");
+  static_assert(F_CPU % (2u * kHertzPerMegahertz) == 0u, "F_CPU has to be a multiple of 2 MHz");
 
   static constexpr uint8_t kPwmDutyBits{10u};
 
@@ -288,7 +295,7 @@ class Timer {
    * and because a duty is a fraction of the period that has to be applied again when it changes.
    * Top starts at PER's reset value, which is what an Init() with a refused period leaves.
    */
-  uint16_t top_{0xFFFFu};
+  uint16_t top_{kPeriodResetValue};
   uint16_t pwm_duty_[TimerTraits::kNumberOfChannels]{};
 
   constexpr Timer()
@@ -314,9 +321,11 @@ class Timer {
    */
   static constexpr uint32_t ToMicroseconds(uint32_t timer_cycles,
                                            TimerClockSelectType clock_select) {
-    return (timer_cycles << ToPrescalerShift(clock_select)) / (F_CPU / 1000000uL);
+    return (timer_cycles << ToPrescalerShift(clock_select)) / kCyclesPerMicrosecond;
   }
+  // The power of two each prescaler divides by, which is what its name says.
   static constexpr uint8_t ToPrescalerShift(TimerClockSelectType clock_select) {
+    // NOLINTBEGIN(readability-magic-numbers)
     switch (clock_select) {
       case TimerClockSelectType::kPrescale2:
         return 1u;
@@ -335,6 +344,7 @@ class Timer {
       default:
         return 0u;
     }
+    // NOLINTEND(readability-magic-numbers)
   }
 
   static TimerClockSelectType ToClockSelect(uint32_t timer_cycles);
@@ -372,7 +382,7 @@ class Timer {
    *         `microseconds`; the timer is then initialised all the same, with TOP at 0xFFFF and no
    *         prescaler, and the callback is attached.
    */
-  utl::Status Init(uint32_t microseconds = 1000u,
+  utl::Status Init(uint32_t microseconds = kMicrosecondsPerMillisecond,
                    TimerIsrCallbackFVoid timer_overflow_callback = nullptr);
 
   /*!
