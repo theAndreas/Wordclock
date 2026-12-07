@@ -29,6 +29,42 @@ constexpr bool IsPixelLit(Word word, uint_fast8_t position) {
   return ((static_cast<unsigned>(word) >> position) & 1u) != 0u;
 }
 
+/*
+ * The index of `character`'s glyph if it is one appended past the ASCII run of the font tables;
+ * false, with `index` left as it was, if it is not. Latin-1's umlauts and its degree sign are
+ * nowhere near the run, so they follow its end rather than shifting every index after them, and
+ * the numbers are the tables' own.
+ */
+bool ToAppendedGlyphIndex(char character, byte& index) {
+  // NOLINTBEGIN(readability-magic-numbers)
+  switch (character) {
+    case '\xC4':
+      index = 96u;
+      return true;
+    case '\xD6':
+      index = 97u;
+      return true;
+    case '\xDC':
+      index = 98u;
+      return true;
+    case '\xE4':
+      index = 99u;
+      return true;
+    case '\xF6':
+      index = 100u;
+      return true;
+    case '\xFC':
+      index = 101u;
+      return true;
+    case '\xB0':
+      index = 102u;
+      return true;
+    default:
+      return false;
+  }
+  // NOLINTEND(readability-magic-numbers)
+}
+
 }  // namespace
 
 utl::Status Text::SetChar(byte column, byte row, char character, FontType font) {
@@ -355,29 +391,10 @@ void Text::SetCharColumn(ColumnType char_column, byte column_abs, byte row, byte
 
 // Converts `character` to the index of its glyph in the font tables.
 utl::Result<byte> Text::ConvertCharToFontIndex(char character) {
-  /* for umlauts we need a special treatment */
-  if ('\xC4' == character) {
-    return byte{96u};
-  }
-  if ('\xD6' == character) {
-    return byte{97u};
-  }
-  if ('\xDC' == character) {
-    return byte{98u};
-  }
-  if ('\xE4' == character) {
-    return byte{99u};
-  }
-  if ('\xF6' == character) {
-    return byte{100u};
-  }
-  if ('\xFC' == character) {
-    return byte{101u};
-  }
-  if ('\xB0' == character) {
-    // The degree sign sits with them for the same reason: Latin-1 0xB0 is nowhere near the
-    // ASCII run, so it is appended past its end rather than shifting every index after it.
-    return byte{102u};
+  byte appended{0u};
+
+  if (ToAppendedGlyphIndex(character, appended)) {
+    return appended;
   }
   /*
    * For all others only add the offset - within both bounds, and compared as a byte.

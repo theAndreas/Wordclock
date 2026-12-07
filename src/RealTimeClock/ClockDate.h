@@ -72,6 +72,12 @@ class ClockDate {
   static constexpr DayType kDayMinValue{1u};
   static constexpr DayType kDayMaxValue{31u};
 
+  // The calendar's own numbers, which the formulas below count in.
+  static constexpr byte kDaysPerWeek{7u};
+  static constexpr uint16_t kDaysPerYear{365u};
+  static constexpr YearType kYearsPerCentury{100u};
+  static constexpr YearType kYearsPerGregorianCycle{400u};
+
   /*
    * Keith and Craver's formula, as it is usually written:
    * (d += m < 3 ? y-- : y - 2, 23*m/9 + d + 4 + y/4 - y/100 + y/400) % 7.
@@ -83,9 +89,13 @@ class ClockDate {
     uint16_t const day_and_year{static_cast<uint16_t>(day + (is_before_march ? year : year - 2u))};
     YearType const counted_year{is_before_march ? static_cast<YearType>(year - 1u) : year};
 
+    // 23 / 9 is the formula's own: it spreads the lengths of the months over the year.
+    // NOLINTBEGIN(readability-magic-numbers)
     return static_cast<byte>((23u * month / 9u + day_and_year + 4u + counted_year / 4u -
-                              counted_year / 100u + counted_year / 400u) %
-                             7u);
+                              counted_year / kYearsPerCentury +
+                              counted_year / kYearsPerGregorianCycle) %
+                             kDaysPerWeek);
+    // NOLINTEND(readability-magic-numbers)
   }
 
  public:
@@ -230,12 +240,19 @@ class ClockDate {
    * \return The day in the Rata Die count, 1 for 1 January of the year 1.
    */
   static constexpr RataDieDayType GetRataDieDay(YearType year, MonthType month, DayType day) {
+    // January and February count as the 13th and 14th month of the year before.
     if (month < 3u) {
       year--;
-      month += 12u;
+      month += kMonthMaxValue;
     }
-    return static_cast<RataDieDayType>(365u) * year + year / 4u - year / 100u + year / 400u +
-           (153u * month - 457u) / 5u + day - 306u;
+    /*
+     * (153 * month - 457) / 5 is the days of the months from March up to `month`, the lengths
+     * spread as 23 / 9 spreads them above, and 306 the days from 1 March back to 1 January.
+     */
+    // NOLINTBEGIN(readability-magic-numbers)
+    return static_cast<RataDieDayType>(kDaysPerYear) * year + year / 4u - year / kYearsPerCentury +
+           year / kYearsPerGregorianCycle + (153u * month - 457u) / 5u + day - 306u;
+    // NOLINTEND(readability-magic-numbers)
   }
 
   /*!
@@ -266,6 +283,8 @@ class ClockDate {
    * \return 28 to 31, or 0 if `month` is not a month from 1 to 12.
    */
   static constexpr DayType GetDaysOfMonth(MonthType month, YearType year) {
+    // The months by their numbers, and their lengths, which no name would say better.
+    // NOLINTBEGIN(readability-magic-numbers)
     switch (month) {
       case 4u:
       case 6u:
@@ -285,6 +304,7 @@ class ClockDate {
       default:
         return 0u;
     }
+    // NOLINTEND(readability-magic-numbers)
   }
 };
 

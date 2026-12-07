@@ -13,6 +13,8 @@
 #include <stdio.h>
 #include <string.h>
 
+#include <limits>
+
 #include "Communication.h"
 #include "Communication/message_catalog.h"
 #include "Display/display_characters.h"
@@ -30,6 +32,25 @@
 
 namespace {
 /*
+ * The bytes of UTF-8, RFC 3629: below 0x80 a byte is ASCII and stands alone; the lead of a longer
+ * sequence says its length in its high bits, and every byte after it carries 10 in its top two
+ * and six bits of the code below them.
+ */
+constexpr byte kAsciiEnd{0x80u};
+constexpr byte kContinuationMask{0xC0u};
+constexpr byte kContinuationMark{0x80u};
+constexpr unsigned kContinuationPayloadMask{0x3Fu};
+constexpr unsigned kContinuationPayloadBits{6u};
+constexpr byte kLeadOfTwoMask{0xE0u};
+constexpr byte kLeadOfTwoMark{0xC0u};
+constexpr byte kLeadOfThreeMask{0xF0u};
+constexpr byte kLeadOfThreeMark{0xE0u};
+constexpr byte kLeadOfFourMask{0xF8u};
+constexpr byte kLeadOfFourMark{0xF0u};
+// The two bits of a Latin-1 code above the six its continuation carries.
+constexpr unsigned kLatin1LeadPayloadMask{0x03u};
+
+/*
  * One Latin-1 byte as UTF-8, into Target, answering how many bytes that took. The whole of
  * Latin-1 widens by this one rule, so no table is needed: below 0x80 a byte is itself, and
  * above it becomes two.
@@ -45,13 +66,13 @@ namespace {
  * text is exactly what the font tables carry umlauts for.
  */
 byte ToUtf8(byte latin1, char* target) {
-  if (latin1 < 0x80u) {
+  if (latin1 < kAsciiEnd) {
     target[0u] = static_cast<char>(latin1);
     return 1u;
   }
   unsigned const code{latin1};
-  target[0u] = static_cast<char>(0xC0u | (code >> 6u));
-  target[1u] = static_cast<char>(0x80u | (code & 0x3Fu));
+  target[0u] = static_cast<char>(kLeadOfTwoMark | (code >> kContinuationPayloadBits));
+  target[1u] = static_cast<char>(kContinuationMark | (code & kContinuationPayloadMask));
   return 2u;
 }
 
@@ -62,18 +83,20 @@ byte ToUtf8(byte latin1, char* target) {
  */
 constexpr char kUnrepresentable{'?'};
 
-constexpr bool IsUtf8Continuation(byte value) { return (value & 0xC0u) == 0x80u; }
+constexpr bool IsUtf8Continuation(byte value) {
+  return (value & kContinuationMask) == kContinuationMark;
+}
 
 // The bytes the sequence that `lead` starts takes. A byte that starts none - a continuation on
 // its own, or 0xF8 and above - is a sequence of one, so it is replaced rather than resynced past.
 constexpr byte ToUtf8SequenceLength(byte lead) {
-  if ((lead & 0xE0u) == 0xC0u) {
+  if ((lead & kLeadOfTwoMask) == kLeadOfTwoMark) {
     return 2u;
   }
-  if ((lead & 0xF0u) == 0xE0u) {
+  if ((lead & kLeadOfThreeMask) == kLeadOfThreeMark) {
     return 3u;
   }
-  if ((lead & 0xF8u) == 0xF0u) {
+  if ((lead & kLeadOfFourMask) == kLeadOfFourMark) {
     return 4u;
   }
   return 1u;
@@ -81,17 +104,22 @@ constexpr byte ToUtf8SequenceLength(byte lead) {
 
 // Latin-1 ends at U+00FF, whose UTF-8 sequences are exactly the two-byte ones led by 0xC2 and
 // 0xC3. 0xC0 and 0xC1 lead two bytes too, but only as an overlong form of ASCII.
-constexpr bool IsLatin1Lead(byte lead) { return (lead == 0xC2u) || (lead == 0xC3u); }
+constexpr byte kLatin1FirstLead{0xC2u};
+constexpr byte kLatin1LastLead{0xC3u};
+constexpr bool IsLatin1Lead(byte lead) {
+  return (lead == kLatin1FirstLead) || (lead == kLatin1LastLead);
+}
 
 // The sequence of `taken` bytes at `sequence` as one Latin-1 byte, or kUnrepresentable.
 constexpr char ToLatin1Character(char const* sequence, size_t taken) {
   byte const lead = static_cast<byte>(sequence[0u]);
 
-  if (lead < 0x80u) {
+  if (lead < kAsciiEnd) {
     return static_cast<char>(lead);
   }
   if (IsLatin1Lead(lead) && (taken == 2u)) {
-    return static_cast<char>(((lead & 0x03u) << 6u) | (static_cast<byte>(sequence[1u]) & 0x3Fu));
+    return static_cast<char>(((lead & kLatin1LeadPayloadMask) << kContinuationPayloadBits) |
+                             (static_cast<byte>(sequence[1u]) & kContinuationPayloadMask));
   }
   return kUnrepresentable;
 }
@@ -183,7 +211,9 @@ class ChunkWriter {
   }
 
   void PutNumber(uint16_t number) {
-    char digits[8]{};
+    // The most digits a uint16_t has, and the terminator snprintf writes behind them.
+    static constexpr size_t kDigitsCapacity{std::numeric_limits<uint16_t>::digits10 + 2u};
+    char digits[kDigitsCapacity]{};
     /*
      * Taken rather than dropped, and then used: it is the length, so the digits go out
      * without a second walk to find their terminator. Negative is snprintf's encoding

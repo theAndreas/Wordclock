@@ -54,6 +54,9 @@ constexpr int32_t kSecondsPerDay{24 * kSecondsPerHour};
  * seconds - keeps using mktime, which is there and which has to apply the zone rule
  * anyway.
  */
+// Hinnant's numbers as he writes them: a name for each would hide the formula, which is the
+// thing to compare against his.
+// NOLINTBEGIN(readability-magic-numbers)
 constexpr int32_t DaysFromCivil(int32_t year, int32_t month, int32_t day) {
   year -= (month <= 2) ? 1 : 0;
 
@@ -65,13 +68,16 @@ constexpr int32_t DaysFromCivil(int32_t year, int32_t month, int32_t day) {
 
   return (era * 146097) + day_of_era - 719468;
 }
+// NOLINTEND(readability-magic-numbers)
 
 // The epoch itself, the leap day that the shifted year is built around, and both ends of
-// what ClockDate covers.
+// what ClockDate covers: dates and their days, which are what is checked.
+// NOLINTBEGIN(readability-magic-numbers)
 static_assert(DaysFromCivil(1970, 1, 1) == 0, "the epoch must be day zero");
 static_assert(DaysFromCivil(2000, 3, 1) == 11017, "the day after a leap day must line up");
 static_assert(DaysFromCivil(2026, 8, 14) == 20679, "an ordinary day must line up");
 static_assert(DaysFromCivil(2099, 12, 31) == 47481, "the last day ClockDate accepts must line up");
+// NOLINTEND(readability-magic-numbers)
 
 // Widened before the multiplication, not after it: in 32 bit the days alone overflow on
 // 2038-01-19, and ClockDate runs to 2099.
@@ -81,6 +87,7 @@ constexpr time_t ToSecondsSinceEpoch(int32_t days, int32_t hour, int32_t minute,
          (static_cast<time_t>(minute) * kSecondsPerMinute) + second;
 }
 
+// NOLINTNEXTLINE(readability-magic-numbers): the last second and its count, as above
 static_assert(ToSecondsSinceEpoch(DaysFromCivil(2099, 12, 31), 23, 59, 59) == 4102444799,
               "the last second ClockDate accepts must not overflow");
 

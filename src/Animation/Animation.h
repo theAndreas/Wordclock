@@ -36,6 +36,13 @@ class Animation {
  protected:
   /*! \brief The odd factor of the hash in SelectByTime(). */
   static constexpr byte kSelectHashFactor{181u};
+  /*!
+   * \brief The minutes of an hour, to count a time of day in minutes.
+   *
+   * Unsigned rather than a byte, so the products it starts stay unsigned: promoted to a 16-bit int,
+   * the hash in SelectByTime() would overflow it.
+   */
+  static constexpr unsigned kMinutesPerHour{60u};
 
   /*! \brief The state the animation is in; each animation moves it on itself. */
   StateType state_{StateType::kNone};

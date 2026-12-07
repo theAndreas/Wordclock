@@ -82,10 +82,18 @@ class WS2812Pio {
 
   static constexpr uint32_t kBitsPerPixel{24u};
 
-  static_assert(kCyclesPerBit * (1000000000u / kStateMachineClockHz) == 1250u,
+  static constexpr uint32_t kNanosecondsPerSecond{1000u * 1000u * 1000u};
+  // The WS2812's bit period, from its datasheet.
+  static constexpr uint32_t kBitPeriodNanoseconds{1250u};
+  // The longest delay an instruction's four delay bits hold, side-set taking the fifth.
+  static constexpr uint32_t kMaxDelayCycles{16u};
+
+  static_assert(kCyclesPerBit * (kNanosecondsPerSecond / kStateMachineClockHz) ==
+                    kBitPeriodNanoseconds,
                 "WS2812Pio: the three phases do not add up to the WS2812's 1.25 us bit period");
   static_assert(
-      (kPhase1Cycles <= 16u) && (kPhase2Cycles <= 16u) && (kPhase3Cycles <= 16u),
+      (kPhase1Cycles <= kMaxDelayCycles) && (kPhase2Cycles <= kMaxDelayCycles) &&
+          (kPhase3Cycles <= kMaxDelayCycles),
       "WS2812Pio: a delay of more than 16 cycles does not fit an instruction's four delay bits");
 
   bool is_ready_{false};

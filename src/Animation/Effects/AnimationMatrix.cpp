@@ -28,7 +28,7 @@ utl::Status AnimationMatrix::SetTime(byte hour, byte minute) {
 
   if (return_value.IsOk()) {
     /* derives the start frames from the time, so word changes vary the rain pattern */
-    seed_ = static_cast<byte>((hour * 60u) + minute);
+    seed_ = static_cast<byte>((hour * kMinutesPerHour) + minute);
     frame_counter_ = 0u;
     // no clear here: the previous time stays visible below the drops and is eaten
     // by the rain while it falls
