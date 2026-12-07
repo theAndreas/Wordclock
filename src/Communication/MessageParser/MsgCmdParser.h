@@ -86,7 +86,7 @@ class MsgCmdParser {
    */
   static CommandType ToCommand(char const* message) {
     uint16_t number{0u};
-    char const* digit = message;
+    char const* digit{message};
 
     while (IsDecimalDigit(*digit)) {
       number = static_cast<uint16_t>((number * 10u) + ToDigitValue(*digit));
@@ -115,8 +115,8 @@ class MsgCmdParser {
    * index Length() - 1, which is a strlen of zero minus one and not a position at all.
    */
   [[nodiscard]] char const* GetParameter() const {
-    char const* message = incoming_message_.get().GetMessage();
-    size_t const value_pos = incoming_message_.get().Find(kCommandParameterDelimiter);
+    char const* message{incoming_message_.get().GetMessage()};
+    size_t const value_pos{incoming_message_.get().Find(kCommandParameterDelimiter)};
 
     return (value_pos == Message::npos) ? &message[incoming_message_.get().Length()]
                                         : &message[value_pos];

@@ -139,7 +139,7 @@ class Clock {
  public:
   /*! \brief Returns the one clock. */
   static Clock& GetInstance() {
-    static Clock singleton_instance(CLOCK_INITIAL_MODE);
+    static Clock singleton_instance{CLOCK_INITIAL_MODE};
     return singleton_instance;
   }
 

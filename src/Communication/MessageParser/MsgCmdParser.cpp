@@ -40,7 +40,7 @@ namespace {
  */
 template <typename ParserType>
 void DispatchCommand(char const* parameter) {
-  ParserType parser(parameter);
+  ParserType parser{parameter};
   parser.Parse();
   parser.Process();
   parser.SendAnswer();
@@ -51,8 +51,8 @@ void DispatchCommand(char const* parameter) {
 // places.
 // NOLINTNEXTLINE(readability-function-size)
 void MsgCmdParser::Parse() {
-  CommandType const command = GetCommand();
-  char const* parameter = GetParameter();
+  CommandType const command{GetCommand()};
+  char const* parameter{GetParameter()};
 
   if (command != CommandType::kNone) {
     SendAnswer(command);

@@ -66,7 +66,7 @@ template <typename ValueType, typename PredicateType>
 constexpr uint16_t FindMinimum(PredicateType is_valid) {
   constexpr uint32_t kLimit{std::numeric_limits<ValueType>::max()};
 
-  for (uint32_t value = 0u; value <= kLimit; value++) {
+  for (uint32_t value{0u}; value <= kLimit; value++) {
     if (is_valid(static_cast<ValueType>(value))) {
       return static_cast<uint16_t>(value);
     }
@@ -79,7 +79,7 @@ template <typename ValueType, typename PredicateType>
 constexpr uint16_t FindMaximum(PredicateType is_valid) {
   constexpr uint32_t kLimit{std::numeric_limits<ValueType>::max()};
 
-  for (uint32_t value = kLimit + 1u; value > 0u; value--) {
+  for (uint32_t value{kLimit + 1u}; value > 0u; value--) {
     if (is_valid(static_cast<ValueType>(value - 1u))) {
       return static_cast<uint16_t>(value - 1u);
     }
@@ -446,7 +446,7 @@ static_assert(
 constexpr bool AreNamedRangesConsistent() {
   for (CommandType const& command : kCommands) {
     for (uint_fast8_t index{0u}; index < command.number_of_options; index++) {
-      OptionType const& option = command.options[index];
+      OptionType const& option{command.options[index]};
 
       if (option.value_names == nullptr) {
         continue;

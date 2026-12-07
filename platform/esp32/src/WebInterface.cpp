@@ -82,7 +82,7 @@ void SendToEveryClient(httpd_ws_type_t type, uint8_t* payload, size_t length) {
   frame.len = length;
 
   for (std::atomic<int> const& slot : ClientTable().slots) {
-    int const descriptor = slot.load(std::memory_order_acquire);
+    int const descriptor{slot.load(std::memory_order_acquire)};
 
     if (descriptor != kNoClient) {
       httpd_ws_send_frame_async(http_server, descriptor, &frame);
@@ -120,7 +120,7 @@ bool IsRequestAuthorised(httpd_req_t* request) {
   // takes the scheme, the user name and what Base64 adds to both.
   static constexpr size_t kHeaderBeyondPassword{128u};
   char header[SYSTEM_PASSWORD_STRING_LENGTH + kHeaderBeyondPassword]{};
-  static constexpr char kScheme[]{"Basic "};
+  static constexpr char kScheme[] = "Basic ";
 
   if (httpd_req_get_hdr_value_str(request, "Authorization", header, sizeof(header)) == ESP_OK) {
     if (utl::string_view{header}.starts_with(kScheme) &&
@@ -154,8 +154,8 @@ esp_err_t HandleAsset(httpd_req_t* request) {
     return ESP_OK;
   }
 
-  WebFrontend::AssetType const& asset =
-      *static_cast<WebFrontend::AssetType const*>(request->user_ctx);
+  WebFrontend::AssetType const& asset{
+      *static_cast<WebFrontend::AssetType const*>(request->user_ctx)};
 
   httpd_resp_set_type(request, asset.content_type);
   if (asset.is_gzipped) {
@@ -214,10 +214,10 @@ esp_err_t SendUpdateResult(httpd_req_t* request, bool ok, char const* reason) {
 char const* WriteImage(httpd_req_t* request, size_t announced) {
   static constexpr size_t kChunkSize{1024u};
   char chunk[kChunkSize];
-  size_t received = 0u;
+  size_t received{0u};
 
   while (received < announced) {
-    int const read = httpd_req_recv(request, chunk, sizeof(chunk));
+    int const read{httpd_req_recv(request, chunk, sizeof(chunk))};
 
     /*
      * A dropped connection halfway through, which is the case the abort exists for: without it
@@ -269,7 +269,7 @@ esp_err_t HandleUpdate(httpd_req_t* request) {
    * turns out shorter is caught by end() below, which refuses to finish an image that is
    * not all there.
    */
-  size_t const announced = request->content_len;
+  size_t const announced{request->content_len};
 
   if (announced == 0u) {
     return SendUpdateResult(request, false, "no image in the request body");
@@ -315,7 +315,7 @@ esp_err_t HandleCommands(httpd_req_t* request) {
     return ESP_OK;
   }
 
-  WebResponseBody body(request, "application/json");
+  WebResponseBody body{request, "application/json"};
   WebFrontend::WriteCommands(body);
 
   return ESP_OK;
@@ -326,7 +326,7 @@ esp_err_t HandleDisplay(httpd_req_t* request) {
     return ESP_OK;
   }
 
-  WebResponseBody body(request, "application/json");
+  WebResponseBody body{request, "application/json"};
   WebFrontend::WriteDisplay(body);
 
   return ESP_OK;
@@ -365,7 +365,7 @@ esp_err_t HandleSocket(httpd_req_t* request) {
 
   // Asking with the buffer's size rather than in two steps: a frame that does not fit is
   // refused whole, so half a command can never reach the parser.
-  esp_err_t const result = httpd_ws_recv_frame(request, &frame, WEB_FRONTEND_MAX_FRAME_LENGTH);
+  esp_err_t const result{httpd_ws_recv_frame(request, &frame, WEB_FRONTEND_MAX_FRAME_LENGTH)};
   if (result != ESP_OK) {
     return result;
   }
@@ -397,8 +397,10 @@ void OnSocketClosed(httpd_handle_t, int descriptor) {
 
 httpd_config_t MakeServerConfig() {
   // The C cast is FreeRTOS's tskIDLE_PRIORITY, which the IDF's defaults expand to; those
-  // defaults are what the server is documented with, so they are taken whole.
-  // NOLINTNEXTLINE(clang-diagnostic-old-style-cast,bugprone-signed-bitwise,house-bitwise-in-bit-class)
+  // defaults are what the server is documented with, so they are taken whole. The macro is a
+  // braced list itself, so it stays behind '=': in braces of their own it would be the first
+  // member's initializer alone.
+  // NOLINTNEXTLINE(clang-diagnostic-old-style-cast,bugprone-signed-bitwise,house-bitwise-in-bit-class,house-braced-var-init)
   httpd_config_t config = HTTPD_DEFAULT_CONFIG();
   config.server_port = WEB_INTERFACE_PORT;
   // The sockets the server keeps have to cover the console clients plus the ones fetching
@@ -431,7 +433,7 @@ void RegisterRoutes() {
   static httpd_uri_t asset_uris[WebFrontend::kMaxAssets]{};
 
   for (uint_fast8_t index{0u}; index < WebFrontend::GetNumberOfAssets(); index++) {
-    WebFrontend::AssetType const& asset = WebFrontend::GetAsset(static_cast<byte>(index));
+    WebFrontend::AssetType const& asset{WebFrontend::GetAsset(static_cast<byte>(index))};
 
     // httpd's user_ctx is a plain void*, and HandleAsset reads it back as the const it is.
     asset_uris[index] =

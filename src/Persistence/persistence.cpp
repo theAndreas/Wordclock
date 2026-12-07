@@ -148,10 +148,10 @@ SettingsType last_saved{};
  * is what makes the padding a defined value to sum over.
  */
 byte CalcChecksum(SettingsType const& settings) {
-  byte const* bytes = reinterpret_cast<byte const*>(&settings);
+  byte const* bytes{reinterpret_cast<byte const*>(&settings)};
   byte checksum{0u};
 
-  for (size_t index = 0u; index < sizeof(SettingsType); index++) {
+  for (size_t index{0u}; index < sizeof(SettingsType); index++) {
     if (index == offsetof(SettingsType, checksum)) {
       continue;
     }
@@ -179,10 +179,10 @@ bool IsValid(SettingsType const& settings) {
  * struct was initialised with and reads back as a switched-off overlay.
  */
 void GatherOverlays(SettingsType& settings) {
-  Overlays const& overlays = Overlays::GetInstance();
+  Overlays const& overlays{Overlays::GetInstance()};
 
 #if OVERLAYS_SUPPORT_DATE
-  OverlaySettingsType& date = settings.overlays[kOverlaySlotDate];
+  OverlaySettingsType& date{settings.overlays[kOverlaySlotDate]};
   date.period_in_minutes = overlays.GetDatePeriodInMinutes();
   date.endurance_in_seconds = overlays.GetDateEnduranceInSeconds();
   date.month = overlays.GetDateMonth();
@@ -193,7 +193,7 @@ void GatherOverlays(SettingsType& settings) {
   date.is_active = overlays.GetDateIsActive() ? 1u : 0u;
 #endif
 #if OVERLAYS_SUPPORT_TEMPERATURE
-  OverlaySettingsType& temperature = settings.overlays[kOverlaySlotTemperature];
+  OverlaySettingsType& temperature{settings.overlays[kOverlaySlotTemperature]};
   temperature.period_in_minutes = overlays.GetTemperaturePeriodInMinutes();
   temperature.endurance_in_seconds = overlays.GetTemperatureEnduranceInSeconds();
   temperature.month = overlays.GetTemperatureMonth();
@@ -204,7 +204,7 @@ void GatherOverlays(SettingsType& settings) {
   temperature.is_active = overlays.GetTemperatureIsActive() ? 1u : 0u;
 #endif
 #if OVERLAYS_SUPPORT_TEXT
-  OverlaySettingsType& text = settings.overlays[kOverlaySlotText];
+  OverlaySettingsType& text{settings.overlays[kOverlaySlotText]};
   text.period_in_minutes = overlays.GetTextPeriodInMinutes();
   text.endurance_in_seconds = overlays.GetTextEnduranceInSeconds();
   text.month = overlays.GetTextMonth();
@@ -224,10 +224,10 @@ void GatherOverlays(SettingsType& settings) {
  * from another build gets.
  */
 void ApplyOverlays(SettingsType const& settings) {
-  Overlays& overlays = Overlays::GetInstance();
+  Overlays& overlays{Overlays::GetInstance()};
 
 #if OVERLAYS_SUPPORT_DATE
-  OverlaySettingsType const& date = settings.overlays[kOverlaySlotDate];
+  OverlaySettingsType const& date{settings.overlays[kOverlaySlotDate]};
   overlays.SetDateMonth(date.month);
   overlays.SetDateDay(date.day);
   overlays.SetDateValidInDays(date.valid_in_days);
@@ -238,7 +238,7 @@ void ApplyOverlays(SettingsType const& settings) {
   overlays.SetDateIsActive(date.is_active != 0u);
 #endif
 #if OVERLAYS_SUPPORT_TEMPERATURE
-  OverlaySettingsType const& temperature = settings.overlays[kOverlaySlotTemperature];
+  OverlaySettingsType const& temperature{settings.overlays[kOverlaySlotTemperature]};
   overlays.SetTemperatureMonth(temperature.month);
   overlays.SetTemperatureDay(temperature.day);
   overlays.SetTemperatureValidInDays(temperature.valid_in_days);
@@ -249,7 +249,7 @@ void ApplyOverlays(SettingsType const& settings) {
   overlays.SetTemperatureIsActive(temperature.is_active != 0u);
 #endif
 #if OVERLAYS_SUPPORT_TEXT
-  OverlaySettingsType const& text = settings.overlays[kOverlaySlotText];
+  OverlaySettingsType const& text{settings.overlays[kOverlaySlotText]};
   overlays.SetTextMonth(text.month);
   overlays.SetTextDay(text.day);
   overlays.SetTextValidInDays(text.valid_in_days);
@@ -266,7 +266,7 @@ void ApplyOverlays(SettingsType const& settings) {
 }
 
 void GatherDisplay(SettingsType& settings) {
-  Display const& display = Display::GetInstance();
+  Display const& display{Display::GetInstance()};
   settings.colour_red = display.GetColorRed();
   settings.colour_green = display.GetColorGreen();
   settings.colour_blue = display.GetColorBlue();
@@ -276,7 +276,7 @@ void GatherDisplay(SettingsType& settings) {
 }
 
 void GatherAnimations(SettingsType& settings) {
-  Animations const& animations = Animations::GetInstance();
+  Animations const& animations{Animations::GetInstance()};
   settings.animations_mode = static_cast<byte>(animations.GetMode());
   // The selected animation, not the running one: a selecting mode changes what runs on
   // every word change, and storing that would mean a write every few minutes.
@@ -294,7 +294,7 @@ void GatherAnimations(SettingsType& settings) {
 }
 
 void GatherNightSwitch(SettingsType& settings) {
-  NightSwitch const& night_switch = NightSwitch::GetInstance();
+  NightSwitch const& night_switch{NightSwitch::GetInstance()};
   settings.night_switch_is_active = night_switch.GetIsActive() ? 1u : 0u;
   settings.night_switch_start_hour = night_switch.GetStartHour();
   settings.night_switch_start_minute = night_switch.GetStartMinute();
@@ -318,13 +318,13 @@ SettingsType Gather() {
 
   GatherAnimations(settings);
 
-  Illuminance const& illuminance = Illuminance::GetInstance();
+  Illuminance const& illuminance{Illuminance::GetInstance()};
   settings.illuminance_calibration_max = illuminance.GetCalibrationValuesMaxValue();
   settings.illuminance_calibration_min = illuminance.GetCalibrationValuesMinValue();
 
   GatherNightSwitch(settings);
 
-  ColorCycle const& color_cycle = ColorCycle::GetInstance();
+  ColorCycle const& color_cycle{ColorCycle::GetInstance()};
   settings.color_cycle_is_active = color_cycle.GetIsActive() ? 1u : 0u;
   settings.color_cycle_task_cycle = color_cycle.GetTaskCycle();
 
@@ -335,7 +335,7 @@ SettingsType Gather() {
 }
 
 void ApplyDisplay(SettingsType const& settings) {
-  Display& display = Display::GetInstance();
+  Display& display{Display::GetInstance()};
   display.SetColor(settings.colour_red, settings.colour_green, settings.colour_blue);
   display.SetBrightnessUseAutomatic(settings.brightness_use_automatic != 0u);
   display.SetBrightnessUseGammaCorrection(settings.brightness_use_gamma_correction != 0u);
@@ -345,12 +345,12 @@ void ApplyDisplay(SettingsType const& settings) {
 }
 
 void ApplyAnimations(SettingsType const& settings) {
-  Animations& animations = Animations::GetInstance();
+  Animations& animations{Animations::GetInstance()};
 
   for (uint_fast8_t index{0u}; index < Animations::kNumberOfAnimations; index++) {
     auto const animation_id{static_cast<Animations::AnimationIdType>(index)};
-    bool const is_favourite =
-        utl::Bit<uint16_t>::ReadBit(settings.animation_favourites, static_cast<uint8_t>(index));
+    bool const is_favourite{
+        utl::Bit<uint16_t>::ReadBit(settings.animation_favourites, static_cast<uint8_t>(index))};
 
     animations.SetFavourite(animation_id, is_favourite);
     animations.SetTaskCycle(animation_id, settings.animation_task_cycles[index]);
@@ -363,7 +363,7 @@ void ApplyAnimations(SettingsType const& settings) {
 }
 
 void ApplyNightSwitch(SettingsType const& settings) {
-  NightSwitch& night_switch = NightSwitch::GetInstance();
+  NightSwitch& night_switch{NightSwitch::GetInstance()};
   night_switch.SetStartHour(settings.night_switch_start_hour);
   night_switch.SetStartMinute(settings.night_switch_start_minute);
   night_switch.SetEndHour(settings.night_switch_end_hour);
@@ -382,13 +382,13 @@ void Apply(SettingsType const& settings) {
 
   ApplyAnimations(settings);
 
-  Illuminance& illuminance = Illuminance::GetInstance();
+  Illuminance& illuminance{Illuminance::GetInstance()};
   illuminance.SetCalibrationValuesMaxValue(settings.illuminance_calibration_max);
   illuminance.SetCalibrationValuesMinValue(settings.illuminance_calibration_min);
 
   ApplyNightSwitch(settings);
 
-  ColorCycle& color_cycle = ColorCycle::GetInstance();
+  ColorCycle& color_cycle{ColorCycle::GetInstance()};
   color_cycle.SetTaskCycle(settings.color_cycle_task_cycle);
   /*
    * After the speed, for the night switch's reason read across: switching it on puts a
@@ -422,7 +422,7 @@ utl::Status Load() {
 }
 
 void Task() {
-  SettingsType const current = Gather();
+  SettingsType const current{Gather()};
 
   /*
    * The padding is what makes this defined, and both sides are zero-initialised for
@@ -450,7 +450,7 @@ void Task() {
 }
 
 utl::Status Save() {
-  SettingsType const current = Gather();
+  SettingsType const current{Gather()};
   utl::Status const status{
       Storage::GetInstance().Write(reinterpret_cast<byte const*>(&current), sizeof(current))};
 

@@ -27,7 +27,7 @@ void DisplayManager::ShowClock(HourType hour, MinuteType minute) {
 }
 
 void DisplayManager::TaskClockWordsChange(HourType hour, MinuteType minute) {
-  Animations& animations = Animations::GetInstance();
+  Animations& animations{Animations::GetInstance()};
   // The mode first: a selecting mode animates whatever animation is selected; a selected
   // 0 means "no animation" only in -M0.
   bool const is_animated{(animations.GetMode() != Animations::ModeType::kFixed) ||
@@ -57,7 +57,7 @@ bool DisplayManager::UpdateClockWords(HourType hour, MinuteType minute) {
 void DisplayManager::Task() {
   Display::GetInstance().ApplyBrightness();
 
-  ClockTime const time = RealTimeClock::GetInstance().GetTime();
+  ClockTime const time{RealTimeClock::GetInstance().GetTime()};
 
   // An overlay owns the display while it shows: Text draws its letters there and the
   // clock must not write over them.
@@ -89,7 +89,7 @@ utl::Status DisplayManager::RefreshClock() {
     return DisplayManagerError::kOverlayShowing;
   }
 
-  ClockTime const time = RealTimeClock::GetInstance().GetTime();
+  ClockTime const time{RealTimeClock::GetInstance().GetTime()};
   UpdateClockWords(time.GetHour(), time.GetMinute());
   ShowClock(time.GetHour(), time.GetMinute());
   return utl::Status::Ok();
@@ -100,7 +100,7 @@ utl::Status DisplayManager::StartAnimation() {
     return DisplayManagerError::kOverlayShowing;
   }
 
-  ClockTime const time = RealTimeClock::GetInstance().GetTime();
+  ClockTime const time{RealTimeClock::GetInstance().GetTime()};
   return Animations::GetInstance().SetTime(time.GetHour(), time.GetMinute());
 }
 

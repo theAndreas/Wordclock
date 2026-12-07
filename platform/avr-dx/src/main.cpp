@@ -46,7 +46,7 @@ int main() {
 
   wordclock.Init();
 
-  uint32_t next_tick = millis();
+  uint32_t next_tick{millis()};
 
   for (;;) {
     // Subtraction rather than a comparison of the two, so that the wrap of the

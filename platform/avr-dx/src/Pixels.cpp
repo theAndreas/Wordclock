@@ -34,10 +34,10 @@ byte frame_buffer[kFrameSize]{};
 void Pixels::FillFrameBuffer() const {
   // The check takes the writes through *target++ below for reads (clang-tidy 23).
   // NOLINTNEXTLINE(misc-const-correctness)
-  byte* target = frame_buffer;
+  byte* target{frame_buffer};
 
   for (uint_fast8_t index{0u}; index < PIXELS_NUMBER_OF_LEDS; index++) {
-    PixelType const pixel = GetOutputPixel(index);
+    PixelType const pixel{GetOutputPixel(index)};
 
     *target++ = pixel.GetGreen();
     *target++ = pixel.GetRed();

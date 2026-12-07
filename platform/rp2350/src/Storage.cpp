@@ -27,7 +27,7 @@
 // clang-format on
 
 namespace {
-constexpr char kBlobPath[]{"/" STORAGE_NAMESPACE "/" STORAGE_KEY};
+constexpr char kBlobPath[] = "/" STORAGE_NAMESPACE "/" STORAGE_KEY;
 
 /*
  * Mounted once and remembered, including the failure: a filesystem that would not come up
@@ -69,7 +69,7 @@ utl::Status Storage::Read(byte* buffer, size_t size) const {
     return StorageError::kUnavailable;
   }
 
-  File blob = LittleFS.open(kBlobPath, "r");
+  File blob{LittleFS.open(kBlobPath, "r")};
   if (!blob) {
     return StorageError::kNotFound;
   }
@@ -79,7 +79,7 @@ utl::Status Storage::Read(byte* buffer, size_t size) const {
     return StorageError::kNotFound;
   }
 
-  size_t const read = blob.read(buffer, size);
+  size_t const read{static_cast<size_t>(blob.read(buffer, size))};
   blob.close();
 
   if (read != size) {
@@ -99,12 +99,12 @@ utl::Status Storage::Write(byte const* buffer, size_t size) {
 
   EnsureDirectory();
 
-  File blob = LittleFS.open(kBlobPath, "w");
+  File blob{LittleFS.open(kBlobPath, "w")};
   if (!blob) {
     return StorageError::kNotStored;
   }
 
-  size_t const written = blob.write(buffer, size);
+  size_t const written{blob.write(buffer, size)};
   blob.close();
 
   if (written != size) {

@@ -31,8 +31,8 @@
 namespace {
 // Named http_server rather than Server: the Arduino core has a class Server in the global
 // namespace, and an unqualified Server here is then ambiguous.
-AsyncWebServer http_server(WEB_INTERFACE_PORT);
-AsyncWebSocket socket("/ws");
+AsyncWebServer http_server{WEB_INTERFACE_PORT};
+AsyncWebSocket socket{"/ws"};
 
 // Whether Begin() got as far as listening. The server object exists from start-up either
 // way, so unlike the ESP32's handle it cannot itself stand for that.
@@ -44,15 +44,15 @@ void SendLineToClients(char const* line) { WebInterface::GetInstance().Broadcast
 
 // Fixed, and named in the realm so nobody has to guess it. Not a secret: what is secret is
 // the password beside it.
-constexpr char kConsoleUserName[]{"wordclock"};
-constexpr char kConsoleRealm[]{"Wordclock, user wordclock"};
+constexpr char kConsoleUserName[] = "wordclock";
+constexpr char kConsoleRealm[] = "Wordclock, user wordclock";
 
 /*
  * Where the image waits for the loader. At the root of the filesystem and not beside the
  * settings, because it is not settings: this file is written by one update and gone from the
  * next one's point of view, and the loader is given the path as text.
  */
-constexpr char kImagePath[]{"/firmware.bin"};
+constexpr char kImagePath[] = "/firmware.bin";
 /*
  * Kept free on top of the image itself: the loader's command page is a file of its own, and
  * LittleFS spends blocks on metadata before it spends them on content. Two blocks would
@@ -102,7 +102,7 @@ UploadType upload;
  * this one has a server that needs neither.
  */
 bool IsCredentialAccepted(AsyncWebServerRequest const* request) {
-  System const& system = System::GetInstance();
+  System const& system{System::GetInstance()};
 
   if (!system.IsConsoleProtected()) {
     return true;
@@ -191,7 +191,7 @@ void BeginImage(AsyncWebServerRequest* request, size_t announced) {
 
   FSInfo info{};
   if (LittleFS.info(info)) {
-    uint64_t const free = info.totalBytes - info.usedBytes;
+    uint64_t const free{info.totalBytes - info.usedBytes};
 
     if (free < (static_cast<uint64_t>(announced) + kFilesystemReserve)) {
       // Named as the filesystem's size and not as "too large": the image is the size it
@@ -261,8 +261,8 @@ void HandleAsset(AsyncWebServerRequest* request, WebFrontend::AssetType const& a
     return;
   }
 
-  AsyncWebServerResponse* response =
-      request->beginResponse(kHttpOk, asset.content_type, asset.bytes, asset.size);
+  AsyncWebServerResponse* response{
+      request->beginResponse(kHttpOk, asset.content_type, asset.bytes, asset.size)};
 
   if (asset.is_gzipped) {
     response->addHeader("Content-Encoding", "gzip");
@@ -401,7 +401,7 @@ void HandleCommands(AsyncWebServerRequest* request) {
     return;
   }
 
-  WebResponseBody body(request, "application/json");
+  WebResponseBody body{request, "application/json"};
   WebFrontend::WriteCommands(body);
 }
 
@@ -410,7 +410,7 @@ void HandleDisplay(AsyncWebServerRequest* request) {
     return;
   }
 
-  WebResponseBody body(request, "application/json");
+  WebResponseBody body{request, "application/json"};
   WebFrontend::WriteDisplay(body);
 }
 
@@ -479,7 +479,7 @@ void RegisterRoutes() {
    * the table has static storage duration.
    */
   for (uint_fast8_t index{0u}; index < WebFrontend::GetNumberOfAssets(); index++) {
-    WebFrontend::AssetType const& asset = WebFrontend::GetAsset(static_cast<byte>(index));
+    WebFrontend::AssetType const& asset{WebFrontend::GetAsset(static_cast<byte>(index))};
 
     http_server.on(asset.path, HTTP_GET,
                    [&asset](AsyncWebServerRequest* request) { HandleAsset(request, asset); });

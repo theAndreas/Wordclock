@@ -84,8 +84,8 @@ class DisplayBrightness {
   // Never darker than kBrightnessAutomaticMinValue: a display the automatic took all the
   // way down reads as a clock that has failed, not as a dark room.
   static constexpr byte ToAutomaticLevel(byte brightness, float illuminance_factor) {
-    byte const level =
-        static_cast<byte>(brightness * illuminance_factor * kAutomaticCorrectionFactor);
+    byte const level{
+        static_cast<byte>(brightness * illuminance_factor * kAutomaticCorrectionFactor)};
 
     return (level < kBrightnessAutomaticMinValue) ? kBrightnessAutomaticMinValue : level;
   }

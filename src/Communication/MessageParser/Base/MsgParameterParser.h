@@ -182,8 +182,8 @@ class MsgParameterParser {
   bool GetMsgParameterByOptionShortName(char option_short_name,
                                         ParameterTableElementType& parameter) const {
     for (uint_fast8_t index{0u}; index < parameter_table_.get().size(); index++) {
-      ParameterTableElementType const parameter_table_element =
-          GetParameterTableElement(static_cast<byte>(index));
+      ParameterTableElementType const parameter_table_element{
+          GetParameterTableElement(static_cast<byte>(index))};
       if (parameter_table_element.GetOptionShortName() == option_short_name) {
         parameter = parameter_table_element;
         return true;
@@ -282,8 +282,8 @@ class MsgParameterParser {
     // AVR 72 bytes of flash, once for each type every parser is compiled for.
     T value;
     PositionType position{0u};
-    string_tools::ResultType const result =
-        string_tools::StringTo(argument, position, value, kArgumentNumberBase);
+    string_tools::ResultType const result{
+        string_tools::StringTo(argument, position, value, kArgumentNumberBase)};
     HandleConvertResult(parameter, result);
     /*
      * Handed on only by a parser whose table has an option of this type. Every parser is
@@ -312,11 +312,11 @@ class MsgParameterParser {
   }
 
   PositionType ConvertArgumentToString(MsgParameter parameter, char const* argument) {
-    PositionType position = 0u;
+    PositionType position{0u};
     while (!IsEndOfStringReached(argument[position])) {
       position++;
     }
-    LengthType const length = position + 1u;
+    LengthType const length{static_cast<LengthType>(position + 1u)};
     Underlying().HandleParameter(parameter.GetOptionShortName(), argument, length);
     return position;
   }
@@ -360,12 +360,12 @@ class MsgParameterParser {
    * behind it: `9 -X-A3` answers `Error=3:X` and reads `-A3`.
    */
   void Parse() {
-    StateType state = StateType::kParse;
+    StateType state{StateType::kParse};
     char option_short_name{utl::kNullCharacter};
-    PositionType position = 0u;
+    PositionType position{0u};
 
     while (true) {
-      char const current_char = parameter_buffer_[position];
+      char const current_char{parameter_buffer_[position]};
 
       /*
        * The argument starts here, at the end of the string as well, where it is empty. The

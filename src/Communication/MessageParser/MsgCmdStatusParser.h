@@ -119,7 +119,7 @@ class MsgCmdStatusParser
    * A space follows each field but the last; MsgCmdParser ends the line.
    */
   static void SendAnswer() {
-    System const& system = System::GetInstance();
+    System const& system{System::GetInstance()};
 
     char temperature_string[Temperature::kStringLength];
     char address_string[System::kAddressStringLength];
@@ -141,7 +141,7 @@ class MsgCmdStatusParser
     SendAnswerParameter(kVersionShortName, WORDCLOCK_VERSION);
     // Counted in the core rather than asked of the platform, so there is no status
     // to weigh: every build has an uptime, and it is always an answer.
-    Uptime const& uptime = Uptime::GetInstance();
+    Uptime const& uptime{Uptime::GetInstance()};
     SendAnswerParameter(kUptimeDaysShortName, uptime.GetDays());
     SendAnswerParameter(kUptimeHoursShortName, uptime.GetHours());
     SendAnswerParameter(kUptimeMinutesShortName, uptime.GetMinutes());

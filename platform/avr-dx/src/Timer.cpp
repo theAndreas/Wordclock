@@ -113,7 +113,7 @@ utl::Status Timer<TimerTraits>::SetPeriod(uint32_t microseconds) {
     return_value = utl::Status::Ok();
     /* calculate timer cycles to reach timer period, counter runs backwards after TOP, interrupt is
      * at BOTTOM so divide microseconds by 2 */
-    uint32_t timer_cycles = (kCyclesPerMicrosecond / 2u) * microseconds;
+    uint32_t timer_cycles{(kCyclesPerMicrosecond / 2u) * microseconds};
     clock_select_bit_group_ = ToClockSelect(timer_cycles);
     timer_cycles =
         utl::Bit<uint32_t>::ShiftDown(timer_cycles, ToPrescalerShift(clock_select_bit_group_));

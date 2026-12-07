@@ -19,7 +19,7 @@ bool Animation::IsPixelPartOfClockWords(ClockWords::WordsListType const clock_wo
     if (word_id == display_words::WordIdType::kNone) {
       break;
     }
-    DisplayWord const word = display_words::GetDisplayWord(word_id);
+    DisplayWord const word{display_words::GetDisplayWord(word_id)};
     if ((word.GetRow() == row) && (column >= word.GetColumn()) &&
         (column < (word.GetColumn() + word.GetLength()))) {
       return true;
@@ -30,8 +30,8 @@ bool Animation::IsPixelPartOfClockWords(ClockWords::WordsListType const clock_wo
 
 bool Animation::IsPixelPartOfClockWords(ClockWords::WordsListType const clock_words_table,
                                         byte index) {
-  byte const row = index / DISPLAY_NUMBER_OF_COLUMNS;
-  byte const column = index % DISPLAY_NUMBER_OF_COLUMNS;
+  byte const row{static_cast<byte>(index / DISPLAY_NUMBER_OF_COLUMNS)};
+  byte const column{static_cast<byte>(index % DISPLAY_NUMBER_OF_COLUMNS)};
 
   return IsPixelPartOfClockWords(clock_words_table, column, row);
 }
@@ -43,7 +43,7 @@ byte Animation::SelectByTime(byte hour, byte minute, byte number_of_values) {
    * the values in a fixed order; two multiplications with an xor fold in between
    * scatter them as a random generator would.
    */
-  byte hash = static_cast<byte>(((hour * kMinutesPerHour) + minute) * kSelectHashFactor);
+  byte hash{static_cast<byte>(((hour * kMinutesPerHour) + minute) * kSelectHashFactor)};
   hash = static_cast<byte>(FoldHash(hash) * kSelectHashFactor);
 
   return ScaleHash(hash, number_of_values);

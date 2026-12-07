@@ -60,11 +60,11 @@ constexpr int32_t kSecondsPerDay{24 * kSecondsPerHour};
 constexpr int32_t DaysFromCivil(int32_t year, int32_t month, int32_t day) {
   year -= (month <= 2) ? 1 : 0;
 
-  int32_t const era = ((year >= 0) ? year : (year - 399)) / 400;
-  int32_t const year_of_era = year - (era * 400);
-  int32_t const day_of_year = (((153 * (month + ((month > 2) ? -3 : 9))) + 2) / 5) + day - 1;
-  int32_t const day_of_era =
-      (year_of_era * 365) + (year_of_era / 4) - (year_of_era / 100) + day_of_year;
+  int32_t const era{((year >= 0) ? year : (year - 399)) / 400};
+  int32_t const year_of_era{year - (era * 400)};
+  int32_t const day_of_year{(((153 * (month + ((month > 2) ? -3 : 9))) + 2) / 5) + day - 1};
+  int32_t const day_of_era{(year_of_era * 365) + (year_of_era / 4) - (year_of_era / 100) +
+                           day_of_year};
 
   return (era * 146097) + day_of_era - 719468;
 }
@@ -92,9 +92,9 @@ static_assert(ToSecondsSinceEpoch(DaysFromCivil(2099, 12, 31), 23, 59, 59) == 41
               "the last second ClockDate accepts must not overflow");
 
 time_t ToSecondsUtc(ClockDateTime const& date_time) {
-  int32_t const days = DaysFromCivil(static_cast<int32_t>(date_time.GetDateYear()),
-                                     static_cast<int32_t>(date_time.GetDateMonth()),
-                                     static_cast<int32_t>(date_time.GetDateDay()));
+  int32_t const days{DaysFromCivil(static_cast<int32_t>(date_time.GetDateYear()),
+                                   static_cast<int32_t>(date_time.GetDateMonth()),
+                                   static_cast<int32_t>(date_time.GetDateDay()))};
 
   return ToSecondsSinceEpoch(days, static_cast<int32_t>(date_time.GetTimeHour()),
                              static_cast<int32_t>(date_time.GetTimeMinute()),
@@ -136,13 +136,13 @@ void RealTimeClock::SetDateTime(ClockDateTime date_time) {
 }
 
 void RealTimeClock::SetTime(ClockTime time) {
-  ClockDateTime value = date_time_;
+  ClockDateTime value{date_time_};
   value.SetTime(time);
   SetDateTime(value);
 }
 
 void RealTimeClock::SetDate(ClockDate date) {
-  ClockDateTime value = date_time_;
+  ClockDateTime value{date_time_};
   value.SetDate(date);
   SetDateTime(value);
 }
@@ -167,7 +167,7 @@ void RealTimeClock::Task() {
 // Reads the system clock as local date and time. True if it holds a year ClockDate accepts;
 // `value` is then written, and otherwise left as it was.
 bool RealTimeClock::ReadSystemDateTime(ClockDateTime& value) {
-  time_t const now = time(nullptr);
+  time_t const now{time(nullptr)};
   struct tm local{};
 
   if (localtime_r(&now, &local) == nullptr) {
@@ -244,7 +244,7 @@ void RealTimeClock::WriteSystemDateTime(ClockDateTime const& value) {
   struct tm local{};
   ToTm(value, local);
 
-  time_t const seconds = mktime(&local);
+  time_t const seconds{mktime(&local)};
   if (seconds != static_cast<time_t>(-1)) {
     const struct timeval time{seconds, 0};
     static_cast<void>(settimeofday(&time, nullptr));

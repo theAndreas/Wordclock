@@ -79,7 +79,7 @@ class MsgCmdNightSwitchParser
   static void HandleParameter(char /*parameter_short_name*/, char const* /*argument*/,
                               PositionType /*length*/) {}
   void HandleParameter(char parameter_short_name, byte argument) {
-    NightSwitch& night_switch = NightSwitch::GetInstance();
+    NightSwitch& night_switch{NightSwitch::GetInstance()};
 
     if (parameter_short_name == kActiveShortName) {
       active_ = (argument != 0u);
@@ -120,7 +120,7 @@ class MsgCmdNightSwitchParser
    * command carried. A space follows each field but the last; MsgCmdParser ends the line.
    */
   static void SendAnswer() {
-    NightSwitch const& night_switch = NightSwitch::GetInstance();
+    NightSwitch const& night_switch{NightSwitch::GetInstance()};
 
     SendAnswerParameter(kActiveShortName, static_cast<byte>(night_switch.GetIsActive() ? 1u : 0u));
     SendAnswerParameter(kStartHourShortName, night_switch.GetStartHour());

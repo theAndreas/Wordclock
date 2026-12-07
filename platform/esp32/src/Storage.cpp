@@ -38,13 +38,13 @@ utl::Status Storage::Read(byte* buffer, size_t size) const {
     return StorageError::kUnavailable;
   }
 
-  size_t const stored_size = store.getBytesLength(STORAGE_KEY);
+  size_t const stored_size{store.getBytesLength(STORAGE_KEY)};
   if (stored_size != size) {
     store.end();
     return StorageError::kNotFound;
   }
 
-  size_t const read = store.getBytes(STORAGE_KEY, buffer, size);
+  size_t const read{store.getBytes(STORAGE_KEY, buffer, size)};
   store.end();
 
   if (read != size) {
@@ -64,7 +64,7 @@ utl::Status Storage::Write(byte const* buffer, size_t size) {
     return StorageError::kUnavailable;
   }
 
-  size_t const written = store.putBytes(STORAGE_KEY, buffer, size);
+  size_t const written{store.putBytes(STORAGE_KEY, buffer, size)};
   store.end();
 
   if (written != size) {
@@ -80,8 +80,8 @@ utl::Status Storage::Clear() {
     return StorageError::kUnavailable;
   }
 
-  bool const was_removed = store.remove(STORAGE_KEY);
-  bool const was_empty = !store.isKey(STORAGE_KEY);
+  bool const was_removed{store.remove(STORAGE_KEY)};
+  bool const was_empty{!store.isKey(STORAGE_KEY)};
   store.end();
 
   if (!was_removed && !was_empty) {

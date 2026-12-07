@@ -269,8 +269,8 @@ class ClockDate {
    * \return The days between the two dates, 0 for the same date.
    */
   [[nodiscard]] RataDieDayType GetPassedDays(YearType year, MonthType month, DayType day) const {
-    RataDieDayType const requested_day = GetRataDieDay(year, month, day);
-    RataDieDayType const current_day = GetRataDieDay(year_, month_, day_);
+    RataDieDayType const requested_day{GetRataDieDay(year, month, day)};
+    RataDieDayType const current_day{GetRataDieDay(year_, month_, day_)};
     return (requested_day >= current_day) ? (requested_day - current_day)
                                           : (current_day - requested_day);
   }

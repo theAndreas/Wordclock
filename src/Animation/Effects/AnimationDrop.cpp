@@ -73,11 +73,11 @@ void AnimationDrop::ClearTimeTask() {
 }
 
 void AnimationDrop::SetTimeTask() {
-  DisplayWord const current_word =
-      display_words::GetDisplayWord(clock_words_table_[current_word_index_]);
-  byte const max_column = static_cast<byte>(
+  DisplayWord const current_word{
+      display_words::GetDisplayWord(clock_words_table_[current_word_index_])};
+  byte const max_column{static_cast<byte>(
       display_words::GetDisplayWordColumn(clock_words_table_[current_word_index_]) +
-      current_word.GetLength() - 1u);
+      current_word.GetLength() - 1u)};
 
   if (SetNextRow(current_word.GetRow())) {
     Display::GetInstance().ClearPixel(column_, static_cast<byte>(row_ - 1u));
@@ -92,7 +92,7 @@ void AnimationDrop::SetTimeTask() {
 }
 
 bool AnimationDrop::SetNextActivePixelIndex() {
-  for (int16_t index = DISPLAY_NUMBER_OF_PIXELS - 1u; index >= 0; index--) {
+  for (int16_t index{DISPLAY_NUMBER_OF_PIXELS - 1u}; index >= 0; index--) {
     auto const pixel_index{static_cast<Display::IndexType>(index)};
     if (Display::GetInstance().GetPixel(pixel_index)) {
       Display::IndexToColumnAndRow(pixel_index, column_, row_);
@@ -108,8 +108,8 @@ bool AnimationDrop::SetNextWordIndex() {
    * initialising a signed byte from the unsigned expression on the right got there by
    * an implementation-defined conversion rather than by arithmetic.
    */
-  for (int index = static_cast<int>(current_word_index_) - 1; index >= 0; index--) {
-    byte const word_index = static_cast<byte>(index);
+  for (int index{static_cast<int>(current_word_index_) - 1}; index >= 0; index--) {
+    byte const word_index{static_cast<byte>(index)};
     if (clock_words_table_[word_index] != display_words::WordIdType::kNone) {
       current_word_index_ = word_index;
       return true;

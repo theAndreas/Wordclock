@@ -33,7 +33,7 @@ void Display::ApplyBrightness() {
    */
   ApplyCurrentLimit();
 
-  byte const brightness = brightness_.CalcBrightness();
+  byte const brightness{brightness_.CalcBrightness()};
 
   /*
    * Nothing to do while the calculated value stays put, which is the normal case: only
@@ -76,7 +76,7 @@ void Display::ApplyColor() {
 #endif
 
   /* the pixels already on the display still carry the previous color */
-  for (IndexType index = 0; index < DISPLAY_NUMBER_OF_PIXELS; index++) {
+  for (IndexType index{0}; index < DISPLAY_NUMBER_OF_PIXELS; index++) {
     if (GetPixel(index)) {
       SetPixel(index);
     }
@@ -104,7 +104,7 @@ byte Display::GetNumberOfLitPixels() const {
                 "Display: a larger display needs a wider lit count");
   byte count{0u};
 
-  for (IndexType index = 0u; index < DISPLAY_NUMBER_OF_PIXELS; index++) {
+  for (IndexType index{0u}; index < DISPLAY_NUMBER_OF_PIXELS; index++) {
     if (GetPixel(index)) {
       count++;
     }
@@ -127,9 +127,9 @@ byte Display::GetNumberOfLitPixels() const {
  * guess in the one direction this must never guess.
  */
 byte Display::GetCurrentLimit() const {
-  Pixel const shown = color_.GetColorToShow();
-  uint16_t const channel_sum =
-      display_current_limit::ToChannelSum(shown.GetRed(), shown.GetGreen(), shown.GetBlue());
+  Pixel const shown{color_.GetColorToShow()};
+  uint16_t const channel_sum{
+      display_current_limit::ToChannelSum(shown.GetRed(), shown.GetGreen(), shown.GetBlue())};
 
   return display_current_limit::ToBrightnessLimit(DISPLAY_NUMBER_OF_PIXELS, GetNumberOfLitPixels(),
                                                   channel_sum);
@@ -152,7 +152,7 @@ void Display::ApplyCurrentLimit() {
     return;
   }
 
-  byte const limit = GetCurrentLimit();
+  byte const limit{GetCurrentLimit()};
 
   if (limit == applied_current_limit_) {
     return;
@@ -182,7 +182,7 @@ utl::Status Display::SetWord(WordIdType word_id, byte max_length) {
 
   // Every letter of a word of the table lies on the grid, as TestEveryWordLiesOnTheGrid checks,
   // so none of the writes can fail, and none is asked.
-  for (IndexType index = 0; index < length; index++) {
+  for (IndexType index{0}; index < length; index++) {
     SetPixel(word.GetColumn() + index, word.GetRow());
   }
   return utl::Status::Ok();
@@ -195,7 +195,7 @@ utl::Status Display::ClearWord(WordIdType word_id) {
   DisplayWord const word{display_words::GetDisplayWord(word_id)};
 
   // As in SetWord(): every letter of a word lies on the grid.
-  for (IndexType index = 0; index < word.GetLength(); index++) {
+  for (IndexType index{0}; index < word.GetLength(); index++) {
     ClearPixel(word.GetColumn() + index, word.GetRow());
   }
   return utl::Status::Ok();
@@ -232,7 +232,7 @@ Display::PixelValueType Display::GetPixel(byte column, byte row) const {
     return false;
   }
 
-  Pixel const pixel = pixel_stripe_.get().GetPixel(ToIndex(column, row));
+  Pixel const pixel{pixel_stripe_.get().GetPixel(ToIndex(column, row))};
 
   /* Pixel is only off when all colors are zero */
   return (pixel.GetRed() != 0u) || (pixel.GetGreen() != 0u) || (pixel.GetBlue() != 0u);
@@ -249,7 +249,7 @@ utl::Status Display::SetPixel(byte column, byte row) {
 Pixel Display::GetColorDimmed(byte brightness) const {
   // the display color stays the only color, the brightness just dimms it. It comes
   // on top of the display brightness, which is already part of the color here.
-  Pixel pixel_color = GetColorToWrite();
+  Pixel pixel_color{GetColorToWrite()};
   pixel_color.DimmPixel(brightness);
 
   return pixel_color;
@@ -387,8 +387,8 @@ byte Display::TransformToSerpentine(byte column, byte row) {
 }
 
 byte Display::TransformToSerpentine(IndexType index) {
-  byte const column = IndexToColumn(index);
-  byte const row = IndexToRow(index);
+  byte const column{IndexToColumn(index)};
+  byte const row{IndexToRow(index)};
 
   return TransformToSerpentine(column, row);
 }

@@ -92,7 +92,7 @@ void AnimationSqueeze::ClearFirstLetterOfEveryBlock(byte row) {
 }
 
 void AnimationSqueeze::ClearLastLetterOfEveryBlock(byte row) {
-  for (int8_t column = DISPLAY_NUMBER_OF_COLUMNS - 1; column >= 0; column--) {
+  for (int8_t column{DISPLAY_NUMBER_OF_COLUMNS - 1}; column >= 0; column--) {
     if (Display::GetInstance().GetPixel(static_cast<byte>(column), row)) {
       Display::GetInstance().ClearPixel(static_cast<byte>(column), row);
 
@@ -111,7 +111,7 @@ void AnimationSqueeze::SetTimeTask() {
 
 void AnimationSqueeze::SetMaxWordLength() {
   for (display_words::WordIdType const word_id : clock_words_table_) {
-    byte const current_word_length = display_words::GetDisplayWordLength(word_id);
+    byte const current_word_length{display_words::GetDisplayWordLength(word_id)};
     if (current_word_length > max_word_length_) {
       max_word_length_ = current_word_length;
     }

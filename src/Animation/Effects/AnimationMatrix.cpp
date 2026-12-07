@@ -53,7 +53,7 @@ void AnimationMatrix::SetTimeTask() {
   if (frame_counter_ < kNumberOfFrames) {
     for (uint_fast8_t column{0u}; column < DISPLAY_NUMBER_OF_COLUMNS; column++) {
       /* before its start frame the column still shows the previous time */
-      byte const start = StartFrame(static_cast<byte>(column));
+      byte const start{StartFrame(static_cast<byte>(column))};
       if (frame_counter_ >= start) {
         DrawColumn(static_cast<byte>(column), frame_counter_ - start);
       }
@@ -80,8 +80,8 @@ void AnimationMatrix::DrawColumn(byte column, byte head) {
    * time until the drop arrives.
    */
   for (uint_fast8_t row{0u}; (row < head) && (row < DISPLAY_NUMBER_OF_ROWS); row++) {
-    byte const distance = static_cast<byte>(head - row);
-    byte const fade_step = static_cast<byte>((distance + 1u) / 2u);
+    byte const distance{static_cast<byte>(head - row)};
+    byte const fade_step{static_cast<byte>((distance + 1u) / 2u)};
 
     if (IsPixelPartOfClockWords(clock_words_table_, column, static_cast<byte>(row)) &&
         (fade_step > kRevealFadeStep)) {
@@ -108,7 +108,7 @@ byte AnimationMatrix::StartFrame(byte column) const {
    * diagonal instead of rain. Two multiplications with an xor fold in between
    * scatter the columns as well as a random generator would.
    */
-  byte hash = static_cast<byte>((column + seed_) * kStartFrameHashFactor);
+  byte hash{static_cast<byte>((column + seed_) * kStartFrameHashFactor)};
   hash = static_cast<byte>(FoldHash(hash) * kStartFrameHashFactor);
 
   return ScaleHash(hash, kMaxStartDelay);

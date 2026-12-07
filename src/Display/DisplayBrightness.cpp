@@ -26,7 +26,7 @@ byte DisplayBrightness::CalcBrightnessAutomaticCorrected() const {
  * the sensor's 65535, so the automatic held every indoor clock at its floor.
  */
 byte DisplayBrightness::CalcBrightnessAutomatic(byte brightness) {
-  Illuminance const& sensor = Illuminance::GetInstance();
+  Illuminance const& sensor{Illuminance::GetInstance()};
 
   if (brightness < kBrightnessAutomaticMinValue) {
     return brightness;
@@ -52,7 +52,7 @@ void DisplayBrightness::ResetToDefaults() {
 }
 
 byte DisplayBrightness::CalcBrightness() const {
-  byte value = CalcConfiguredBrightness();
+  byte value{CalcConfiguredBrightness()};
 
   if (night_level_ != kFadeLevelFull) {
     value = ScaleByLevel(value, night_level_);

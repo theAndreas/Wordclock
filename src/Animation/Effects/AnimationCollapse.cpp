@@ -88,7 +88,7 @@ bool AnimationCollapse::CollapseRow(byte row) {
       }
     }
   } else {
-    for (int8_t column = DISPLAY_NUMBER_OF_COLUMNS - 2; column >= 0; column--) {
+    for (int8_t column{DISPLAY_NUMBER_OF_COLUMNS - 2}; column >= 0; column--) {
       if (Display::GetInstance().GetPixel(static_cast<byte>(column), row) &&
           !Display::GetInstance().GetPixel(static_cast<byte>(column + 1), row)) {
         Display::GetInstance().ClearPixel(static_cast<byte>(column), row);
@@ -105,7 +105,7 @@ void AnimationCollapse::SetTimeTask() {
   Display::GetInstance().Clear();
 
   for (uint_fast8_t row{0u}; row < DISPLAY_NUMBER_OF_ROWS; row++) {
-    byte const letters_of_row = CountLettersOfRow(static_cast<byte>(row));
+    byte const letters_of_row{CountLettersOfRow(static_cast<byte>(row))};
     byte letter_index{0u};
 
     for (uint_fast8_t column{0u}; column < DISPLAY_NUMBER_OF_COLUMNS; column++) {
@@ -134,7 +134,7 @@ byte AnimationCollapse::CalcColumn(byte final_column, byte block_column) const {
    * memory of where a letter currently is. Split by direction to stay unsigned: the
    * block is left of the final position in one and right of it in the other.
    */
-  byte const remaining_steps = expand_steps_ - step_;
+  byte const remaining_steps{static_cast<byte>(expand_steps_ - step_)};
 
   if (block_column > final_column) {
     return static_cast<byte>(final_column +
@@ -172,13 +172,13 @@ byte AnimationCollapse::CountLettersOfRow(byte row) const {
 
 // The furthest any letter of the row moves between its place and the block.
 byte AnimationCollapse::CalcLongestWayOfRow(byte row) const {
-  byte const letters_of_row = CountLettersOfRow(row);
+  byte const letters_of_row{CountLettersOfRow(row)};
   byte letter_index{0u};
   byte longest_way{0u};
 
   for (uint_fast8_t column{0u}; column < DISPLAY_NUMBER_OF_COLUMNS; column++) {
     if (IsPixelPartOfClockWords(clock_words_table_, static_cast<byte>(column), row)) {
-      byte const block_column = CalcBlockColumn(letter_index, letters_of_row);
+      byte const block_column{CalcBlockColumn(letter_index, letters_of_row)};
       byte const way{static_cast<byte>((block_column > column) ? (block_column - column)
                                                                : (column - block_column))};
       if (way > longest_way) {

@@ -29,17 +29,17 @@ namespace {
  * Its own directory, not the one the settings blob lives in: a settings reset must not
  * take the network with it, or a clock is left that nobody can reach without a cable.
  */
-constexpr char kNetworkNamespace[]{"wc-network"};
-constexpr char kSsidKey[]{"ssid"};
-constexpr char kPasswordKey[]{"password"};
+constexpr char kNetworkNamespace[] = "wc-network";
+constexpr char kSsidKey[] = "ssid";
+constexpr char kPasswordKey[] = "password";
 /*
  * Beside the network's own keys and in the same directory: this is how the clock is reached
  * as well, which is what that namespace holds and what keeps it out of the settings blob the
  * core persists.
  */
-constexpr char kConsolePasswordKey[]{"console-pass"};
+constexpr char kConsolePasswordKey[] = "console-pass";
 // Appended to a file's path while it is being written, see WriteStoredString().
-constexpr char kStagedSuffix[]{".new"};
+constexpr char kStagedSuffix[] = ".new";
 
 // The separator, the namespace, the separator, the key and the terminator.
 constexpr size_t CredentialPathLength(size_t key_size) {
@@ -103,14 +103,15 @@ utl::Status ReadStoredString(char const* key, char* string, size_t capacity) {
   char path[kCredentialPathLength]{};
   BuildCredentialPath(key, path, sizeof(path));
 
-  File stored = LittleFS.open(path, "r");
+  File stored{LittleFS.open(path, "r")};
   if (!stored) {
     return SystemError::kNotFound;
   }
 
   // One short of the capacity, so the terminator this writes is always inside the
   // buffer however long the file turned out to be.
-  size_t const length = stored.read(reinterpret_cast<uint8_t*>(string), capacity - 1u);
+  size_t const length{
+      static_cast<size_t>(stored.read(reinterpret_cast<uint8_t*>(string), capacity - 1u))};
   stored.close();
 
   string[length] = utl::kNullCharacter;
@@ -140,13 +141,13 @@ utl::Status WriteStoredString(char const* key, char const* string) {
   string_tools::StringCopy(staged, path, sizeof(staged));
   (void)string_tools::StringAppend(staged, kStagedSuffix, sizeof(staged));
 
-  File stored = LittleFS.open(staged, "w");
+  File stored{LittleFS.open(staged, "w")};
   if (!stored) {
     return SystemError::kNotStored;
   }
 
   size_t const length{utl::string_view{string}.size()};
-  size_t const written = stored.write(reinterpret_cast<uint8_t const*>(string), length);
+  size_t const written{stored.write(reinterpret_cast<uint8_t const*>(string), length)};
   stored.close();
 
   if ((written != length) || !LittleFS.rename(staged, path)) {

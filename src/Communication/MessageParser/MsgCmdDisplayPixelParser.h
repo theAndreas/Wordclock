@@ -100,7 +100,7 @@ class MsgCmdDisplayPixelParser
   }
 
   void HandleParameterState(byte argument) {
-    bool const pixel_value = argument != 0u;
+    bool const pixel_value{argument != 0u};
     state_ = GetPixelState(pixel_value);
   }
 
