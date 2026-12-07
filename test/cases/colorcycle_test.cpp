@@ -85,8 +85,8 @@ void TestColourCycleLeavesTheChosenColourAlone() {
   Pixel const first_of_the_wheel = FirstLitPixel();
   Expect(!ArePixelsSame(chosen, first_of_the_wheel),
          "switching the cycle on must change what the strip carries");
-  Expect(display.GetColorRed() == 200u && display.GetColorGreen() == 120u &&
-             display.GetColorBlue() == 60u,
+  Expect((display.GetColorRed() == 200u) && (display.GetColorGreen() == 120u) &&
+             (display.GetColorBlue() == 60u),
          "and must not touch the colour that was chosen");
 
   // A step of the wheel, which is one task run - and a visible one, since what is being

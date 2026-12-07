@@ -28,15 +28,15 @@ void TestReadingPastTheEndIsEmpty() {
   constexpr byte kPastTheStrip{PIXELS_NUMBER_OF_PIXELS};
 
   Pixels::PixelType const unlit = pixels.GetPixel(kPastTheStrip);
-  Expect(unlit.GetRed() == 0u && unlit.GetGreen() == 0u && unlit.GetBlue() == 0u,
+  Expect((unlit.GetRed() == 0u) && (unlit.GetGreen() == 0u) && (unlit.GetBlue() == 0u),
          "a pixel past the strip must read as unlit");
 
   // The dimmed form goes through the same reader, so it inherits the check rather than
   // having one of its own - and a dimmed black is still black.
   Pixels::PixelType const unlit_output = pixels.GetOutputPixel(kPastTheStrip);
-  Expect(
-      unlit_output.GetRed() == 0u && unlit_output.GetGreen() == 0u && unlit_output.GetBlue() == 0u,
-      "and so must the dimmed copy of it");
+  Expect((unlit_output.GetRed() == 0u) && (unlit_output.GetGreen() == 0u) &&
+             (unlit_output.GetBlue() == 0u),
+         "and so must the dimmed copy of it");
 
   Expect(pixels.GetPixelAt(kPastTheStrip).status() == utl::IndexError::kOutOfRange,
          "the checked form must still refuse it, as out of range");
@@ -97,16 +97,16 @@ void TestGlyphAccessorsRefusePastTheGlyph() {
   Glyph const rows(2u, {0b11u, 0b01u, 0b10u});
   utl::Result<uint16_t> const row{rows.GetRowAt(0u)};
 
-  Expect(row.IsOk() && row.value() == 0b11u, "a row of the glyph must read back");
+  Expect(row.IsOk() && (row.value() == 0b11u), "a row of the glyph must read back");
   Expect(rows.GetRowAt(3u).status() == utl::IndexError::kOutOfRange,
          "a row past the glyph must be refused as out of range");
-  Expect(Glyph::GetNumberOfRows() == 3u && rows.GetRow(2u) == 0b10u,
+  Expect((Glyph::GetNumberOfRows() == 3u) && (rows.GetRow(2u) == 0b10u),
          "the unchecked row must read the same as the checked one");
 
   FontCharVertical<uint16_t, 3u> const columns(2u, {0b11u, 0b01u, 0b10u});
   utl::Result<uint16_t> const column{columns.GetColumn(2u)};
 
-  Expect(column.IsOk() && column.value() == 0b10u, "a column of the glyph must read back");
+  Expect(column.IsOk() && (column.value() == 0b10u), "a column of the glyph must read back");
   Expect(columns.GetColumn(3u).status() == utl::IndexError::kOutOfRange,
          "a column past the glyph must be refused as out of range");
 }
@@ -126,15 +126,15 @@ void TestWordAccessorsCheckBothWays() {
     utl::Result<byte> const column{display_words::GetDisplayWordColumnAt(word_id)};
     utl::Result<byte> const row{display_words::GetDisplayWordRowAt(word_id)};
 
-    Expect(word.IsOk() && word.value().GetColumn() == expected.GetColumn() &&
-               word.value().GetRow() == expected.GetRow() &&
-               word.value().GetLength() == expected.GetLength(),
+    Expect(word.IsOk() && (word.value().GetColumn() == expected.GetColumn()) &&
+               (word.value().GetRow() == expected.GetRow()) &&
+               (word.value().GetLength() == expected.GetLength()),
            "both forms of a word must agree on every word of the table");
-    Expect(length.IsOk() && length.value() == display_words::GetDisplayWordLength(word_id),
+    Expect(length.IsOk() && (length.value() == display_words::GetDisplayWordLength(word_id)),
            "and so must both forms of its length");
-    Expect(column.IsOk() && column.value() == display_words::GetDisplayWordColumn(word_id),
+    Expect(column.IsOk() && (column.value() == display_words::GetDisplayWordColumn(word_id)),
            "of its column");
-    Expect(row.IsOk() && row.value() == display_words::GetDisplayWordRow(word_id),
+    Expect(row.IsOk() && (row.value() == display_words::GetDisplayWordRow(word_id)),
            "and of its row");
   }
 
@@ -142,8 +142,8 @@ void TestWordAccessorsCheckBothWays() {
   // through: ES is the first word of the plate, two letters from its corner.
   utl::Result<DisplayWord> const es{
       display_words::GetDisplayWordAt(display_words::WordIdType::kEs)};
-  Expect(es.IsOk() && es.value().GetColumn() == 0u && es.value().GetRow() == 0u &&
-             es.value().GetLength() == 2u,
+  Expect(es.IsOk() && (es.value().GetColumn() == 0u) && (es.value().GetRow() == 0u) &&
+             (es.value().GetLength() == 2u),
          "ES must stand at the top left, two letters long");
 
   constexpr display_words::WordIdType kNotAWord{display_words::WordIdType::kNumberOfWords};
@@ -165,11 +165,12 @@ void TestFontRefusesAGlyphPastTheTable() {
   }
 
   // The space is 3 columns wide; a refused read must leave it standing.
-  Expect(FontSprite5x8::GetChar(0u, glyph).IsOk() && glyph.GetWidth() == 3u,
+  Expect(FontSprite5x8::GetChar(0u, glyph).IsOk() && (glyph.GetWidth() == 3u),
          "the first glyph must be the space");
-  Expect(FontSprite5x8::GetChar(FontSprite5x8::kTableSize, glyph) == utl::IndexError::kOutOfRange &&
-             glyph.GetWidth() == 3u,
-         "a glyph past the table must be refused as out of range, the glyph left as it was");
+  Expect(
+      (FontSprite5x8::GetChar(FontSprite5x8::kTableSize, glyph) == utl::IndexError::kOutOfRange) &&
+          (glyph.GetWidth() == 3u),
+      "a glyph past the table must be refused as out of range, the glyph left as it was");
 }
 
 void TestGridRowsAndColumnsReadTheLitPixels() {
@@ -195,9 +196,9 @@ void TestGridRowsAndColumnsReadTheLitPixels() {
 
   // The checked form answers what the unchecked one does, and refuses what lies off the grid.
   utl::Result<Display::PixelRowType> const row{display.GetPixelRowAt(0u)};
-  Expect(row.IsOk() && row.value() == top_row, "the checked form must read the same row");
+  Expect(row.IsOk() && (row.value() == top_row), "the checked form must read the same row");
   utl::Result<Display::PixelColumnType> const column{display.GetPixelColumnAt(3u)};
-  Expect(column.IsOk() && column.value() == column_3, "and the same column");
+  Expect(column.IsOk() && (column.value() == column_3), "and the same column");
 
   Expect(display.GetPixelRowAt(DISPLAY_NUMBER_OF_ROWS).status() == utl::IndexError::kOutOfRange,
          "a row off the grid must be refused as out of range");

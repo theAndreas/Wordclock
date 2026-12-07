@@ -353,7 +353,7 @@ void Text::SetCharRow(RowType char_row, byte column, byte row_abs, byte font_wid
   // Only the part of the row that lies on the grid is written, so no write can fail.
   for (uint_fast8_t font_column{0u}; font_column < font_width; font_column++) {
     byte const column_abs{static_cast<byte>(column + font_column)};
-    if (column_abs < DISPLAY_NUMBER_OF_COLUMNS && row_abs < DISPLAY_NUMBER_OF_ROWS) {
+    if ((column_abs < DISPLAY_NUMBER_OF_COLUMNS) && (row_abs < DISPLAY_NUMBER_OF_ROWS)) {
       Display::GetInstance().WritePixel(column_abs, row_abs, IsPixelLit(char_row, font_column));
     } else {
       break;
@@ -381,7 +381,7 @@ void Text::SetCharColumn(ColumnType char_column, byte column_abs, byte row, byte
   // Only the part of the column that lies on the grid is written, so no write can fail.
   for (uint_fast8_t font_row{0u}; font_row < font_height; font_row++) {
     byte const row_abs{static_cast<byte>(row + font_row)};
-    if (column_abs < DISPLAY_NUMBER_OF_COLUMNS && row_abs < DISPLAY_NUMBER_OF_ROWS) {
+    if ((column_abs < DISPLAY_NUMBER_OF_COLUMNS) && (row_abs < DISPLAY_NUMBER_OF_ROWS)) {
       Display::GetInstance().WritePixel(column_abs, row_abs, IsPixelLit(char_column, font_row));
     } else {
       break;

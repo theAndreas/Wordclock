@@ -98,7 +98,7 @@ LayoutType FindLayout() {
   BlobType const fresh_blob = ReadStoredBlob();
 
   for (size_t const from_the_end : {1u, 2u}) {
-    if (fresh_blob.size() <= kVersionOffset + from_the_end) {
+    if (fresh_blob.size() <= (kVersionOffset + from_the_end)) {
       break;
     }
     size_t const offset = fresh_blob.size() - from_the_end;

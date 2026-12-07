@@ -14,7 +14,7 @@ namespace {
 
 byte GetDaysOfMonth(uint16_t year, byte month) {
   constexpr byte kDaysOfMonth[]{31u, 28u, 31u, 30u, 31u, 30u, 31u, 31u, 30u, 31u, 30u, 31u};
-  bool const is_leap_february{(month == 2u) && (year % 4u == 0u)};
+  bool const is_leap_february{(month == 2u) && ((year % 4u) == 0u)};
   return static_cast<byte>(kDaysOfMonth[month - 1u] + (is_leap_february ? 1u : 0u));
 }
 
@@ -62,18 +62,18 @@ void TestWeekdayOfEveryDate() {
  */
 void TestTimeAndDateRefuseWhatTheyCannotHold() {
   ClockTime time{9u, 41u, 7u};
-  Expect(time.SetHour(24u) == RealTimeClockError::kInvalidTime && time.GetHour() == 9u,
+  Expect((time.SetHour(24u) == RealTimeClockError::kInvalidTime) && (time.GetHour() == 9u),
          "an hour of 24 is no time, and the hour is kept");
-  Expect(time.SetMinute(60u) == RealTimeClockError::kInvalidTime && time.GetMinute() == 41u,
+  Expect((time.SetMinute(60u) == RealTimeClockError::kInvalidTime) && (time.GetMinute() == 41u),
          "nor is a minute of 60");
-  Expect(time.SetSecond(60u) == RealTimeClockError::kInvalidTime && time.GetSecond() == 7u,
+  Expect((time.SetSecond(60u) == RealTimeClockError::kInvalidTime) && (time.GetSecond() == 7u),
          "nor a second of 60");
 
   ClockDate date{2026u, 8u, 14u};
-  Expect(date.SetYear(2100u) == RealTimeClockError::kInvalidDate && date.GetYear() == 2026u,
+  Expect((date.SetYear(2100u) == RealTimeClockError::kInvalidDate) && (date.GetYear() == 2026u),
          "a year past 2099 is no date, and the year is kept");
-  Expect(date.SetMonth(13u) == RealTimeClockError::kInvalidDate && date.GetMonth() == 8u,
+  Expect((date.SetMonth(13u) == RealTimeClockError::kInvalidDate) && (date.GetMonth() == 8u),
          "nor is a month of 13");
-  Expect(date.SetDay(32u) == RealTimeClockError::kInvalidDate && date.GetDay() == 14u,
+  Expect((date.SetDay(32u) == RealTimeClockError::kInvalidDate) && (date.GetDay() == 14u),
          "nor a day of 32");
 }

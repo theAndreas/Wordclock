@@ -142,8 +142,8 @@ template <typename TimerTraits>
 utl::Status Timer<TimerTraits>::Start() {
   utl::Status return_value{TimerError::kNotInitialised};
 
-  if (StateType::kReady == state_ || StateType::kRunning == state_ ||
-      StateType::kStopped == state_) {
+  if ((StateType::kReady == state_) || (StateType::kRunning == state_) ||
+      (StateType::kStopped == state_)) {
     return_value = utl::Status::Ok();
     SetRunning(false);
     LoadPeriodAndCompare();
@@ -209,7 +209,7 @@ template <typename TimerTraits>
 utl::Result<uint32_t> Timer<TimerTraits>::Read() {
   utl::Result<uint32_t> return_value{TimerError::kNotRunning};
 
-  if (StateType::kRunning == state_ || StateType::kStopped == state_) {
+  if ((StateType::kRunning == state_) || (StateType::kStopped == state_)) {
     uint32_t counter_value{0u};
     uint32_t top_value{0u};
     TimerCountDirection direction{TimerCountDirection::kUp};

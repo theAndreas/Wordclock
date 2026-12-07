@@ -44,7 +44,7 @@ void TestSchedulerSpeedRoundTrip() {
 void TestUptimeCountsWithoutWrapping() {
   Uptime& uptime = Uptime::GetInstance();
 
-  Expect(uptime.GetDays() == 0u && uptime.GetHours() == 0u && uptime.GetMinutes() == 0u,
+  Expect((uptime.GetDays() == 0u) && (uptime.GetHours() == 0u) && (uptime.GetMinutes() == 0u),
          "a clock that just started has been up for no time at all");
 
   for (unsigned int second = 0u; second < 59u; second++) {
@@ -55,24 +55,24 @@ void TestUptimeCountsWithoutWrapping() {
   Expect(uptime.GetMinutes() == 1u, "and must turn on it");
 
   /* On to the hour, from the one minute already counted. */
-  for (unsigned int second = 0u; second < 59u * 60u; second++) {
+  for (unsigned int second = 0u; second < (59u * 60u); second++) {
     uptime.Task();
   }
-  Expect(uptime.GetHours() == 1u && uptime.GetMinutes() == 0u,
+  Expect((uptime.GetHours() == 1u) && (uptime.GetMinutes() == 0u),
          "sixty minutes must be one hour and no minutes");
 
-  for (unsigned int second = 0u; second < 23u * 60u * 60u; second++) {
+  for (unsigned int second = 0u; second < (23u * 60u * 60u); second++) {
     uptime.Task();
   }
-  Expect(uptime.GetDays() == 1u && uptime.GetHours() == 0u && uptime.GetMinutes() == 0u,
+  Expect((uptime.GetDays() == 1u) && (uptime.GetHours() == 0u) && (uptime.GetMinutes() == 0u),
          "twenty-four hours must be one day exactly");
 
   // A second day, because a carry that works once can still be a carry that only works
   // from zero.
-  for (unsigned int second = 0u; second < 24u * 60u * 60u; second++) {
+  for (unsigned int second = 0u; second < (24u * 60u * 60u); second++) {
     uptime.Task();
   }
-  Expect(uptime.GetDays() == 2u && uptime.GetHours() == 0u && uptime.GetMinutes() == 0u,
+  Expect((uptime.GetDays() == 2u) && (uptime.GetHours() == 0u) && (uptime.GetMinutes() == 0u),
          "and the day after it must follow the same way");
 }
 
@@ -300,7 +300,7 @@ void TestSchedulerSavesWhatATickChanged() {
   Expect(display.GetBrightness() == 77u, "the command must have been carried out");
 
   display.SetBrightness(10u);
-  Expect(persistence::Load().IsOk() && display.GetBrightness() == 77u,
+  Expect(persistence::Load().IsOk() && (display.GetBrightness() == 77u),
          "and the store must hold what it set by the end of that tick");
 
   display.SetBrightness(brightness_before);

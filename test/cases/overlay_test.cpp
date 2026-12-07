@@ -111,9 +111,9 @@ void TestTemperatureOverlayWithoutSensor() {
 
   Temperature const& temperature = Temperature::GetInstance();
   char none[Temperature::kStringLength]{'x'};
-  Expect(temperature.GetTemperature().status() == TemperatureError::kNoReading &&
-             temperature.GetTemperatureString(none) == TemperatureError::kNoReading &&
-             none[0] == '\0',
+  Expect((temperature.GetTemperature().status() == TemperatureError::kNoReading) &&
+             (temperature.GetTemperatureString(none) == TemperatureError::kNoReading) &&
+             (none[0] == '\0'),
          "without a reading there is no temperature, and no string of one");
 
   overlays.SetTemperatureIsActive(true);
@@ -137,7 +137,7 @@ void TestTemperatureOverlayWithoutSensor() {
    */
   char reported[Temperature::kStringLength]{0};
   Expect(Temperature::GetInstance().GetTemperatureString(reported).IsOk() &&
-             "21.5C" == std::string_view{reported},
+             ("21.5C" == std::string_view{reported}),
          "the reported reading must carry no degree sign");
 
   // Below zero and below one degree: the sign and each part of the number are written apart,
@@ -145,7 +145,7 @@ void TestTemperatureOverlayWithoutSensor() {
   DS3231::SetSimulatedTemperature(-5);
   Temperature::GetInstance().Task();
   Expect(Temperature::GetInstance().GetTemperatureString(reported).IsOk() &&
-             "-0.5C" == std::string_view{reported},
+             ("-0.5C" == std::string_view{reported}),
          "a reading below zero must keep its sign and its leading zero");
 
   // The lowest reading the type holds, which the buffers are sized for, and whose magnitude
@@ -153,28 +153,28 @@ void TestTemperatureOverlayWithoutSensor() {
   DS3231::SetSimulatedTemperature(INT16_MIN);
   Temperature::GetInstance().Task();
   Expect(Temperature::GetInstance().GetTemperatureString(reported).IsOk() &&
-             "-3276.8C" == std::string_view{reported},
+             ("-3276.8C" == std::string_view{reported}),
          "the lowest reading must be written whole");
   char shown[Temperature::kStringToShowLength]{0};
   // \260 is the degree sign, 0xB0: an octal escape ends after three digits, a hex one would take
   // the C as a digit too.
   Expect(Temperature::GetInstance().GetTemperatureStringToShow(shown).IsOk() &&
-             "-3276.8\260C" == std::string_view{shown},
+             ("-3276.8\260C" == std::string_view{shown}),
          "and so must its shown form");
 
   // One char short of what each form needs: refused, and left an empty string.
   char short_by_one[Temperature::kStringLength - 1u]{'x'};
-  Expect(Temperature::GetInstance().GetTemperatureString(short_by_one) ==
-                 utl::IndexError::kOutOfRange &&
-             short_by_one[0] == '\0',
+  Expect((Temperature::GetInstance().GetTemperatureString(short_by_one) ==
+          utl::IndexError::kOutOfRange) &&
+             (short_by_one[0] == '\0'),
          "a buffer too short for the reading must be refused and emptied");
   Expect(Temperature::GetInstance().GetTemperatureString(utl::span<char>{}) ==
              utl::IndexError::kOutOfRange,
          "a buffer with no room at all must be refused without a write");
   char shown_short_by_one[Temperature::kStringToShowLength - 1u]{'x'};
-  Expect(Temperature::GetInstance().GetTemperatureStringToShow(shown_short_by_one) ==
-                 utl::IndexError::kOutOfRange &&
-             shown_short_by_one[0] == '\0',
+  Expect((Temperature::GetInstance().GetTemperatureStringToShow(shown_short_by_one) ==
+          utl::IndexError::kOutOfRange) &&
+             (shown_short_by_one[0] == '\0'),
          "the shown form needs its degree sign's byte as well");
   Expect(overlays.Abort().IsOk(), "the overlay must end again");
 
@@ -225,16 +225,16 @@ void TestOverlayPeriodAndEndurance() {
   /* Every fourth minute, for three seconds. */
   Expect(overlays.SetDatePeriodInMinutes(4u).IsOk(), "the period must be accepted");
   Expect(overlays.SetDateEnduranceInSeconds(3u).IsOk(), "the endurance must be accepted");
-  Expect(overlays.SetDatePeriodInMinutes(0u) == OverlayError::kInvalidPeriod &&
-             overlays.GetDatePeriodInMinutes() == 4u,
+  Expect((overlays.SetDatePeriodInMinutes(0u) == OverlayError::kInvalidPeriod) &&
+             (overlays.GetDatePeriodInMinutes() == 4u),
          "a period of 0 must be refused, and the period kept");
-  Expect(overlays.SetDateEnduranceInSeconds(0u) == OverlayError::kInvalidEndurance &&
-             overlays.GetDateEnduranceInSeconds() == 3u,
+  Expect((overlays.SetDateEnduranceInSeconds(0u) == OverlayError::kInvalidEndurance) &&
+             (overlays.GetDateEnduranceInSeconds() == 3u),
          "and so must an endurance of 0");
   Text::FontType const font{overlays.GetDateFont()};
-  Expect(overlays.SetDateFont(static_cast<Text::FontType>(Text::kNumberOfFonts)) ==
-                 OverlayError::kInvalidFont &&
-             overlays.GetDateFont() == font,
+  Expect((overlays.SetDateFont(static_cast<Text::FontType>(Text::kNumberOfFonts)) ==
+          OverlayError::kInvalidFont) &&
+             (overlays.GetDateFont() == font),
          "and a font past the last");
   overlays.SetDateMonth(0u);
   overlays.SetDateDay(0u);

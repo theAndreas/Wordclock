@@ -21,7 +21,7 @@ bool Animation::IsPixelPartOfClockWords(ClockWords::WordsListType const clock_wo
     }
     DisplayWord const word = display_words::GetDisplayWord(word_id);
     if ((word.GetRow() == row) && (column >= word.GetColumn()) &&
-        (column < word.GetColumn() + word.GetLength())) {
+        (column < (word.GetColumn() + word.GetLength()))) {
       return true;
     }
   }

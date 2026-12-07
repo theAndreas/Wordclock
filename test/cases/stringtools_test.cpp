@@ -112,16 +112,16 @@ void TestIntegerConversionTakesDigitsOnly() {
 void TestIntegerConversionInAnotherBase() {
   uint8_t value{42u};
   string_tools::PositionType position{0u};
-  Expect(string_tools::StringTo("fF-", position, value, 16u) == ResultType::kOk &&
+  Expect((string_tools::StringTo("fF-", position, value, 16u) == ResultType::kOk) &&
              (value == 0xFFu) && (position == 2u),
          "ff is 255 in base 16");
   value = 42u;
-  Expect(string_tools::StringTo("1Ff", position, value, 16u) == ResultType::kOverflow &&
+  Expect((string_tools::StringTo("1Ff", position, value, 16u) == ResultType::kOverflow) &&
              (value == 42u) && (position == 3u),
          "1ff is beyond a uint8_t, and its letters are read up to the last");
-  Expect(
-      string_tools::StringTo("g", position, value, 16u) == ResultType::kNoValue && (position == 0u),
-      "g is no digit of base 16");
+  Expect((string_tools::StringTo("g", position, value, 16u) == ResultType::kNoValue) &&
+             (position == 0u),
+         "g is no digit of base 16");
 }
 
 // A negative number out of range used to set the smallest positive value, and a float beyond its

@@ -235,7 +235,7 @@ Display::PixelValueType Display::GetPixel(byte column, byte row) const {
   Pixel const pixel = pixel_stripe_.get().GetPixel(ToIndex(column, row));
 
   /* Pixel is only off when all colors are zero */
-  return pixel.GetRed() != 0u || pixel.GetGreen() != 0u || pixel.GetBlue() != 0u;
+  return (pixel.GetRed() != 0u) || (pixel.GetGreen() != 0u) || (pixel.GetBlue() != 0u);
 }
 
 utl::Status Display::SetPixel(byte column, byte row) {

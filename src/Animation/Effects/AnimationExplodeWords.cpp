@@ -94,7 +94,7 @@ void AnimationExplodeWords::SetTimeTask() {
 }
 
 bool AnimationExplodeWords::ShiftWord(byte final_colum, byte final_row) {
-  if (current_column_ == GetNextColumn(final_colum) && current_row_ == GetNextRow(final_row)) {
+  if ((current_column_ == GetNextColumn(final_colum)) && (current_row_ == GetNextRow(final_row))) {
     return false;
   }
   ToggleWordOnDisplay();
@@ -106,14 +106,14 @@ bool AnimationExplodeWords::ShiftWord(byte final_colum, byte final_row) {
 
 void AnimationExplodeWords::ToggleWordOnDisplay() const {
   for (uint_fast8_t column_index{current_column_};
-       column_index < current_column_ + current_word_length_; column_index++) {
+       column_index < (current_column_ + current_word_length_); column_index++) {
     Display::GetInstance().TogglePixel(static_cast<byte>(column_index), current_row_);
   }
 }
 
 void AnimationExplodeWords::SetWordOnDisplay() const {
   for (uint_fast8_t column_index{current_column_};
-       column_index < current_column_ + current_word_length_; column_index++) {
+       column_index < (current_column_ + current_word_length_); column_index++) {
     Display::GetInstance().SetPixel(static_cast<byte>(column_index), current_row_);
   }
 }
@@ -144,7 +144,7 @@ bool AnimationExplodeWords::SetNextWordToClearInColumn() {
 }
 
 bool AnimationExplodeWords::SetNextRowToClear() {
-  if (current_row_ == 0 || current_row_ >= DISPLAY_NUMBER_OF_ROWS) {
+  if ((current_row_ == 0) || (current_row_ >= DISPLAY_NUMBER_OF_ROWS)) {
     return false;
   }
   if (current_row_ >= kRowCenter) {

@@ -128,7 +128,8 @@ void TestUndrawableCharacterShiftsAsASpace() {
     text.SetCharWithShift(character, Text::FontType::kFont5x8);
 
     for (byte step = 0u;
-         step < DISPLAY_NUMBER_OF_COLUMNS && text.GetState() != Text::StateType::kIdle; step++) {
+         (step < DISPLAY_NUMBER_OF_COLUMNS) && (text.GetState() != Text::StateType::kIdle);
+         step++) {
       text.Task();
     }
     return ReadPixels();

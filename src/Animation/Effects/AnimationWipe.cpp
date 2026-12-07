@@ -59,7 +59,7 @@ void AnimationWipe::ClearTimeTask() {
         SetPixelRight(column, row);
       }
     }
-  } while (column-- != 0u && row++ < DISPLAY_NUMBER_OF_ROWS - 1u);
+  } while ((column-- != 0u) && (row++ < (DISPLAY_NUMBER_OF_ROWS - 1u)));
 
   if (set_pixel_state_ == SetPixelStateType::kDown) {
     set_pixel_state_ = SetPixelStateType::kRight;
@@ -81,7 +81,7 @@ void AnimationWipe::SetTimeTask() {
     if (IsPixelPartOfClockWords(clock_words_table_, column, row)) {
       Display::GetInstance().SetPixel(column, row);
     }
-  } while (column-- != 0u && row++ < DISPLAY_NUMBER_OF_ROWS - 1u);
+  } while ((column-- != 0u) && (row++ < (DISPLAY_NUMBER_OF_ROWS - 1u)));
 
   if (!SetNextIndex()) {
     FinishWithClockWords(clock_words_table_);
@@ -93,9 +93,9 @@ bool AnimationWipe::SetNextIndex() {
   byte column{Display::IndexToColumn(index_)};
   byte row{Display::IndexToRow(index_)};
 
-  if (column < DISPLAY_NUMBER_OF_COLUMNS - 1u) {
+  if (column < (DISPLAY_NUMBER_OF_COLUMNS - 1u)) {
     column++;
-  } else if (row < DISPLAY_NUMBER_OF_ROWS - 1u) {
+  } else if (row < (DISPLAY_NUMBER_OF_ROWS - 1u)) {
     row++;
   } else {
     return_value = false;

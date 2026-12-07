@@ -58,7 +58,7 @@ void AnimationTeletype::Reset() {
 }
 
 bool AnimationTeletype::SetNextWordIndex() {
-  if (current_word_index_ + 1u < static_cast<byte>(clock_words_table_.size())) {
+  if ((current_word_index_ + 1u) < static_cast<byte>(clock_words_table_.size())) {
     current_word_index_++;
     return true;
   }

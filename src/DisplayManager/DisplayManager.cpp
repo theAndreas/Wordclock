@@ -30,8 +30,8 @@ void DisplayManager::TaskClockWordsChange(HourType hour, MinuteType minute) {
   Animations& animations = Animations::GetInstance();
   // The mode first: a selecting mode animates whatever animation is selected; a selected
   // 0 means "no animation" only in -M0.
-  bool const is_animated{animations.GetMode() != Animations::ModeType::kFixed ||
-                         animations.GetAnimation() != Animations::AnimationIdType::kNone};
+  bool const is_animated{(animations.GetMode() != Animations::ModeType::kFixed) ||
+                         (animations.GetAnimation() != Animations::AnimationIdType::kNone)};
   if (!is_animated) {
     ShowClock(hour, minute);
   } else {
@@ -45,7 +45,7 @@ bool DisplayManager::UpdateClockWords(HourType hour, MinuteType minute) {
     return false;
   }
 
-  if (clock_words_initialized_ && clock_words == last_clock_words_) {
+  if (clock_words_initialized_ && (clock_words == last_clock_words_)) {
     return false;
   }
 

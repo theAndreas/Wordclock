@@ -139,7 +139,7 @@ bool AnimationCube::IncreaseBorder() {
   } else {
     return_value = false;
   }
-  if (border_.column_end < DISPLAY_NUMBER_OF_COLUMNS - 1) {
+  if (border_.column_end < (DISPLAY_NUMBER_OF_COLUMNS - 1)) {
     border_.column_end++;
   } else {
     return_value = false;
@@ -149,7 +149,7 @@ bool AnimationCube::IncreaseBorder() {
   } else {
     return_value = false;
   }
-  if (border_.row_end < DISPLAY_NUMBER_OF_ROWS - 1) {
+  if (border_.row_end < (DISPLAY_NUMBER_OF_ROWS - 1)) {
     border_.row_end++;
   } else {
     return_value = false;

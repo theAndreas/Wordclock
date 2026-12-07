@@ -31,7 +31,7 @@ utl::Status ShiftRowLeft(byte row, bool rotate) {
   Display& display{Display::GetInstance()};
   bool const first_pixel_value{display.GetPixel(0u, row)};
 
-  for (uint_fast8_t column{0u}; column < DISPLAY_NUMBER_OF_COLUMNS - 1u; column++) {
+  for (uint_fast8_t column{0u}; column < (DISPLAY_NUMBER_OF_COLUMNS - 1u); column++) {
     display.WritePixel(static_cast<byte>(column), row,
                        display.GetPixel(static_cast<byte>(column + 1u), row));
   }
@@ -73,7 +73,7 @@ utl::Status ShiftColumnUp(byte column, bool rotate) {
   Display& display{Display::GetInstance()};
   bool const first_pixel_value{display.GetPixel(column, 0u)};
 
-  for (uint_fast8_t row{0u}; row < DISPLAY_NUMBER_OF_ROWS - 1u; row++) {
+  for (uint_fast8_t row{0u}; row < (DISPLAY_NUMBER_OF_ROWS - 1u); row++) {
     display.WritePixel(column, static_cast<byte>(row),
                        display.GetPixel(column, static_cast<byte>(row + 1u)));
   }

@@ -267,7 +267,7 @@ class Animations {
    * Stepping the selection by hand may reach every animation, favourite or not.
    */
   static constexpr AnimationIdType ToNextAnimation(AnimationIdType animation_id) {
-    return (utl::to_underlying(animation_id) + 1u >= kNumberOfAnimations)
+    return ((utl::to_underlying(animation_id) + 1u) >= kNumberOfAnimations)
                ? AnimationIdType::kNone
                : static_cast<AnimationIdType>(utl::to_underlying(animation_id) + 1u);
   }

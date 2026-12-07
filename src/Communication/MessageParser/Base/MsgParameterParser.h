@@ -169,7 +169,7 @@ class MsgParameterParser {
 
   static bool IsEndOfStringReached(char character) {
     return (character == utl::kNullCharacter) ||
-           (character == Communication::GetEndOfMessageChar() || (character == kOptionStartChar));
+           ((character == Communication::GetEndOfMessageChar()) || (character == kOptionStartChar));
   }
 
   [[nodiscard]] ParameterTableElementType GetParameterTableElement(byte index) const {
