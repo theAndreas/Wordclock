@@ -15,6 +15,7 @@
 #include "Arduino.h"
 #include "PixelsError.h"
 #include "WS2812Pio.h"
+#include "utl/bit.h"
 
 namespace {
 /*
@@ -24,9 +25,9 @@ namespace {
  * does not matter.
  */
 constexpr size_t kFrameSize{PIXELS_NUMBER_OF_LEDS};
-constexpr uint32_t kGreenShift{24u};
-constexpr uint32_t kRedShift{16u};
-constexpr uint32_t kBlueShift{8u};
+constexpr uint8_t kGreenShift{24u};
+constexpr uint8_t kRedShift{16u};
+constexpr uint8_t kBlueShift{8u};
 
 /*
  * The frame DMA reads from while it transmits. Separate from the firmware's pixel buffer
@@ -144,9 +145,10 @@ void Pixels::FillFrameBuffer() const {
      * shifts out from bit 31, so green has to start there for the strip to receive
      * the three bytes in its own order.
      */
-    frame_buffer[index] = (static_cast<WS2812Pio::WordType>(pixel.GetGreen()) << kGreenShift) |
-                          (static_cast<WS2812Pio::WordType>(pixel.GetRed()) << kRedShift) |
-                          (static_cast<WS2812Pio::WordType>(pixel.GetBlue()) << kBlueShift);
+    using WordBits = utl::Bit<WS2812Pio::WordType>;
+    frame_buffer[index] = WordBits::Combine(WordBits::ShiftUp(pixel.GetGreen(), kGreenShift),
+                                            WordBits::ShiftUp(pixel.GetRed(), kRedShift),
+                                            WordBits::ShiftUp(pixel.GetBlue(), kBlueShift));
   }
 }
 

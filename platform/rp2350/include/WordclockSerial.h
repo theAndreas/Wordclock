@@ -30,6 +30,8 @@
 
 #include <atomic>
 
+#include "utl/bit.h"
+
 /*
  * Only ever used as a pointer, so the declaration is enough - and it has to be made here
  * rather than taken from a header, see the note about the include circle above. In the
@@ -103,7 +105,7 @@ class WordclockSerial {
   static constexpr size_t kLineLength{WORDCLOCK_SERIAL_LINE_LENGTH};
   static constexpr size_t kInjectBufferSize{WORDCLOCK_SERIAL_INJECT_BUFFER_SIZE};
 
-  static_assert((kInjectBufferSize & (kInjectBufferSize - 1u)) == 0u,
+  static_assert(utl::Bit<size_t>::ReadBitGroup(kInjectBufferSize, kInjectBufferSize - 1u) == 0u,
                 "WordclockSerial: the inject buffer size has to be a power of two");
 
   char line_buffer_[kLineLength]{};
@@ -124,7 +126,7 @@ class WordclockSerial {
   LineSinkType line_sink_{nullptr};
 
   static constexpr size_t NextIndex(size_t index) {
-    return (index + 1u) & (kInjectBufferSize - 1u);
+    return utl::Bit<size_t>::ReadBitGroup(index + 1u, kInjectBufferSize - 1u);
   }
 
   [[nodiscard]] bool IsInjectEmpty() const {
