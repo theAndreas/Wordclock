@@ -102,8 +102,8 @@ char const* SkipNumber(char const* string, char const* last, uint8_t base);
 /*!
  * \brief Copies at most `length` - 1 characters of `source` into `destination`, and terminates it.
  *
- * The copy is done by strncpy(), so a shorter `source` is followed by terminators up to
- * `length` - 1. The terminator at `length` - 1 is written whatever `source` holds.
+ * A shorter `source` is followed by terminators up to `length` - 1, as strncpy() writes them. The
+ * terminator at `length` - 1 is written whatever `source` holds.
  *
  * \param[out] destination The buffer, with room for `length` characters.
  * \param[in] source The string to copy, terminated.
