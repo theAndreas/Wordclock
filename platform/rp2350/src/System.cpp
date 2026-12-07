@@ -167,6 +167,19 @@ utl::Status CopyIfItFits(char const* value, char* string, size_t capacity) {
   return utl::Status::Ok();
 }
 
+/*
+ * Power saving is a mode on this core rather than a flag: the default one is the modem sleep
+ * the ESP32 backend asks for by name, and the aggressive one adds latency a console typed into
+ * would notice.
+ */
+void SetPowerSaving() {
+  if (WORDCLOCK_WIFI_MODEM_SLEEP) {
+    WiFi.defaultLowPowerMode();
+  } else {
+    WiFi.noLowPowerMode();
+  }
+}
+
 }  // namespace
 
 /*
@@ -292,16 +305,7 @@ void System::StartNetwork() {
 
   access_point_open_ = false;
   WiFi.mode(WIFI_STA);
-  /*
-   * Power saving is a mode on this core rather than a flag: the default one is the modem
-   * sleep the ESP32 backend asks for by name, and the aggressive one adds latency a
-   * console typed into would notice.
-   */
-  if (WORDCLOCK_WIFI_MODEM_SLEEP) {
-    WiFi.defaultLowPowerMode();
-  } else {
-    WiFi.noLowPowerMode();
-  }
+  SetPowerSaving();
 
   /*
    * No setAutoReconnect() here: this core has none, and joining again is what stands in

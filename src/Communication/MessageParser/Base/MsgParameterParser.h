@@ -202,6 +202,8 @@ class MsgParameterParser {
     return 0u;
   }
 
+  // Long, as one branch per type of argument is, each behind the switch that builds it in.
+  // NOLINTNEXTLINE(readability-function-size)
   PositionType ParseArgument(MsgParameter parameter, char const* argument) {
 #if MSG_PARAMETER_PARSER_ARGUMENT_TYPE_CHAR
     if (parameter.GetArgumentType() == MsgParameter::ArgumentTypeType::kChar) {

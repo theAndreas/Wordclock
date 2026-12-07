@@ -310,6 +310,8 @@ void SendUpdateResult(AsyncWebServerRequest* request, bool ok, char const* reaso
  * and not only there: a check that happened after the writing would have let an unauthorised
  * upload fill the filesystem first.
  */
+// The library's callback, whose parameters are the library's to choose.
+// NOLINTNEXTLINE(readability-function-size)
 void HandleUpdateBody(AsyncWebServerRequest* request, uint8_t const* data, size_t length,
                       size_t index, size_t total) {
   if (index == 0u) {
@@ -416,6 +418,8 @@ void HandleDisplay(AsyncWebServerRequest* request) {
  * the socket owns its client list, so a client that simply vanished stops being broadcast to
  * without anything here noticing.
  */
+// The library's callback, whose parameters are the library's to choose.
+// NOLINTNEXTLINE(readability-function-size)
 void OnSocketEvent(AsyncWebSocket*, AsyncWebSocketClient*, AwsEventType type, void const* argument,
                    uint8_t const* payload, size_t length) {
   if (type == WS_EVT_CONNECT) {
@@ -444,17 +448,8 @@ void OnSocketEvent(AsyncWebSocket*, AsyncWebSocketClient*, AwsEventType type, vo
   WebFrontend::InjectCommand(reinterpret_cast<char const*>(payload), length);
 }
 
-}  // namespace
-
-/*
- * Instance methods, though some of them read no member: they are the interface the
- * firmware core calls through GetInstance(), and every backend - the simulator's
- * stand-ins included - offers it that way. Whether this backend's implementation
- * happens to need a member is its own detail, and answering the check would carry
- * that detail into the interface.
- */
-// NOLINTBEGIN(readability-convert-member-functions-to-static)
-utl::Status WebInterface::Begin() {
+// Registers the web socket and every route the server answers.
+void RegisterRoutes() {
   socket.onEvent(OnSocketEvent);
   /*
    * The password at the handshake, as every route asks for it: without this, a client that
@@ -486,6 +481,32 @@ utl::Status WebInterface::Begin() {
    * in.
    */
   http_server.on("/update", HTTP_POST, HandleUpdate, nullptr, HandleUpdateBody);
+}
+
+void AnnounceOverMdns() {
+  if (MDNS.begin(WEB_INTERFACE_HOSTNAME)) {
+    MDNS.addService("http", "tcp", WEB_INTERFACE_PORT);
+    Serial.print(F("Web: http://"));
+    Serial.print(WEB_INTERFACE_HOSTNAME);
+    Serial.println(F(".local"));
+  } else {
+    /* Not fatal: the address still works, it just has to be looked up. */
+    Serial.println(F("Web: mDNS unavailable, reach the clock by its address"));
+  }
+}
+
+}  // namespace
+
+/*
+ * Instance methods, though some of them read no member: they are the interface the
+ * firmware core calls through GetInstance(), and every backend - the simulator's
+ * stand-ins included - offers it that way. Whether this backend's implementation
+ * happens to need a member is its own detail, and answering the check would carry
+ * that detail into the interface.
+ */
+// NOLINTBEGIN(readability-convert-member-functions-to-static)
+utl::Status WebInterface::Begin() {
+  RegisterRoutes();
 
   /*
    * No failure to report: this library's begin() returns nothing and starts listening on
@@ -499,16 +520,7 @@ utl::Status WebInterface::Begin() {
   /* Only now, so a line printed during startup cannot reach a half-built server. */
   WordclockSerial::GetInstance().SetLineSink(SendLineToClients);
 
-  if (MDNS.begin(WEB_INTERFACE_HOSTNAME)) {
-    MDNS.addService("http", "tcp", WEB_INTERFACE_PORT);
-    Serial.print(F("Web: http://"));
-    Serial.print(WEB_INTERFACE_HOSTNAME);
-    Serial.println(F(".local"));
-  } else {
-    /* Not fatal: the address still works, it just has to be looked up. */
-    Serial.println(F("Web: mDNS unavailable, reach the clock by its address"));
-  }
-
+  AnnounceOverMdns();
   return utl::Status::Ok();
 }
 

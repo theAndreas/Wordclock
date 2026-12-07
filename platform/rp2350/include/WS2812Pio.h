@@ -91,6 +91,9 @@ class WS2812Pio {
   bool is_ready_{false};
   int dma_channel_{-1};
 
+  // Runs the program loaded at program_offset on the state machine, driving the pin.
+  static void StartStateMachine(uint8_t pin, unsigned program_offset);
+
  public:
   /*! \brief Returns the one transmitter. */
   static WS2812Pio& GetInstance() {

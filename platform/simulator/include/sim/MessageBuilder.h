@@ -113,6 +113,8 @@ class MessageBuilder : public wxDialog {
   }
 
   wxBoxSizer* CreateSizerAll(wxWindow* parent);
+  void CreateCommandChoice(wxWindow* parent);
+  wxBoxSizer* CreateOptionRow(wxWindow* parent, uint_fast8_t index);
 
   message_catalog::CommandType const& GetSelectedCommand() const {
     return message_catalog::GetCommand(static_cast<byte>(command_choice_->GetSelection()));
@@ -122,6 +124,7 @@ class MessageBuilder : public wxDialog {
   // of its names or a text field with its range as the hint.
   static void FillOptionRow(OptionRowType const& row, message_catalog::OptionType const& option);
   void ShowOptionsOfSelectedCommand();
+  void ShowOptionRow(message_catalog::CommandType const& command, uint_fast8_t index);
   wxString BuildMessage() const;
   void UpdatePreview() { preview_->SetValue(BuildMessage()); }
 

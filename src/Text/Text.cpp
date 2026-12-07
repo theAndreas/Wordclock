@@ -39,58 +39,51 @@ utl::Status Text::SetChar(byte column, byte row, char character, FontType font) 
   return SetFontIndex(column, row, font_index.value(), font);
 }
 
+template <typename FontClass>
+utl::Status Text::SetFontIndexHorizontal(byte column, byte row, byte font_index) {
+  typename FontClass::FontCharType font_char;
+  utl::Status const status{FontClass::GetChar(font_index, font_char)};
+  if (!status.IsOk()) {
+    return status;
+  }
+  SetCharFontHorizontal(column, row, font_char);
+  return utl::Status::Ok();
+}
+
+template <typename FontClass>
+utl::Status Text::SetFontIndexVertical(byte column, byte row, byte font_index) {
+  typename FontClass::FontCharType font_char;
+  utl::Status const status{FontClass::GetChar(font_index, font_char)};
+  if (!status.IsOk()) {
+    return status;
+  }
+  return SetCharFontVertical(column, row, font_char, FontClass::kHeight);
+}
+
 utl::Status Text::SetFontIndex(byte column, byte row, byte font_index, FontType font) {
 #if TEXT_SUPPORT_FONT_5X8
   if (font == FontType::kFont5x8) {
-    FontSprite5x8::FontCharType font_char;
-    utl::Status const status{FontSprite5x8::GetChar(font_index, font_char)};
-    if (!status.IsOk()) {
-      return status;
-    }
-    return SetCharFontVertical(column, row, font_char, FontSprite5x8::kHeight);
+    return SetFontIndexVertical<FontSprite5x8>(column, row, font_index);
   }
 #endif
 #if TEXT_SUPPORT_FONT_7X9
   if (font == FontType::kFont7x9) {
-    FontCourierNew7x9::FontCharType font_char;
-    utl::Status const status{FontCourierNew7x9::GetChar(font_index, font_char)};
-    if (!status.IsOk()) {
-      return status;
-    }
-    SetCharFontHorizontal(column, row, font_char);
-    return utl::Status::Ok();
+    return SetFontIndexHorizontal<FontCourierNew7x9>(column, row, font_index);
   }
 #endif
 #if TEXT_SUPPORT_FONT_7X10
   if (font == FontType::kFont7x10) {
-    FontCourierNew7x10::FontCharType font_char;
-    utl::Status const status{FontCourierNew7x10::GetChar(font_index, font_char)};
-    if (!status.IsOk()) {
-      return status;
-    }
-    SetCharFontHorizontal(column, row, font_char);
-    return utl::Status::Ok();
+    return SetFontIndexHorizontal<FontCourierNew7x10>(column, row, font_index);
   }
 #endif
 #if TEXT_SUPPORT_FONT_9X10
   if (font == FontType::kFont9x10) {
-    FontLucidaSans9x10::FontCharType font_char;
-    utl::Status const status{FontLucidaSans9x10::GetChar(font_index, font_char)};
-    if (!status.IsOk()) {
-      return status;
-    }
-    return SetCharFontVertical(column, row, font_char, FontLucidaSans9x10::kHeight);
+    return SetFontIndexVertical<FontLucidaSans9x10>(column, row, font_index);
   }
 #endif
 #if TEXT_SUPPORT_FONT_10X10
   if (font == FontType::kFont10x10) {
-    FontTahoma10x10::FontCharType font_char;
-    utl::Status const status{FontTahoma10x10::GetChar(font_index, font_char)};
-    if (!status.IsOk()) {
-      return status;
-    }
-    SetCharFontHorizontal(column, row, font_char);
-    return utl::Status::Ok();
+    return SetFontIndexHorizontal<FontTahoma10x10>(column, row, font_index);
   }
 #endif
   return TextError::kFontNotBuiltIn;

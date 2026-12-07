@@ -78,8 +78,13 @@ class MessageDecoder {
    * it is not. Serves the options of an answer as well as an error and its api, which
    * differ only in where their names come from.
    */
-  static wxString DescribeValue(char const* label, wxString const& value, char const* const* names,
-                                byte number_of_names, uint16_t minimum = 0u);
+  struct ValueNamesType {
+    char const* const* names{nullptr};
+    byte number_of_names{0u};
+    uint16_t minimum{0u};  // the value the first name is of
+  };
+  static wxString DescribeValue(char const* label, wxString const& value,
+                                ValueNamesType const& value_names);
 
   static wxString DescribeAnswer(wxString const& line);
   static wxString DescribeArgument(message_catalog::CommandType const& command,

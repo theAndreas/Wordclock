@@ -292,6 +292,22 @@ void WriteOption(ChunkWriter& writer, message_catalog::OptionType const& option)
   writer.Put('}');
 }
 
+// The strip as it is lit, three bytes an LED, in the order the strip reads them.
+void GatherFrame(byte* frame) {
+  // The check takes the writes through *target++ below for reads (clang-tidy 23).
+  // NOLINTNEXTLINE(misc-const-correctness)
+  byte* target = frame;
+  Pixels const& strip = Pixels::GetInstance();
+
+  for (uint_fast8_t index{0u}; index < PIXELS_NUMBER_OF_LEDS; index++) {
+    Pixel const colour = strip.GetOutputPixel(static_cast<byte>(index));
+
+    *target++ = colour.GetGreen();
+    *target++ = colour.GetRed();
+    *target++ = colour.GetBlue();
+  }
+}
+
 }  // namespace
 
 byte WebFrontend::GetNumberOfAssets() {
@@ -423,18 +439,7 @@ void WebFrontend::BroadcastFrame() {
   }
 
   byte frame[kFrameSize];
-  // The check takes the writes through *target++ below for reads (clang-tidy 23).
-  // NOLINTNEXTLINE(misc-const-correctness)
-  byte* target = frame;
-  Pixels const& strip = Pixels::GetInstance();
-
-  for (uint_fast8_t index{0u}; index < PIXELS_NUMBER_OF_LEDS; index++) {
-    Pixel const colour = strip.GetOutputPixel(static_cast<byte>(index));
-
-    *target++ = colour.GetGreen();
-    *target++ = colour.GetRed();
-    *target++ = colour.GetBlue();
-  }
+  GatherFrame(frame);
 
   if (!forced && (memcmp(frame, last_frame_, kFrameSize) == 0)) {
     return;

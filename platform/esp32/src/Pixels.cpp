@@ -74,11 +74,7 @@ byte frame_buffer[kFrameSize]{};
 rmt_channel_handle_t rmt_channel{nullptr};
 rmt_encoder_handle_t rmt_encoder{nullptr};
 
-}  // namespace
-
-void Pixels::Init(byte pin) {
-  pin_ = pin;
-
+rmt_tx_channel_config_t MakeChannelConfig(byte pin) {
   /*
    * Zeroed first, as the IDF's examples do, so that the fields of a later IDF that this code
    * does not name start out at zero. The zero is not a clock source; the line after the next
@@ -86,20 +82,16 @@ void Pixels::Init(byte pin) {
    */
   // NOLINTNEXTLINE(bugprone-invalid-enum-default-initialization)
   rmt_tx_channel_config_t channel_config{};
-  channel_config.gpio_num = static_cast<gpio_num_t>(pin_);
+  channel_config.gpio_num = static_cast<gpio_num_t>(pin);
   channel_config.clk_src = RMT_CLK_SRC_DEFAULT;
   channel_config.resolution_hz = kRmtResolutionHz;
   channel_config.mem_block_symbols = kRmtMemoryBlockSymbols;
   channel_config.trans_queue_depth = kRmtQueueDepth;
+  return channel_config;
+}
 
-  esp_err_t result = rmt_new_tx_channel(&channel_config, &rmt_channel);
-  if (result != ESP_OK) {
-    Serial.print(F("Pixels: RMT channel failed, error "));
-    Serial.println(static_cast<int>(result));
-    rmt_channel = nullptr;
-    return;
-  }
-
+// A WS2812 bit is a high and then a low phase, a one's high phase the longer of the two.
+rmt_bytes_encoder_config_t MakeEncoderConfig() {
   rmt_bytes_encoder_config_t encoder_config{};
   encoder_config.bit0.level0 = 1u;
   encoder_config.bit0.duration0 = kBit0HighTicks;
@@ -110,7 +102,24 @@ void Pixels::Init(byte pin) {
   encoder_config.bit1.level1 = 0u;
   encoder_config.bit1.duration1 = kBit1LowTicks;
   encoder_config.flags.msb_first = 1u;
+  return encoder_config;
+}
 
+}  // namespace
+
+void Pixels::Init(byte pin) {
+  pin_ = pin;
+
+  rmt_tx_channel_config_t const channel_config{MakeChannelConfig(pin_)};
+  esp_err_t result = rmt_new_tx_channel(&channel_config, &rmt_channel);
+  if (result != ESP_OK) {
+    Serial.print(F("Pixels: RMT channel failed, error "));
+    Serial.println(static_cast<int>(result));
+    rmt_channel = nullptr;
+    return;
+  }
+
+  rmt_bytes_encoder_config_t const encoder_config{MakeEncoderConfig()};
   result = rmt_new_bytes_encoder(&encoder_config, &rmt_encoder);
   if (result != ESP_OK) {
     Serial.print(F("Pixels: RMT encoder failed, error "));

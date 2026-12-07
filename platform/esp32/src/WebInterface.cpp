@@ -191,6 +191,38 @@ esp_err_t SendUpdateResult(httpd_req_t* request, bool ok, char const* reason) {
 }
 
 /*
+ * Writes the request body, `announced` bytes, into the partition Update.begin() claimed, and
+ * returns nullptr - or, with the partition given back, why it could not.
+ *
+ * One kilobyte at a time, on the server's own task. Larger buffers buy nothing here: the flash
+ * write is what takes the time, and this runs beside the clock rather than inside its tick, so
+ * the display keeps its frames throughout.
+ */
+char const* WriteImage(httpd_req_t* request, size_t announced) {
+  char chunk[1024u];
+  size_t received = 0u;
+
+  while (received < announced) {
+    int const read = httpd_req_recv(request, chunk, sizeof(chunk));
+
+    // A dropped connection halfway through, which is the case the abort exists for:
+    // without it the next attempt would find the partition still claimed.
+    if (read <= 0) {
+      Update.abort();
+      return "the upload stopped before the image was complete";
+    }
+    if (Update.write(reinterpret_cast<uint8_t*>(chunk), static_cast<size_t>(read)) !=
+        static_cast<size_t>(read)) {
+      char const* const reason{Update.errorString()};
+      Update.abort();
+      return reason;
+    }
+    received += static_cast<size_t>(read);
+  }
+  return nullptr;
+}
+
+/*
  * Takes a new firmware image over HTTP and reboots into it. Every way out sends an answer
  * first, whichever answer that is.
  *
@@ -235,30 +267,9 @@ esp_err_t HandleUpdate(httpd_req_t* request) {
     return SendUpdateResult(request, false, Update.errorString());
   }
 
-  /*
-   * One kilobyte at a time, on the server's own task. Larger buffers buy nothing here:
-   * the flash write is what takes the time, and this runs beside the clock rather than
-   * inside its tick, so the display keeps its frames throughout.
-   */
-  char chunk[1024u];
-  size_t received = 0u;
-
-  while (received < announced) {
-    int const read = httpd_req_recv(request, chunk, sizeof(chunk));
-
-    // A dropped connection halfway through, which is the case the abort exists for:
-    // without it the next attempt would find the partition still claimed.
-    if (read <= 0) {
-      Update.abort();
-      return SendUpdateResult(request, false, "the upload stopped before the image was complete");
-    }
-    if (Update.write(reinterpret_cast<uint8_t*>(chunk), static_cast<size_t>(read)) !=
-        static_cast<size_t>(read)) {
-      char const* reason = Update.errorString();
-      Update.abort();
-      return SendUpdateResult(request, false, reason);
-    }
-    received += static_cast<size_t>(read);
+  char const* const reason{WriteImage(request, announced)};
+  if (reason != nullptr) {
+    return SendUpdateResult(request, false, reason);
   }
 
   if (!Update.end(true)) {
@@ -367,17 +378,7 @@ void OnSocketClosed(httpd_handle_t, int descriptor) {
   close(descriptor);
 }
 
-}  // namespace
-
-/*
- * Instance methods, though some of them read no member: they are the interface the
- * firmware core calls through GetInstance(), and every backend - the simulator's
- * stand-ins included - offers it that way. Whether this backend's implementation
- * happens to need a member is its own detail, and answering the check would carry
- * that detail into the interface.
- */
-// NOLINTBEGIN(readability-convert-member-functions-to-static)
-utl::Status WebInterface::Begin() {
+httpd_config_t MakeServerConfig() {
   // The C cast is FreeRTOS's tskIDLE_PRIORITY, which the IDF's defaults expand to; those
   // defaults are what the server is documented with, so they are taken whole.
   // NOLINTNEXTLINE(clang-diagnostic-old-style-cast,bugprone-signed-bitwise)
@@ -388,8 +389,8 @@ utl::Status WebInterface::Begin() {
   config.max_open_sockets = WEB_INTERFACE_MAX_CLIENTS + 2u;
   /*
    * Said rather than left to the default, which is 8 and was exactly the count until the
-   * console moved to its own route. A route past the limit is refused by the registration
-   * below and nothing here reads that answer, so the failure would be one route quietly
+   * console moved to its own route. A route past the limit is refused by the registration in
+   * RegisterRoutes() and nothing there reads that answer, so the failure would be one route quietly
    * missing - and the test that counts them is what would find it, on a host, rather than a
    * browser on somebody's wall. The next route to be added has to raise this number with it.
    */
@@ -397,19 +398,17 @@ utl::Status WebInterface::Begin() {
   config.close_fn = OnSocketClosed;
   /* Its own task, so nothing here runs inside the firmware's tick. */
   config.core_id = 0;
+  return config;
+}
 
-  if (httpd_start(&http_server, &config) != ESP_OK) {
-    http_server = nullptr;
-    Serial.println(F("Web: server failed to start, console stays on the UART"));
-    return SystemError::kRefused;
-  }
-
+// Registers every route the server answers.
+void RegisterRoutes() {
   /*
    * The files served unchanged, one route per entry of WebFrontend's table. The array is
    * static because httpd keeps the pointer it is registered with rather than a copy, and
    * sized from the table so that a file added to web/ needs no edit here - only
-   * max_uri_handlers above has to still be large enough, which is why that number is said
-   * out loud rather than left at its default.
+   * max_uri_handlers in MakeServerConfig() has to still be large enough, which is why that number
+   * is said out loud rather than left at its default.
    */
   static httpd_uri_t asset_uris[WebFrontend::kMaxAssets]{};
 
@@ -436,10 +435,9 @@ utl::Status WebInterface::Begin() {
   httpd_register_uri_handler(http_server, &kDisplayUri);
   httpd_register_uri_handler(http_server, &kUpdateUri);
   httpd_register_uri_handler(http_server, &kSocketUri);
+}
 
-  /* Only now, so a line printed during startup cannot reach a half-built server. */
-  WordclockSerial::GetInstance().SetLineSink(SendLineToClients);
-
+void AnnounceOverMdns() {
   if (MDNS.begin(WEB_INTERFACE_HOSTNAME)) {
     MDNS.addService("http", "tcp", WEB_INTERFACE_PORT);
     Serial.print(F("Web: http://"));
@@ -449,7 +447,33 @@ utl::Status WebInterface::Begin() {
     /* Not fatal: the address still works, it just has to be looked up. */
     Serial.println(F("Web: mDNS unavailable, reach the clock by its address"));
   }
+}
 
+}  // namespace
+
+/*
+ * Instance methods, though some of them read no member: they are the interface the
+ * firmware core calls through GetInstance(), and every backend - the simulator's
+ * stand-ins included - offers it that way. Whether this backend's implementation
+ * happens to need a member is its own detail, and answering the check would carry
+ * that detail into the interface.
+ */
+// NOLINTBEGIN(readability-convert-member-functions-to-static)
+utl::Status WebInterface::Begin() {
+  httpd_config_t const config{MakeServerConfig()};
+
+  if (httpd_start(&http_server, &config) != ESP_OK) {
+    http_server = nullptr;
+    Serial.println(F("Web: server failed to start, console stays on the UART"));
+    return SystemError::kRefused;
+  }
+
+  RegisterRoutes();
+
+  /* Only now, so a line printed during startup cannot reach a half-built server. */
+  WordclockSerial::GetInstance().SetLineSink(SendLineToClients);
+
+  AnnounceOverMdns();
   return utl::Status::Ok();
 }
 

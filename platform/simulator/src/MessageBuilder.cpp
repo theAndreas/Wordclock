@@ -40,10 +40,7 @@ MessageBuilder::MessageBuilder(wxWindow* parent, wxString const& title)
 
 MessageBuilder::~MessageBuilder() = default;
 
-wxBoxSizer* MessageBuilder::CreateSizerAll(wxWindow* parent) {
-  auto* static_box{new wxStaticBox(parent, kIdStaticBoxMessage, _T("Command"))};
-  auto* sizer_all{new wxStaticBoxSizer(static_box, wxVERTICAL)};
-
+void MessageBuilder::CreateCommandChoice(wxWindow* parent) {
   // wxCB_READONLY so it behaves as the wxChoice it replaces: pick from the list, do not
   // type into it.
   command_choice_ =
@@ -55,7 +52,30 @@ wxBoxSizer* MessageBuilder::CreateSizerAll(wxWindow* parent) {
     command_choice_->Append(wxString::Format(wxT("%u  %s"), command.number, command.label));
   }
   command_choice_->SetSelection(0);
+}
 
+wxBoxSizer* MessageBuilder::CreateOptionRow(wxWindow* parent, uint_fast8_t index) {
+  auto* sizer_option{new wxBoxSizer(wxHORIZONTAL)};
+
+  option_rows_[index].use = new wxCheckBox(parent, kIdCheckboxOptionFirst + index, _T(""));
+  option_rows_[index].value = new wxTextCtrl(parent, kIdTextOptionFirst + index, _T(""),
+                                             wxDefaultPosition, wxSize(kValueWidth, -1));
+  option_rows_[index].choice = new wxOwnerDrawnComboBox(
+      parent, kIdChoiceOptionFirst + index, wxEmptyString, wxDefaultPosition,
+      wxSize(kChoiceWidth, -1), 0, nullptr, wxCB_READONLY);
+  option_rows_[index].choice->SetPopupMaxHeight(kPopupMaxHeight);
+
+  sizer_option->Add(option_rows_[index].use, 1, wxALIGN_CENTER_VERTICAL);
+  sizer_option->Add(option_rows_[index].value, 0, wxALIGN_CENTER_VERTICAL);
+  sizer_option->Add(option_rows_[index].choice, 0, wxALIGN_CENTER_VERTICAL);
+  return sizer_option;
+}
+
+wxBoxSizer* MessageBuilder::CreateSizerAll(wxWindow* parent) {
+  auto* static_box{new wxStaticBox(parent, kIdStaticBoxMessage, _T("Command"))};
+  auto* sizer_all{new wxStaticBoxSizer(static_box, wxVERTICAL)};
+
+  CreateCommandChoice(parent);
   sizer_all->Add(command_choice_, 0, wxALL | wxEXPAND, kBorder);
 
   /*
@@ -64,23 +84,10 @@ wxBoxSizer* MessageBuilder::CreateSizerAll(wxWindow* parent) {
    * widgets over and over, with more to go wrong.
    */
   for (uint_fast8_t index{0u}; index < MESSAGE_CATALOG_MAX_NUMBER_OF_OPTIONS; index++) {
-    auto* sizer_option{new wxBoxSizer(wxHORIZONTAL)};
-
-    option_rows_[index].use = new wxCheckBox(parent, kIdCheckboxOptionFirst + index, _T(""));
-    option_rows_[index].value = new wxTextCtrl(parent, kIdTextOptionFirst + index, _T(""),
-                                               wxDefaultPosition, wxSize(kValueWidth, -1));
-    option_rows_[index].choice = new wxOwnerDrawnComboBox(
-        parent, kIdChoiceOptionFirst + index, wxEmptyString, wxDefaultPosition,
-        wxSize(kChoiceWidth, -1), 0, nullptr, wxCB_READONLY);
-    option_rows_[index].choice->SetPopupMaxHeight(kPopupMaxHeight);
-
-    sizer_option->Add(option_rows_[index].use, 1, wxALIGN_CENTER_VERTICAL);
-    sizer_option->Add(option_rows_[index].value, 0, wxALIGN_CENTER_VERTICAL);
-    sizer_option->Add(option_rows_[index].choice, 0, wxALIGN_CENTER_VERTICAL);
-
     // wxWidgets' flags are int enumerators, ORed as the library documents them.
     // NOLINTNEXTLINE(bugprone-signed-bitwise)
-    sizer_all->Add(sizer_option, 0, wxLEFT | wxRIGHT | wxBOTTOM | wxEXPAND, kBorder);
+    sizer_all->Add(CreateOptionRow(parent, index), 0, wxLEFT | wxRIGHT | wxBOTTOM | wxEXPAND,
+                   kBorder);
   }
 
   auto* preview_label{new wxStaticText(parent, wxID_ANY, _T("Message"))};
@@ -118,6 +125,37 @@ void MessageBuilder::FillOptionRow(OptionRowType const& row,
   }
 }
 
+void MessageBuilder::ShowOptionRow(message_catalog::CommandType const& command,
+                                   uint_fast8_t index) {
+  bool const exists = index < command.number_of_options;
+  /*
+   * A read-only field is answered, never sent, so it gets no row of its own. Its
+   * name is still in the catalog, which is what lets the decoder put a label on it
+   * when the answer comes back.
+   */
+  bool const used = exists && !command.options[index].read_only;
+  bool const named = used && (command.options[index].value_names != nullptr);
+
+  /*
+   * Cleared for every option this command has, not only for the ones that get a row:
+   * a checkbox left ticked from a previous command would otherwise put its option
+   * into the message although nothing shows it.
+   */
+  if (exists) {
+    option_rows_[index].use->SetValue(false);
+  }
+
+  if (used) {
+    FillOptionRow(option_rows_[index], command.options[index]);
+  }
+
+  option_rows_[index].use->Show(used);
+  option_rows_[index].value->Show(used && !named);
+  option_rows_[index].choice->Show(used && named);
+  /* Every row starts unticked, so every argument starts greyed out. */
+  EnableOptionValue(static_cast<byte>(index), false);
+}
+
 /*
  * Brings the option rows in line with the selected command. Rows beyond the command's option
  * list are hidden. The ones in use are reset rather than left as they were, so an argument
@@ -128,33 +166,7 @@ void MessageBuilder::ShowOptionsOfSelectedCommand() {
   message_catalog::CommandType const& command = GetSelectedCommand();
 
   for (uint_fast8_t index{0u}; index < MESSAGE_CATALOG_MAX_NUMBER_OF_OPTIONS; index++) {
-    bool const exists = index < command.number_of_options;
-    /*
-     * A read-only field is answered, never sent, so it gets no row of its own. Its
-     * name is still in the catalog, which is what lets the decoder put a label on it
-     * when the answer comes back.
-     */
-    bool const used = exists && !command.options[index].read_only;
-    bool const named = used && (command.options[index].value_names != nullptr);
-
-    /*
-     * Cleared for every option this command has, not only for the ones that get a row:
-     * a checkbox left ticked from a previous command would otherwise put its option
-     * into the message although nothing shows it.
-     */
-    if (exists) {
-      option_rows_[index].use->SetValue(false);
-    }
-
-    if (used) {
-      FillOptionRow(option_rows_[index], command.options[index]);
-    }
-
-    option_rows_[index].use->Show(used);
-    option_rows_[index].value->Show(used && !named);
-    option_rows_[index].choice->Show(used && named);
-    /* Every row starts unticked, so every argument starts greyed out. */
-    EnableOptionValue(index, false);
+    ShowOptionRow(command, index);
   }
 
   /*

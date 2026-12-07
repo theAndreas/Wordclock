@@ -118,8 +118,9 @@ wxString MessageDecoder::DescribeArgument(message_catalog::CommandType const& co
     return token;
   }
 
-  return DescribeValue(option->label, value, option->value_names, option->number_of_value_names,
-                       option->minimum);
+  return DescribeValue(
+      option->label, value,
+      ValueNamesType{option->value_names, option->number_of_value_names, option->minimum});
 }
 
 /*
@@ -158,8 +159,9 @@ wxString MessageDecoder::DescribeRemoteProcedureCall(wxString const& line) {
   /* The procedure is the command's only option. */
   message_catalog::OptionType const& option = command->options[0];
   wxString described = kCommandIndent + wxString(command->label) + _T("\n") + kArgumentIndent +
-                       DescribeValue(option.label, number, option.value_names,
-                                     option.number_of_value_names, option.minimum) +
+                       DescribeValue(option.label, number,
+                                     ValueNamesType{option.value_names,
+                                                    option.number_of_value_names, option.minimum}) +
                        _T("\n");
 
   while (tokenizer.HasMoreTokens()) {
@@ -198,16 +200,17 @@ wxString MessageDecoder::DescribeErrorPart(wxString const& part, char const* ind
 
   if (part.StartsWith(kApiPrefix, &rest)) {
     return indent +
-           DescribeValue(kApiPrefix, rest.BeforeFirst(kErrorPartDelimiter), kApiValueNames,
-                         NUMBER_OF(kApiValueNames)) +
+           DescribeValue(kApiPrefix, rest.BeforeFirst(kErrorPartDelimiter),
+                         ValueNamesType{kApiValueNames, NUMBER_OF(kApiValueNames)}) +
            _T("\n") + DescribeErrorPart(rest.AfterFirst(kErrorPartDelimiter), indent);
   }
 
   if (part.StartsWith(kErrorPrefix, &rest)) {
-    wxString described = indent +
-                         DescribeValue(kErrorPrefix, rest.BeforeFirst(kErrorPartDelimiter),
-                                       kErrorValueNames, NUMBER_OF(kErrorValueNames)) +
-                         _T("\n");
+    wxString described =
+        indent +
+        DescribeValue(kErrorPrefix, rest.BeforeFirst(kErrorPartDelimiter),
+                      ValueNamesType{kErrorValueNames, NUMBER_OF(kErrorValueNames)}) +
+        _T("\n");
 
     /* Only the shape that names an option has anything after the delimiter. */
     wxString const option = rest.AfterFirst(kErrorPartDelimiter);
@@ -227,8 +230,7 @@ wxString MessageDecoder::DescribeErrorPart(wxString const& part, char const* ind
  * name is what makes the line readable, the number is what was actually on the wire.
  */
 wxString MessageDecoder::DescribeValue(char const* label, wxString const& value,
-                                       char const* const* names, byte number_of_names,
-                                       uint16_t minimum) {
+                                       ValueNamesType const& value_names) {
   // The labels of the error shapes carry the delimiter the firmware prints them with,
   // which would read oddly in front of one of ours.
   wxString described = wxString(label);
@@ -236,9 +238,10 @@ wxString MessageDecoder::DescribeValue(char const* label, wxString const& value,
   described += kNameValueSeparator;
 
   uint16_t number{0u};
-  if ((names != nullptr) && ToValue(value, number) && (number >= minimum) &&
-      ((number - minimum) < number_of_names)) {
-    described += wxString::Format(wxT("%s (%s)"), names[number - minimum], value);
+  uint16_t const minimum{value_names.minimum};
+  if ((value_names.names != nullptr) && ToValue(value, number) && (number >= minimum) &&
+      ((number - minimum) < value_names.number_of_names)) {
+    described += wxString::Format(wxT("%s (%s)"), value_names.names[number - minimum], value);
   } else {
     described += value;
   }

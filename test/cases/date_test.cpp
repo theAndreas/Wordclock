@@ -10,6 +10,30 @@
 #include "test/check.h"
 #include "utl/utility.h"
 
+namespace {
+
+byte GetDaysOfMonth(uint16_t year, byte month) {
+  constexpr byte kDaysOfMonth[]{31u, 28u, 31u, 30u, 31u, 30u, 31u, 31u, 30u, 31u, 30u, 31u};
+  bool const is_leap_february{(month == 2u) && (year % 4u == 0u)};
+  return static_cast<byte>(kDaysOfMonth[month - 1u] + (is_leap_february ? 1u : 0u));
+}
+
+// Counts the days of the month that do not fall on `weekday`, which steps on with every day.
+uint16_t CountWrongWeekdays(uint16_t year, byte month, byte& weekday) {
+  uint16_t wrong{0u};
+
+  for (byte day = 1u; day <= GetDaysOfMonth(year, month); day++) {
+    ClockDate const date(year, month, day);
+    if (utl::to_underlying(date.GetWeekday()) != weekday) {
+      wrong++;
+    }
+    weekday = static_cast<byte>((weekday + 1u) % 7u);
+  }
+  return wrong;
+}
+
+}  // namespace
+
 /*
  * Every date from 1 January 2000 to 31 December 2099, against a count that knows nothing of the
  * formula: 1 January 2000 was a Saturday, and every day after it is the next weekday. Within
@@ -20,22 +44,12 @@
  * date the DS3231 test writes, which is how it went unnoticed.
  */
 void TestWeekdayOfEveryDate() {
-  constexpr byte kDaysOfMonth[]{31u, 28u, 31u, 30u, 31u, 30u, 31u, 31u, 30u, 31u, 30u, 31u};
   byte weekday{static_cast<byte>(utl::to_underlying(ClockDate::WeekdayType::kSaturday))};
   uint16_t wrong{0u};
 
   for (uint16_t year = 2000u; year <= 2099u; year++) {
     for (byte month = 1u; month <= 12u; month++) {
-      bool const is_leap_february{(month == 2u) && (year % 4u == 0u)};
-      byte const days{static_cast<byte>(kDaysOfMonth[month - 1u] + (is_leap_february ? 1u : 0u))};
-
-      for (byte day = 1u; day <= days; day++) {
-        ClockDate const date(year, month, day);
-        if (utl::to_underlying(date.GetWeekday()) != weekday) {
-          wrong++;
-        }
-        weekday = static_cast<byte>((weekday + 1u) % 7u);
-      }
+      wrong = static_cast<uint16_t>(wrong + CountWrongWeekdays(year, month, weekday));
     }
   }
   Expect(wrong == 0u, "every date from 2000 to 2099 falls on its weekday");

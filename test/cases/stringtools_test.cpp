@@ -27,12 +27,11 @@ bool Converts(char const* text, ResultType result, T expected, T start = T{42}) 
 
 /*
  * Reads `text` into a fresh value and reports whether the result, the characters read and the value
- * are the ones expected; the value starts at `start`, as above.
+ * are the ones expected; the value starts at 42, as above.
  */
 template <typename T>
-bool Reads(char const* text, ResultType result, string_tools::PositionType read, T expected,
-           T start = T{42}) {
-  T value{start};
+bool Reads(char const* text, ResultType result, string_tools::PositionType read, T expected) {
+  T value{42};
   string_tools::PositionType position{0u};
   return (string_tools::StringTo(text, position, value) == result) && (position == read) &&
          (value == expected);

@@ -47,6 +47,9 @@ void DispatchCommand(char const* parameter) {
 }
 }  // namespace
 
+// Long, as one case per command is: split up, a command would have to be looked for in several
+// places.
+// NOLINTNEXTLINE(readability-function-size)
 void MsgCmdParser::Parse() {
   CommandType const command = GetCommand();
   char const* parameter = GetParameter();

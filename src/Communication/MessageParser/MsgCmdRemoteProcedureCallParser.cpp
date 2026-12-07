@@ -35,6 +35,11 @@ void MsgCmdRemoteProcedureCallParser::SendAnswer() const {
   }
 }
 
+/*
+ * Long, as one case per id is: split up by module, an id would have to be looked for in several
+ * places, and the comments on a group would lose the cases beside them.
+ */
+// NOLINTNEXTLINE(readability-function-size)
 void MsgCmdRemoteProcedureCallParser::Process() {
   switch (rpc_id_) {
     case RpcIdType::kIlluminanceCalibrationMaxValue:

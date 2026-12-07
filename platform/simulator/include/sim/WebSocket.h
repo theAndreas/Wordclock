@@ -59,6 +59,7 @@ class WebSocket {
 
   static bool GetKey(std::string const& request, std::string& key);
   static std::string PadSha1Message(std::string const& message);
+  static void Unmask(std::string& payload, char const* key);
   static void ProcessSha1Block(uint8_t const* block, uint32_t* state);
 
   static constexpr uint32_t RotateLeft(uint32_t value, unsigned bits) {
