@@ -19,7 +19,7 @@ BEGIN_EVENT_TABLE(Settings, wxDialog)
   EVT_CHECKBOX(kIdCheckboxTemperatureConnected, Settings::OnTemperatureConnected)
 END_EVENT_TABLE()
 
-Settings::Settings(wxWindow* parent, wxString const& title) : wxDialog(parent, wxID_ANY, title) {
+Settings::Settings(wxWindow* parent, wxString const& title) : wxDialog{parent, wxID_ANY, title} {
   // No content whose size only settles once the window is mapped, unlike the letter
   // grid in Pixels, so fitting right here is enough - no CallAfter() needed.
   SetSizerAndFit(CreateSizerAll(this));

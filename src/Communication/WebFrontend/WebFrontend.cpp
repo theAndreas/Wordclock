@@ -162,7 +162,7 @@ class ChunkWriter {
   }
 
  public:
-  explicit ChunkWriter(WebResponseBody& body) : body_(body) {}
+  explicit ChunkWriter(WebResponseBody& body) : body_{body} {}
 
   void Put(char character) {
     if (used_ == kCapacity) {

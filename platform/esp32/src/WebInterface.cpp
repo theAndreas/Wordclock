@@ -510,7 +510,7 @@ void WebTransport::SendBinary(byte const* bytes, size_t length) {
 // wire, and the empty one at the end is what closes it.
 
 WebResponseBody::WebResponseBody(struct httpd_req* request, char const* content_type)
-    : request_(request) {
+    : request_{request} {
   httpd_resp_set_type(request_, content_type);
 }
 

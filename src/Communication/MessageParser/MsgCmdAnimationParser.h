@@ -170,14 +170,14 @@ class MsgCmdAnimationParser
    *                      pointer and reads it in Parse().
    */
   explicit MsgCmdAnimationParser(char const* parameter)
-      : MsgParameterParser(kParameterTable, parameter),
+      : MsgParameterParser{kParameterTable, parameter},
         // preloaded with the current settings, so a command may set single options
         // without resetting the others
-        animation_id_(Animations::GetInstance().GetAnimation()),
-        mode_(Animations::GetInstance().GetMode()),
-        speed_(Scheduler::ConvertTaskCycleToSpeed(
-            Animations::GetInstance().GetTaskCycle(animation_id_))),
-        favourite_(Animations::GetInstance().IsFavourite(animation_id_)) {}
+        animation_id_{Animations::GetInstance().GetAnimation()},
+        mode_{Animations::GetInstance().GetMode()},
+        speed_{Scheduler::ConvertTaskCycleToSpeed(
+            Animations::GetInstance().GetTaskCycle(animation_id_))},
+        favourite_{Animations::GetInstance().IsFavourite(animation_id_)} {}
 
   /*! \brief Destroys the parser. */
   ~MsgCmdAnimationParser() = default;

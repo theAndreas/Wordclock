@@ -22,7 +22,7 @@ wxBEGIN_EVENT_TABLE(WordclockApp, wxApp)
 wxEND_EVENT_TABLE()
 /*! \endcond */
 
-WordclockApp::WordclockApp() : timer_(this, kTimerId) {
+WordclockApp::WordclockApp() : timer_{this, kTimerId} {
   timer_.Start(Scheduler::GetTaskIntervalMs());
 }
 

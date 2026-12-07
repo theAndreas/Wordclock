@@ -117,7 +117,7 @@ class MsgCmdDateParser
    *                      pointer and reads it in Parse().
    */
   explicit MsgCmdDateParser(char const* parameter)
-      : MsgParameterParser(kParameterTable, parameter) {
+      : MsgParameterParser{kParameterTable, parameter} {
     date_ = RealTimeClock::GetInstance().GetDate();
   }
 

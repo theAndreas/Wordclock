@@ -111,7 +111,7 @@ class MsgCmdNightSwitchParser
    *                      pointer and reads it in Parse().
    */
   explicit constexpr MsgCmdNightSwitchParser(char const* parameter)
-      : MsgParameterParser(kParameterTable, parameter) {}
+      : MsgParameterParser{kParameterTable, parameter} {}
 
   /*! \brief Destroys the parser. */
   ~MsgCmdNightSwitchParser() = default;

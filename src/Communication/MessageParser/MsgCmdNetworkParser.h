@@ -120,7 +120,7 @@ class MsgCmdNetworkParser
    *                      pointer and reads it in Parse().
    */
   explicit constexpr MsgCmdNetworkParser(char const* parameter)
-      : MsgParameterParser(kParameterTable, parameter) {}
+      : MsgParameterParser{kParameterTable, parameter} {}
 
   /*! \brief Destroys the parser. */
   ~MsgCmdNetworkParser() = default;

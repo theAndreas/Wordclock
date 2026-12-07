@@ -33,10 +33,10 @@ class DisplayWord {
    * \param[in] length The number of letters.
    */
   constexpr DisplayWord(byte column, byte row, byte length)
-      : column_(column), row_(row), length_(length) {}
+      : column_{column}, row_{row}, length_{length} {}
 
   /*! \brief Makes a word of length 0 at column 0 of row 0, which lights nothing. */
-  constexpr DisplayWord() : column_(0u), row_(0u), length_(0u) {}
+  constexpr DisplayWord() : column_{0u}, row_{0u}, length_{0u} {}
 
   /*! \brief Returns the number of letters. */
   byte GetLength() const { return length_; }

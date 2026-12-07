@@ -38,7 +38,7 @@ class MsgCmdOverlayTextParser : public MsgCmdOverlayParser<MsgCmdOverlayTextPars
    *                      pointer and reads it in Parse().
    */
   explicit constexpr MsgCmdOverlayTextParser(char const* parameter)
-      : MsgCmdOverlayParser(parameter) {}
+      : MsgCmdOverlayParser{parameter} {}
 
   /*! \brief Destroys the parser. */
   ~MsgCmdOverlayTextParser() = default;

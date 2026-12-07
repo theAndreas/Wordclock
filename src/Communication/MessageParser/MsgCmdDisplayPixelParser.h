@@ -155,7 +155,7 @@ class MsgCmdDisplayPixelParser
    *                      pointer and reads it in Parse().
    */
   explicit constexpr MsgCmdDisplayPixelParser(char const* parameter)
-      : MsgParameterParser(kParameterTable, parameter) {}
+      : MsgParameterParser{kParameterTable, parameter} {}
 
   /*! \brief Destroys the parser. */
   ~MsgCmdDisplayPixelParser() = default;

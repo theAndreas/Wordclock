@@ -81,7 +81,7 @@ class MsgCmdStatusParser
    *                      pointer and reads it in Parse().
    */
   explicit constexpr MsgCmdStatusParser(char const* parameter)
-      : MsgParameterParser(kParameterTable, parameter) {}
+      : MsgParameterParser{kParameterTable, parameter} {}
 
   /*! \brief Destroys the parser. */
   ~MsgCmdStatusParser() = default;

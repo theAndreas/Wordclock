@@ -571,7 +571,7 @@ void WebTransport::SendBinary(byte const* bytes, size_t length) {
  */
 
 WebResponseBody::WebResponseBody(int socket, char const* content_type)
-    : socket_(socket), content_type_(content_type) {}
+    : socket_{socket}, content_type_{content_type} {}
 
 void WebResponseBody::Write(char const* data, size_t length) { collected_.append(data, length); }
 

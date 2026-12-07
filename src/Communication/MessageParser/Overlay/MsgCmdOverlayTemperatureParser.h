@@ -39,7 +39,7 @@ class MsgCmdOverlayTemperatureParser : public MsgCmdOverlayParser<MsgCmdOverlayT
    *                      pointer and reads it in Parse().
    */
   explicit constexpr MsgCmdOverlayTemperatureParser(char const* parameter)
-      : MsgCmdOverlayParser(parameter) {}
+      : MsgCmdOverlayParser{parameter} {}
 
   /*! \brief Destroys the parser. */
   ~MsgCmdOverlayTemperatureParser() = default;
