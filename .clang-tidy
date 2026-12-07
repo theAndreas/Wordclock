@@ -90,7 +90,6 @@ Checks: >
   -modernize-use-equals-default,
   -modernize-use-auto,
   -bugprone-signed-bitwise,
-  -readability-else-after-return,
   -google-readability-braces-around-statements,
   -readability-math-missing-parentheses,
   -house-operator-precedence,
@@ -243,7 +242,6 @@ Checks: >
 #      54 modernize-use-equals-default
 #      48 modernize-use-auto
 #      44 bugprone-signed-bitwise
-#      44 readability-else-after-return
 #      43 google-readability-braces-around-statements
 # These came with the update to the template's v0.19.1 - its checks of its own, house-*, and the
 # C library's functions that MISRA C++:2023 bans - and are answered the same way. The number is of

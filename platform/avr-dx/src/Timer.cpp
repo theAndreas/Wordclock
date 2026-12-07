@@ -246,11 +246,8 @@ void Timer<TimerTraits>::HandleOverflowInterrupt() {
  */
 template <typename TimerTraits>
 typename Timer<TimerTraits>::TimerCountDirection Timer<TimerTraits>::GetCountingDirection() {
-  if (GetTimer().CTRLESET & TCA_SINGLE_DIR_bm) {
-    return TimerCountDirection::kDown;
-  } else {
-    return TimerCountDirection::kUp;
-  }
+  return (GetTimer().CTRLESET & TCA_SINGLE_DIR_bm) ? TimerCountDirection::kDown
+                                                   : TimerCountDirection::kUp;
 }
 
 template <typename TimerTraits>

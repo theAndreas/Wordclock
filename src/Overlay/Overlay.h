@@ -222,11 +222,9 @@ class Overlay {
     }
 
     if (IsTimeMatching(current_time.GetMinute(), current_time.GetSecond())) {
-      if (IsDateSet()) {
-        return CheckDateAndSetStateToShow(show_timer_in_seconds, current_date, current_time);
-      } else {
-        return SetStateToShow(current_date, current_time);
-      }
+      return IsDateSet()
+                 ? CheckDateAndSetStateToShow(show_timer_in_seconds, current_date, current_time)
+                 : SetStateToShow(current_date, current_time);
     }
     return show_timer_in_seconds;
   }
@@ -257,11 +255,8 @@ class Overlay {
     return show_timer_in_seconds == 0u;
   }
   static SecondType DecrementShowTimer(SecondType show_timer_in_seconds) {
-    if (show_timer_in_seconds > 0u) {
-      return static_cast<SecondType>(show_timer_in_seconds - 1u);
-    } else {
-      return 0u;
-    }
+    return (show_timer_in_seconds > 0u) ? static_cast<SecondType>(show_timer_in_seconds - 1u)
+                                        : SecondType{0u};
   }
 
  public:

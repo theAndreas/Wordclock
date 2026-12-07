@@ -39,18 +39,9 @@ byte DisplayBrightness::CalcBrightnessAutomatic(byte brightness) {
 
 byte DisplayBrightness::CalcConfiguredBrightness() const {
   if (use_gamma_correction_) {
-    if (use_automatic_) {
-      return CalcBrightnessAutomaticCorrected();
-    } else {
-      return CalcBrightnessCorrected();
-    }
-  } else {
-    if (use_automatic_) {
-      return CalcBrightnessAutomatic();
-    } else {
-      return brightness_;
-    }
+    return use_automatic_ ? CalcBrightnessAutomaticCorrected() : CalcBrightnessCorrected();
   }
+  return use_automatic_ ? CalcBrightnessAutomatic() : brightness_;
 }
 
 void DisplayBrightness::ResetToDefaults() {

@@ -69,11 +69,8 @@ class DisplayColor {
     // One operand widened before the multiply: two bytes promote to a signed 16-bit
     // int on the AVR, and 255 * 255 does not fit in one.
     byte const dimmed_color = static_cast<byte>((static_cast<uint16_t>(color) * brightness) >> 8u);
-    if (dimmed_color == 0u) {
-      return 1u;
-    } else {
-      return dimmed_color;
-    }
+    // A channel that is on is never dimmed to off.
+    return (dimmed_color == 0u) ? byte{1u} : dimmed_color;
   }
 #endif
 

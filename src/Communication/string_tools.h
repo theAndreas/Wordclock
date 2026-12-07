@@ -180,20 +180,22 @@ ResultType StringTo(char const* string, PositionType& position, Float& value, ui
 
   if (string == end) {
     return ResultType::kNoValue;
-  } else if (value_big > static_cast<double>(std::numeric_limits<Float>::max())) {
+  }
+  if (value_big > static_cast<double>(std::numeric_limits<Float>::max())) {
     value = std::numeric_limits<Float>::max();
     return ResultType::kOverflow;
-  } else if (value_big < static_cast<double>(std::numeric_limits<Float>::lowest())) {
+  }
+  if (value_big < static_cast<double>(std::numeric_limits<Float>::lowest())) {
     value = std::numeric_limits<Float>::lowest();
     return ResultType::kOverflow;
-  } else if (errno == ERANGE) {
+  }
+  if (errno == ERANGE) {
     // Within the range, so what strtod() reports is an underflow.
     value = 0;
     return ResultType::kOverflow;
-  } else {
-    value = static_cast<Float>(value_big);
-    return ResultType::kOk;
   }
+  value = static_cast<Float>(value_big);
+  return ResultType::kOk;
 }
 
 }  // namespace string_tools
