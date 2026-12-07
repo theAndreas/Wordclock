@@ -121,7 +121,9 @@ void WebHost::SendToEveryClient(bool is_binary, char const* payload, size_t leng
 }
 
 void WebHost::SendResponse(SocketType socket, ResponseType const& response) {
-  char header[256];
+  // The status line and the headers, whose values are all short.
+  static constexpr size_t kHeaderCapacity{256u};
+  char header[kHeaderCapacity];
   int const written = snprintf(
       header, sizeof(header),
       "HTTP/1.1 %s\r\nContent-Type: %s\r\nContent-Length: %zu\r\n%sConnection: close\r\n\r\n",
@@ -298,14 +300,17 @@ void WebHost::AnswerUpdate(SocketType socket, size_t received) {
     static constexpr char kAccepted[]{"{\"ok\":true}"};
 
     Serial.print("Web: update of ");
-    Serial.print(static_cast<int>(received / 1024u));
+    static constexpr size_t kBytesPerKibibyte{1024u};
+    Serial.print(static_cast<int>(received / kBytesPerKibibyte));
     Serial.println(" kB accepted - nothing was written, this is the simulator");
     SendResponse(socket, ResponseType{"200 OK", "application/json", kAccepted,
                                       sizeof(kAccepted) - 1u, false});
     return;
   }
 
-  char refused[160];
+  // The frame of the refusal and its reason, with room to spare.
+  static constexpr size_t kRefusedCapacity{160u};
+  char refused[kRefusedCapacity];
   int const written = snprintf(
       refused, sizeof(refused),
       "{\"ok\":false,\"error\":\"%zu bytes is too small to be a firmware image\"}", received);
@@ -499,9 +504,12 @@ void WebHost::SetReceiveTimeout(SocketType socket, unsigned milliseconds) {
 #ifdef _WIN32
   const DWORD timeout{milliseconds};
 #else
+  static constexpr unsigned kMillisecondsPerSecond{1000u};
+  static constexpr suseconds_t kMicrosecondsPerMillisecond{1000};
   timeval timeout{};
-  timeout.tv_sec = static_cast<time_t>(milliseconds / 1000u);
-  timeout.tv_usec = static_cast<suseconds_t>((milliseconds % 1000u) * 1000u);
+  timeout.tv_sec = static_cast<time_t>(milliseconds / kMillisecondsPerSecond);
+  timeout.tv_usec =
+      static_cast<suseconds_t>(milliseconds % kMillisecondsPerSecond) * kMicrosecondsPerMillisecond;
 #endif
   setsockopt(socket, SOL_SOCKET, SO_RCVTIMEO, reinterpret_cast<char const*>(&timeout),
              sizeof(timeout));
