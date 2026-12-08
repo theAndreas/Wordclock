@@ -14,7 +14,7 @@
 #include "FontChar.h"
 
 /*!
- * \brief The Sprite font, 5 columns by 8 rows, packed by columns into a `byte` each.
+ * \brief The Sprite font, 5 columns by 8 rows, packed by columns into a `uint8_t` each.
  *
  * Its table holds the glyphs of the ASCII codes 32 to 127 at the indices 0 to 95, then those of
  * the umlauts, Latin-1 0xC4, 0xD6, 0xDC, 0xE4, 0xF6 and 0xFC, at 96 to 101, and that of the degree
@@ -23,15 +23,15 @@
  */
 class FontSprite5x8 {
  public:
-  static constexpr byte kWidth{5u};       /*!< The width of the font in columns. */
-  static constexpr byte kHeight{8u};      /*!< The height of the font in rows. */
-  static constexpr byte kTableSize{103u}; /*!< The number of glyphs in the table. */
+  static constexpr uint8_t kWidth{5u};       /*!< The width of the font in columns. */
+  static constexpr uint8_t kHeight{8u};      /*!< The height of the font in rows. */
+  static constexpr uint8_t kTableSize{103u}; /*!< The number of glyphs in the table. */
 
   /*! \brief How the table is packed: a word per column. */
   static constexpr Orientation kOrientation{Orientation::kOrientationVertical};
 
   /*! \brief A glyph of the font, as the table holds it. */
-  using FontCharType = FontCharVertical<byte, kWidth>;
+  using FontCharType = FontCharVertical<uint8_t, kWidth>;
 
   /*! \brief Not made: a font is its table, which is static. */
   FontSprite5x8() = delete;
@@ -44,7 +44,7 @@ class FontSprite5x8 {
    * \return Ok, or utl::IndexError::kOutOfRange if `index` lies past the end of the table;
    *         `font_char` is then left as it was.
    */
-  static utl::Status GetChar(byte index, FontCharType& font_char) {
+  static utl::Status GetChar(uint8_t index, FontCharType& font_char) {
     return Font<FontCharType, kTableSize>::GetChar(kFontTable, index, font_char);
   }
 

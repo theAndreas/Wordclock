@@ -70,33 +70,33 @@ class Text {
     kNumberOfFonts /*!< The number of fonts, not a font. */
   };
 
-  /*! \brief The number of fonts of FontType, as a byte. */
-  static constexpr byte kNumberOfFonts{static_cast<byte>(FontType::kNumberOfFonts)};
+  /*! \brief The number of fonts of FontType, as a number. */
+  static constexpr uint8_t kNumberOfFonts{static_cast<uint8_t>(FontType::kNumberOfFonts)};
 
   /*! \brief How far a shift has come: the text, the character coming in and its columns. */
   struct ShiftType {
-    char const* text; /*!< The rest of the text, from the next character to load. */
-    FontType font;    /*!< The font the shift draws in. */
-    char character;   /*!< The character coming in. */
-    byte char_width;  /*!< The width of its glyph in columns. */
+    char const* text;   /*!< The rest of the text, from the next character to load. */
+    FontType font;      /*!< The font the shift draws in. */
+    char character;     /*!< The character coming in. */
+    uint8_t char_width; /*!< The width of its glyph in columns. */
     /*
      * Whole bytes, where the two used to share one as seven bits and one: GCC's -Wconversion
      * reports every assignment to a bit field narrower than the value, a cast included, and
      * what the field saved was one byte of the one Text object.
      */
-    byte counter;         /*!< The columns of the glyph still to come in. */
+    uint8_t counter;      /*!< The columns of the glyph still to come in. */
     ShiftStateType state; /*!< Whether a character is coming in. */
   };
 
  private:
   // The first glyph of every table is the space, which is what a character with no glyph
   // of its own is drawn as.
-  static constexpr byte kSpaceFontIndex{0u};
+  static constexpr uint8_t kSpaceFontIndex{0u};
   // The ASCII codes with a glyph, which sit at the start of every table from the space on.
-  static constexpr byte kAsciiCharMin{32u};
-  static constexpr byte kAsciiCharMax{127u};
+  static constexpr uint8_t kAsciiCharMin{32u};
+  static constexpr uint8_t kAsciiCharMax{127u};
   ShiftType shift_;
-  byte task_cycle_{TEXT_TASK_CYCLE_INIT_VALUE};
+  uint8_t task_cycle_{TEXT_TASK_CYCLE_INIT_VALUE};
   StateType state_{StateType::kIdle};
 
   constexpr Text()
@@ -111,39 +111,40 @@ class Text {
    * [[nodiscard]] that used to police it is gone with the twins.
    */
   // The glyph at `font_index` of `font`, drawn with its top left corner at `column` and `row`.
-  utl::Status SetFontIndex(byte column, byte row, byte font_index, FontType font);
+  utl::Status SetFontIndex(uint8_t column, uint8_t row, uint8_t font_index, FontType font);
   // The same for one font, of rows or of columns.
   template <typename FontClass>
-  utl::Status SetFontIndexHorizontal(byte column, byte row, byte font_index);
+  utl::Status SetFontIndexHorizontal(uint8_t column, uint8_t row, uint8_t font_index);
   template <typename FontClass>
-  utl::Status SetFontIndexVertical(byte column, byte row, byte font_index);
-  template <typename RowType, byte RowsSize>
-  void SetCharFontHorizontal(byte column, byte row,
+  utl::Status SetFontIndexVertical(uint8_t column, uint8_t row, uint8_t font_index);
+  template <typename RowType, uint8_t RowsSize>
+  void SetCharFontHorizontal(uint8_t column, uint8_t row,
                              FontCharHorizontal<RowType, RowsSize> const& font_char);
   template <typename RowType>
-  static void SetCharRow(RowType char_row, byte column, byte row_abs, byte font_width);
+  static void SetCharRow(RowType char_row, uint8_t column, uint8_t row_abs, uint8_t font_width);
 
-  template <typename ColumnType, byte ColumnsSize>
-  utl::Status SetCharFontVertical(byte column, byte row,
+  template <typename ColumnType, uint8_t ColumnsSize>
+  utl::Status SetCharFontVertical(uint8_t column, uint8_t row,
                                   FontCharVertical<ColumnType, ColumnsSize> const& font_char,
-                                  byte font_height);
+                                  uint8_t font_height);
   template <typename ColumnType>
-  static void SetCharColumn(ColumnType char_column, byte column_abs, byte row, byte font_height);
+  static void SetCharColumn(ColumnType char_column, uint8_t column_abs, uint8_t row,
+                            uint8_t font_height);
 
   /*
    * The same once more: this used to have a twin answering the space's index for a character
    * without a glyph. The one caller that wants the space, GetFontCharWidth(), says so itself.
    */
-  static utl::Result<byte> ConvertCharToFontIndex(char character);
+  static utl::Result<uint8_t> ConvertCharToFontIndex(char character);
   // The width of the glyph at `font_index` of `FontClass`, or 0 if there is none.
   template <typename FontClass>
-  static byte GetCharWidth(byte font_index);
+  static uint8_t GetCharWidth(uint8_t font_index);
   void StringShiftTask();
   void CharShiftTask();
-  static byte GetColumnCenter(FontType font) {
+  static uint8_t GetColumnCenter(FontType font) {
     return (DISPLAY_NUMBER_OF_COLUMNS / 2u) - (GetFontWidth(font) / 2u);
   }
-  static byte GetRowCenter(FontType font) {
+  static uint8_t GetRowCenter(FontType font) {
     return (DISPLAY_NUMBER_OF_ROWS / 2u) - (GetFontHeight(font) / 2u);
   }
 
@@ -163,7 +164,7 @@ class Text {
   [[nodiscard]] StateType GetState() const { return state_; }
 
   /*! \brief Returns the scheduler ticks between two calls of Task(). */
-  [[nodiscard]] byte GetTaskCycle() const { return task_cycle_; }
+  [[nodiscard]] uint8_t GetTaskCycle() const { return task_cycle_; }
 
   /*!
    * \brief Returns the font of the shift, the one SetTextWithShift() without a font draws in.
@@ -178,7 +179,7 @@ class Text {
    *
    * \param[in] cycle The ticks; at 0 the scheduler does not call Task().
    */
-  void SetTaskCycle(byte cycle) { task_cycle_ = cycle; }
+  void SetTaskCycle(uint8_t cycle) { task_cycle_ = cycle; }
 
   /*!
    * \brief Sets the font of the shift, the one SetTextWithShift() without a font draws in.
@@ -248,7 +249,7 @@ class Text {
    * \return Ok, or TextError::kNoGlyph if `character` has no glyph or TextError::kFontNotBuiltIn if
    *         `font` is not built in; the display is then left as it was.
    */
-  utl::Status SetChar(byte column, byte row, char character, FontType font);
+  utl::Status SetChar(uint8_t column, uint8_t row, char character, FontType font);
 
   /*!
    * \brief Starts shifting `character` in from the right, in `font`.
@@ -296,7 +297,7 @@ class Text {
    * \param[in] font The font.
    * \return The height, such as 8 for kFont5x8, or 0 if `font` is not built in.
    */
-  static byte GetFontHeight(FontType font);
+  static uint8_t GetFontHeight(FontType font);
 
   /*!
    * \brief Returns the width of `font` in columns.
@@ -304,7 +305,7 @@ class Text {
    * \param[in] font The font.
    * \return The width, such as 5 for kFont5x8, or 0 if `font` is not built in.
    */
-  static byte GetFontWidth(FontType font);
+  static uint8_t GetFontWidth(FontType font);
 
   /*!
    * \brief Returns the width of the glyph of `character` in `font`, in columns.
@@ -314,7 +315,7 @@ class Text {
    * \return The width; the space's for a character without a glyph, and 0 if `font` is not built
    *         in.
    */
-  static byte GetFontCharWidth(FontType font, char character);
+  static uint8_t GetFontCharWidth(FontType font, char character);
 
   /*!
    * \brief Returns how the table of `font` is packed.

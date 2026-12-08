@@ -25,9 +25,9 @@
  */
 class FontTahoma10x10 {
  public:
-  static constexpr byte kWidth{10u};      /*!< The width of the font in columns. */
-  static constexpr byte kHeight{10u};     /*!< The height of the font in rows. */
-  static constexpr byte kTableSize{103u}; /*!< The number of glyphs in the table. */
+  static constexpr uint8_t kWidth{10u};      /*!< The width of the font in columns. */
+  static constexpr uint8_t kHeight{10u};     /*!< The height of the font in rows. */
+  static constexpr uint8_t kTableSize{103u}; /*!< The number of glyphs in the table. */
 
   /*! \brief How the table is packed: a word per row. */
   static constexpr Orientation kOrientation{Orientation::kOrientationHorizontal};
@@ -46,7 +46,7 @@ class FontTahoma10x10 {
    * \return Ok, or utl::IndexError::kOutOfRange if `index` lies past the end of the table;
    *         `font_char` is then left as it was.
    */
-  static utl::Status GetChar(byte index, FontCharType& font_char) {
+  static utl::Status GetChar(uint8_t index, FontCharType& font_char) {
     return Font<FontCharType, kTableSize>::GetChar(kFontTable, index, font_char);
   }
 

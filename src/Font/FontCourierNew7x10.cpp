@@ -11,7 +11,7 @@
 /*
  * The glyphs, one per index: the ASCII codes 32 to 127, then the umlauts and the degree sign,
  * in the order Text::ConvertCharToFontIndex() maps them to. Each is its width in columns and
- * its 10 rows from the top, a `byte` each with bit 0 the leftmost pixel.
+ * its 10 rows from the top, a `uint8_t` each with bit 0 the leftmost pixel.
  * FontCreator generated all but the degree sign, which was appended by hand; see docs/fonts.md.
  */
 FontCourierNew7x10::FontTableType const FontCourierNew7x10::kFontTable PROGMEM{
