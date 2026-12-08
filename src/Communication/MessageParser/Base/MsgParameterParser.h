@@ -172,6 +172,9 @@ class MsgParameterParser {
            ((character == Communication::GetEndOfMessageChar()) || (character == kOptionStartChar));
   }
 
+  // The loops' bound, as wide as their counter; the braces refuse a table it cannot count.
+  static constexpr uint_fast8_t kParameterTableSize{ParameterTableSize};
+
   [[nodiscard]] ParameterTableElementType GetParameterTableElement(byte index) const {
     return utl::flash_span<ParameterTableElementType>{parameter_table_.get().data(),
                                                       parameter_table_.get().size()}[index];
@@ -181,7 +184,7 @@ class MsgParameterParser {
   // short name the table does not hold.
   bool GetMsgParameterByOptionShortName(char option_short_name,
                                         ParameterTableElementType& parameter) const {
-    for (uint_fast8_t index{0u}; index < parameter_table_.get().size(); index++) {
+    for (uint_fast8_t index{0u}; index < kParameterTableSize; index++) {
       ParameterTableElementType const parameter_table_element{
           GetParameterTableElement(static_cast<byte>(index))};
       if (parameter_table_element.GetOptionShortName() == option_short_name) {

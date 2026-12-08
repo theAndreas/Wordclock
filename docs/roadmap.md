@@ -88,7 +88,7 @@ whose clock is unreachable has nothing to show.
 What a move left as it was - onto Utl, or onto the template's coding style - each for a reason
 that holds until the thing that settles it arrives. None changes what a running clock does.
 
-**Thirty of the template's clang-tidy checks are off here for good, and their reasons want a
+**Some of the template's clang-tidy checks are off here for good, and their reasons want a
 second look.** `.clang-tidy` turned each off with a reason when Wordclock came onto the template on
 2026-11-13. The code has moved since - onto Utl, onto `utl::Bit`, braced initialization,
 `-Wconversion` - and the template keeps every one of them on, so each reason is weighed again
@@ -96,14 +96,12 @@ against what the check finds now. Counted on 2026-12-07, each place once over ev
 tests and the fuzzers:
 
 - **Little or nothing left: on, with the rest fixed or reasoned at its place.**
-  bugprone-narrowing-conversions with cert-str34-c (1 place, where the reason counted 183),
-  bugprone-too-small-loop-variable (3), cppcoreguidelines-pro-type-vararg (2, the simulator's
-  `snprintf`), cppcoreguidelines-use-enum-class (5, the simulator's window ids, which a
+  cppcoreguidelines-pro-type-vararg (2, the simulator's `snprintf`),
+  cppcoreguidelines-use-enum-class (5, the simulator's window ids, which a
   `static constexpr int` serves as well as an enumerator), cert-int09-c with
   readability-enum-initial-value (4), misc-non-private-member-variables-in-classes (2),
-  cppcoreguidelines-avoid-do-while (4), modernize-raw-string-literal (7), and four that find
-  nothing at all: clang-diagnostic-enum-enum-conversion, clang-analyzer-optin.performance.Padding,
-  performance-unnecessary-value-param and readability-suspicious-call-argument.
+  cppcoreguidelines-avoid-do-while (4), modernize-raw-string-literal (7) and
+  clang-diagnostic-enum-enum-conversion (8, wxWidgets' flags in the simulator).
 - **On, and off in the one folder its reason lives in**, by a `.clang-tidy` there:
   bugprone-std-namespace-modification (65) and google-runtime-float (5) in the AVR's
   `include/stl/`, cppcoreguidelines-pro-type-union-access (11) in `platform/avr-dx/`, whose
@@ -126,8 +124,8 @@ tests and the fuzzers:
   frameworks' headers).
 
 What settles each is the pull request that turns it on, or a reason in `.clang-tidy` that still
-holds against what it finds. They come after the checks that are off for now, which are being
-answered one pull request each.
+holds against what it finds. The first group comes before the rest of the checks that are off
+for now, in a few small pull requests; the others after those.
 
 **Wordclock still writes some of what Utl offers.** The AVR's shims of `<limits>` and
 `<type_traits>` in `platform/avr-dx/include/stl/` have no public counterpart there and stay, as
