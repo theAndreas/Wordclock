@@ -9,7 +9,8 @@
 #ifndef WORDCLOCK_SRC_ANIMATION_ANIMATION_H_
 #define WORDCLOCK_SRC_ANIMATION_ANIMATION_H_
 
-#include "Arduino.h"
+#include <stdint.h>
+
 #include "ClockWords.h"
 #include "utl/bit.h"
 #include "utl/status.h"

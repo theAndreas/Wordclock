@@ -11,7 +11,6 @@
 
 #include <stdint.h>
 
-#include "Arduino.h"
 #include "Display.h"
 #include "FontCourierNew7x10.h"
 #include "FontCourierNew7x9.h"

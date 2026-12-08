@@ -11,7 +11,6 @@
 
 #include <stdint.h>
 
-#include "Arduino.h"
 #include "Pixel.h"
 #include "utl/bit.h"
 

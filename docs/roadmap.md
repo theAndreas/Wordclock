@@ -135,6 +135,19 @@ further cut would go by number rather than by kind. The classes of static functi
 since the move onto the template, as C-18 asks, but the fonts and the overlay parsers, which stay
 classes as the rule allows for a template argument.
 
+**The core's header is still called Arduino.h.** `src/` includes it where it needs one of
+three things a target provides: a table or a text in flash (`PROGMEM`, `F()`, `memcpy_P`), the
+console (`Serial`), and the `Print` that Utl's errors print through. A file that needs none of
+them includes `<stdint.h>` instead, and `house-unused-core-include` keeps it so. The name is the
+Arduino core's, though only the ESP32 and the RP2350 still build on one; on the AVR and in the
+simulator the header is the whole of it, written here. A header of the platform's own name for
+those three things would say what `src/` asks of a target, with each backend's `Arduino.h`
+including the core where there is one. What keeps a file of that name in every backend is Utl,
+which includes `<Arduino.h>` itself, so the AVR and the simulator would keep a thin one that
+includes the new header. What settles it is the pull request that moves `src/` onto that header;
+the console behind an interface of its own is a step after it, worth taking when a second
+console, the Bluetooth transport above, asks for one.
+
 **The web hosts refuse with the platform's error.** When the framework does not start the
 web server, the ESP32's and the simulator's answer `SystemError::kRefused`; the RP2350's
 cannot fail. The rule wants the module's own group, but a web group would today hold that

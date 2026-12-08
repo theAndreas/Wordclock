@@ -13,8 +13,6 @@
 
 #include <hardware/gpio.h>
 
-#include "Arduino.h"
-
 void PowerSwitch::Init() {
   if (!IsFitted()) {
     return;

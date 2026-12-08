@@ -11,7 +11,6 @@
 
 #include <stdint.h>
 
-#include "Arduino.h"
 #include "RealTimeClockError.h"
 #include "utl/status.h"
 

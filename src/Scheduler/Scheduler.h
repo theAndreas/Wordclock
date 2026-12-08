@@ -9,7 +9,8 @@
 #ifndef WORDCLOCK_SRC_SCHEDULER_SCHEDULER_H_
 #define WORDCLOCK_SRC_SCHEDULER_SCHEDULER_H_
 
-#include "Arduino.h"
+#include <stdint.h>
+
 #include "utl/array.h"
 
 // The configuration: what a build chooses, which CLAUDE.md keeps as #define.

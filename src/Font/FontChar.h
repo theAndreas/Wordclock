@@ -9,7 +9,8 @@
 #ifndef WORDCLOCK_SRC_FONT_FONTCHAR_H_
 #define WORDCLOCK_SRC_FONT_FONTCHAR_H_
 
-#include "Arduino.h"
+#include <stdint.h>
+
 #include "utl/array.h"
 #include "utl/index_error.h"
 #include "utl/result.h"

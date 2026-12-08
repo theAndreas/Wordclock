@@ -9,9 +9,10 @@
 #ifndef WORDCLOCK_SRC_OVERLAY_OVERLAY_H_
 #define WORDCLOCK_SRC_OVERLAY_OVERLAY_H_
 
+#include <stdint.h>
+
 #include <type_traits>
 
-#include "Arduino.h"
 #include "ClockDateTime.h"
 #include "OverlayError.h"
 #include "RealTimeClock.h"

@@ -14,7 +14,8 @@
 #ifndef WORDCLOCK_SRC_DISPLAYMANAGER_DISPLAYMANAGER_H_
 #define WORDCLOCK_SRC_DISPLAYMANAGER_DISPLAYMANAGER_H_
 
-#include "Arduino.h"
+#include <stdint.h>
+
 #include "ClockTime.h"
 #include "ClockWords.h"
 #include "utl/status.h"

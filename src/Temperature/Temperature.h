@@ -19,7 +19,6 @@
 
 #include <stdint.h>
 
-#include "Arduino.h"
 #include "DS3231.h"
 #include "utl/result.h"
 #include "utl/span.h"

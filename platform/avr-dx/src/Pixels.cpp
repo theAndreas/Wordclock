@@ -8,7 +8,8 @@
 
 #include "Pixels.h"
 
-#include "Arduino.h"
+#include <stdint.h>
+
 #include "PixelsError.h"
 #include "WS2812.h"
 #include "utl/array.h"

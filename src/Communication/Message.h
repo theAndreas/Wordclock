@@ -11,7 +11,6 @@
 
 #include <stddef.h>
 
-#include "Arduino.h"
 #include "CommunicationError.h"
 #include "utl/array.h"
 #include "utl/null_character.h"

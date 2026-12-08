@@ -9,9 +9,10 @@
 #ifndef WORDCLOCK_SRC_COMMUNICATION_MESSAGEPARSER_OVERLAY_MSGCMDOVERLAYPARSER_H_
 #define WORDCLOCK_SRC_COMMUNICATION_MESSAGEPARSER_OVERLAY_MSGCMDOVERLAYPARSER_H_
 
+#include <stdint.h>
+
 #include <type_traits>
 
-#include "Arduino.h"
 #include "ClockDateTime.h"
 #include "MsgCmdBaseOverlayParser.h"
 #include "MsgParameterParser.h"

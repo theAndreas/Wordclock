@@ -33,7 +33,8 @@
 #ifndef WORDCLOCK_SRC_POWER_POWER_H_
 #define WORDCLOCK_SRC_POWER_POWER_H_
 
-#include "Arduino.h"
+#include <stdint.h>
+
 #include "PowerSwitch.h"
 #include "utl/status.h"
 

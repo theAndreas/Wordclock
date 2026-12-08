@@ -9,7 +9,8 @@
 #ifndef WORDCLOCK_SRC_TRANSFORMATION_TRANSFORMATION_H_
 #define WORDCLOCK_SRC_TRANSFORMATION_TRANSFORMATION_H_
 
-#include "Arduino.h"
+#include <stdint.h>
+
 #include "utl/status.h"
 
 /*!

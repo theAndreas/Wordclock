@@ -9,7 +9,8 @@
 #ifndef WORDCLOCK_SRC_FONT_FONTSPRITE5X8_H_
 #define WORDCLOCK_SRC_FONT_FONTSPRITE5X8_H_
 
-#include "Arduino.h"
+#include <stdint.h>
+
 #include "Font.h"
 #include "FontChar.h"
 

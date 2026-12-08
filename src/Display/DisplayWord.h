@@ -9,7 +9,7 @@
 #ifndef WORDCLOCK_SRC_DISPLAY_DISPLAYWORD_H_
 #define WORDCLOCK_SRC_DISPLAY_DISPLAYWORD_H_
 
-#include "Arduino.h"
+#include <stdint.h>
 
 /*!
  * \brief Where one word stands on the letter grid: the column and the row of its first letter, and

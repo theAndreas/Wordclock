@@ -9,7 +9,8 @@
 #ifndef WORDCLOCK_SRC_DISPLAY_DISPLAYPIXELS_H_
 #define WORDCLOCK_SRC_DISPLAY_DISPLAYPIXELS_H_
 
-#include "Arduino.h"
+#include <stdint.h>
+
 #include "Display.h"
 #include "utl/array.h"
 #include "utl/bit.h"
@@ -57,7 +58,7 @@ class DisplayPixels {
    * \param[in] row The row of the grid, counted from 0.
    * \return True if the pixel is lit.
    */
-  [[nodiscard]] boolean GetPixel(uint8_t column, uint8_t row) const {
+  [[nodiscard]] bool GetPixel(uint8_t column, uint8_t row) const {
     return pixels_buffer_[row][column];
   }
 

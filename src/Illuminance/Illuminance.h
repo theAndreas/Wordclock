@@ -16,7 +16,8 @@
 #ifndef WORDCLOCK_SRC_ILLUMINANCE_ILLUMINANCE_H_
 #define WORDCLOCK_SRC_ILLUMINANCE_ILLUMINANCE_H_
 
-#include "Arduino.h"
+#include <stdint.h>
+
 #include "BH1750.h"
 #include "utl/status.h"
 

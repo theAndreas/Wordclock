@@ -25,7 +25,8 @@
 #ifndef WORDCLOCK_SRC_COMMUNICATION_MESSAGE_CATALOG_H_
 #define WORDCLOCK_SRC_COMMUNICATION_MESSAGE_CATALOG_H_
 
-#include "Arduino.h"
+#include <stdint.h>
+
 #include "utl/span.h"
 
 /*!

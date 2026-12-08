@@ -9,7 +9,8 @@
 #ifndef WORDCLOCK_SRC_REALTIMECLOCK_CLOCKTIME_H_
 #define WORDCLOCK_SRC_REALTIMECLOCK_CLOCKTIME_H_
 
-#include "Arduino.h"
+#include <stdint.h>
+
 #include "RealTimeClockError.h"
 #include "utl/status.h"
 
