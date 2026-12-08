@@ -70,7 +70,7 @@ class MsgCmdColorCycleParser
 
   static void HandleParameter(char /*parameter_short_name*/, char const* /*argument*/,
                               PositionType /*length*/) {}
-  void HandleParameter(char parameter_short_name, byte argument) {
+  void HandleParameter(char parameter_short_name, uint8_t argument) {
     if (parameter_short_name == kActiveShortName) {
       active_ = (argument != 0u);
       active_given_ = true;
@@ -100,7 +100,8 @@ class MsgCmdColorCycleParser
   static void SendAnswer() {
     ColorCycle const& color_cycle{ColorCycle::GetInstance()};
 
-    SendAnswerParameter(kActiveShortName, static_cast<byte>(color_cycle.GetIsActive() ? 1u : 0u));
+    SendAnswerParameter(kActiveShortName,
+                        static_cast<uint8_t>(color_cycle.GetIsActive() ? 1u : 0u));
     SendAnswerParameter(kSpeedShortName, color_cycle.GetTaskCycle());
     // Last field before the command parser's terminating println(), so no trailing
     // separator space.

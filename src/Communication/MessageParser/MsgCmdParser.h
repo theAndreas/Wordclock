@@ -72,7 +72,7 @@ class MsgCmdParser {
   }
 
   static bool IsDecimalDigit(char character) { return (character >= '0') && (character <= '9'); }
-  static byte ToDigitValue(char character) { return static_cast<byte>(character - '0'); }
+  static uint8_t ToDigitValue(char character) { return static_cast<uint8_t>(character - '0'); }
 
   /*
    * Counted up digit by digit, and refused the moment the running number passes the

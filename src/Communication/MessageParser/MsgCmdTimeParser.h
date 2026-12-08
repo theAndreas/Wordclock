@@ -61,7 +61,7 @@ class MsgCmdTimeParser
 
   static void HandleParameter(char /*parameter_short_name*/, char const* /*argument*/,
                               PositionType /*length*/) {}
-  void HandleParameter(char parameter_short_name, byte argument) {
+  void HandleParameter(char parameter_short_name, uint8_t argument) {
     if (parameter_short_name == kHourOptionShortName) {
       SetHour(argument);
     }

@@ -123,7 +123,7 @@ class MsgCmdOverlayParser : public MsgParameterParser<MsgCmdOverlayParser<Derive
   Derived& Underlying() { return static_cast<Derived&>(*this); }
   [[nodiscard]] Derived const& Underlying() const { return static_cast<Derived const&>(*this); }
 
-  void HandleParameter(char parameter_short_name, byte argument) {
+  void HandleParameter(char parameter_short_name, uint8_t argument) {
     if (parameter_short_name == kPeriodOptionShortName) {
       SetPeriodInMinutes(argument);
     }

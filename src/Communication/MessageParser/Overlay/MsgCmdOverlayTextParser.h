@@ -59,7 +59,7 @@ class MsgCmdOverlayTextParser : public MsgCmdOverlayParser<MsgCmdOverlayTextPars
   static DayType GetValidInDays() { return Overlays::GetInstance().GetTextValidInDays(); }
 
   /*! \brief Returns the speed the text overlay's text scrolls at, for the `S` field. */
-  static byte GetSpeed() { return Overlays::GetInstance().GetTextSpeed(); }
+  static uint8_t GetSpeed() { return Overlays::GetInstance().GetTextSpeed(); }
 
   /*! \brief Returns the font of the text overlay's text, for the `F` field. */
   static FontType GetFont() { return Overlays::GetInstance().GetTextFont(); }
@@ -120,7 +120,7 @@ class MsgCmdOverlayTextParser : public MsgCmdOverlayParser<MsgCmdOverlayTextPars
    *
    * \param[in] speed The speed, 1 the slowest to 255 the fastest; at 0 the text does not move.
    */
-  static void SetSpeed(byte speed) { Overlays::GetInstance().SetTextSpeed(speed); }
+  static void SetSpeed(uint8_t speed) { Overlays::GetInstance().SetTextSpeed(speed); }
 
   /*!
    * \brief Sets the font of the text overlay's text, for `-F`.

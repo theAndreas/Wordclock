@@ -35,26 +35,26 @@
 #include "utl/string_view.h"
 
 namespace {
-using Utf8Bits = utl::Bit<byte>;  // The bits of a byte of UTF-8 or Latin-1.
+using Utf8Bits = utl::Bit<uint8_t>;  // The bits of a byte of UTF-8 or Latin-1.
 
 /*
  * The bytes of UTF-8, RFC 3629: below 0x80 a byte is ASCII and stands alone; the lead of a longer
  * sequence says its length in its high bits, and every byte after it carries 10 in its top two
  * and six bits of the code below them.
  */
-constexpr byte kAsciiEnd{0x80u};
-constexpr byte kContinuationMask{0xC0u};
-constexpr byte kContinuationMark{0x80u};
-constexpr byte kContinuationPayloadMask{0x3Fu};
+constexpr uint8_t kAsciiEnd{0x80u};
+constexpr uint8_t kContinuationMask{0xC0u};
+constexpr uint8_t kContinuationMark{0x80u};
+constexpr uint8_t kContinuationPayloadMask{0x3Fu};
 constexpr uint8_t kContinuationPayloadBits{6u};
-constexpr byte kLeadOfTwoMask{0xE0u};
-constexpr byte kLeadOfTwoMark{0xC0u};
-constexpr byte kLeadOfThreeMask{0xF0u};
-constexpr byte kLeadOfThreeMark{0xE0u};
-constexpr byte kLeadOfFourMask{0xF8u};
-constexpr byte kLeadOfFourMark{0xF0u};
+constexpr uint8_t kLeadOfTwoMask{0xE0u};
+constexpr uint8_t kLeadOfTwoMark{0xC0u};
+constexpr uint8_t kLeadOfThreeMask{0xF0u};
+constexpr uint8_t kLeadOfThreeMark{0xE0u};
+constexpr uint8_t kLeadOfFourMask{0xF8u};
+constexpr uint8_t kLeadOfFourMark{0xF0u};
 // The two bits of a Latin-1 code above the six its continuation carries.
-constexpr byte kLatin1LeadPayloadMask{0x03u};
+constexpr uint8_t kLatin1LeadPayloadMask{0x03u};
 
 /*
  * One Latin-1 byte as UTF-8, into Target, answering how many bytes that took. The whole of
@@ -71,7 +71,7 @@ constexpr byte kLatin1LeadPayloadMask{0x03u};
  * theoretical - command 8 answers with the overlay text it was given, and an umlaut in that
  * text is exactly what the font tables carry umlauts for.
  */
-byte ToUtf8(byte latin1, utl::span<char> target) {
+uint8_t ToUtf8(uint8_t latin1, utl::span<char> target) {
   if (latin1 < kAsciiEnd) {
     target[0u] = static_cast<char>(latin1);
     return 1u;
@@ -90,13 +90,13 @@ byte ToUtf8(byte latin1, utl::span<char> target) {
  */
 constexpr char kUnrepresentable{'?'};
 
-constexpr bool IsUtf8Continuation(byte value) {
+constexpr bool IsUtf8Continuation(uint8_t value) {
   return Utf8Bits::ReadBitGroup(value, kContinuationMask) == kContinuationMark;
 }
 
 // The bytes the sequence that `lead` starts takes. A byte that starts none - a continuation on
 // its own, or 0xF8 and above - is a sequence of one, so it is replaced rather than resynced past.
-constexpr byte ToUtf8SequenceLength(byte lead) {
+constexpr uint8_t ToUtf8SequenceLength(uint8_t lead) {
   if (Utf8Bits::ReadBitGroup(lead, kLeadOfTwoMask) == kLeadOfTwoMark) {
     return 2u;
   }
@@ -111,15 +111,15 @@ constexpr byte ToUtf8SequenceLength(byte lead) {
 
 // Latin-1 ends at U+00FF, whose UTF-8 sequences are exactly the two-byte ones led by 0xC2 and
 // 0xC3. 0xC0 and 0xC1 lead two bytes too, but only as an overlong form of ASCII.
-constexpr byte kLatin1FirstLead{0xC2u};
-constexpr byte kLatin1LastLead{0xC3u};
-constexpr bool IsLatin1Lead(byte lead) {
+constexpr uint8_t kLatin1FirstLead{0xC2u};
+constexpr uint8_t kLatin1LastLead{0xC3u};
+constexpr bool IsLatin1Lead(uint8_t lead) {
   return (lead == kLatin1FirstLead) || (lead == kLatin1LastLead);
 }
 
 // The bytes of `sequence` as one Latin-1 byte, or kUnrepresentable.
 constexpr char ToLatin1Character(utl::string_view sequence) {
-  byte const lead{static_cast<byte>(sequence[0u])};
+  uint8_t const lead{static_cast<uint8_t>(sequence[0u])};
 
   if (lead < kAsciiEnd) {
     return static_cast<char>(lead);
@@ -128,7 +128,7 @@ constexpr char ToLatin1Character(utl::string_view sequence) {
     return static_cast<char>(Utf8Bits::Combine(
         Utf8Bits::ShiftUp(Utf8Bits::ReadBitGroup(lead, kLatin1LeadPayloadMask),
                           kContinuationPayloadBits),
-        Utf8Bits::ReadBitGroup(static_cast<byte>(sequence[1u]), kContinuationPayloadMask)));
+        Utf8Bits::ReadBitGroup(static_cast<uint8_t>(sequence[1u]), kContinuationPayloadMask)));
   }
   return kUnrepresentable;
 }
@@ -156,11 +156,11 @@ size_t ToLatin1(utl::string_view utf8, utl::span<char> target) {
   size_t index{0u};
 
   while (index < utf8.size()) {
-    byte const sequence_length{ToUtf8SequenceLength(static_cast<byte>(utf8[index]))};
+    uint8_t const sequence_length{ToUtf8SequenceLength(static_cast<uint8_t>(utf8[index]))};
     size_t taken{1u};
 
     while ((taken < sequence_length) && ((index + taken) < utf8.size()) &&
-           IsUtf8Continuation(static_cast<byte>(utf8[index + taken]))) {
+           IsUtf8Continuation(static_cast<uint8_t>(utf8[index + taken]))) {
       taken++;
     }
 
@@ -336,7 +336,7 @@ void GatherFrame(utl::span<byte> frame) {
   size_t position{0u};
 
   for (uint_fast8_t index{0u}; index < PIXELS_NUMBER_OF_LEDS; index++) {
-    Pixel const colour{strip.GetOutputPixel(static_cast<byte>(index))};
+    Pixel const colour{strip.GetOutputPixel(static_cast<uint8_t>(index))};
 
     frame[position] = colour.GetGreen();
     frame[position + 1u] = colour.GetRed();
@@ -347,9 +347,9 @@ void GatherFrame(utl::span<byte> frame) {
 
 }  // namespace
 
-byte WebFrontend::GetNumberOfAssets() { return static_cast<byte>(kAssets.size()); }
+uint8_t WebFrontend::GetNumberOfAssets() { return static_cast<uint8_t>(kAssets.size()); }
 
-WebFrontend::AssetType const& WebFrontend::GetAsset(byte index) { return kAssets[index]; }
+WebFrontend::AssetType const& WebFrontend::GetAsset(uint8_t index) { return kAssets[index]; }
 
 void WebFrontend::WriteCommands(WebResponseBody& body) {
   ChunkWriter writer{body};
@@ -357,7 +357,7 @@ void WebFrontend::WriteCommands(WebResponseBody& body) {
 
   for (uint_fast8_t index{0u}; index < message_catalog::GetNumberOfCommands(); index++) {
     message_catalog::CommandType const& command{
-        message_catalog::GetCommand(static_cast<byte>(index))};
+        message_catalog::GetCommand(static_cast<uint8_t>(index))};
 
     if (index > 0u) {
       writer.Put(',');
@@ -394,8 +394,8 @@ void WebFrontend::WriteDisplay(WebResponseBody& body) {
 
   for (uint_fast8_t index{0u}; index < DISPLAY_CHARACTERS_NUMBER_OF_CHARACTERS; index++) {
     utl::array<char, 2u> utf8{};
-    byte const length{ToUtf8(
-        static_cast<byte>(display_characters::GetCharacter(static_cast<byte>(index))), utf8)};
+    uint8_t const length{ToUtf8(
+        static_cast<uint8_t>(display_characters::GetCharacter(static_cast<uint8_t>(index))), utf8)};
 
     for (uint_fast8_t position{0u}; position < length; position++) {
       writer.Put(utf8[position]);
@@ -447,7 +447,7 @@ void WebFrontend::BroadcastLine(char const* line) {
     if ((used + 2u) > payload.size()) {
       break;
     }
-    used += ToUtf8(static_cast<byte>(character), utl::span<char>{&payload[used], 2u});
+    used += ToUtf8(static_cast<uint8_t>(character), utl::span<char>{&payload[used], 2u});
   }
 
   if (used == 0u) {

@@ -60,7 +60,7 @@ class MsgCmdAnimationParser
   friend MsgParameterParser<MsgCmdAnimationParser, kMsgCmdAnimationParserParameterTableSize>;
   AnimationIdType animation_id_{Animations::AnimationIdType::kNone};
   ModeType mode_{Animations::ModeType::kFixed};
-  byte speed_{0u};
+  uint8_t speed_{0u};
   bool favourite_{true};
 
   /*
@@ -88,7 +88,7 @@ class MsgCmdAnimationParser
 
   static void HandleParameter(char /*parameter_short_name*/, char const* /*argument*/,
                               PositionType /*length*/) {}
-  void HandleParameter(char parameter_short_name, byte argument) {
+  void HandleParameter(char parameter_short_name, uint8_t argument) {
     if (parameter_short_name == kAnimationOptionShortName) {
       animation_id_ = static_cast<Animations::AnimationIdType>(argument);
       animation_given_ = true;
@@ -119,7 +119,7 @@ class MsgCmdAnimationParser
 
   static void SendAnswerSpeed(bool append_space) {
     AnimationIdType const animation{Animations::GetInstance().GetAnimation()};
-    byte const task_cycle{Animations::GetInstance().GetTaskCycle(animation)};
+    uint8_t const task_cycle{Animations::GetInstance().GetTaskCycle(animation)};
     SendAnswerParameter(kSpeedOptionShortName, Scheduler::ConvertTaskCycleToSpeed(task_cycle),
                         append_space);
   }
@@ -139,8 +139,8 @@ class MsgCmdAnimationParser
   static void SendAnswerFavourite(bool append_space) {
     /* the flag of the selected animation, not of the one a mode is running */
     AnimationIdType const animation{Animations::GetInstance().GetAnimation()};
-    byte const favourite{
-        static_cast<byte>(Animations::GetInstance().IsFavourite(animation) ? 1u : 0u)};
+    uint8_t const favourite{
+        static_cast<uint8_t>(Animations::GetInstance().IsFavourite(animation) ? 1u : 0u)};
     SendAnswerParameter(kFavouriteOptionShortName, favourite, append_space);
   }
 

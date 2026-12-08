@@ -58,8 +58,8 @@ constexpr uint16_t kByteMax{255u};
 
 // Counted rather than written out, so a value list and its length cannot drift apart.
 template <typename T, size_t N>
-constexpr byte NumberOf(utl::array<T, N> const& /*table*/) {
-  return static_cast<byte>(N);
+constexpr uint8_t NumberOf(utl::array<T, N> const& /*table*/) {
+  return static_cast<uint8_t>(N);
 }
 
 /*
@@ -243,8 +243,8 @@ constexpr auto kOverlayOptions{
 
 // The overlays that have no text of their own stop one short of the shared table. Derived
 // from its length rather than written out, so it follows if an option is added.
-constexpr byte kNumberOfOverlayOptionsWithoutText{
-    static_cast<byte>(NumberOf(kOverlayOptions) - 1u)};
+constexpr uint8_t kNumberOfOverlayOptionsWithoutText{
+    static_cast<uint8_t>(NumberOf(kOverlayOptions) - 1u)};
 
 /*
  * Stopping one short only leaves out the text as long as the text is what sits last.
@@ -393,7 +393,7 @@ constexpr auto kCommands{utl::make_array(
     CommandType{utl::to_underlying(MsgCmdParser::CommandType::kConsole), "Console access",
                 kConsoleOptions})};
 
-constexpr byte kNumberOfCommands{NumberOf(kCommands)};
+constexpr uint8_t kNumberOfCommands{NumberOf(kCommands)};
 
 /*
  * The message builder builds this many option rows once and shows the ones a command
@@ -443,11 +443,11 @@ static_assert(AreNamedRangesConsistent(),
 /*! \endcond */
 // The tables live in the source, where they can be constexpr and checked against the
 // firmware at compile time. Hence these are defined here rather than in the header.
-byte GetNumberOfCommands() { return kNumberOfCommands; }
+uint8_t GetNumberOfCommands() { return kNumberOfCommands; }
 
-CommandType const& GetCommand(byte index) { return kCommands[index]; }
+CommandType const& GetCommand(uint8_t index) { return kCommands[index]; }
 
-CommandType const* FindCommandByNumber(byte number) {
+CommandType const* FindCommandByNumber(uint8_t number) {
   for (CommandType const& command : kCommands) {
     if (command.number == number) {
       return &command;

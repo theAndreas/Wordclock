@@ -55,7 +55,7 @@ class MsgCmdDisplayBrightnessParser
 
   static void HandleParameter(char /*parameter_short_name*/, char const* /*argument*/,
                               PositionType /*length*/) {}
-  static void HandleParameter(char parameter_short_name, byte argument) {
+  static void HandleParameter(char parameter_short_name, uint8_t argument) {
     if (parameter_short_name == kBrightnessOptionShortName) {
       Display::GetInstance().SetBrightness(argument);
     }
