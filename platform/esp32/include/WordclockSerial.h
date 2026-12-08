@@ -136,9 +136,14 @@ class WordclockSerial {
     return utl::Bit<size_t>::ReadBitGroup(index + 1u, kInjectBufferSize - 1u);
   }
 
+  /*
+   * The reader's question, so the head is the index to acquire: the producer releases it after
+   * the characters it points past, and only its acquire makes them visible here. The tail is
+   * the reader's own.
+   */
   [[nodiscard]] bool IsInjectEmpty() const {
-    return inject_tail_.load(std::memory_order_acquire) ==
-           inject_head_.load(std::memory_order_relaxed);
+    return inject_tail_.load(std::memory_order_relaxed) ==
+           inject_head_.load(std::memory_order_acquire);
   }
   char ReadInjected();
   void AppendToLine(char character);
@@ -183,17 +188,15 @@ class WordclockSerial {
    * \brief Hands `length` characters to the port's input, as though they had been typed.
    *
    * For the web server's task, the one producer the buffer is built for; see the note on the
-   * indices. A full buffer drops the remainder rather than overwriting what has not been read
-   * yet: the reader is mid-command, and overwriting would splice two commands into one that
-   * parses as neither.
+   * indices. The characters go in all together or not at all. A buffer without room for all of
+   * them takes none rather than overwriting what has not been read yet, and rather than keeping a
+   * part: either would splice two commands into one that parses as neither.
    *
    * \param[in] characters The characters; they need not be terminated.
    * \param[in] length The number of characters.
    * \return Ok, or CommunicationError::kNoCharacters for a null `characters` or a `length` of 0, or
-   *         CommunicationError::kBufferFull for a full buffer, which drops the rest of the command
-   *         and keeps what went in.
-   * \note What went in before the buffer filled stays without the end of its command, so the parser
-   *       reads it together with what is injected next.
+   *         CommunicationError::kBufferFull if the buffer has no room for all of them, which takes
+   *         none.
    */
   utl::Status Inject(char const* characters, size_t length);
 

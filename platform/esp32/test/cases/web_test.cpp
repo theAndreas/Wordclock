@@ -23,6 +23,7 @@
 #include "System.h"
 #include "SystemError.h"
 #include "Update.h"
+#include "WebFrontend.h"
 #include "WebInterface.h"
 #include "WordclockSerial.h"
 #include "utl/charconv_error.h"
@@ -271,7 +272,7 @@ void StartServer() {
   EXPECT_TRUE(WebInterface::GetInstance().Begin().IsOk())
       << "the server starts and registers its handlers";
   // Only a password that is there is cleared, so that a case on a clock that never had one reads
-  // the store as it ships - and the ESP32 refuses to clear none, as not stored.
+  // the store as it ships.
   if (System::GetInstance().IsConsoleProtected()) {
     EXPECT_TRUE(System::GetInstance().SetConsolePassword("").IsOk())
         << "and the console has no password";
@@ -608,6 +609,27 @@ TEST(WebTest, RefusesAnOversizedFrame) {
 }
 
 /*
+ * A command goes in with its end or not at all. Taken without its end, it was read together
+ * with the command after it: the buffer here has room for "3 -B7" and not for its end.
+ */
+TEST(WebTest, TakesNoCommandWhoseEndDoesNotFit) {
+  WordclockSerial& port{WordclockSerial::GetInstance()};
+  while (port.available() > 0) {
+    static_cast<void>(port.read());
+  }
+
+  std::string const waiting(WORDCLOCK_SERIAL_INJECT_BUFFER_SIZE - 1u - 5u, 'w');
+  ASSERT_TRUE(port.Inject(waiting.data(), waiting.size()).IsOk())
+      << "the buffer is filled to its last slots";
+  WebFrontend::InjectCommand("3 -B7", 5u);
+  std::string read;
+  while (port.available() > 0) {
+    read.push_back(static_cast<char>(port.read()));
+  }
+  EXPECT_EQ(read, waiting) << "a command whose end does not fit is not taken at all";
+}
+
+/*
  * The firmware update. What a host can say about this is the sequence: begun with the size the
  * request announced, written what arrived, ended only when all of it did, and the reboot asked
  * for afterwards rather than taken inside the handler. Whether the bytes land in the other
@@ -773,6 +795,9 @@ TEST(WebTest, LetsOnlyTheRightCredentialThrough) {
   // And the way back for a clock nobody can log into any more.
   EXPECT_TRUE(System::GetInstance().SetConsolePassword("").IsOk()) << "the password can be cleared";
   EXPECT_FALSE(System::GetInstance().IsConsoleProtected()) << "which unprotects the console";
+  // None is the state asked for, as on the RP2350: clearing none is no error.
+  EXPECT_TRUE(System::GetInstance().SetConsolePassword("").IsOk())
+      << "and clearing none is no error";
   Fetch(root_handler, nullptr);
   EXPECT_TRUE(sent_status.empty()) << "and answers everybody again";
 }

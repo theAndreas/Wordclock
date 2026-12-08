@@ -28,6 +28,14 @@
 #include <unistd.h>  // NOLINT(build/include_order)
 // clang-format on
 
+/*
+ * A frame goes into the port's input with its end in one piece, all of it or none, so the input
+ * has to hold the longest frame and its end beside the slot the ring keeps empty: a smaller one
+ * would drop every long frame.
+ */
+static_assert((WORDCLOCK_SERIAL_INJECT_BUFFER_SIZE - 1u) >= (WEB_FRONTEND_MAX_FRAME_LENGTH + 1u),
+              "WebInterface: the inject buffer cannot hold the longest frame and its end");
+
 namespace {
 // Named http_server rather than Server: the Arduino core has a class Server in the global
 // namespace, and an unqualified Server here is then ambiguous.

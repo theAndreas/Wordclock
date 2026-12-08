@@ -28,11 +28,8 @@ namespace {
 std::vector<std::string> lines;
 void CollectLine(char const* line) { lines.emplace_back(line); }
 
-/*
- * The port, with what it emits collected in `lines`: every case reads its answers there. Its
- * input starts empty, whatever a case before left in it - an injection refused as too long
- * leaves the part that fitted.
- */
+// The port, with what it emits collected in `lines`: every case reads its answers there. Its
+// input starts empty, whatever a case before left in it.
 WordclockSerial& Port() {
   WordclockSerial& port{WordclockSerial::GetInstance()};
   port.SetLineSink(CollectLine);
@@ -57,6 +54,15 @@ std::string AnswerTo(char const* message) {
     communication.Task();
   }
   return lines.empty() ? std::string() : lines[0];
+}
+
+// Drains the port's input, in the order it reads it.
+std::string ReadAll(WordclockSerial& port) {
+  std::string read;
+  while (port.available() > 0) {
+    read.push_back(static_cast<char>(port.read()));
+  }
+  return read;
 }
 
 }  // namespace
@@ -295,4 +301,32 @@ TEST(SerialTest, RefusesAnInjectionItCannotTake) {
   std::string too_much(WORDCLOCK_SERIAL_INJECT_BUFFER_SIZE + 8u, 'x');
   EXPECT_EQ(port.Inject(too_much.data(), too_much.size()), CommunicationError::kBufferFull)
       << "an overlong injection is refused";
+}
+
+/*
+ * A refused injection takes none of its characters: a part it kept, without the end of its
+ * command, was read together with the command after it.
+ */
+TEST(SerialTest, TakesNoneOfARefusedInjection) {
+  WordclockSerial& port{Port()};
+
+  std::string const waiting(WORDCLOCK_SERIAL_INJECT_BUFFER_SIZE / 2u, 'w');
+  std::string const refused(WORDCLOCK_SERIAL_INJECT_BUFFER_SIZE / 2u, 'x');
+  ASSERT_TRUE(port.Inject(waiting.data(), waiting.size()).IsOk()) << "half the buffer is filled";
+  EXPECT_EQ(port.Inject(refused.data(), refused.size()), CommunicationError::kBufferFull)
+      << "an injection with no room for all of it is refused";
+  EXPECT_EQ(ReadAll(port), waiting)
+      << "and takes none of its characters, leaving those that waited before it";
+}
+
+// What fits exactly is taken: the slot the ring keeps empty is the only one not offered.
+TEST(SerialTest, TakesAnInjectionThatFitsExactly) {
+  WordclockSerial& port{Port()};
+
+  std::string const waiting(WORDCLOCK_SERIAL_INJECT_BUFFER_SIZE / 2u, 'w');
+  std::string const exactly(WORDCLOCK_SERIAL_INJECT_BUFFER_SIZE / 2u - 1u, 'e');
+  ASSERT_TRUE(port.Inject(waiting.data(), waiting.size()).IsOk()) << "half the buffer is filled";
+  EXPECT_TRUE(port.Inject(exactly.data(), exactly.size()).IsOk())
+      << "an injection that fills the last free slot is taken";
+  EXPECT_EQ(ReadAll(port), waiting + exactly) << "whole, behind what waited";
 }
