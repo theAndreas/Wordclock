@@ -128,7 +128,7 @@ wxBoxSizer* PixelsFrame::CreateSizerCharacter(wxWindow* parent, int row) {
 
   for (unsigned int column{0}; column < PIXELS_DISPLAY_NUMBER_OF_COLUMNS; column++) {
     wxString const label{ToCharacterLabel(
-        display_characters::GetCharacter(static_cast<byte>(column), static_cast<byte>(row)))};
+        display_characters::GetCharacter(static_cast<uint8_t>(column), static_cast<uint8_t>(row)))};
 
     wxStaticText*& character{characters_[static_cast<size_t>(row)][column]};
 
@@ -221,14 +221,14 @@ void PixelsFrame::OnAbout(wxCommandEvent& /*event*/) {
 
 wxColour PixelsFrame::ToColour(PixelType pixel) {
   /* Only a pixel's brightness is rendered, as the grey level of its letter. */
-  byte const level{ToLevel(GetWeightedIntensity(GetIntensity(pixel)))};
+  uint8_t const level{ToLevel(GetWeightedIntensity(GetIntensity(pixel)))};
 
   return wxColour(level, level, level);
 }
 
-void PixelsFrame::RenderPixel(byte row, byte column) {
+void PixelsFrame::RenderPixel(uint8_t row, uint8_t column) {
   Pixels const& pixels{Pixels::GetInstance()};
-  byte const index{static_cast<byte>((row * PIXELS_DISPLAY_NUMBER_OF_COLUMNS) + column)};
+  uint8_t const index{static_cast<uint8_t>((row * PIXELS_DISPLAY_NUMBER_OF_COLUMNS) + column)};
   wxColour const colour{(pixels.GetBrightness() == 0u) ? wxColour(*wxLIGHT_GREY)
                                                        : ToColour(pixels.GetPixel(index))};
 

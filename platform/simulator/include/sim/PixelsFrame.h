@@ -59,8 +59,8 @@ class PixelsFrame : public wxFrame {
              PIXELS_DISPLAY_NUMBER_OF_ROWS>
       characters_{};
 
-  static constexpr byte kIntensityMaxValue{255u};
-  static constexpr byte kUnlitLevel{192u}; /* wxLIGHT_GREY */
+  static constexpr uint8_t kIntensityMaxValue{255u};
+  static constexpr uint8_t kUnlitLevel{192u}; /* wxLIGHT_GREY */
 
   DECLARE_EVENT_TABLE()
 
@@ -69,8 +69,8 @@ class PixelsFrame : public wxFrame {
    * towards black. Colour itself cannot be shown on a light background - a white LED
    * at full would be invisible - so only the brightness is rendered.
    */
-  static byte GetIntensity(PixelType pixel) {
-    byte intensity{pixel.GetRed()};
+  static uint8_t GetIntensity(PixelType pixel) {
+    uint8_t intensity{pixel.GetRed()};
     if (pixel.GetGreen() > intensity) {
       intensity = pixel.GetGreen();
     }
@@ -87,15 +87,15 @@ class PixelsFrame : public wxFrame {
    * real LEDs it is clearly visible against LEDs that are truly off. The square root
    * spreads the low end, which is also closer to how the eye reads brightness.
    */
-  static byte GetWeightedIntensity(byte intensity) {
-    return static_cast<byte>(std::sqrt(static_cast<double>(intensity) * kIntensityMaxValue));
+  static uint8_t GetWeightedIntensity(uint8_t intensity) {
+    return static_cast<uint8_t>(std::sqrt(static_cast<double>(intensity) * kIntensityMaxValue));
   }
 
   // Grey level of the letter, which the weighted intensity pulls from kUnlitLevel
   // towards black.
-  static constexpr byte ToLevel(byte weighted_intensity) {
-    return static_cast<byte>(kUnlitLevel -
-                             ((kUnlitLevel * weighted_intensity) / kIntensityMaxValue));
+  static constexpr uint8_t ToLevel(uint8_t weighted_intensity) {
+    return static_cast<uint8_t>(kUnlitLevel -
+                                ((kUnlitLevel * weighted_intensity) / kIntensityMaxValue));
   }
 
   PixelsFrame(wxWindow* parent, wxString const& title);
@@ -108,7 +108,7 @@ class PixelsFrame : public wxFrame {
   void OnMessage(wxCommandEvent& event);
   void OnQuit(wxCommandEvent& event);
   static wxColour ToColour(PixelType pixel);
-  void RenderPixel(byte row, byte column);
+  void RenderPixel(uint8_t row, uint8_t column);
   void RenderAllPixels();
   static wxMenuBar* CreateMenuBar();
   wxBoxSizer* CreateSizerAll(wxWindow* parent);
