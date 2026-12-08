@@ -59,7 +59,6 @@ Checks: >
   -bugprone-dynamic-static-initializers,
   -cppcoreguidelines-owning-memory,
   -modernize-macro-to-enum,
-  -modernize-avoid-c-arrays,
   -cppcoreguidelines-pro-bounds-pointer-arithmetic,
   -readability-math-missing-parentheses,
   -house-arduino-byte
@@ -151,14 +150,12 @@ Checks: >
 #   cppcoreguidelines-macro-usage reports as well, and that one is on: the configuration, which
 #   CLAUDE.md keeps as #define, stands in a NOLINTBEGIN block at the top of its header.
 #
-# Wordclock's own, for now: every check from modernize-avoid-c-arrays on found
-# something when Wordclock came onto the template, the number given below. Each is answered in a
-# pull request of its own - fixed, or kept off here with its reason - and leaves this list then.
+# Wordclock's own, for now: every check from cppcoreguidelines-pro-bounds-pointer-arithmetic on
+# found something when Wordclock came onto the template, the number given below. Each is answered
+# in a pull request of its own - fixed, or kept off here with its reason - and leaves this list
+# then.
 # The bugprone- and cert- among them were on before; their findings are clang-tidy 23's, which
 # uv.lock pins, where Wordclock was read by 21.
-# modernize-avoid-c-arrays wants a change rather than a reason: std::array is there on every
-# target, the AVR's from platform/avr-dx/include/stl.
-#     161 modernize-avoid-c-arrays
 #     124 cppcoreguidelines-pro-bounds-pointer-arithmetic
 # This came with the update to the template's v0.23.0, which checks CodingStyle T-17: never
 # Arduino's byte. It is the move from byte to uint8_t, or to a type of a byte for raw data, that the
