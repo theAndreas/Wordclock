@@ -122,11 +122,8 @@ class MsgCmdStatusParser
   static void SendAnswer() {
     System const& system{System::GetInstance()};
 
-    /*
-     * Left uninitialised: each is written below before it is read, and zeroing the three cost
-     * 128 bytes of flash on the AVR. cppcheck takes the span made of the first for a read of it;
-     * zeroing that one alone would cost 10.
-     */
+    // Uninitialised, as each is written before it is read: zeroing the three cost 128 bytes of AVR
+    // flash, the first alone 10. cppcheck takes the span made of the first for a read of it.
     // NOLINTBEGIN(cppcoreguidelines-pro-type-member-init)
     utl::array<char, Temperature::kStringLength> temperature_string;
     utl::array<char, System::kAddressStringLength> address_string;
