@@ -24,8 +24,8 @@
  * stands in for, which is the one property it exists to keep.
  */
 // NOLINTBEGIN(readability-convert-member-functions-to-static)
-utl::Status Storage::Read(byte* buffer, size_t size) const {
-  if ((buffer == nullptr) || (size == 0u) || (size > kCapacity)) {
+utl::Status Storage::Read(utl::span<utl::byte> blob) const {
+  if (blob.empty() || (blob.size() > kCapacity)) {
     return StorageError::kInvalidBlob;
   }
 
@@ -34,8 +34,8 @@ utl::Status Storage::Read(byte* buffer, size_t size) const {
     return StorageError::kNotFound;
   }
 
-  auto const wanted{static_cast<std::streamsize>(size)};
-  file.read(reinterpret_cast<char*>(buffer), wanted);
+  auto const wanted{static_cast<std::streamsize>(blob.size())};
+  file.read(reinterpret_cast<char*>(blob.data()), wanted);
   bool const is_whole{file.gcount() == wanted};
   /*
    * One byte more would mean the file outgrew what is being asked for, which is the
@@ -51,8 +51,8 @@ utl::Status Storage::Read(byte* buffer, size_t size) const {
   return utl::Status::Ok();
 }
 
-utl::Status Storage::Write(byte const* buffer, size_t size) {
-  if ((buffer == nullptr) || (size == 0u) || (size > kCapacity)) {
+utl::Status Storage::Write(utl::span<utl::byte const> blob) {
+  if (blob.empty() || (blob.size() > kCapacity)) {
     return StorageError::kInvalidBlob;
   }
 
@@ -61,7 +61,7 @@ utl::Status Storage::Write(byte const* buffer, size_t size) {
     return StorageError::kUnavailable;
   }
 
-  file.write(reinterpret_cast<char const*>(buffer), static_cast<std::streamsize>(size));
+  file.write(reinterpret_cast<char const*>(blob.data()), static_cast<std::streamsize>(blob.size()));
   // Closing flushes, and a write or a flush that failed leaves the stream failed.
   file.close();
 

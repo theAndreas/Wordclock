@@ -32,6 +32,8 @@
 
 #include "Storage.h"
 #include "test/fuzz/fuzz.h"
+#include "utl/byte.h"
+#include "utl/span.h"
 
 namespace {
 // Two uint16_t before it: the magic, the favourites and the two calibration values.
@@ -39,7 +41,7 @@ constexpr size_t kVersionOffset{8u};
 constexpr unsigned kTicksAfterTheLoad{8u};
 constexpr unsigned kTicksPerOverlay{16u};
 
-using BlobType = std::vector<byte>;
+using BlobType = std::vector<utl::byte>;
 
 BlobType ReadStoredBlob() {
   BlobType blob(Storage::kCapacity);
@@ -62,22 +64,25 @@ BlobType ReadStoredBlob() {
   std::abort();  // NOLINT(bugprone-unsafe-functions)
 }
 
-byte SumAllBut(BlobType const& blob, size_t skipped) {
-  byte sum{0u};
+utl::byte SumAllBut(BlobType const& blob, size_t skipped) {
+  uint8_t sum{0u};
   for (size_t index{0u}; index < blob.size(); index++) {
     if (index != skipped) {
-      sum = static_cast<byte>(sum + blob[index]);
+      sum = static_cast<uint8_t>(sum + utl::to_integer<uint8_t>(blob[index]));
     }
   }
-  return sum;
+  return static_cast<utl::byte>(sum);
 }
 
 bool IsAcceptedWithChecksumAt(BlobType blob, size_t checksum_offset) {
   // A byte that is not part of the header, changed so that a checksum in the wrong place
   // could not agree by accident.
-  blob[kVersionOffset + 1u] = static_cast<byte>(blob[kVersionOffset + 1u] + 1u);
+  blob[kVersionOffset + 1u] =
+      static_cast<utl::byte>(utl::to_integer<uint8_t>(blob[kVersionOffset + 1u]) + 1u);
   blob[checksum_offset] = SumAllBut(blob, checksum_offset);
-  return Storage::GetInstance().Write(blob.data(), blob.size()).IsOk() &&
+  return Storage::GetInstance()
+             .Write(utl::span<utl::byte const>{blob.data(), blob.size()})
+             .IsOk() &&
          persistence::Load().IsOk();
 }
 
@@ -119,7 +124,7 @@ BlobType ToAcceptedBlob(uint8_t const* data, size_t size) {
   BlobType blob = layout.fresh_blob;
 
   for (size_t index{0u}; (index < size) && (index < blob.size()); index++) {
-    blob[index] = data[index];
+    blob[index] = static_cast<utl::byte>(data[index]);
   }
   blob[0u] = layout.fresh_blob[0u];
   blob[1u] = layout.fresh_blob[1u];
@@ -153,7 +158,7 @@ extern "C" int LLVMFuzzerTestOneInput(uint8_t const* data, size_t size) {
   BlobType const blob = ToAcceptedBlob(data, size);
   StartFromANewClock();
 
-  if (!Storage::GetInstance().Write(blob.data(), blob.size()).IsOk()) {
+  if (!Storage::GetInstance().Write(utl::span<utl::byte const>{blob.data(), blob.size()}).IsOk()) {
     return 0;
   }
   if (!persistence::Load().IsOk()) {

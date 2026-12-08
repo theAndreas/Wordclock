@@ -22,6 +22,8 @@
 #include <stddef.h>
 
 #include "Arduino.h"
+#include "utl/byte.h"
+#include "utl/span.h"
 #include "utl/status.h"
 
 // The configuration: what a build chooses, which CLAUDE.md keeps as #define.
@@ -82,41 +84,38 @@ class Storage {
   Storage& operator=(Storage const&) = delete;
 
   /*!
-   * \brief Reads the stored blob into `buffer`, if it is `size` bytes long.
+   * \brief Reads the stored blob into `blob`, if the two are of one length.
    *
    * A blob of a different length is refused rather than read as far as it goes: it belongs to
    * another version of the settings, and Persistence would have to reject it anyway.
    *
-   * It opens the file and compares its length with `size` before it reads anything, so a
+   * It opens the file and compares its length with that of `blob` before it reads anything, so a
    * filesystem that is not mounted, a file that does not open and a length that differs all
-   * leave `buffer` untouched. A read that comes back short leaves it written in part.
+   * leave `blob` untouched. A read that comes back short leaves it written in part.
    *
-   * \param[out] buffer A buffer of `size` bytes.
-   * \param[in] size The length of the blob, from 1 to kCapacity.
-   * \return Ok, or StorageError::kInvalidBlob if `buffer` is null or `size` is 0 or above
-   *         kCapacity, StorageError::kUnavailable if the store could not be opened, or
-   *         StorageError::kNotFound if no blob of `size` bytes could be read; `buffer` may then
-   *         have been written in part.
+   * \param[out] blob Where the blob goes, from 1 to kCapacity bytes.
+   * \return Ok, or StorageError::kInvalidBlob if `blob` is empty or longer than kCapacity,
+   *         StorageError::kUnavailable if the store could not be opened, or StorageError::kNotFound
+   *         if no blob of its length could be read; `blob` may then have been written in part.
    */
-  utl::Status Read(byte* buffer, size_t size) const;
+  [[nodiscard]] utl::Status Read(utl::span<utl::byte> blob) const;
 
   /*!
-   * \brief Replaces the stored blob with the `size` bytes at `buffer`.
+   * \brief Replaces the stored blob with `blob`.
    *
    * It creates the directory STORAGE_NAMESPACE where it is missing and opens the file anew for
    * writing, which empties it, rather than appending: a shorter blob then cannot leave the tail
    * of a longer one behind it, which Read() would refuse for a length it never wrote. The blob
    * did not reach the store whole if the filesystem is not mounted, the file does not open or
-   * fewer than `size` bytes were written.
+   * fewer bytes than `blob` holds were written.
    *
-   * \param[in] buffer The blob.
-   * \param[in] size The length of the blob, from 1 to kCapacity.
-   * \return Ok, or StorageError::kInvalidBlob if `buffer` is null or `size` is 0 or above
-   *         kCapacity, and the store is then left as it was, StorageError::kUnavailable if the
-   *         store could not be opened, or StorageError::kNotStored if the blob did not reach the
-   *         store whole, which may then hold part of it.
+   * \param[in] blob The blob, from 1 to kCapacity bytes.
+   * \return Ok, or StorageError::kInvalidBlob if `blob` is empty or longer than kCapacity, and the
+   *         store is then left as it was, StorageError::kUnavailable if the store could not be
+   *         opened, or StorageError::kNotStored if the blob did not reach the store whole, which
+   *         may then hold part of it.
    */
-  utl::Status Write(byte const* buffer, size_t size);
+  utl::Status Write(utl::span<utl::byte const> blob);
 
   /*!
    * \brief Forgets the stored blob.

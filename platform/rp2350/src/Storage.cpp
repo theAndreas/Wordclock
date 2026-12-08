@@ -61,36 +61,37 @@ void EnsureDirectory() { LittleFS.mkdir("/" STORAGE_NAMESPACE); }
  * that detail into the interface.
  */
 // NOLINTBEGIN(readability-convert-member-functions-to-static)
-utl::Status Storage::Read(byte* buffer, size_t size) const {
-  if ((buffer == nullptr) || (size == 0u) || (size > kCapacity)) {
+utl::Status Storage::Read(utl::span<utl::byte> blob) const {
+  if (blob.empty() || (blob.size() > kCapacity)) {
     return StorageError::kInvalidBlob;
   }
   if (!IsFilesystemReady()) {
     return StorageError::kUnavailable;
   }
 
-  File blob{LittleFS.open(kBlobPath, "r")};
-  if (!blob) {
+  File file{LittleFS.open(kBlobPath, "r")};
+  if (!file) {
     return StorageError::kNotFound;
   }
 
-  if (blob.size() != size) {
-    blob.close();
+  if (file.size() != blob.size()) {
+    file.close();
     return StorageError::kNotFound;
   }
 
-  size_t const read{static_cast<size_t>(blob.read(buffer, size))};
-  blob.close();
+  size_t const read{
+      static_cast<size_t>(file.read(reinterpret_cast<uint8_t*>(blob.data()), blob.size()))};
+  file.close();
 
-  if (read != size) {
+  if (read != blob.size()) {
     return StorageError::kNotFound;
   }
 
   return utl::Status::Ok();
 }
 
-utl::Status Storage::Write(byte const* buffer, size_t size) {
-  if ((buffer == nullptr) || (size == 0u) || (size > kCapacity)) {
+utl::Status Storage::Write(utl::span<utl::byte const> blob) {
+  if (blob.empty() || (blob.size() > kCapacity)) {
     return StorageError::kInvalidBlob;
   }
   if (!IsFilesystemReady()) {
@@ -99,15 +100,15 @@ utl::Status Storage::Write(byte const* buffer, size_t size) {
 
   EnsureDirectory();
 
-  File blob{LittleFS.open(kBlobPath, "w")};
-  if (!blob) {
+  File file{LittleFS.open(kBlobPath, "w")};
+  if (!file) {
     return StorageError::kNotStored;
   }
 
-  size_t const written{blob.write(buffer, size)};
-  blob.close();
+  size_t const written{file.write(reinterpret_cast<uint8_t const*>(blob.data()), blob.size())};
+  file.close();
 
-  if (written != size) {
+  if (written != blob.size()) {
     return StorageError::kNotStored;
   }
 

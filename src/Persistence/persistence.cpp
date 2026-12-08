@@ -27,6 +27,7 @@
 #include "Text.h"
 #include "utl/array.h"
 #include "utl/bit.h"
+#include "utl/byte.h"
 #include "utl/span.h"
 
 namespace persistence {
@@ -37,14 +38,14 @@ namespace {
  * into the struct below without disturbing its alignment.
  */
 struct OverlaySettingsType {
-  byte period_in_minutes;
-  byte endurance_in_seconds;
-  byte month;
-  byte day;
-  byte valid_in_days;
-  byte speed;
-  byte font;
-  byte is_active;
+  uint8_t period_in_minutes;
+  uint8_t endurance_in_seconds;
+  uint8_t month;
+  uint8_t day;
+  uint8_t valid_in_days;
+  uint8_t speed;
+  uint8_t font;
+  uint8_t is_active;
 };
 
 /*
@@ -54,10 +55,10 @@ struct OverlaySettingsType {
  * let two builds write mutually unreadable blobs under the same version number, and the
  * version is the only thing that says which layout a blob has.
  */
-constexpr byte kNumberOfOverlaySlots{3u};
-constexpr byte kOverlaySlotDate{0u};
-constexpr byte kOverlaySlotTemperature{1u};
-constexpr byte kOverlaySlotText{2u};
+constexpr uint8_t kNumberOfOverlaySlots{3u};
+constexpr uint8_t kOverlaySlotDate{0u};
+constexpr uint8_t kOverlaySlotTemperature{1u};
+constexpr uint8_t kOverlaySlotText{2u};
 
 /*
  * Every two-byte field comes first, so the struct needs no padding between its members
@@ -71,20 +72,20 @@ struct SettingsType {
   uint16_t illuminance_calibration_max;
   uint16_t illuminance_calibration_min;
 
-  byte version;
-  byte colour_red;
-  byte colour_green;
-  byte colour_blue;
-  byte brightness;
+  uint8_t version;
+  uint8_t colour_red;
+  uint8_t colour_green;
+  uint8_t colour_blue;
+  uint8_t brightness;
   // byte rather than bool: what a bool occupies in a stored blob is not worth relying
   // on, and the conversion is one comparison.
-  byte brightness_use_automatic;
-  byte brightness_use_gamma_correction;
-  byte clock_mode;
-  byte clock_show_it_is_permanently;
-  byte animations_mode;
-  byte animation_id;
-  utl::array<byte, Animations::kNumberOfAnimations> animation_task_cycles;
+  uint8_t brightness_use_automatic;
+  uint8_t brightness_use_gamma_correction;
+  uint8_t clock_mode;
+  uint8_t clock_show_it_is_permanently;
+  uint8_t animations_mode;
+  uint8_t animation_id;
+  utl::array<uint8_t, Animations::kNumberOfAnimations> animation_task_cycles;
   utl::array<OverlaySettingsType, kNumberOfOverlaySlots> overlays;
   /*
    * The text overlay's own, and the only variable-length thing here - stored at its full
@@ -93,12 +94,12 @@ struct SettingsType {
    */
   utl::array<char, OVERLAY_TEXT_TEXT_SIZE> overlay_text;
 
-  byte night_switch_is_active;
-  byte night_switch_start_hour;
-  byte night_switch_start_minute;
-  byte night_switch_end_hour;
-  byte night_switch_end_minute;
-  byte night_switch_brightness;
+  uint8_t night_switch_is_active;
+  uint8_t night_switch_start_hour;
+  uint8_t night_switch_start_minute;
+  uint8_t night_switch_end_hour;
+  uint8_t night_switch_end_minute;
+  uint8_t night_switch_brightness;
 
   /*
    * The cycle's two settings, and deliberately not its hue: this blob is written whenever
@@ -106,10 +107,10 @@ struct SettingsType {
    * of the wheel - a few hundred thousand a day on a part rated for a hundred thousand
    * cycles. Where the wheel had got to matters to nobody after a restart.
    */
-  byte color_cycle_is_active;
-  byte color_cycle_task_cycle;
+  uint8_t color_cycle_is_active;
+  uint8_t color_cycle_task_cycle;
 
-  byte checksum;
+  uint8_t checksum;
 };
 
 // 'W' and 'C'. Together with the version it tells a blob of this format from whatever
@@ -127,7 +128,7 @@ constexpr uint16_t kSettingsMagic{0x5743u};
  *   4  the night switch
  *   5  the colour cycle
  */
-constexpr byte kSettingsVersion{5u};
+constexpr uint8_t kSettingsVersion{5u};
 
 static_assert(sizeof(SettingsType) <= Storage::kCapacity,
               "Persistence: the settings no longer fit the store, please raise STORAGE_CAPACITY on "
@@ -140,6 +141,16 @@ static_assert(sizeof(SettingsType) <= Storage::kCapacity,
  */
 SettingsType last_saved{};
 
+// The settings as the bytes the store keeps, padding included.
+utl::span<utl::byte const> AsBlob(SettingsType const& settings) {
+  return {reinterpret_cast<utl::byte const*>(&settings), sizeof(SettingsType)};
+}
+
+// The same, to read the stored bytes into.
+utl::span<utl::byte> AsBlob(SettingsType& settings) {
+  return {reinterpret_cast<utl::byte*>(&settings), sizeof(SettingsType)};
+}
+
 /*
  * Sum of every byte but the checksum's own. It is there to catch a truncated or foreign
  * blob, not to detect tampering, and a sum does that for one byte of overhead.
@@ -149,16 +160,16 @@ SettingsType last_saved{};
  * not cover would be a byte a damaged blob could hide in. Zero-initialising every instance
  * is what makes the padding a defined value to sum over.
  */
-byte CalcChecksum(SettingsType const& settings) {
-  utl::span<byte const> const bytes{reinterpret_cast<byte const*>(&settings), sizeof(SettingsType)};
-  byte checksum{0u};
+uint8_t CalcChecksum(SettingsType const& settings) {
+  utl::span<utl::byte const> const bytes{AsBlob(settings)};
+  uint8_t checksum{0u};
 
   for (size_t index{0u}; index < bytes.size(); index++) {
     if (index == offsetof(SettingsType, checksum)) {
       continue;
     }
 
-    checksum = static_cast<byte>(checksum + bytes[index]);
+    checksum = static_cast<uint8_t>(checksum + utl::to_integer<uint8_t>(bytes[index]));
   }
   return checksum;
 }
@@ -191,7 +202,7 @@ void GatherOverlays(SettingsType& settings) {
   date.day = overlays.GetDateDay();
   date.valid_in_days = overlays.GetDateValidInDays();
   date.speed = overlays.GetDateSpeed();
-  date.font = static_cast<byte>(overlays.GetDateFont());
+  date.font = static_cast<uint8_t>(overlays.GetDateFont());
   date.is_active = overlays.GetDateIsActive() ? 1u : 0u;
 #endif
 #if OVERLAYS_SUPPORT_TEMPERATURE
@@ -202,7 +213,7 @@ void GatherOverlays(SettingsType& settings) {
   temperature.day = overlays.GetTemperatureDay();
   temperature.valid_in_days = overlays.GetTemperatureValidInDays();
   temperature.speed = overlays.GetTemperatureSpeed();
-  temperature.font = static_cast<byte>(overlays.GetTemperatureFont());
+  temperature.font = static_cast<uint8_t>(overlays.GetTemperatureFont());
   temperature.is_active = overlays.GetTemperatureIsActive() ? 1u : 0u;
 #endif
 #if OVERLAYS_SUPPORT_TEXT
@@ -213,7 +224,7 @@ void GatherOverlays(SettingsType& settings) {
   text.day = overlays.GetTextDay();
   text.valid_in_days = overlays.GetTextValidInDays();
   text.speed = overlays.GetTextSpeed();
-  text.font = static_cast<byte>(overlays.GetTextFont());
+  text.font = static_cast<uint8_t>(overlays.GetTextFont());
   text.is_active = overlays.GetTextIsActive() ? 1u : 0u;
 
   string_tools::StringCopy(settings.overlay_text, overlays.GetTextText());
@@ -279,10 +290,10 @@ void GatherDisplay(SettingsType& settings) {
 
 void GatherAnimations(SettingsType& settings) {
   Animations const& animations{Animations::GetInstance()};
-  settings.animations_mode = static_cast<byte>(animations.GetMode());
+  settings.animations_mode = static_cast<uint8_t>(animations.GetMode());
   // The selected animation, not the running one: a selecting mode changes what runs on
   // every word change, and storing that would mean a write every few minutes.
-  settings.animation_id = static_cast<byte>(animations.GetAnimation());
+  settings.animation_id = static_cast<uint8_t>(animations.GetAnimation());
 
   for (uint_fast8_t index{0u}; index < Animations::kNumberOfAnimations; index++) {
     auto const animation_id{static_cast<Animations::AnimationIdType>(index)};
@@ -315,7 +326,7 @@ SettingsType Gather() {
 
   GatherDisplay(settings);
 
-  settings.clock_mode = static_cast<byte>(Clock::GetInstance().GetMode());
+  settings.clock_mode = static_cast<uint8_t>(Clock::GetInstance().GetMode());
   settings.clock_show_it_is_permanently = Clock::GetInstance().GetShowItIsPermanently() ? 1u : 0u;
 
   GatherAnimations(settings);
@@ -406,8 +417,7 @@ void Apply(SettingsType const& settings) {
 
 utl::Status Load() {
   SettingsType settings{};
-  utl::Status return_value{
-      Storage::GetInstance().Read(reinterpret_cast<byte*>(&settings), sizeof(settings))};
+  utl::Status return_value{Storage::GetInstance().Read(AsBlob(settings))};
 
   if (return_value.IsOk() && !IsValid(settings)) {
     return_value = PersistenceError::kInvalidFormat;
@@ -444,17 +454,14 @@ void Task() {
     return;
   }
 
-  if (Storage::GetInstance()
-          .Write(reinterpret_cast<byte const*>(&current), sizeof(current))
-          .IsOk()) {
+  if (Storage::GetInstance().Write(AsBlob(current)).IsOk()) {
     last_saved = current;
   }
 }
 
 utl::Status Save() {
   SettingsType const current{Gather()};
-  utl::Status const status{
-      Storage::GetInstance().Write(reinterpret_cast<byte const*>(&current), sizeof(current))};
+  utl::Status const status{Storage::GetInstance().Write(AsBlob(current))};
 
   if (status.IsOk()) {
     last_saved = current;

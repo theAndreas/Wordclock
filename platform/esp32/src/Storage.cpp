@@ -28,8 +28,8 @@
  * that detail into the interface.
  */
 // NOLINTBEGIN(readability-convert-member-functions-to-static)
-utl::Status Storage::Read(byte* buffer, size_t size) const {
-  if ((buffer == nullptr) || (size == 0u) || (size > kCapacity)) {
+utl::Status Storage::Read(utl::span<utl::byte> blob) const {
+  if (blob.empty() || (blob.size() > kCapacity)) {
     return StorageError::kInvalidBlob;
   }
 
@@ -39,23 +39,23 @@ utl::Status Storage::Read(byte* buffer, size_t size) const {
   }
 
   size_t const stored_size{store.getBytesLength(STORAGE_KEY)};
-  if (stored_size != size) {
+  if (stored_size != blob.size()) {
     store.end();
     return StorageError::kNotFound;
   }
 
-  size_t const read{store.getBytes(STORAGE_KEY, buffer, size)};
+  size_t const read{store.getBytes(STORAGE_KEY, blob.data(), blob.size())};
   store.end();
 
-  if (read != size) {
+  if (read != blob.size()) {
     return StorageError::kNotFound;
   }
 
   return utl::Status::Ok();
 }
 
-utl::Status Storage::Write(byte const* buffer, size_t size) {
-  if ((buffer == nullptr) || (size == 0u) || (size > kCapacity)) {
+utl::Status Storage::Write(utl::span<utl::byte const> blob) {
+  if (blob.empty() || (blob.size() > kCapacity)) {
     return StorageError::kInvalidBlob;
   }
 
@@ -64,10 +64,10 @@ utl::Status Storage::Write(byte const* buffer, size_t size) {
     return StorageError::kUnavailable;
   }
 
-  size_t const written{store.putBytes(STORAGE_KEY, buffer, size)};
+  size_t const written{store.putBytes(STORAGE_KEY, blob.data(), blob.size())};
   store.end();
 
-  if (written != size) {
+  if (written != blob.size()) {
     return StorageError::kNotStored;
   }
 
