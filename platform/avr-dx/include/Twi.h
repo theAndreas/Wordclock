@@ -28,32 +28,10 @@
 #define TWI_FREQUENCY_HZ 100000uL
 
 /*!
- * \brief How long one byte may take before the bus is given up on, in bit times.
- *
- * Expressed in bit times so that it means a duration rather than a number of spins: twenty of them
- * is twice what a byte needs, which leaves room for a device stretching the clock and still keeps a
- * dead bus far inside a single tick.
- */
-#define TWI_TIMEOUT_BIT_TIMES 20u
-/*!
- * \brief The processor cycles one poll of the status is taken to cost, which turns
- *        TWI_TIMEOUT_BIT_TIMES into TWI_TIMEOUT_LOOPS.
- *
- * The conversion needs the cost of one iteration - a volatile register read, a mask and a branch,
- * call it eight cycles. Guessing low is the safe direction: it yields more iterations, so an
- * inaccurate estimate lengthens the timeout rather than cutting a healthy transfer short.
- */
-#define TWI_TIMEOUT_LOOP_CYCLES 8u
-/*! \brief The polls of the status a wait for one byte makes before it gives up. */
-#define TWI_TIMEOUT_LOOPS                                                      \
-  static_cast<uint16_t>(((F_CPU / TWI_FREQUENCY_HZ) * TWI_TIMEOUT_BIT_TIMES) / \
-                        TWI_TIMEOUT_LOOP_CYCLES)
-
-/*!
  * \brief The host of the two-wire bus on TWI1, which the clock chip and the light sensor share.
  *
  * There is one instance, GetInstance(), and Init() brings it up. A transfer polls the status for
- * each byte, at most TWI_TIMEOUT_LOOPS times, and gives up on an arbitration lost, a bus error or
+ * each byte for at most a few bit times, and gives up on an arbitration lost, a bus error or
  * a written byte that is not acknowledged. Every transfer that has addressed a device ends with a
  * stop condition, the failing ones included, so the bus is free for the next one.
  */
