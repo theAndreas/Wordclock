@@ -89,12 +89,12 @@ constexpr uint8_t ToDigitValue(char character) {
 constexpr bool IsDigit(char character, uint8_t base) { return ToDigitValue(character) < base; }
 
 /*!
- * \brief Returns the length of the number at the start of `string`, a minus and the digits of
- *        `base` that follow it.
+ * \brief Returns the end of a number, a minus and the digits of `base` that follow it.
  *
- * \param[in] string The string, with the number at its start.
+ * \param[in] string The start of the number.
+ * \param[in] last The end of the string.
  * \param[in] base The base, 2 to 36.
- * \return The number of characters behind the minus and the digits, or 0 when no digit follows.
+ * \return Behind the digits, or `string` when no digit follows.
  */
 char const* SkipNumber(char const* string, char const* last, uint8_t base);
 
