@@ -30,6 +30,7 @@
 #include "utl/charconv.h"
 #include "utl/reference_wrapper.h"
 #include "utl/result.h"
+#include "utl/span.h"
 #include "utl/status.h"
 #include "utl/string_view.h"
 
@@ -70,7 +71,7 @@ constexpr byte kLatin1LeadPayloadMask{0x03u};
  * theoretical - command 8 answers with the overlay text it was given, and an umlaut in that
  * text is exactly what the font tables carry umlauts for.
  */
-byte ToUtf8(byte latin1, char* target) {
+byte ToUtf8(byte latin1, utl::span<char> target) {
   if (latin1 < kAsciiEnd) {
     target[0u] = static_cast<char>(latin1);
     return 1u;
@@ -116,14 +117,14 @@ constexpr bool IsLatin1Lead(byte lead) {
   return (lead == kLatin1FirstLead) || (lead == kLatin1LastLead);
 }
 
-// The sequence of `taken` bytes at `sequence` as one Latin-1 byte, or kUnrepresentable.
-constexpr char ToLatin1Character(char const* sequence, size_t taken) {
+// The bytes of `sequence` as one Latin-1 byte, or kUnrepresentable.
+constexpr char ToLatin1Character(utl::string_view sequence) {
   byte const lead{static_cast<byte>(sequence[0u])};
 
   if (lead < kAsciiEnd) {
     return static_cast<char>(lead);
   }
-  if (IsLatin1Lead(lead) && (taken == 2u)) {
+  if (IsLatin1Lead(lead) && (sequence.size() == 2u)) {
     return static_cast<char>(Utf8Bits::Combine(
         Utf8Bits::ShiftUp(Utf8Bits::ReadBitGroup(lead, kLatin1LeadPayloadMask),
                           kContinuationPayloadBits),
@@ -134,7 +135,8 @@ constexpr char ToLatin1Character(char const* sequence, size_t taken) {
 
 /*
  * A web socket text frame, UTF-8, narrowed into `target` in the firmware's Latin-1, answering
- * how many bytes that took. It never takes more than `length`, since no character gets longer.
+ * how many bytes that took. It never takes more than the length of `utf8`, since no character
+ * gets longer.
  *
  * The inverse of ToUtf8(), and needed for the same reason from the other side: RFC 6455 makes a
  * text frame UTF-8, so a u with an umlaut arrives from a browser as 0xC3 0xBC. Taken as it was, the
@@ -149,20 +151,20 @@ constexpr char ToLatin1Character(char const* sequence, size_t taken) {
  * continuations, and stands for one kUnrepresentable, so a frame never loses its terminator
  * or the command in front of the text to a stray byte.
  */
-size_t ToLatin1(char const* utf8, size_t length, char* target) {
+size_t ToLatin1(utl::string_view utf8, utl::span<char> target) {
   size_t used{0u};
   size_t index{0u};
 
-  while (index < length) {
+  while (index < utf8.size()) {
     byte const sequence_length{ToUtf8SequenceLength(static_cast<byte>(utf8[index]))};
     size_t taken{1u};
 
-    while ((taken < sequence_length) && ((index + taken) < length) &&
+    while ((taken < sequence_length) && ((index + taken) < utf8.size()) &&
            IsUtf8Continuation(static_cast<byte>(utf8[index + taken]))) {
       taken++;
     }
 
-    target[used] = ToLatin1Character(&utf8[index], taken);
+    target[used] = ToLatin1Character(utl::string_view{&utf8[index], taken});
     used++;
     index += taken;
   }
@@ -213,8 +215,8 @@ class ChunkWriter {
       return;
     }
 
-    for (char const* character{text}; *character != '\0'; character++) {
-      Put(*character);
+    for (char const character : utl::string_view{text}) {
+      Put(character);
     }
   }
 
@@ -236,11 +238,13 @@ class ChunkWriter {
   // the browser refuses whole, and that failure looks like a server fault.
   void PutString(char const* text) {
     Put('"');
-    for (char const* character{text}; (text != nullptr) && (*character != '\0'); character++) {
-      if ((*character == '"') || (*character == '\\')) {
-        Put('\\');
+    if (text != nullptr) {
+      for (char const character : utl::string_view{text}) {
+        if ((character == '"') || (character == '\\')) {
+          Put('\\');
+        }
+        Put(character);
       }
-      Put(*character);
     }
     Put('"');
   }
@@ -327,18 +331,17 @@ void WriteOption(ChunkWriter& writer, message_catalog::OptionType const& option)
 }
 
 // The strip as it is lit, three bytes an LED, in the order the strip reads them.
-void GatherFrame(byte* frame) {
-  // The check takes the writes through *target++ below for reads (clang-tidy 23).
-  // NOLINTNEXTLINE(misc-const-correctness)
-  byte* target{frame};
+void GatherFrame(utl::span<byte> frame) {
   Pixels const& strip{Pixels::GetInstance()};
+  size_t position{0u};
 
   for (uint_fast8_t index{0u}; index < PIXELS_NUMBER_OF_LEDS; index++) {
     Pixel const colour{strip.GetOutputPixel(static_cast<byte>(index))};
 
-    *target++ = colour.GetGreen();
-    *target++ = colour.GetRed();
-    *target++ = colour.GetBlue();
+    frame[position] = colour.GetGreen();
+    frame[position + 1u] = colour.GetRed();
+    frame[position + 2u] = colour.GetBlue();
+    position += 3u;
   }
 }
 
@@ -391,9 +394,8 @@ void WebFrontend::WriteDisplay(WebResponseBody& body) {
 
   for (uint_fast8_t index{0u}; index < DISPLAY_CHARACTERS_NUMBER_OF_CHARACTERS; index++) {
     utl::array<char, 2u> utf8{};
-    byte const length{
-        ToUtf8(static_cast<byte>(display_characters::GetCharacter(static_cast<byte>(index))),
-               utf8.data())};
+    byte const length{ToUtf8(
+        static_cast<byte>(display_characters::GetCharacter(static_cast<byte>(index))), utf8)};
 
     for (uint_fast8_t position{0u}; position < length; position++) {
       writer.Put(utf8[position]);
@@ -412,7 +414,7 @@ void WebFrontend::InjectCommand(char const* text, size_t length) {
   // One more for the end of the command, which goes in with it: a command taken without its end
   // would be read together with the one after it.
   utl::array<char, WEB_FRONTEND_MAX_FRAME_LENGTH + 1u> narrowed{};
-  size_t narrowed_length{ToLatin1(text, length, narrowed.data())};
+  size_t narrowed_length{ToLatin1(utl::string_view{text, length}, narrowed)};
 
   if (narrowed[narrowed_length - 1u] != Communication::GetEndOfMessageChar()) {
     narrowed[narrowed_length] = Communication::GetEndOfMessageChar();
@@ -441,9 +443,11 @@ void WebFrontend::BroadcastLine(char const* line) {
   utl::array<char, 2u * WORDCLOCK_SERIAL_LINE_LENGTH> payload{};
   size_t used{0u};
 
-  for (char const* character{line}; (*character != '\0') && ((used + 2u) <= payload.size());
-       character++) {
-    used += ToUtf8(static_cast<byte>(*character), &payload[used]);
+  for (char const character : utl::string_view{line}) {
+    if ((used + 2u) > payload.size()) {
+      break;
+    }
+    used += ToUtf8(static_cast<byte>(character), utl::span<char>{&payload[used], 2u});
   }
 
   if (used == 0u) {
@@ -475,7 +479,7 @@ void WebFrontend::BroadcastFrame() {
   }
 
   utl::array<byte, kFrameSize> frame{};
-  GatherFrame(frame.data());
+  GatherFrame(frame);
 
   if (!forced && std::equal(frame.begin(), frame.end(), last_frame_.begin())) {
     return;
