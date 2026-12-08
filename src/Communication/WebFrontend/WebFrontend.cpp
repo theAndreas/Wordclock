@@ -185,7 +185,7 @@ class ChunkWriter {
   static constexpr size_t kCapacity{256u};
 
   utl::reference_wrapper<WebResponseBody> body_;
-  char buffer_[kCapacity]{};
+  utl::array<char, kCapacity> buffer_{};
   size_t used_{0u};
 
   void Flush() {
@@ -193,7 +193,7 @@ class ChunkWriter {
       return;
     }
 
-    body_.get().Write(buffer_, used_);
+    body_.get().Write(buffer_.data(), used_);
     used_ = 0u;
   }
 
@@ -268,20 +268,20 @@ namespace {
  * which is what lets the console be installed with an icon to tap and a start without an
  * address bar.
  */
-constexpr WebFrontend::AssetType kAssets[]{
-    {"/", kWebAppGzip, kWebAppGzipSize, "text/html", true},
-    {"/console", kWebPageGzip, kWebPageGzipSize, "text/html", true},
-    {"/manifest.webmanifest", kWebManifest, kWebManifestSize, "application/manifest+json", false},
-    {"/icon-192.png", kWebIcon192, kWebIcon192Size, "image/png", false},
-    {"/icon-512.png", kWebIcon512, kWebIcon512Size, "image/png", false},
-};
+constexpr auto kAssets{utl::make_array(
+    WebFrontend::AssetType{"/", kWebAppGzip, kWebAppGzipSize, "text/html", true},
+    WebFrontend::AssetType{"/console", kWebPageGzip, kWebPageGzipSize, "text/html", true},
+    WebFrontend::AssetType{"/manifest.webmanifest", kWebManifest, kWebManifestSize,
+                           "application/manifest+json", false},
+    WebFrontend::AssetType{"/icon-192.png", kWebIcon192, kWebIcon192Size, "image/png", false},
+    WebFrontend::AssetType{"/icon-512.png", kWebIcon512, kWebIcon512Size, "image/png", false})};
 
 /*
  * A backend sizes its route array with kMaxAssets, which it can see and this count it cannot.
  * Adding a file here without raising that fails the build, rather than quietly registering
  * the first five of six.
  */
-static_assert((sizeof(kAssets) / sizeof(kAssets[0])) <= WebFrontend::kMaxAssets,
+static_assert(kAssets.size() <= WebFrontend::kMaxAssets,
               "WebFrontend::MaxAssets has to grow with the asset table");
 
 // The names of an option's values, as the array "values" of its object.
@@ -342,9 +342,7 @@ void GatherFrame(byte* frame) {
 
 }  // namespace
 
-byte WebFrontend::GetNumberOfAssets() {
-  return static_cast<byte>(sizeof(kAssets) / sizeof(kAssets[0]));
-}
+byte WebFrontend::GetNumberOfAssets() { return static_cast<byte>(kAssets.size()); }
 
 WebFrontend::AssetType const& WebFrontend::GetAsset(byte index) { return kAssets[index]; }
 
@@ -388,9 +386,10 @@ void WebFrontend::WriteDisplay(WebResponseBody& body) {
   writer.Put(R"(,"letters":")");
 
   for (uint_fast8_t index{0u}; index < DISPLAY_CHARACTERS_NUMBER_OF_CHARACTERS; index++) {
-    char utf8[2u];
-    byte const length{ToUtf8(
-        static_cast<byte>(display_characters::GetCharacter(static_cast<byte>(index))), utf8)};
+    utl::array<char, 2u> utf8{};
+    byte const length{
+        ToUtf8(static_cast<byte>(display_characters::GetCharacter(static_cast<byte>(index))),
+               utf8.data())};
 
     for (uint_fast8_t position{0u}; position < length; position++) {
       writer.Put(utf8[position]);
@@ -406,10 +405,10 @@ void WebFrontend::InjectCommand(char const* text, size_t length) {
     return;
   }
 
-  char narrowed[WEB_FRONTEND_MAX_FRAME_LENGTH];
-  size_t const narrowed_length{ToLatin1(text, length, narrowed)};
+  utl::array<char, WEB_FRONTEND_MAX_FRAME_LENGTH> narrowed{};
+  size_t const narrowed_length{ToLatin1(text, length, narrowed.data())};
   WordclockSerial& port{WordclockSerial::GetInstance()};
-  port.Inject(narrowed, narrowed_length);
+  port.Inject(narrowed.data(), narrowed_length);
 
   if (narrowed[narrowed_length - 1u] != Communication::GetEndOfMessageChar()) {
     char const terminator{Communication::GetEndOfMessageChar()};
@@ -434,10 +433,10 @@ void WebFrontend::BroadcastLine(char const* line) {
    * pointer and the sink it is installed as is a function pointer - the day a second
    * producer appears, an assumption written only in a comment is the one that gives.
    */
-  char payload[2u * WORDCLOCK_SERIAL_LINE_LENGTH];
+  utl::array<char, 2u * WORDCLOCK_SERIAL_LINE_LENGTH> payload{};
   size_t used{0u};
 
-  for (char const* character{line}; (*character != '\0') && ((used + 2u) <= sizeof(payload));
+  for (char const* character{line}; (*character != '\0') && ((used + 2u) <= payload.size());
        character++) {
     used += ToUtf8(static_cast<byte>(*character), &payload[used]);
   }
@@ -446,7 +445,7 @@ void WebFrontend::BroadcastLine(char const* line) {
     return;
   }
 
-  transport.SendText(payload, used);
+  transport.SendText(payload.data(), used);
 }
 
 void WebFrontend::BroadcastFrame() {
@@ -470,15 +469,15 @@ void WebFrontend::BroadcastFrame() {
     return;
   }
 
-  byte frame[kFrameSize];
-  GatherFrame(frame);
+  utl::array<byte, kFrameSize> frame{};
+  GatherFrame(frame.data());
 
-  if (!forced && std::equal(frame, frame + kFrameSize, last_frame_)) {
+  if (!forced && std::equal(frame.begin(), frame.end(), last_frame_.begin())) {
     return;
   }
-  std::copy_n(frame, kFrameSize, last_frame_);
+  last_frame_ = frame;
 
-  transport.SendBinary(frame, kFrameSize);
+  transport.SendBinary(frame.data(), frame.size());
 }
 
 #endif  // WEB_FRONTEND_SUPPORT

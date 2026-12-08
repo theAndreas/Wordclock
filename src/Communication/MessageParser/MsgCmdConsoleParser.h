@@ -27,6 +27,7 @@
 #include "Arduino.h"
 #include "MsgParameterParser.h"
 #include "System.h"
+#include "utl/array.h"
 #include "utl/null_character.h"
 #include "utl/string_view.h"
 
@@ -65,7 +66,7 @@ class MsgCmdConsoleParser
   static constexpr ParameterTableType kParameterTable PROGMEM{
       ParameterTableElementType(kPasswordShortName, MsgParameter::ArgumentTypeType::kString)};
 
-  char password_[System::kPasswordStringLength]{0u};
+  utl::array<char, System::kPasswordStringLength> password_{};
   /*
    * Whether -P was given at all, which is not the same question as whether the password is
    * empty: `16 -P` clears the password on purpose, and `16` alone must leave it alone. Without
@@ -80,8 +81,8 @@ class MsgCmdConsoleParser
    */
   void HandleParameter(char parameter_short_name, char const* argument, PositionType length) {
     if (parameter_short_name == kPasswordShortName) {
-      string_tools::StringCopy(password_, argument, Minimum(length, sizeof(password_)));
-      TrimTrailingBlanks(password_);
+      string_tools::StringCopy(password_.data(), argument, Minimum(length, password_.size()));
+      TrimTrailingBlanks(password_.data());
       password_given_ = true;
     }
   }
@@ -127,7 +128,7 @@ class MsgCmdConsoleParser
    */
   void Process() const {
     if (password_given_) {
-      System::GetInstance().SetConsolePassword(password_);
+      System::GetInstance().SetConsolePassword(password_.data());
     }
   }
 };

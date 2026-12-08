@@ -11,6 +11,7 @@
 
 #include "Communication/string_tools.h"
 #include "Overlay.h"
+#include "utl/array.h"
 #include "utl/null_character.h"
 
 // The configuration: what a build chooses, which CLAUDE.md keeps as #define.
@@ -48,7 +49,7 @@ class OverlayText : public Overlay<OverlayText> {
    * written it, and a terminator that holds only because of where the object lives is
    * one refactor away from not holding.
    */
-  char text_[OVERLAY_TEXT_TEXT_SIZE]{0u};
+  utl::array<char, OVERLAY_TEXT_TEXT_SIZE> text_{};
 
   void SetStateToShow(ClockDate /*current_date*/, ClockTime /*current_time*/) { SetText(); }
   static void SetStateToIdle(ClockDate /*current_date*/, ClockTime /*current_time*/) {
@@ -69,14 +70,14 @@ class OverlayText : public Overlay<OverlayText> {
    */
   void ResetOwnToDefaults() { text_[0u] = utl::kNullCharacter; }
 
-  void SetText() { Text::GetInstance().SetTextWithShift(text_, GetFont()); }
+  void SetText() { Text::GetInstance().SetTextWithShift(text_.data(), GetFont()); }
 
  public:
   /*! \brief Makes the text overlay, switched off and with an empty text. */
-  constexpr OverlayText() : text_{string_tools::kNullCharacter} {}
+  constexpr OverlayText() : text_{{string_tools::kNullCharacter}} {}
 
   /*! \brief Returns the text the overlay shows, ended by a null character. */
-  [[nodiscard]] char const* GetText() const { return text_; }
+  [[nodiscard]] char const* GetText() const { return text_.data(); }
 
   /*!
    * \brief Sets the text the overlay shows: the first `length` - 1 characters of `text`.
@@ -92,7 +93,7 @@ class OverlayText : public Overlay<OverlayText> {
    *          writes behind the overlay's buffer. A `length` of 0 leaves the text as it was.
    */
   void SetText(char const* text, LengthType length) {
-    string_tools::StringCopy(text_, text, length);
+    string_tools::StringCopy(text_.data(), text, length);
   }
 };
 

@@ -11,6 +11,7 @@
 
 #include "Overlay.h"
 #include "Temperature.h"
+#include "utl/array.h"
 
 /*!
  * \brief The temperature overlay: scrolls the last reading of the DS3231 over the clock.
@@ -31,7 +32,7 @@ class OverlayTemperature : public Overlay<OverlayTemperature> {
    * of this buffer, and a reading that changed halfway through would swap a digit under
    * the letters that are already on their way across.
    */
-  char temperature_string_[Temperature::kStringToShowLength]{0u};
+  utl::array<char, Temperature::kStringToShowLength> temperature_string_{};
 
   // Only ever entered with a reading in hand: IsReady() is what the overlay is started
   // through, and it is what says whether there is one.
@@ -54,7 +55,7 @@ class OverlayTemperature : public Overlay<OverlayTemperature> {
   // there is no configuration here for a reset to undo.
   static void ResetOwnToDefaults() {}
 
-  void SetText() { Text::GetInstance().SetTextWithShift(temperature_string_, GetFont()); }
+  void SetText() { Text::GetInstance().SetTextWithShift(temperature_string_.data(), GetFont()); }
 
   // Without a reading the string is left empty, and the overlay shows nothing; the buffer is
   // kStringToShowLength, so it is never too short.
@@ -72,7 +73,7 @@ class OverlayTemperature : public Overlay<OverlayTemperature> {
    * \return The reading, ended by a null character, with the degree sign as the Latin-1 byte 0xB0;
    *         an empty string before the first start, and after a start without a reading.
    */
-  [[nodiscard]] char const* GetTemperatureString() const { return temperature_string_; }
+  [[nodiscard]] char const* GetTemperatureString() const { return temperature_string_.data(); }
 };
 
 #endif  // WORDCLOCK_SRC_OVERLAY_OVERLAYTEMPERATURE_H_

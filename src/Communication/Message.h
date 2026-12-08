@@ -13,6 +13,7 @@
 
 #include "Arduino.h"
 #include "CommunicationError.h"
+#include "utl/array.h"
 #include "utl/null_character.h"
 #include "utl/status.h"
 #include "utl/string_view.h"
@@ -37,16 +38,16 @@ class Message {
   static constexpr char kNullCharacter{utl::kNullCharacter}; /*!< The terminator. */
 
  private:
-  char buffer_[kMessageLength]{};
+  utl::array<char, kMessageLength> buffer_{};
   // The line without its terminator.
-  [[nodiscard]] utl::string_view View() const { return utl::string_view{buffer_}; }
+  [[nodiscard]] utl::string_view View() const { return utl::string_view{buffer_.data()}; }
 
  public:
   /*! \brief Makes an empty line. */
   Message() { Clear(); }
 
   /*! \brief Returns the line, a terminated string. */
-  [[nodiscard]] char const* GetMessage() const { return buffer_; }
+  [[nodiscard]] char const* GetMessage() const { return buffer_.data(); }
 
   /*! \brief Empties the line. */
   void Clear() { buffer_[0u] = kNullCharacter; }

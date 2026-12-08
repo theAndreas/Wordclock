@@ -25,6 +25,7 @@
 #include "PersistenceError.h"
 #include "Storage.h"
 #include "Text.h"
+#include "utl/array.h"
 #include "utl/bit.h"
 
 namespace persistence {
@@ -82,14 +83,14 @@ struct SettingsType {
   byte clock_show_it_is_permanently;
   byte animations_mode;
   byte animation_id;
-  byte animation_task_cycles[Animations::kNumberOfAnimations];
-  OverlaySettingsType overlays[kNumberOfOverlaySlots];
+  utl::array<byte, Animations::kNumberOfAnimations> animation_task_cycles;
+  utl::array<OverlaySettingsType, kNumberOfOverlaySlots> overlays;
   /*
    * The text overlay's own, and the only variable-length thing here - stored at its full
    * buffer size rather than length-prefixed, so the struct stays one fixed block that
    * memcmp and the checksum walk without knowing anything about its contents.
    */
-  char overlay_text[OVERLAY_TEXT_TEXT_SIZE];
+  utl::array<char, OVERLAY_TEXT_TEXT_SIZE> overlay_text;
 
   byte night_switch_is_active;
   byte night_switch_start_hour;
@@ -214,7 +215,8 @@ void GatherOverlays(SettingsType& settings) {
   text.font = static_cast<byte>(overlays.GetTextFont());
   text.is_active = overlays.GetTextIsActive() ? 1u : 0u;
 
-  string_tools::StringCopy(settings.overlay_text, overlays.GetTextText(), OVERLAY_TEXT_TEXT_SIZE);
+  string_tools::StringCopy(settings.overlay_text.data(), overlays.GetTextText(),
+                           OVERLAY_TEXT_TEXT_SIZE);
 #endif
 }
 
@@ -260,7 +262,7 @@ void ApplyOverlays(SettingsType const& settings) {
 
   // The text before the switch, so an overlay that comes back active comes back with
   // what it is meant to show rather than with the previous run's text for one period.
-  overlays.SetTextText(settings.overlay_text, OVERLAY_TEXT_TEXT_SIZE);
+  overlays.SetTextText(settings.overlay_text.data(), OVERLAY_TEXT_TEXT_SIZE);
   overlays.SetTextIsActive(text.is_active != 0u);
 #endif
 }
