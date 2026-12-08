@@ -96,6 +96,9 @@
  * "(*(TCA_t *) 0x0A00)" and pasting PORTMUX_ onto an opening bracket is where it stops. Spelled
  * into the macro body instead, the timer is plain text and never expanded at all.
  */
+// The port and the route a letter names are pasted together from it, which only the preprocessor
+// can do: no function takes a token.
+// NOLINTBEGIN(cppcoreguidelines-macro-usage)
 /*!
  * \brief Returns the port that `Letter` names, as a `PORT_t`: `PORTB` for B.
  *
@@ -136,6 +139,7 @@
  * \param[in] Letter The letter of the port.
  */
 #define TIMER_ROUTE_TCA1_PASTED(Letter) PORTMUX_TCA1_PORT##Letter##_gc
+// NOLINTEND(cppcoreguidelines-macro-usage)
 
 #if TIMER_USE_TCA0
 /*!

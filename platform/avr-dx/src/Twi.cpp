@@ -20,18 +20,36 @@ namespace {
 // int, and ORing them gives an int again.
 constexpr uint8_t kBusFailure{TWI_ARBLOST_bm | TWI_BUSERR_bm};
 
+// The data sheet's baud formula without the rise-time term, which is negligible against
+// the pull-ups this bus is built with. The five is the controller's own overhead per bit.
+constexpr uint32_t kBaudOverheadCycles{5uL};
+constexpr uint32_t kBaudCycles{(F_CPU / (2uL * TWI_FREQUENCY_HZ)) - kBaudOverheadCycles};
+constexpr uint8_t kBaudRegister{static_cast<uint8_t>(kBaudCycles)};
+
+/*
+ * How long one byte may take before the bus is given up on, in bit times. In bit times so that
+ * it means a duration rather than a number of spins: twenty of them is twice what a byte needs,
+ * which leaves room for a device stretching the clock and still keeps a dead bus far inside a
+ * single tick.
+ */
+constexpr uint32_t kTimeoutBitTimes{20u};
+/*
+ * The processor cycles one poll of the status is taken to cost, which turns the bit times into
+ * polls: a volatile register read, a mask and a branch, call it eight cycles. Guessing low is the
+ * safe direction: it yields more iterations, so an inaccurate estimate lengthens the timeout
+ * rather than cutting a healthy transfer short.
+ */
+constexpr uint32_t kTimeoutLoopCycles{8u};
+// The polls of the status a wait for one byte makes before it gives up.
+constexpr uint16_t kTimeoutLoops{
+    static_cast<uint16_t>(((F_CPU / TWI_FREQUENCY_HZ) * kTimeoutBitTimes) / kTimeoutLoopCycles)};
+
 }  // namespace
 
 // Local to this file, so Doxygen leaves it out.
 /*! \cond */
 /* The bus the strip left free, see Twi.h. */
 #define TWI_PERIPHERAL TWI1
-
-// The data sheet's baud formula without the rise-time term, which is negligible against
-// the pull-ups this bus is built with. The five is the controller's own overhead per bit.
-#define TWI_BAUD_OVERHEAD_CYCLES 5uL
-#define TWI_BAUD_REGISTER \
-  static_cast<uint8_t>((F_CPU / (2uL * TWI_FREQUENCY_HZ)) - TWI_BAUD_OVERHEAD_CYCLES)
 /*! \endcond */
 
 /*
@@ -40,11 +58,11 @@ constexpr uint8_t kBusFailure{TWI_ARBLOST_bm | TWI_BUSERR_bm};
  * value and drops the bus to a crawl, and a timeout rounded to zero makes every transfer
  * report failure without ever waiting. Neither shows up as a build error on its own.
  */
-static_assert((F_CPU / (2uL * TWI_FREQUENCY_HZ)) > TWI_BAUD_OVERHEAD_CYCLES,
+static_assert((F_CPU / (2uL * TWI_FREQUENCY_HZ)) > kBaudOverheadCycles,
               "Twi: F_CPU is too low for this bus frequency, the baud register would underflow");
-static_assert(TWI_BAUD_REGISTER <= 0xFFu,
+static_assert(kBaudCycles <= 0xFFu,
               "Twi: F_CPU is too high for this bus frequency, the baud register does not fit");
-static_assert(TWI_TIMEOUT_LOOPS > 0u,
+static_assert(kTimeoutLoops > 0u,
               "Twi: the timeout rounded down to zero, every transfer would fail immediately");
 
 /*
@@ -52,7 +70,7 @@ static_assert(TWI_TIMEOUT_LOOPS > 0u,
  * answer, kTimeout when the bus never reported the byte as sent at all.
  */
 utl::Status Twi::WaitForWrite() {
-  for (uint_fast16_t loops{TWI_TIMEOUT_LOOPS}; loops > 0u; loops--) {
+  for (uint_fast16_t loops{kTimeoutLoops}; loops > 0u; loops--) {
     uint8_t const status{TWI_PERIPHERAL.MSTATUS};
 
     if (utl::Bit<uint8_t>::ReadBitGroup(status, kBusFailure) != 0u) {
@@ -73,7 +91,7 @@ utl::Status Twi::WaitForWrite() {
 }
 
 utl::Status Twi::WaitForRead() {
-  for (uint_fast16_t loops{TWI_TIMEOUT_LOOPS}; loops > 0u; loops--) {
+  for (uint_fast16_t loops{kTimeoutLoops}; loops > 0u; loops--) {
     uint8_t const status{TWI_PERIPHERAL.MSTATUS};
 
     if (utl::Bit<uint8_t>::ReadBitGroup(status, kBusFailure) != 0u) {
@@ -99,7 +117,7 @@ void Twi::Init() {
     return;
   }
 
-  TWI_PERIPHERAL.MBAUD = TWI_BAUD_REGISTER;
+  TWI_PERIPHERAL.MBAUD = kBaudRegister;
   TWI_PERIPHERAL.MCTRLA = TWI_ENABLE_bm;
   // The controller comes up believing the bus state unknown, and refuses to start a
   // transfer until it is told otherwise.

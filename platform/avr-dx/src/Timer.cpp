@@ -17,15 +17,14 @@
 #include "TimerError.h"
 #include "utl/bit.h"
 
-// Local to this file, so Doxygen leaves it out.
-/*! \cond */
-/* A type A timer counts 16 bit in the single-slope and dual-slope modes this driver uses */
-#define TIMER_NUMBER_OF_BITS 16u
-#define TIMER_RESOLUTION (utl::Bit<uint32_t>::ToMask(TIMER_NUMBER_OF_BITS))
-#define TIMER_MAX_PRESCALER 1024u
-/* the longest period a 16-bit TOP reaches at the largest prescaler, counted up and down again */
-#define TIMER_MAX_PERIOD ((TIMER_RESOLUTION / (F_CPU / 1000000uL)) * TIMER_MAX_PRESCALER * 2u)
-/*! \endcond */
+namespace {
+// A type A timer counts 16 bit in the single-slope and dual-slope modes this driver uses.
+constexpr uint8_t kNumberOfBits{16u};
+constexpr uint32_t kResolution{utl::Bit<uint32_t>::ToMask(kNumberOfBits)};
+constexpr uint32_t kMaxPrescaler{1024u};
+// The longest period a 16-bit TOP reaches at the largest prescaler, counted up and down again.
+constexpr uint32_t kMaxPeriod{(kResolution / (F_CPU / 1000000uL)) * kMaxPrescaler * 2u};
+}  // namespace
 
 template <typename TimerTraits>
 utl::Status Timer<TimerTraits>::Init(uint32_t microseconds,
@@ -73,34 +72,34 @@ utl::Status Timer<TimerTraits>::Init(uint32_t microseconds,
 template <typename TimerTraits>
 typename Timer<TimerTraits>::TimerClockSelectType Timer<TimerTraits>::ToClockSelect(
     uint32_t timer_cycles) {
-  if (timer_cycles < TIMER_RESOLUTION) {
+  if (timer_cycles < kResolution) {
     return TimerClockSelectType::kNoPrescaler;
   }
   if (utl::Bit<uint32_t>::ShiftDown(
-          timer_cycles, ToPrescalerShift(TimerClockSelectType::kPrescale2)) < TIMER_RESOLUTION) {
+          timer_cycles, ToPrescalerShift(TimerClockSelectType::kPrescale2)) < kResolution) {
     return TimerClockSelectType::kPrescale2;
   }
   if (utl::Bit<uint32_t>::ShiftDown(
-          timer_cycles, ToPrescalerShift(TimerClockSelectType::kPrescale4)) < TIMER_RESOLUTION) {
+          timer_cycles, ToPrescalerShift(TimerClockSelectType::kPrescale4)) < kResolution) {
     return TimerClockSelectType::kPrescale4;
   }
   if (utl::Bit<uint32_t>::ShiftDown(
-          timer_cycles, ToPrescalerShift(TimerClockSelectType::kPrescale8)) < TIMER_RESOLUTION) {
+          timer_cycles, ToPrescalerShift(TimerClockSelectType::kPrescale8)) < kResolution) {
     return TimerClockSelectType::kPrescale8;
   }
   if (utl::Bit<uint32_t>::ShiftDown(
-          timer_cycles, ToPrescalerShift(TimerClockSelectType::kPrescale16)) < TIMER_RESOLUTION) {
+          timer_cycles, ToPrescalerShift(TimerClockSelectType::kPrescale16)) < kResolution) {
     return TimerClockSelectType::kPrescale16;
   }
   if (utl::Bit<uint32_t>::ShiftDown(
-          timer_cycles, ToPrescalerShift(TimerClockSelectType::kPrescale64)) < TIMER_RESOLUTION) {
+          timer_cycles, ToPrescalerShift(TimerClockSelectType::kPrescale64)) < kResolution) {
     return TimerClockSelectType::kPrescale64;
   }
   if (utl::Bit<uint32_t>::ShiftDown(
-          timer_cycles, ToPrescalerShift(TimerClockSelectType::kPrescale256)) < TIMER_RESOLUTION) {
+          timer_cycles, ToPrescalerShift(TimerClockSelectType::kPrescale256)) < kResolution) {
     return TimerClockSelectType::kPrescale256;
   }
-  /* TIMER_MAX_PERIOD in SetPeriod() is what keeps this one inside 16 bit */
+  /* kMaxPeriod in SetPeriod() is what keeps this one inside 16 bit */
   return TimerClockSelectType::kPrescale1024;
 }
 
@@ -109,7 +108,7 @@ utl::Status Timer<TimerTraits>::SetPeriod(uint32_t microseconds) {
   utl::Status return_value{TimerError::kInvalidPeriod};
 
   /* was request out of bounds? An out of range period is refused and changes nothing */
-  if ((microseconds > 0u) && (microseconds < TIMER_MAX_PERIOD)) {
+  if ((microseconds > 0u) && (microseconds < kMaxPeriod)) {
     return_value = utl::Status::Ok();
     /* calculate timer cycles to reach timer period, counter runs backwards after TOP, interrupt is
      * at BOTTOM so divide microseconds by 2 */
