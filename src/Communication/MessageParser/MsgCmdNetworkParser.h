@@ -30,6 +30,7 @@
 #include "System.h"
 #include "utl/array.h"
 #include "utl/null_character.h"
+#include "utl/span.h"
 #include "utl/status.h"
 #include "utl/string_view.h"
 
@@ -84,13 +85,15 @@ class MsgCmdNetworkParser
   static void HandleParameter(char /*parameter_short_name*/, byte /*argument*/) {}
   void HandleParameter(char parameter_short_name, char const* argument, PositionType length) {
     if (parameter_short_name == kSsidShortName) {
-      string_tools::StringCopy(ssid_.data(), argument, Minimum(length, ssid_.size()));
-      TrimTrailingBlanks(ssid_.data());
+      string_tools::StringCopy(utl::span<char>{ssid_.data(), Minimum(length, ssid_.size())},
+                               argument);
+      TrimTrailingBlanks(ssid_);
       ssid_given_ = true;
     }
     if (parameter_short_name == kPasswordShortName) {
-      string_tools::StringCopy(password_.data(), argument, Minimum(length, password_.size()));
-      TrimTrailingBlanks(password_.data());
+      string_tools::StringCopy(utl::span<char>{password_.data(), Minimum(length, password_.size())},
+                               argument);
+      TrimTrailingBlanks(password_);
       password_given_ = true;
     }
   }
@@ -106,9 +109,9 @@ class MsgCmdNetworkParser
    * name or a pass phrase cannot end in a space over this interface, which is written
    * down in the command reference.
    */
-  static void TrimTrailingBlanks(char* string) {
-    for (size_t index{utl::string_view{string}.size()}; (index > 0u) && (string[index - 1u] == ' ');
-         index--) {
+  static void TrimTrailingBlanks(utl::span<char> string) {
+    for (size_t index{utl::string_view{string.data()}.size()};
+         (index > 0u) && (string[index - 1u] == ' '); index--) {
       string[index - 1u] = utl::kNullCharacter;
     }
   }
