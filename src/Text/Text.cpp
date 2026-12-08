@@ -299,8 +299,13 @@ void Text::StringShiftTask() {
       shift_.char_width = GetFontCharWidth(shift_.font, shift_.character);
       shift_.counter = shift_.char_width;
       CharShiftTask();
-      shift_.text++;
-    } else { /* otherwise task has finished */
+      /*
+       * A pointer to the terminator as it stands at each step rather than a view: the text
+       * overlay writes a new text into the buffer under way, and a length fixed at the start
+       * would read past the new one's end.
+       */
+      shift_.text++;  // NOLINT(cppcoreguidelines-pro-bounds-pointer-arithmetic)
+    } else {          /* otherwise task has finished */
       if (state_ == StateType::kTextShift) {
         state_ = StateType::kIdle;
       }
