@@ -26,6 +26,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include "utl/array.h"
 #include "utl/bit.h"
 #include "utl/result.h"
 #include "utl/status.h"
@@ -248,7 +249,7 @@ class Timer {
    * the pins WO0..WO2, so carrying the letters over would mean translating at every look into
    * the data sheet.
    */
-  enum class TimerChannelType {
+  enum class TimerChannelType : uint8_t {
     kChannel0, /*!< CMP0, which drives WO0. */
     kChannel1, /*!< CMP1, which drives WO1. */
     kChannel2  /*!< CMP2, which drives WO2. */
@@ -304,7 +305,7 @@ class Timer {
    * Top starts at PER's reset value, which is what an Init() with a refused period leaves.
    */
   uint16_t top_{kPeriodResetValue};
-  uint16_t pwm_duty_[TimerTraits::kNumberOfChannels]{};
+  utl::array<uint16_t, TimerTraits::kNumberOfChannels> pwm_duty_{};
 
   constexpr Timer()
       : state_{StateType::kNone}, clock_select_bit_group_{TimerClockSelectType::kNoPrescaler} {}

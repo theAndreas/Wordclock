@@ -20,6 +20,7 @@
 #include <avr/interrupt.h>
 #include <avr/io.h>
 
+#include "utl/array.h"
 #include "utl/bit.h"
 
 // Local to this file, so Doxygen leaves it out.
@@ -94,13 +95,13 @@ static_assert(
 constexpr uint16_t kTransmitBufferMask{ARDUINO_SERIAL_TRANSMIT_BUFFER_SIZE - 1u};
 constexpr uint16_t kReceiveBufferMask{ARDUINO_SERIAL_RECEIVE_BUFFER_SIZE - 1u};
 
-char volatile transmit_buffer[ARDUINO_SERIAL_TRANSMIT_BUFFER_SIZE]{};
+utl::array<char volatile, ARDUINO_SERIAL_TRANSMIT_BUFFER_SIZE> transmit_buffer{};
 uint16_t volatile transmit_head{0u};
 uint16_t volatile transmit_tail{0u};
 // Whether a character has been handed to the transmitter, so that flush() has one to wait for.
 bool volatile transmit_started{false};
 
-char volatile receive_buffer[ARDUINO_SERIAL_RECEIVE_BUFFER_SIZE]{};
+utl::array<char volatile, ARDUINO_SERIAL_RECEIVE_BUFFER_SIZE> receive_buffer{};
 uint16_t volatile receive_head{0u};
 uint16_t volatile receive_tail{0u};
 
@@ -256,17 +257,21 @@ size_t Print::print(__FlashStringHelper const* text) {
 }
 
 void SerialPort::PrintNumber(int32_t number) {
-  char number_string[kNumberStringLength];
+  // ltoa() writes the digits and their terminator before print() reads them; zeroing the buffers
+  // of the two printers first cost 34 bytes of flash.
+  // NOLINTNEXTLINE(cppcoreguidelines-pro-type-member-init)
+  utl::array<char, kNumberStringLength> number_string;
 
-  ltoa(number, number_string, 10);
-  print(number_string);
+  ltoa(number, number_string.data(), 10);
+  print(number_string.data());
 }
 
 void SerialPort::PrintUnsignedNumber(uint32_t number) {
-  char number_string[kNumberStringLength];
+  // NOLINTNEXTLINE(cppcoreguidelines-pro-type-member-init): as ltoa() above, ultoa() writes it.
+  utl::array<char, kNumberStringLength> number_string;
 
-  ultoa(number, number_string, 10);
-  print(number_string);
+  ultoa(number, number_string.data(), 10);
+  print(number_string.data());
 }
 
 bool SerialPort::available() const { return receive_head != receive_tail; }
