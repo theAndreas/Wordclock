@@ -5,6 +5,7 @@
 
 #include "Text.h"
 
+#include <array>
 #include <string>
 
 #include "Display.h"
@@ -39,7 +40,7 @@ void TestCharacterToGlyphMapping() {
          "and neither has the last one below the space");
 
   /* The umlauts, which sit behind the ASCII range in every table. */
-  char const umlauts[]{'\xC4', '\xD6', '\xDC', '\xE4', '\xF6', '\xFC'};
+  std::array const umlauts{'\xC4', '\xD6', '\xDC', '\xE4', '\xF6', '\xFC'};
   for (char const umlaut : umlauts) {
     if (!text.SetChar(0u, 0u, umlaut, Text::FontType::kFont5x8).IsOk()) {
       Expect(false, "every umlaut must have a glyph");

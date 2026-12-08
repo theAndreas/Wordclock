@@ -5,6 +5,8 @@
 
 #include "Clock.h"
 
+#include <array>
+
 #include "ClockError.h"
 #include "Display.h"
 #include "DisplayManager.h"
@@ -173,7 +175,7 @@ void TestClockModeStepsThroughEveryWording() {
   Clock& clock{Clock::GetInstance()};
   clock.SetMode(Clock::ModeType::kWessi);
 
-  bool seen[Clock::kNumberOfModes]{};
+  std::array<bool, Clock::kNumberOfModes> seen{};
   for (byte step{0u}; step < Clock::kNumberOfModes; step++) {
     seen[utl::to_underlying(clock.GetMode())] = true;
     clock.NextMode();

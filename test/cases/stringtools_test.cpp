@@ -3,6 +3,7 @@
 
 // The conversions of string_tools at the ends of their ranges.
 
+#include <array>
 #include <limits>
 #include <string_view>
 
@@ -41,30 +42,32 @@ bool Reads(char const* text, ResultType result, string_tools::PositionType read,
 
 // A size of 0 has no room for the terminator, and used to write it before the buffer.
 void TestStringCopyIntoNoRoom() {
-  char buffer[4] = "xyz";
-  string_tools::StringCopy(buffer + 1, "abc", 0);
-  Expect("xyz" == std::string_view{buffer}, "a copy of size 0 writes nothing");
+  std::array<char, 4u> buffer{"xyz"};
+  string_tools::StringCopy(&buffer[1], "abc", 0);
+  Expect("xyz" == std::string_view{buffer.data()}, "a copy of size 0 writes nothing");
 
-  string_tools::StringCopy(buffer, "abcdef", sizeof(buffer));
-  Expect("abc" == std::string_view{buffer}, "a copy is cut to the buffer and terminated");
+  string_tools::StringCopy(buffer.data(), "abcdef", buffer.size());
+  Expect("abc" == std::string_view{buffer.data()}, "a copy is cut to the buffer and terminated");
 }
 
 // An append that does not fit keeps what does and says so, which is what ends a chain of them.
 void TestStringAppendStopsAtTheEnd() {
-  char buffer[6] = "ab";
-  Expect(string_tools::StringAppend(buffer, "cd", sizeof(buffer)), "an append that fits is whole");
-  Expect("abcd" == std::string_view{buffer}, "an append goes behind the string");
-  Expect(!string_tools::StringAppend(buffer, "efg", sizeof(buffer)), "a cut append says so");
-  Expect("abcde" == std::string_view{buffer}, "a cut append keeps what fits, terminated");
-  Expect(!string_tools::StringAppend(buffer, "h", sizeof(buffer)), "a full buffer takes nothing");
-  Expect(string_tools::StringAppend(buffer, "", sizeof(buffer)),
+  std::array<char, 6u> buffer{"ab"};
+  Expect(string_tools::StringAppend(buffer.data(), "cd", buffer.size()),
+         "an append that fits is whole");
+  Expect("abcd" == std::string_view{buffer.data()}, "an append goes behind the string");
+  Expect(!string_tools::StringAppend(buffer.data(), "efg", buffer.size()), "a cut append says so");
+  Expect("abcde" == std::string_view{buffer.data()}, "a cut append keeps what fits, terminated");
+  Expect(!string_tools::StringAppend(buffer.data(), "h", buffer.size()),
+         "a full buffer takes nothing");
+  Expect(string_tools::StringAppend(buffer.data(), "", buffer.size()),
          "nothing is whole in a full buffer");
-  Expect("abcde" == std::string_view{buffer}, "a full buffer is left as it was");
-  Expect(!string_tools::StringAppend(buffer + 1, "x", 0), "an append of size 0 says it is cut");
-  Expect("abcde" == std::string_view{buffer}, "an append of size 0 writes nothing");
+  Expect("abcde" == std::string_view{buffer.data()}, "a full buffer is left as it was");
+  Expect(!string_tools::StringAppend(&buffer[1], "x", 0), "an append of size 0 says it is cut");
+  Expect("abcde" == std::string_view{buffer.data()}, "an append of size 0 writes nothing");
 
-  char unterminated[3]{'a', 'b', 'c'};
-  Expect(!string_tools::StringAppend(unterminated, "x", sizeof(unterminated)),
+  std::array<char, 3u> unterminated{{'a', 'b', 'c'}};
+  Expect(!string_tools::StringAppend(unterminated.data(), "x", unterminated.size()),
          "a buffer without a terminator takes nothing");
   Expect(unterminated[2] == 'c', "a buffer without a terminator is left as it was");
 }
