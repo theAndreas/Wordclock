@@ -58,7 +58,7 @@
 class Power {
  public:
   /*! \brief The steps of switching the supply off and on. */
-  enum class StateType {
+  enum class StateType : uint8_t {
     kSupplyOn, /*!< The supply is on and frames are going out - what a clock runs in. */
     /*!
      * \brief Asked to go off.

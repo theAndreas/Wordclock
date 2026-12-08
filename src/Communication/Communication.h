@@ -35,7 +35,7 @@
 class Communication {
  public:
   /*! \brief Whether the line in the buffer is complete. */
-  enum class StateType {
+  enum class StateType : uint8_t {
     kMessageComplete,   /*!< The line has ended; the next Task() parses it. */
     kMessageIncomplete, /*!< The line is still being read. */
   };

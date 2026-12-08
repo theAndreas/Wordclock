@@ -36,7 +36,7 @@ class AnimationSqueeze : public Animation {
    * From the right is what the reference project does, from the left is the other half of the
    * coin.
    */
-  enum class DirectionType {
+  enum class DirectionType : uint8_t {
     kFromLeft,          /*!< From the left. */
     kFromRight,         /*!< From the right. */
     kNumberOfDirections /*!< The number of directions, not a direction. */

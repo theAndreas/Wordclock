@@ -25,7 +25,7 @@
 class ClockDate {
  public:
   /*! \brief A day of the week, from Sunday as 0 to Saturday as 6. */
-  enum class WeekdayType {
+  enum class WeekdayType : uint8_t {
     kSunday = 0u, /*!< Sunday. */
     kMonday,      /*!< Monday. */
     kTuesday,     /*!< Tuesday. */
@@ -36,7 +36,7 @@ class ClockDate {
   };
 
   /*! \brief A month of the year, from January as 1 to December as 12. */
-  enum class MonthEnumType {
+  enum class MonthEnumType : uint8_t {
     kJanuary = 1u, /*!< January. */
     kFebruary,     /*!< February. */
     kMarch,        /*!< March. */

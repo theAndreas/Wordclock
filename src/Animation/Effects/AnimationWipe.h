@@ -31,7 +31,7 @@
 class AnimationWipe : public Animation {
  public:
   /*! \brief Where the first half moves a lit pixel on the line. */
-  enum class SetPixelStateType {
+  enum class SetPixelStateType : uint8_t {
     kRight, /*!< To the first dark pixel right of it in its row. */
     kDown   /*!< To the first dark pixel below it in its column. */
   };

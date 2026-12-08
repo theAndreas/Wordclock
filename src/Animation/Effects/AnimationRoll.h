@@ -39,7 +39,7 @@
 class AnimationRoll : public Animation {
  public:
   /*! \brief The direction the display rolls in. */
-  enum class DirectionType {
+  enum class DirectionType : uint8_t {
     kRight,             /*!< To the right; the new time comes in at the left. */
     kLeft,              /*!< To the left; the new time comes in at the right. */
     kDown,              /*!< Down; the new time comes in at the top. */

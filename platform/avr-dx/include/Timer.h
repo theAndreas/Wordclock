@@ -215,7 +215,7 @@ class Timer {
   using TimerIsrCallbackFVoid = void (*)();
 
   /*! \brief The state of the timer, which Init(), Start(), Stop(), Resume() and Read() check. */
-  enum class StateType {
+  enum class StateType : uint8_t {
     kNone,    /*!< Before Init(). */
     kInit,    /*!< While Init() runs. */
     kReady,   /*!< Initialised, and not started yet. */
@@ -231,7 +231,7 @@ class Timer {
    * here, though - this CLKSEL has no such group config, and the timer is stopped by taking
    * ENABLE away instead.
    */
-  enum class TimerClockSelectType {
+  enum class TimerClockSelectType : uint8_t {
     kNoPrescaler = TCA_SINGLE_CLKSEL_DIV1_gc,    /*!< The peripheral clock, undivided. */
     kPrescale2 = TCA_SINGLE_CLKSEL_DIV2_gc,      /*!< The peripheral clock divided by 2. */
     kPrescale4 = TCA_SINGLE_CLKSEL_DIV4_gc,      /*!< The peripheral clock divided by 4. */
@@ -256,7 +256,7 @@ class Timer {
   };
 
   /*! \brief The direction the counter runs in. */
-  enum class TimerCountDirection {
+  enum class TimerCountDirection : uint8_t {
     kUp,  /*!< From BOTTOM up to TOP. */
     kDown /*!< From TOP down to BOTTOM. */
   };

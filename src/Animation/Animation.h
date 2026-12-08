@@ -26,7 +26,7 @@
 class Animation {
  public:
   /*! \brief The state of an animation. */
-  enum class StateType {
+  enum class StateType : uint8_t {
     kNone,      /*!< Not initialised yet: the state before the first `Init()`. */
     kUninit,    /*!< Not used by any animation. */
     kIdle,      /*!< Initialised and not running: ready to take a new time. */

@@ -47,7 +47,7 @@ class MessageBuilder : public wxDialog {
   // as wxWidgets takes every id: an enum class would want a cast at every use. Each range starts
   // at a value of its own and counts on from there, hence the mixed initial values.
   // NOLINTNEXTLINE(cppcoreguidelines-use-enum-class,readability-enum-initial-value,cert-int09-c)
-  enum {
+  enum {  // NOLINT(performance-enum-size): wxWidgets takes the ids as int
     kIdStaticBoxMessage = 3000,
     kIdChoiceCommand,
     kIdTextCtrlPreview,

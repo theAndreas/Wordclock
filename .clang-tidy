@@ -48,7 +48,6 @@ Checks: >
   -cppcoreguidelines-pro-type-union-access,
   -misc-header-include-cycle,
   -misc-include-cleaner,
-  -performance-enum-size,
   -bugprone-throwing-static-initialization,
   -cppcoreguidelines-pro-type-reinterpret-cast,
   -google-runtime-float,
@@ -129,9 +128,6 @@ Checks: >
 # misc-include-cleaner: a source leans on what its own header includes, as Google's rule allows
 #   and CLAUDE.md asks; the check wants every name's header included where it is used, which
 #   would put the headers of byte and of utl::Status into nearly every file.
-# performance-enum-size: it would put ": uint8_t" on some sixty enumerations, several of them
-#   members of structs that PROGMEM tables are memcpy_P'd out of, where the layout is the format
-#   of those tables.
 # readability-redundant-casting: what it calls redundant is so where an int has 16 bits, as on
 #   the AVR, and needed where it has 32: int16_t arithmetic is int arithmetic on the AVR alone.
 # readability-use-anyofallof, readability-use-std-min-max: <algorithm> is not in the std the

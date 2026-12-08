@@ -117,7 +117,7 @@ GridType ShiftedColumn(GridType const& grid, int column, int row_step, bool rota
   return shifted;
 }
 
-enum class RollType { kRight, kLeft, kDown, kUp, kNumberOfRolls };
+enum class RollType : uint8_t { kRight, kLeft, kDown, kUp, kNumberOfRolls };
 constexpr uint8_t kNumberOfRolls{static_cast<uint8_t>(RollType::kNumberOfRolls)};
 
 // A word change: the time shown before it and the one shown after.

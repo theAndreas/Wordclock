@@ -15,7 +15,7 @@
 #include "utl/status.h"
 
 /*! \brief How a font's table is packed: one word per pixel row, or one per pixel column. */
-enum class Orientation {
+enum class Orientation : uint8_t {
   kOrientationHorizontal, /*!< One word per pixel row, as FontCharHorizontal holds it. */
   kOrientationVertical,   /*!< One word per pixel column, as FontCharVertical holds it. */
   kOrientationNone        /*!< No packing, for a font that is not built in. */

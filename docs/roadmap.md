@@ -101,11 +101,8 @@ tests and the fuzzers:
   vendor header declares the 16-bit registers as unions, bugprone-suspicious-enum-usage (8) in
   `platform/simulator/`, which combines wxWidgets' flags, and google-runtime-int (14) as far as
   its names are Arduino's.
-- **A change rather than a reason.** performance-enum-size (39): CodingStyle T-7 asks for
-  `enum class Mode : uint8_t` and names this check, an enumeration takes two bytes on the AVR
-  without it, and the `PROGMEM` tables are written and read through the same struct, so their
-  layout moves with it. cert-err58-cpp with bugprone-throwing-static-initialization (7): the
-  fonts' and the words' tables, which `noexcept` constructors may settle.
+- **A change rather than a reason.** cert-err58-cpp with bugprone-throwing-static-initialization
+  (7): the fonts' and the words' tables, which `noexcept` constructors may settle.
   bugprone-dynamic-static-initializers (55): every singleton's `GetInstance()`; the template
   turned it on in v0.10.0, and how its own singletons pass it decides how ours do.
   readability-use-std-min-max and readability-use-anyofallof (5 each): their reason, no
@@ -118,7 +115,8 @@ tests and the fuzzers:
 
 What settles each is the pull request that turns it on, or a reason in `.clang-tidy` that still
 holds against what it finds. Those that found little or nothing are on again since #253 to #255,
-each place fixed or reasoned where it is; the rest come after the checks that are off for now.
+each place fixed or reasoned where it is, and performance-enum-size since its enumerations are a
+byte wide; the rest come after the checks that are off for now.
 
 **Wordclock still writes some of what Utl offers.** The AVR's shims of `<limits>` and
 `<type_traits>` in `platform/avr-dx/include/stl/` have no public counterpart there and stay, as

@@ -50,7 +50,7 @@ class MsgCmdRemoteProcedureCallParser
    * A procedure that can be refused answers `Error=8` when it is; the others always answer
    * `Error=0`.
    */
-  enum class RpcIdType {
+  enum class RpcIdType : uint8_t {
     kNone, /*!< No procedure: answered with `Error=7`. */
     /*!
      * \brief Takes the illuminance the light sensor reads now as the bright bound of the automatic

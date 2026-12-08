@@ -35,7 +35,7 @@ class WordclockMain {
  private:
   Scheduler wc_scheduler_;
   // The timer's id for wxWidgets, which takes it as int.
-  // NOLINTNEXTLINE(cppcoreguidelines-use-enum-class)
+  // NOLINTNEXTLINE(cppcoreguidelines-use-enum-class,performance-enum-size)
   enum { kTimerId = 1500 };
 };
 

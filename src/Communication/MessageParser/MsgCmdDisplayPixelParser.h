@@ -54,7 +54,7 @@ class MsgCmdDisplayPixelParser
                                 kMsgCmdDisplayPixelParserParameterTableSize> {
  public:
   /*! \brief What the command writes to the pixel, as `-S` asks for it or `-I` finds it. */
-  enum class StateType {
+  enum class StateType : uint8_t {
     kNone, /*!< Nothing to write: no `-S`, and no `-I` of a pixel on the display. */
     kOff,  /*!< The pixel is to be turned off. */
     kOn    /*!< The pixel is to be lit. */

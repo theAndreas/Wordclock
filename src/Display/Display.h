@@ -109,7 +109,7 @@
 class Display {
  public:
   /*! \brief The state of the display. */
-  enum class StateType {
+  enum class StateType : uint8_t {
     kNone,   /*!< Before the constructor; GetState() never returns it. */
     kUninit, /*!< Made, but Init() not called yet. */
     kInit,   /*!< Init() was called. */

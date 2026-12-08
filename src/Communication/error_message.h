@@ -9,6 +9,8 @@
 #ifndef WORDCLOCK_SRC_COMMUNICATION_ERROR_MESSAGE_H_
 #define WORDCLOCK_SRC_COMMUNICATION_ERROR_MESSAGE_H_
 
+#include <stdint.h>
+
 #include "MsgParameter.h"
 #include "utl/status.h"
 
@@ -38,7 +40,7 @@ namespace error_message {
  * what an answer carries and what this repository's own documentation writes down, and
  * inserting one would silently change what every code behind it means.
  */
-enum class ErrorType {
+enum class ErrorType : uint8_t {
   /*! \brief 0: success, which the remote procedure call and the network command answer. */
   kNoError,
   /*! \brief 1: a character arrived for a line that already fills the buffer. */
@@ -62,7 +64,7 @@ enum class ErrorType {
 };
 
 /*! \brief The calls an `Api=ID:Error=CODE` answer names, by the number behind `Api=`. */
-enum class ApiType {
+enum class ApiType : uint8_t {
   kNone,                       /*!< 0: no call; no command sends it. */
   kDisplayShow,                /*!< 1: Display::Show(), sent by commands 2, 3 and 4. */
   kDisplayWritePixel,          /*!< 2: writing a pixel; no command sends it. */
