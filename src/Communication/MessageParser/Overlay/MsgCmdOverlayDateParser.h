@@ -61,7 +61,7 @@ class MsgCmdOverlayDateParser : public MsgCmdOverlayParser<MsgCmdOverlayDatePars
   static bool GetIsActive() { return Overlays::GetInstance().GetDateIsActive(); }
 
   /*! \brief Returns the speed the date overlay's text scrolls at, for the `S` field. */
-  static byte GetSpeed() { return Overlays::GetInstance().GetDateSpeed(); }
+  static uint8_t GetSpeed() { return Overlays::GetInstance().GetDateSpeed(); }
 
   /*! \brief Returns the font of the date overlay's text, for the `F` field. */
   static FontType GetFont() { return Overlays::GetInstance().GetDateFont(); }
@@ -116,7 +116,7 @@ class MsgCmdOverlayDateParser : public MsgCmdOverlayParser<MsgCmdOverlayDatePars
    *
    * \param[in] speed The speed, 1 the slowest to 255 the fastest; at 0 the text does not move.
    */
-  static void SetSpeed(byte speed) { Overlays::GetInstance().SetDateSpeed(speed); }
+  static void SetSpeed(uint8_t speed) { Overlays::GetInstance().SetDateSpeed(speed); }
 
   /*!
    * \brief Sets the font of the date overlay's text, for `-F`.

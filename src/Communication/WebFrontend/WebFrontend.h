@@ -125,7 +125,7 @@ class WebFrontend {
    * never learn of the change.
    */
   utl::array<byte, kFrameSize> last_frame_{};
-  byte frame_countdown_{0u};
+  uint8_t frame_countdown_{0u};
   /*
    * Set when a client arrives, so the next frame goes out even though nothing changed. A
    * browser that connects to a standing display would otherwise wait for the next change -
@@ -157,7 +157,7 @@ class WebFrontend {
    * in the source. A static_assert there holds the two together, so a file added to the table
    * without raising this fails the build rather than one registration.
    */
-  static constexpr byte kMaxAssets{5u};
+  static constexpr uint8_t kMaxAssets{5u};
 
   /*!
    * \brief Returns the number of files a clock serves unchanged.
@@ -173,7 +173,7 @@ class WebFrontend {
    *
    * \return The number of files, at most kMaxAssets.
    */
-  static byte GetNumberOfAssets();
+  static uint8_t GetNumberOfAssets();
 
   /*!
    * \brief Returns the file at `index` of the table.
@@ -182,7 +182,7 @@ class WebFrontend {
    * \return The file.
    * \pre `index` is below GetNumberOfAssets(); it is not checked.
    */
-  static AssetType const& GetAsset(byte index);
+  static AssetType const& GetAsset(uint8_t index);
 
   /*!
    * \brief Writes the command catalog into `body` as JSON, so a page can build its own form from

@@ -65,7 +65,7 @@ class MsgCmdDisplayPixelParser
 
  private:
   friend MsgParameterParser<MsgCmdDisplayPixelParser, kMsgCmdDisplayPixelParserParameterTableSize>;
-  byte index_{0u};
+  uint8_t index_{0u};
   // Whether an -I was taken; -S sets a pixel only then.
   bool index_given_{false};
   StateType state_{StateType::kNone};
@@ -81,7 +81,7 @@ class MsgCmdDisplayPixelParser
 
   static void HandleParameter(char /*parameter_short_name*/, char const* /*argument*/,
                               PositionType /*length*/) {}
-  void HandleParameter(char parameter_short_name, byte argument) {
+  void HandleParameter(char parameter_short_name, uint8_t argument) {
     if (parameter_short_name == kIndexOptionShortName) {
       HandleParameterIndex(argument);
     }
@@ -90,7 +90,7 @@ class MsgCmdDisplayPixelParser
     }
   }
 
-  void HandleParameterIndex(byte argument) {
+  void HandleParameterIndex(uint8_t argument) {
     index_ = argument;
     index_given_ = true;
     if (state_ == StateType::kNone) {
@@ -98,12 +98,12 @@ class MsgCmdDisplayPixelParser
     }
   }
 
-  void HandleParameterState(byte argument) {
+  void HandleParameterState(uint8_t argument) {
     bool const pixel_value{argument != 0u};
     state_ = GetPixelState(pixel_value);
   }
 
-  static StateType GetPixelState(byte index) {
+  static StateType GetPixelState(uint8_t index) {
     /*
      * Asked before reading rather than read and then judged by a return code: the pixel
      * itself is what this answers with, and an index that is not on the display has no

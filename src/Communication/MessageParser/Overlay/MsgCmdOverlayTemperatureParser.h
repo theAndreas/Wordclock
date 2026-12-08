@@ -63,7 +63,7 @@ class MsgCmdOverlayTemperatureParser : public MsgCmdOverlayParser<MsgCmdOverlayT
   static bool GetIsActive() { return Overlays::GetInstance().GetTemperatureIsActive(); }
 
   /*! \brief Returns the speed the temperature overlay's text scrolls at, for the `S` field. */
-  static byte GetSpeed() { return Overlays::GetInstance().GetTemperatureSpeed(); }
+  static uint8_t GetSpeed() { return Overlays::GetInstance().GetTemperatureSpeed(); }
 
   /*! \brief Returns the font of the temperature overlay's text, for the `F` field. */
   static FontType GetFont() { return Overlays::GetInstance().GetTemperatureFont(); }
@@ -119,7 +119,7 @@ class MsgCmdOverlayTemperatureParser : public MsgCmdOverlayParser<MsgCmdOverlayT
    *
    * \param[in] speed The speed, 1 the slowest to 255 the fastest; at 0 the text does not move.
    */
-  static void SetSpeed(byte speed) { Overlays::GetInstance().SetTemperatureSpeed(speed); }
+  static void SetSpeed(uint8_t speed) { Overlays::GetInstance().SetTemperatureSpeed(speed); }
 
   /*!
    * \brief Sets the font of the temperature overlay's text, for `-F`.

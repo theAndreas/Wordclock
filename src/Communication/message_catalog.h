@@ -43,7 +43,7 @@ namespace message_catalog {
  * Fixes how many option rows the message builder has to hold; a static_assert in the source keeps
  * it from falling behind the table.
  */
-constexpr byte kMaxNumberOfOptions{9u};
+constexpr uint8_t kMaxNumberOfOptions{9u};
 
 /*!
  * \brief The type of an option's argument.
@@ -98,13 +98,13 @@ struct OptionType {
 // The order of the tables again, as OptionType's.
 // NOLINTNEXTLINE(clang-analyzer-optin.performance.Padding)
 struct CommandType {
-  byte number{0u};            /*!< The number it is sent with, a MsgCmdParser::CommandType. */
+  uint8_t number{0u};         /*!< The number it is sent with, a MsgCmdParser::CommandType. */
   char const* label{nullptr}; /*!< The name a front end shows for it. */
   utl::span<OptionType const> options; /*!< Its options. */
 };
 
 /*! \brief Returns the number of commands in the catalog. */
-byte GetNumberOfCommands();
+uint8_t GetNumberOfCommands();
 
 /*!
  * \brief Returns the command at `index` of the catalog.
@@ -113,7 +113,7 @@ byte GetNumberOfCommands();
  * \return The command.
  * \pre `index` is below GetNumberOfCommands(); it is not checked.
  */
-CommandType const& GetCommand(byte index);
+CommandType const& GetCommand(uint8_t index);
 
 /*!
  * \brief Looks a command up by the number it is sent with.
@@ -127,7 +127,7 @@ CommandType const& GetCommand(byte index);
  * \param[in] number The number of the command.
  * \return The command, or nullptr if no command carries that number.
  */
-CommandType const* FindCommandByNumber(byte number);
+CommandType const* FindCommandByNumber(uint8_t number);
 
 /*!
  * \brief Looks an option of a command up by its short name.

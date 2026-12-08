@@ -44,7 +44,7 @@ class Communication {
   Communication() = default;
   ~Communication() = default;
 
-  static constexpr byte kTaskCycle{COMMUNICATION_TASK_CYCLE};
+  static constexpr uint8_t kTaskCycle{COMMUNICATION_TASK_CYCLE};
   static constexpr char kEndOfMessageChar{'\n'};
   Message incoming_message_;
   StateType state_{StateType::kMessageIncomplete};
@@ -69,7 +69,7 @@ class Communication {
   static constexpr char GetEndOfMessageChar() { return kEndOfMessageChar; }
 
   /*! \brief Returns the scheduler ticks between two calls of Task(), COMMUNICATION_TASK_CYCLE. */
-  static constexpr byte GetTaskCycle() { return kTaskCycle; }
+  static constexpr uint8_t GetTaskCycle() { return kTaskCycle; }
 
   /*! \brief Returns whether the line in the buffer is complete. */
   [[nodiscard]] StateType GetState() const { return state_; }

@@ -162,7 +162,7 @@ class MsgParameterParser {
   enum class StateType { kParse, kOptionStart, kOptionChar, kOptionArgument };
 
   static constexpr char kOptionStartChar{'-'};
-  static constexpr byte kArgumentNumberBase{10u};
+  static constexpr uint8_t kArgumentNumberBase{10u};
 
   char const* parameter_buffer_{nullptr};
   utl::reference_wrapper<ParameterTableType const> parameter_table_;
@@ -192,7 +192,7 @@ class MsgParameterParser {
   // The loops' bound, as wide as their counter; the braces refuse a table it cannot count.
   static constexpr uint_fast8_t kParameterTableSize{ParameterTableSize};
 
-  [[nodiscard]] ParameterTableElementType GetParameterTableElement(byte index) const {
+  [[nodiscard]] ParameterTableElementType GetParameterTableElement(uint8_t index) const {
     return utl::flash_span<ParameterTableElementType>{parameter_table_.get().data(),
                                                       parameter_table_.get().size()}[index];
   }
@@ -203,7 +203,7 @@ class MsgParameterParser {
                                         ParameterTableElementType& parameter) const {
     for (uint_fast8_t index{0u}; index < kParameterTableSize; index++) {
       ParameterTableElementType const parameter_table_element{
-          GetParameterTableElement(static_cast<byte>(index))};
+          GetParameterTableElement(static_cast<uint8_t>(index))};
       if (parameter_table_element.GetOptionShortName() == option_short_name) {
         parameter = parameter_table_element;
         return true;

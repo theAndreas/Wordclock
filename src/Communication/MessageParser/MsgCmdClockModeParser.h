@@ -57,7 +57,7 @@ class MsgCmdClockModeParser
 
   static void HandleParameter(char /*parameter_short_name*/, char const* /*argument*/,
                               PositionType /*length*/) {}
-  static void HandleParameter(char parameter_short_name, byte argument) {
+  static void HandleParameter(char parameter_short_name, uint8_t argument) {
     if (parameter_short_name == kModeOptionShortName) {
       SetMode(static_cast<ModeType>(argument));
     }
@@ -98,9 +98,9 @@ class MsgCmdClockModeParser
     SendAnswerParameter(kModeOptionShortName, utl::to_underlying(Clock::GetInstance().GetMode()));
     // Last field before the command parser's terminating println(), so no trailing
     // separator space.
-    SendAnswerParameter(kShowItIsOptionShortName,
-                        static_cast<byte>(Clock::GetInstance().GetShowItIsPermanently() ? 1u : 0u),
-                        false);
+    SendAnswerParameter(
+        kShowItIsOptionShortName,
+        static_cast<uint8_t>(Clock::GetInstance().GetShowItIsPermanently() ? 1u : 0u), false);
   }
 
   /*!

@@ -171,7 +171,8 @@ class MsgCmdRemoteProcedureCallParser
   };
 
   /*! \brief The number of procedures, RpcIdType::kNumberOfProcedures. */
-  static constexpr byte kNumberOfProcedures{static_cast<byte>(RpcIdType::kNumberOfProcedures)};
+  static constexpr uint8_t kNumberOfProcedures{
+      static_cast<uint8_t>(RpcIdType::kNumberOfProcedures)};
 
  private:
   friend MsgParameterParser<MsgCmdRemoteProcedureCallParser,
@@ -186,7 +187,7 @@ class MsgCmdRemoteProcedureCallParser
 
   static void HandleParameter(char /*parameter_short_name*/, char const* /*argument*/,
                               PositionType /*length*/) {}
-  void HandleParameter(char parameter_short_name, byte argument) {
+  void HandleParameter(char parameter_short_name, uint8_t argument) {
     if (parameter_short_name == kRemoteProcedureShortName) {
       rpc_id_ = static_cast<RpcIdType>(argument);
     }
