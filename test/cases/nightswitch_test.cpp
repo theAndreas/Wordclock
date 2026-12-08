@@ -39,8 +39,7 @@ void TickBothAt(byte hour, byte minute) {
 void StartFromRunningClock() {
   Display& display{Display::GetInstance()};
 
-  display.ResumeOutput();
-  display.Enable();
+  StartFromADefaultDisplay();
   display.SetBrightness(120u);
   EXPECT_TRUE(Clock::GetInstance().SetTime(10u, 5u).IsOk()) << "test clock time must be accepted";
   EXPECT_TRUE(display.Show().IsOk()) << "the clock face must reach the strip";
@@ -106,7 +105,7 @@ TEST(NightSwitchTest, DimsWithoutLosingTheSetting) {
   NightSwitch& night_switch{NightSwitch::GetInstance()};
   Display& display{Display::GetInstance()};
 
-  display.Enable();
+  StartFromADefaultDisplay();
   display.SetBrightness(120u);
   EXPECT_TRUE(Clock::GetInstance().SetTime(10u, 5u).IsOk()) << "test clock time must be accepted";
   EXPECT_TRUE(display.Show().IsOk()) << "the clock face must reach the strip";
@@ -152,7 +151,7 @@ TEST(NightSwitchTest, ActsOnTheCrossingOnly) {
   NightSwitch& night_switch{NightSwitch::GetInstance()};
   Display& display{Display::GetInstance()};
 
-  display.Enable();
+  StartFromADefaultDisplay();
   display.SetBrightness(120u);
   EXPECT_TRUE(Clock::GetInstance().SetTime(10u, 5u).IsOk()) << "test clock time must be accepted";
   EXPECT_TRUE(display.Show().IsOk()) << "the clock face must reach the strip";

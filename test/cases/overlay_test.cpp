@@ -42,9 +42,7 @@ TEST(OverlayTest, ShowNowProcedures) {
   Overlays& overlays{Overlays::GetInstance()};
   Display& display{Display::GetInstance()};
 
-  SetTime(10u, 4u, 0u);
-  display_manager.Task();
-  PixelBufferType const clock_face{ReadPixels()};
+  PixelBufferType const clock_face{ShowClockFace(10u, 4u)};
 
   display.Test();
   EXPECT_TRUE(!ArePixelsEqual(ReadPixels(), clock_face))

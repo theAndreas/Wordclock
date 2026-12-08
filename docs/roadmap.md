@@ -137,15 +137,8 @@ further cut would go by number rather than by kind. The classes of static functi
 since the move onto the template, as C-18 asks, but the fonts and the overlay parsers, which stay
 classes as the rule allows for a template argument.
 
-**The core's tests hold in any order only one to a process.** ctest runs each in a process of its
-own, and so each starts from fresh singletons. The binary run alone, every case in one process,
-does not: the DisplayManager's latch fails already in the order of the files, and under
-`--gtest_shuffle` six more cases find what another left behind - the uptime's first minute, a
-flicker or a fade still running, the procedures' targets. The template's TS-17 asks for any
-order. A case gets there by setting up what it reads rather than by putting back what it
-changed, which most of them still do at their end, and which a process to each case has made
-unnecessary. The two backends' host suites, `platform/esp32/test/` and `platform/rp2350/test/`,
-still have their own `Check()`; they move onto GoogleTest after that.
+**The backends' host suites have a harness of their own.** The core's tests are GoogleTest's,
+but `platform/esp32/test/` and `platform/rp2350/test/` still count their own `Check()`.
 
 **The web hosts refuse with the platform's error.** When the framework does not start the
 web server, the ESP32's and the simulator's answer `SystemError::kRefused`; the RP2350's

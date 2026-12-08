@@ -667,9 +667,7 @@ TEST(CommandTest, ProceduresReachTheirTargets) {
   animations.SetMode(Animations::ModeType::kFixed);
   animations.SetAnimation(Animations::AnimationIdType::kNone);
   display.Enable();
-  SetTime(10u, 4u, 0u);
-  DisplayManager::GetInstance().Task();
-  PixelBufferType const clock_face{ReadPixels()};
+  PixelBufferType const clock_face{ShowClockFace(10u, 4u)};
 
   Call(RpcIdType::kDisplayTest);
   bool every_pixel_lit{true};

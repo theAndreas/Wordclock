@@ -16,7 +16,9 @@
 
 #include "Animations.h"
 #include "Clock.h"
+#include "ColorCycle.h"
 #include "Display.h"
+#include "DisplayManager.h"
 #include "Pixels.h"
 #include "RealTimeClock.h"
 #include "utl/utility.h"
@@ -96,6 +98,28 @@ inline Animations::AnimationIdType FirstAnimation() {
       utl::to_underlying(Animations::AnimationIdType::kNone) + 1u);
 }
 
+/*
+ * The display as a new clock starts it: on, its output running, the default colour and
+ * brightness, gamma correction and the night's dimming as they come, no colour cycle and no
+ * animation, every pixel off and no current limit for them. A case that reads what reaches the
+ * strip starts here, as a case before may have left any of it otherwise - a darker colour or a
+ * full display's limit, dimmed for the night, rounds to an unlit strip.
+ */
+inline void StartFromADefaultDisplay() {
+  Display& display{Display::GetInstance()};
+  Animations& animations{Animations::GetInstance()};
+
+  ColorCycle::GetInstance().SetIsActive(false);
+  EXPECT_TRUE(animations.SetMode(Animations::ModeType::kFixed).IsOk()) << "fixed must be a mode";
+  EXPECT_TRUE(animations.SetAnimation(Animations::AnimationIdType::kNone).IsOk())
+      << "no animation must be selectable";
+  display.ResumeOutput();
+  display.Enable();
+  display.ResetToDefaults();
+  display.Clear();
+  display.ApplyBrightness();
+}
+
 inline void SetTime(byte hour, byte minute, byte second) {
   RealTimeClock::GetInstance().SetTime(ClockTime(hour, minute, second));
 }
@@ -111,6 +135,19 @@ inline PixelBufferType DrawClockFace(byte hour, byte minute) {
   EXPECT_TRUE(Clock::GetInstance().SetTime(hour, minute).IsOk())
       << "clock face time must be accepted";
   display.Show();
+  return ReadPixels();
+}
+
+/*
+ * The clock face of a time as the DisplayManager shows it, with its latch on that time's words:
+ * a task in the same five-minute step leaves the face alone, and one in another step is a word
+ * change. Through RefreshClock(), which draws whatever the latch held: a task draws nothing for
+ * a word set the latch holds already, which a case before may have left in it.
+ */
+inline PixelBufferType ShowClockFace(byte hour, byte minute) {
+  SetTime(hour, minute, 0u);
+  EXPECT_TRUE(DisplayManager::GetInstance().RefreshClock().IsOk())
+      << "the clock face must be shown";
   return ReadPixels();
 }
 
