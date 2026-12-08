@@ -43,6 +43,7 @@ TEST(AnimationTest, FlickerLeavesTheDisplayOn) {
   animations.SetMode(Animations::ModeType::kFixed);
   animations.SetAnimation(Animations::AnimationIdType::kFlicker);
 
+  ShowClockFace(10u, 0u);
   SetTime(10u, 5u, 0u);
   DisplayManager::GetInstance().Task();
   /* Well past the flicker's own count, so the animation has certainly finished. */
@@ -332,6 +333,8 @@ TEST(AnimationTest, LeavingAFadeUndimsTheDisplay) {
   Animations& animations{Animations::GetInstance()};
   Pixels const& pixels{Pixels::GetInstance()};
 
+  // White at the default brightness: the case reads a lit pixel's red.
+  StartFromADefaultDisplay();
   DrawClockFace(10u, 4u);
   byte lit{0u};
   while ((lit < PIXELS_NUMBER_OF_PIXELS) && (pixels.GetPixel(lit).GetRed() == 0u)) {
@@ -363,6 +366,7 @@ TEST(AnimationTest, LeavingAFlickerSwitchesTheDisplayBackOn) {
   display.Enable();
   animations.SetMode(Animations::ModeType::kFixed);
   animations.SetAnimation(Animations::AnimationIdType::kFlicker);
+  ShowClockFace(10u, 0u);
   SetTime(10u, 5u, 0u);
   DisplayManager::GetInstance().Task();
   byte tick{0u};

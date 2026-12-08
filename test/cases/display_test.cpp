@@ -121,8 +121,7 @@ uint32_t TotalIntensity(PixelBufferType const& pixels) {
  * The latch itself: the display is redrawn when the word set changes and left alone
  * when it does not. Pixels::IsDirty() is what makes "left alone" observable at all - the
  * buffer staying equal would not tell a skipped redraw from one that rewrote the same
- * words. Its first task is the DisplayManager's first, as every case runs in a process of its
- * own.
+ * words.
  */
 TEST(DisplayTest, DisplayManagerRedrawsOnAWordChangeOnly) {
   Clock::GetInstance().SetMode(Clock::ModeType::kWessi);
@@ -134,13 +133,14 @@ TEST(DisplayTest, DisplayManagerRedrawsOnAWordChangeOnly) {
   Pixels& pixels{Pixels::GetInstance()};
   DisplayManager& display_manager{DisplayManager::GetInstance()};
 
+  ShowClockFace(9u, 0u);
   SetTime(10u, 4u, 0u);
   pixels.ClearDirty();
   display_manager.Task();
-  EXPECT_TRUE(pixels.IsDirty()) << "the first task must draw the time it finds";
+  EXPECT_TRUE(pixels.IsDirty()) << "a task on a new word set must draw it";
 
   PixelBufferType const after_first_task{ReadPixels()};
-  EXPECT_TRUE(IsAnyPixelLit(after_first_task)) << "the first task must light some letters";
+  EXPECT_TRUE(IsAnyPixelLit(after_first_task)) << "the new word set must light some letters";
 
   /* Same five-minute step, one task later. */
   SetTime(10u, 4u, 30u);
@@ -177,12 +177,17 @@ TEST(DisplayTest, DisplayManagerRedrawsOnAWordChangeOnly) {
  */
 TEST(DisplayTest, FadeDimsAndComesBack) {
   Animations& animations{Animations::GetInstance()};
-  Display const& display{Display::GetInstance()};
+  Display& display{Display::GetInstance()};
 
+  // The case measures what reaches the output.
+  StartFromADefaultDisplay();
   PixelBufferType const target{DrawClockFace(10u, 35u)};
   byte const brightness_before{display.GetBrightness()};
 
   DrawClockFace(10u, 4u);
+  // As the next task would: the current limit follows the letters that are lit, and until now
+  // those were what the case before left on the display.
+  display.ApplyBrightness();
   uint32_t const intensity_before{TotalIntensity(ReadOutputPixels())};
 
   animations.SetAnimation(Animations::AnimationIdType::kFade);
@@ -224,7 +229,7 @@ TEST(DisplayTest, OffAndOnAgain) {
 
   // Switched on first rather than assumed on: the flicker animation leaves it off, and
   // until this test there was nothing that could notice.
-  display.Enable();
+  StartFromADefaultDisplay();
   display.SetBrightness(120u);
   EXPECT_TRUE(Clock::GetInstance().SetTime(10u, 5u).IsOk()) << "test clock time must be accepted";
   EXPECT_TRUE(display.Show().IsOk()) << "the clock face must reach the strip";
