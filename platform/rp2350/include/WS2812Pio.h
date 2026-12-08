@@ -20,9 +20,9 @@
 #ifndef WORDCLOCK_PLATFORM_RP2350_INCLUDE_WS2812PIO_H_
 #define WORDCLOCK_PLATFORM_RP2350_INCLUDE_WS2812PIO_H_
 
-#include <stddef.h>
 #include <stdint.h>
 
+#include "utl/span.h"
 #include "utl/status.h"
 
 // The configuration: what a build chooses, which CLAUDE.md keeps as #define.
@@ -163,14 +163,13 @@ class WS2812Pio {
    *
    * \param[in] frame The words, one per LED, each with its three colour bytes in bits 31..8, in the
    *                  order the strip takes them.
-   * \param[in] count The number of words.
    * \return Ok, or PixelsError::kNotInitialised if the transmitter is not set up,
-   *         PixelsError::kNotSent if `frame` is `nullptr` or `count` is 0, or PixelsError::kBusy if
-   *         IsBusy() is true; nothing is then sent, and a frame on the wire goes on.
+   *         PixelsError::kNotSent if `frame` is empty, or PixelsError::kBusy if IsBusy() is true;
+   *         nothing is then sent, and a frame on the wire goes on.
    * \pre `frame` outlives the transfer, which is why Pixels keeps a frame of its own rather than
    *      passing its pixel buffer.
    */
-  utl::Status Transmit(WordType const* frame, size_t count);
+  utl::Status Transmit(utl::span<WordType const> frame);
 };
 
 #endif  // WORDCLOCK_PLATFORM_RP2350_INCLUDE_WS2812PIO_H_

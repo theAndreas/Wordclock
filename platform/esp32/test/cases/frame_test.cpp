@@ -16,7 +16,7 @@
 #include "Pixels.h"
 #include "PixelsError.h"
 
-static byte captured[512];
+static uint8_t captured[512];
 static size_t captured_size = 0;
 // Set to have the peripheral still busy with the previous frame, or refuse the next one.
 static bool previous_frame_pending = false;

@@ -60,7 +60,7 @@ static_assert(ToCycles(kZeroPulseMaxDurationNs) > kZeroPulseCycles,
 
 // What the interrupt is working through. Only ever set while the transmitter is idle, so
 // the handler needs no guard against the frame changing under it.
-byte const* volatile frame_data{nullptr};
+utl::byte const* volatile frame_data{nullptr};
 uint16_t volatile frame_length{0u};
 uint16_t volatile frame_position{0u};
 
@@ -80,9 +80,9 @@ ISR(USART0_DRE_vect) {
     return;
   }
 
-  // Through the pointer and length Transmit() left: a span has no volatile form to share with it.
-  USART0.TXDATAL =
-      frame_data[frame_position];  // NOLINT(cppcoreguidelines-pro-bounds-pointer-arithmetic)
+  // Through the pointer and length Send() left: a span has no volatile form to share with it.
+  USART0.TXDATAL = utl::to_integer<uint8_t>(
+      frame_data[frame_position]);  // NOLINT(cppcoreguidelines-pro-bounds-pointer-arithmetic)
   frame_position++;
 }
 /*! \endcond */
@@ -187,16 +187,16 @@ bool WS2812::IsBusy() const {
   return utl::Bit<uint8_t>::ReadBitGroup(USART0.STATUS, USART_TXCIF_bm) == 0u;
 }
 
-utl::Status WS2812::Send(byte const* frame, uint16_t length) {
-  if ((frame == nullptr) || (length == 0u)) {
+utl::Status WS2812::Send(utl::span<utl::byte const> frame) {
+  if (frame.empty()) {
     return PixelsError::kNotSent;
   }
   if (IsBusy()) {
     return PixelsError::kBusy;
   }
 
-  frame_data = frame;
-  frame_length = length;
+  frame_data = frame.data();
+  frame_length = frame.size();
   frame_position = 0u;
 
   // Cleared by hand, because it is what IsBusy() reads to tell a drained shift register
