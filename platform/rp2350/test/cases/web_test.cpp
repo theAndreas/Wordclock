@@ -29,6 +29,7 @@
 #include "Pixels.h"
 #include "System.h"
 #include "SystemError.h"
+#include "WebFrontend.h"
 #include "WebInterface.h"
 #include "WordclockSerial.h"
 #include "platform/test/check.h"
@@ -478,6 +479,26 @@ int main() {
   communication.Task();
   communication.Task();
   Check(webStubState().Text.empty(), "and so is a split one");
+
+  /*
+   * A command goes in with its end or not at all. Taken without its end, it was read together
+   * with the command after it: the buffer here has room for "3 -B7" and not for its end.
+   */
+  {
+    WordclockSerial& port{WordclockSerial::GetInstance()};
+    while (port.available() > 0) {
+      static_cast<void>(port.read());
+    }
+    std::string const waiting(WORDCLOCK_SERIAL_INJECT_BUFFER_SIZE - 1u - 5u, 'w');
+    Check(port.Inject(waiting.data(), waiting.size()).IsOk(),
+          "the buffer is filled to its last slots");
+    WebFrontend::InjectCommand("3 -B7", 5u);
+    std::string read;
+    while (port.available() > 0) {
+      read.push_back(static_cast<char>(port.read()));
+    }
+    Check(read == waiting, "a command whose end does not fit is not taken at all");
+  }
 
   /*
    * ---- the console password --------------------------------------------------------

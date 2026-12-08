@@ -260,8 +260,7 @@ class System {
    * \param[in] password The password, terminated; an empty one clears it.
    * \return Ok, or SystemError::kInvalidString if `password` is null or too long, or
    *         SystemError::kNotStored if the store did not open or take it; the console then asks for
-   *         what it asked for before. On the ESP32 an empty `password` while none is stored answers
-   *         SystemError::kNotStored as well, as there is nothing to remove.
+   *         what it asked for before. An empty `password` while none is stored is Ok.
    */
   utl::Status SetConsolePassword(char const* password);
 

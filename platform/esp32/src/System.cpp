@@ -375,11 +375,15 @@ utl::Status System::SetConsolePassword(char const* password) {
     return SystemError::kNotStored;
   }
 
-  // An empty password removes the key rather than storing nothing under it, so that
-  // IsConsoleProtected() has one state to recognise instead of two.
+  /*
+   * An empty password removes the key rather than storing nothing under it, so that
+   * IsConsoleProtected() has one state to recognise instead of two. A key that was never there
+   * is the state being asked for, as on the RP2350, so its absence is not a failure to report:
+   * remove() answers false for it.
+   */
   bool const stored{
       (password[0u] == utl::kNullCharacter)
-          ? store.remove(kConsolePasswordKey)
+          ? (!store.isKey(kConsolePasswordKey) || store.remove(kConsolePasswordKey))
           : (store.putString(kConsolePasswordKey, password) == utl::string_view{password}.size())};
   store.end();
 

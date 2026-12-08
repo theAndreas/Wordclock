@@ -22,6 +22,7 @@
 #include "System.h"
 #include "SystemError.h"
 #include "Update.h"
+#include "WebFrontend.h"
 #include "WebInterface.h"
 #include "WordclockSerial.h"
 #include "platform/test/check.h"
@@ -495,6 +496,26 @@ int main() {
   Check(socket_handler(&request) != ESP_OK, "an oversized frame is refused");
 
   /*
+   * A command goes in with its end or not at all. Taken without its end, it was read together
+   * with the command after it: the buffer here has room for "3 -B7" and not for its end.
+   */
+  {
+    WordclockSerial& port{WordclockSerial::GetInstance()};
+    while (port.available() > 0) {
+      static_cast<void>(port.read());
+    }
+    std::string const waiting(WORDCLOCK_SERIAL_INJECT_BUFFER_SIZE - 1u - 5u, 'w');
+    Check(port.Inject(waiting.data(), waiting.size()).IsOk(),
+          "the buffer is filled to its last slots");
+    WebFrontend::InjectCommand("3 -B7", 5u);
+    std::string read;
+    while (port.available() > 0) {
+      read.push_back(static_cast<char>(port.read()));
+    }
+    Check(read == waiting, "a command whose end does not fit is not taken at all");
+  }
+
+  /*
    * ---- the firmware update ----------------------------------------------------------
    * What a host can say about this is the sequence: begun with the size the request
    * announced, written what arrived, ended only when all of it did, and the reboot asked
@@ -689,6 +710,8 @@ int main() {
   /* And the way back for a clock nobody can log into any more. */
   Check(System::GetInstance().SetConsolePassword("").IsOk(), "the password can be cleared");
   Check(!System::GetInstance().IsConsoleProtected(), "which unprotects the console");
+  // None is the state asked for, as on the RP2350: clearing none is no error.
+  Check(System::GetInstance().SetConsolePassword("").IsOk(), "and clearing none is no error");
   fetch_root(nullptr);
   Check(sent_status.empty(), "and answers everybody again");
 

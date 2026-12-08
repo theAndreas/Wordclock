@@ -239,5 +239,31 @@ int main() {
   std::string too_much(WORDCLOCK_SERIAL_INJECT_BUFFER_SIZE + 8u, 'x');
   Check(port.Inject(too_much.data(), too_much.size()) == CommunicationError::kBufferFull,
         "an overlong injection is refused");
+
+  /*
+   * and takes none of what it refuses: a part it kept, without the end of its command, was read
+   * together with the command after it
+   */
+  std::string const waiting(WORDCLOCK_SERIAL_INJECT_BUFFER_SIZE / 2u, 'w');
+  Check(port.Inject(waiting.data(), waiting.size()).IsOk() &&
+            port.Inject(too_much.data(), WORDCLOCK_SERIAL_INJECT_BUFFER_SIZE / 2u) ==
+                CommunicationError::kBufferFull,
+        "an injection with no room for all of it is refused");
+  std::string read;
+  while (port.available() > 0) {
+    read.push_back(static_cast<char>(port.read()));
+  }
+  Check(read == waiting, "and takes none of its characters, leaving those that waited before it");
+
+  /* what fits exactly is taken: the slot the ring keeps empty is the only one not offered */
+  std::string const exactly(WORDCLOCK_SERIAL_INJECT_BUFFER_SIZE / 2u - 1u, 'e');
+  Check(port.Inject(waiting.data(), waiting.size()).IsOk() &&
+            port.Inject(exactly.data(), exactly.size()).IsOk(),
+        "an injection that fills the last free slot is taken");
+  read.clear();
+  while (port.available() > 0) {
+    read.push_back(static_cast<char>(port.read()));
+  }
+  Check(read == waiting + exactly, "whole, behind what waited");
   return Report();
 }

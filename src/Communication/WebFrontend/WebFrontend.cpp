@@ -405,15 +405,16 @@ void WebFrontend::InjectCommand(char const* text, size_t length) {
     return;
   }
 
-  utl::array<char, WEB_FRONTEND_MAX_FRAME_LENGTH> narrowed{};
-  size_t const narrowed_length{ToLatin1(text, length, narrowed.data())};
-  WordclockSerial& port{WordclockSerial::GetInstance()};
-  port.Inject(narrowed.data(), narrowed_length);
+  // One more for the end of the command, which goes in with it: a command taken without its end
+  // would be read together with the one after it.
+  utl::array<char, WEB_FRONTEND_MAX_FRAME_LENGTH + 1u> narrowed{};
+  size_t narrowed_length{ToLatin1(text, length, narrowed.data())};
 
   if (narrowed[narrowed_length - 1u] != Communication::GetEndOfMessageChar()) {
-    char const terminator{Communication::GetEndOfMessageChar()};
-    port.Inject(&terminator, 1u);
+    narrowed[narrowed_length] = Communication::GetEndOfMessageChar();
+    narrowed_length++;
   }
+  WordclockSerial::GetInstance().Inject(narrowed.data(), narrowed_length);
 }
 
 void WebFrontend::BroadcastLine(char const* line) {
