@@ -360,10 +360,10 @@ esp_err_t HandleSocket(httpd_req_t* request) {
     return ESP_OK;
   }
 
-  uint8_t payload[WEB_FRONTEND_MAX_FRAME_LENGTH + 1u]{};
+  utl::array<uint8_t, WEB_FRONTEND_MAX_FRAME_LENGTH + 1u> payload{};
   httpd_ws_frame_t frame{};
   frame.type = HTTPD_WS_TYPE_TEXT;
-  frame.payload = payload;
+  frame.payload = payload.data();
 
   // Asking with the buffer's size rather than in two steps: a frame that does not fit is
   // refused whole, so half a command can never reach the parser.
@@ -382,7 +382,7 @@ esp_err_t HandleSocket(httpd_req_t* request) {
 
   // The terminator and the empty-frame case are WebFrontend's, so that a command coming off
   // a socket reaches the parser the same way on either backend.
-  WebFrontend::InjectCommand(reinterpret_cast<char const*>(payload), frame.len);
+  WebFrontend::InjectCommand(reinterpret_cast<char const*>(payload.data()), frame.len);
 
   return ESP_OK;
 }
