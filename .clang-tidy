@@ -59,7 +59,6 @@ Checks: >
   -bugprone-dynamic-static-initializers,
   -cppcoreguidelines-owning-memory,
   -modernize-macro-to-enum,
-  -cppcoreguidelines-pro-bounds-pointer-arithmetic,
   -readability-math-missing-parentheses,
   -house-arduino-byte
 # house-*: the checks of our own, in tools/lib/tidy/tidy_module/; tools/tidy.sh loads them. Without
@@ -150,16 +149,12 @@ Checks: >
 #   cppcoreguidelines-macro-usage reports as well, and that one is on: the configuration, which
 #   CLAUDE.md keeps as #define, stands in a NOLINTBEGIN block at the top of its header.
 #
-# Wordclock's own, for now: every check from cppcoreguidelines-pro-bounds-pointer-arithmetic on
-# found something when Wordclock came onto the template, the number given below. Each is answered
-# in a pull request of its own - fixed, or kept off here with its reason - and leaves this list
-# then.
-# The bugprone- and cert- among them were on before; their findings are clang-tidy 23's, which
-# uv.lock pins, where Wordclock was read by 21.
-#     124 cppcoreguidelines-pro-bounds-pointer-arithmetic
-# This came with the update to the template's v0.23.0, which checks CodingStyle T-17: never
+# Wordclock's own, for now: the check below found something when Wordclock came onto the template,
+# the number given beside it. It is answered in pull requests of its own - fixed, or kept off here
+# with its reason - and leaves this list then.
+# It came with the update to the template's v0.23.0, which checks CodingStyle T-17: never
 # Arduino's byte. It is the move from byte to uint8_t, or to a type of a byte for raw data, that the
-# template's ROADMAP R-4 lists for Wordclock, and is answered in a pull request of its own.
+# template's ROADMAP R-4 lists for Wordclock.
 #    1717 house-arduino-byte
 WarningsAsErrors: '*'
 # clang's warnings beyond -Wall -Wextra, which tools/tidy.sh passes: what an IDE such as CLion
