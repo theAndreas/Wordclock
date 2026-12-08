@@ -433,7 +433,7 @@ can reach without a cable.
   network cannot offer credibly. And the access point an unconfigured clock opens *is* an
   open network, which is the window a first setup happens in either way.
 
-  A forgotten password is cleared by sending command 16 with no option over the **serial
+  A forgotten password is cleared by sending command 16 with an empty `-P` over the **serial
   line** — the one way in that does not go through the console it locks. That needs the
   cable, which is the price of the lock.
 - **The time and date are not stored**, because they come from the network. Everything else

@@ -44,21 +44,25 @@ utl::Status WordclockSerial::Inject(char const* characters, size_t length) {
   // A view of the characters here, where Utl may be included: the header declares only its Status.
   utl::string_view const text{characters, length};
   size_t head{inject_head_.load(std::memory_order_relaxed)};
+  size_t const tail{inject_tail_.load(std::memory_order_acquire)};
+  size_t const waiting{utl::Bit<size_t>::ReadBitGroup(head - tail, kInjectBufferSize - 1u)};
+
+  /*
+   * All of it or none: a part taken without the end of its command would be read together with
+   * the command after it. One slot stays empty, which is what tells a full buffer from an empty
+   * one. The reader only ever frees slots, so the room measured here is there to the end.
+   */
+  if (length > (kInjectBufferSize - 1u - waiting)) {
+    return CommunicationError::kBufferFull;
+  }
 
   for (size_t index{0u}; index < length; index++) {
-    size_t const next{NextIndex(head)};
-
-    /* One slot stays empty, which is what tells a full buffer from an empty one. */
-    if (next == inject_tail_.load(std::memory_order_acquire)) {
-      return CommunicationError::kBufferFull;
-    }
-
     inject_buffer_[head] = text[index];
-    head = next;
-    // Published after the character, so the reader cannot see the index move ahead of
-    // the data it points at.
-    inject_head_.store(head, std::memory_order_release);
+    head = NextIndex(head);
   }
+  // Published after the characters, so the reader cannot see the index move ahead of the data
+  // it points at.
+  inject_head_.store(head, std::memory_order_release);
 
   return utl::Status::Ok();
 }

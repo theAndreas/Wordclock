@@ -285,7 +285,8 @@ class WebFrontend {
    * a euro sign, an emoji - arrives as a question mark. Malformed UTF-8 is narrowed the same
    * way rather than refused.
    *
-   * They then go to WordclockSerial::Inject(), and what it answers is not checked.
+   * They then go to WordclockSerial::Inject() with the end of the command, in one piece, so
+   * that a buffer without room takes none of it; what it answers is not checked.
    *
    * \param[in] text The text of the frame; it need not be terminated.
    * \param[in] length The number of bytes of `text`.

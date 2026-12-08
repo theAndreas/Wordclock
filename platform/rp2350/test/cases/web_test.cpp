@@ -30,6 +30,7 @@
 #include "Pixels.h"
 #include "System.h"
 #include "SystemError.h"
+#include "WebFrontend.h"
 #include "WebInterface.h"
 #include "WordclockSerial.h"
 #include "utl/charconv_error.h"
@@ -558,6 +559,27 @@ TEST(WebTest, RefusesAnOversizedOrSplitFrame) {
   communication.Task();
   communication.Task();
   EXPECT_TRUE(webStubState().Text.empty()) << "and so is a split one";
+}
+
+/*
+ * A command goes in with its end or not at all. Taken without its end, it was read together
+ * with the command after it: the buffer here has room for "3 -B7" and not for its end.
+ */
+TEST(WebTest, TakesNoCommandWhoseEndDoesNotFit) {
+  WordclockSerial& port{WordclockSerial::GetInstance()};
+  while (port.available() > 0) {
+    static_cast<void>(port.read());
+  }
+
+  std::string const waiting(WORDCLOCK_SERIAL_INJECT_BUFFER_SIZE - 1u - 5u, 'w');
+  ASSERT_TRUE(port.Inject(waiting.data(), waiting.size()).IsOk())
+      << "the buffer is filled to its last slots";
+  WebFrontend::InjectCommand("3 -B7", 5u);
+  std::string read;
+  while (port.available() > 0) {
+    read.push_back(static_cast<char>(port.read()));
+  }
+  EXPECT_EQ(read, waiting) << "a command whose end does not fit is not taken at all";
 }
 
 /*
