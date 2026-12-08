@@ -11,6 +11,7 @@
 
 #include "Arduino.h"
 #include "ClockWords.h"
+#include "utl/array.h"
 #include "utl/flash_span.h"
 #include "utl/status.h"
 #include "utl/utility.h"
@@ -57,8 +58,9 @@ class Clock {
 
   /*! \brief How the hour is said: with UHR at the full hour, without it at any other time. */
   enum class HourModeType : byte {
-    kFullHour,  /*!< The full hour, with UHR, as in EIN UHR. */
-    kNoFullHour /*!< Any other time, without UHR, as in ZEHN NACH EINS. */
+    kFullHour,         /*!< The full hour, with UHR, as in EIN UHR. */
+    kNoFullHour,       /*!< Any other time, without UHR, as in ZEHN NACH EINS. */
+    kNumberOfHourModes /*!< The number of hour modes; not an hour mode. */
   };
 
   /*! \brief One step of five minutes in a mode: how the hour is said, and the minute words. */
@@ -101,8 +103,14 @@ class Clock {
    */
   bool show_it_is_permanently_{kShowItIsPermanentlyInitValue};
 
-  static HourType const kHoursTable[][kNumberOfHours];
-  static MinuteType const kMinutesTable[][kNumberOfMinuteSteps];
+  static constexpr byte kNumberOfHourModes{static_cast<byte>(HourModeType::kNumberOfHourModes)};
+
+  // One row per hour mode and per mode; Clock.cpp says what each holds.
+  using HoursTableType = utl::array<utl::array<HourType, kNumberOfHours>, kNumberOfHourModes>;
+  using MinutesTableType = utl::array<utl::array<MinuteType, kNumberOfMinuteSteps>, kNumberOfModes>;
+
+  static HoursTableType const kHoursTable;
+  static MinutesTableType const kMinutesTable;
 
   explicit constexpr Clock(ModeType mode) : mode_{mode} {}
   ~Clock() = default;
