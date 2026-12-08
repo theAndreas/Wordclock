@@ -73,7 +73,7 @@ TEST(SchedulerTest, UptimeCountsWithoutWrapping) {
   for (unsigned int second{0u}; second < (23u * 60u * 60u); second++) {
     uptime.Task();
   }
-  EXPECT_TRUE((uptime.GetDays() == first_day + 1u) && (uptime.GetHours() == 0u) &&
+  EXPECT_TRUE((uptime.GetDays() == (first_day + 1u)) && (uptime.GetHours() == 0u) &&
               (uptime.GetMinutes() == 0u))
       << "twenty-four hours must be one day exactly";
 
@@ -81,7 +81,7 @@ TEST(SchedulerTest, UptimeCountsWithoutWrapping) {
   for (unsigned int second{0u}; second < (24u * 60u * 60u); second++) {
     uptime.Task();
   }
-  EXPECT_TRUE((uptime.GetDays() == first_day + 2u) && (uptime.GetHours() == 0u) &&
+  EXPECT_TRUE((uptime.GetDays() == (first_day + 2u)) && (uptime.GetHours() == 0u) &&
               (uptime.GetMinutes() == 0u))
       << "and the day after it must follow the same way";
 }
