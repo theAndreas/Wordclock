@@ -15,13 +15,14 @@
 
 #include "test/check.h"
 #include "utl/bit.h"
+#include "utl/span.h"
 
 namespace {
 std::string ToSha1Hex(std::string const& message) {
   std::array<uint8_t, WebSocket::kSha1Length> digest{};
   std::ostringstream text;
 
-  WebSocket::CalculateSha1(message, digest.data());
+  WebSocket::CalculateSha1(message, digest);
   text << std::hex << std::setfill('0');
   for (uint8_t const byte : digest) {
     // Widened, as a uint8_t would go out as a character rather than as a number.
@@ -31,7 +32,8 @@ std::string ToSha1Hex(std::string const& message) {
 }
 
 std::string ToBase64(std::string const& text) {
-  return WebSocket::ConvertToBase64(reinterpret_cast<uint8_t const*>(text.data()), text.size());
+  return WebSocket::ConvertToBase64(
+      utl::span<uint8_t const>{reinterpret_cast<uint8_t const*>(text.data()), text.size()});
 }
 
 // A text frame as a browser sends it: final, masked, and with a mask that is not zeros,

@@ -30,6 +30,7 @@
 
 #include <array>
 #include <string>
+#include <string_view>
 
 #include "utl/status.h"
 
@@ -123,7 +124,7 @@ class WebHost {
   static void SetNonBlocking(SocketType socket);
   static void SetBlocking(SocketType socket);
   static void SetReceiveTimeout(SocketType socket, unsigned milliseconds);
-  static bool SendAll(SocketType socket, char const* data, size_t length);
+  static bool SendAll(SocketType socket, std::string_view data);
   static void SendLineToClients(char const* line);
 
  public:

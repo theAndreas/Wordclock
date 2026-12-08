@@ -11,14 +11,16 @@
 #if WEB_FRONTEND_SUPPORT
 
 #include <cerrno>
-#include <charconv>
 #include <string>
+#include <string_view>
 
 #include "SystemError.h"
 #include "WebFrontend.h"
 #include "sim/WebSocket.h"
 #include "sim/WebTransport.h"
 #include "sim/WordclockSerial.h"
+#include "utl/charconv.h"
+#include "utl/string_view.h"
 
 // Local to this file, so Doxygen leaves it out.
 /*! \cond */
@@ -113,7 +115,7 @@ void WebHost::SendToEveryClient(bool is_binary, char const* payload, size_t leng
 
   for (int const client : clients_) {
     if (client != kInvalidSocket) {
-      SendAll(client, frame.data(), frame.size());
+      SendAll(client, frame);
     }
   }
 }
@@ -131,10 +133,10 @@ void WebHost::SendResponse(SocketType socket, ResponseType const& response) {
   }
   header += "Connection: close\r\n\r\n";
 
-  if (!SendAll(socket, header.data(), header.size())) {
+  if (!SendAll(socket, header)) {
     return;
   }
-  SendAll(socket, response.body, response.length);
+  SendAll(socket, std::string_view{response.body, response.length});
 }
 
 /*
@@ -255,7 +257,7 @@ bool WebHost::AnswerRequest(SocketType socket, std::string const& request) {
     if (!WebSocket::GetHandshakeAnswer(request, answer)) {
       return false;
     }
-    if (!SendAll(socket, answer.data(), answer.size())) {
+    if (!SendAll(socket, answer)) {
       return false;
     }
     WebFrontend::GetInstance().OnClientOpened();
@@ -440,9 +442,9 @@ size_t WebHost::GetAnnouncedLength(std::string const& request) {
     position++;
   }
   // No digits leave it 0, the same as no header.
-  size_t length{0u};
-  (void)std::from_chars(request.data() + position, request.data() + request.size(), length);
-  return length;
+  utl::string_view value{request.data(), request.size()};
+  value.remove_prefix(position);
+  return utl::from_chars<size_t>(value).ValueOr(0u);
 }
 
 // Returns how much of the body came along in the packets that carried the headers: the bytes
@@ -538,12 +540,12 @@ void WebHost::SetReceiveTimeout(SocketType socket, unsigned milliseconds) {
  * an observation rather than an assumption. A send that would block is retried, except on
  * Windows, where it counts as broken and leaves what was already sent.
  */
-bool WebHost::SendAll(SocketType socket, char const* data, size_t length) {
+bool WebHost::SendAll(SocketType socket, std::string_view data) {
   size_t sent{0u};
 
-  while (sent < length) {
-    int const written{
-        static_cast<int>(send(socket, &data[sent], static_cast<SendLengthType>(length - sent), 0))};
+  while (sent < data.size()) {
+    int const written{static_cast<int>(
+        send(socket, &data[sent], static_cast<SendLengthType>(data.size() - sent), 0))};
 
     if (written > 0) {
       sent += static_cast<size_t>(written);
