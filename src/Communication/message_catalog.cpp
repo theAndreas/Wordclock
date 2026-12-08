@@ -14,6 +14,7 @@
 
 #include <limits>
 
+#include "utl/array.h"
 #include "utl/utility.h"
 // The command numbers are taken from here rather than copied, so they cannot fall behind
 // the firmware. Its OVERLAYS_SUPPORT_* switches reach the entries below through it too.
@@ -22,9 +23,10 @@
 // one list here that is written beside the firmware rather than derived from it.
 #include "MsgCmdRemoteProcedureCallParser.h"
 /*
- * Not for any type, only for the ANIMATIONS_SUPPORT_* and TEXT_SUPPORT_FONT_* switches:
- * the value lists below are guarded by exactly the same ones as the enums they name, so
- * they cannot end up naming the wrong value when one is switched off.
+ * For the ANIMATIONS_SUPPORT_* switches, under which the animations' names stand as their ids
+ * do, and for the counts the name lists are held to, Animations::kNumberOfAnimations and
+ * Text::kNumberOfFonts. The fonts' names stand under no switch, as FontType keeps every font,
+ * built in or not.
  */
 #include "Animations.h"
 #include "Text.h"
@@ -56,7 +58,7 @@ constexpr uint16_t kByteMax{255u};
 
 // Counted rather than written out, so a value list and its length cannot drift apart.
 template <typename T, size_t N>
-constexpr byte NumberOf(T const (&)[N]) {
+constexpr byte NumberOf(utl::array<T, N> const& /*table*/) {
   return static_cast<byte>(N);
 }
 
@@ -93,7 +95,7 @@ constexpr uint16_t FindMaximum(PredicateType is_valid) {
 }
 
 // The names of every option that carries a flag rather than a number.
-constexpr char const* const kBooleanValueNames[]{"off", "on"};
+constexpr auto kBooleanValueNames{utl::make_array("off", "on")};
 
 /*
  * MsgCmdRemoteProcedureCallParser::RpcIdType, from RpcIdType::kNone + 1 onwards. NONE is the
@@ -101,46 +103,18 @@ constexpr char const* const kBooleanValueNames[]{"off", "on"};
  * default case and answers ErrorType::kRpcIdUnknown. Offering it would offer a guaranteed
  * error, the same reason CommandType::kNone is left out of the command list.
  */
-constexpr char const* const kRemoteProcedureValueNames[]{"Illuminance calibration maximum",
-                                                         "Illuminance calibration minimum",
-                                                         "Display enable",
-                                                         "Display disable",
-                                                         "Display show",
-                                                         "Display clear",
-                                                         "Display test",
-                                                         "Colour red increment",
-                                                         "Colour green increment",
-                                                         "Colour blue increment",
-                                                         "Colour red decrement",
-                                                         "Colour green decrement",
-                                                         "Colour blue decrement",
-                                                         "Brightness increment",
-                                                         "Brightness decrement",
-                                                         "Brightness automatic on",
-                                                         "Brightness automatic off",
-                                                         "Gamma correction on",
-                                                         "Gamma correction off",
-                                                         "Power on",
-                                                         "Power off",
-                                                         "Clock refresh",
-                                                         "Animation start",
-                                                         "Animation abort",
-                                                         "Overlay date show",
-                                                         "Overlay temperature show",
-                                                         "Overlay text show",
-                                                         "Overlay abort",
-                                                         "Settings save",
-                                                         "Settings reset",
-                                                         "System restart",
-                                                         "Time resynchronise",
-                                                         "Network reconnect",
-                                                         "Animation next",
-                                                         "Animation previous",
-                                                         "Clock mode next",
-                                                         "Display toggle",
-                                                         "Brightness automatic toggle",
-                                                         "Gamma correction toggle",
-                                                         "Colour reset"};
+constexpr auto kRemoteProcedureValueNames{utl::make_array(
+    "Illuminance calibration maximum", "Illuminance calibration minimum", "Display enable",
+    "Display disable", "Display show", "Display clear", "Display test", "Colour red increment",
+    "Colour green increment", "Colour blue increment", "Colour red decrement",
+    "Colour green decrement", "Colour blue decrement", "Brightness increment",
+    "Brightness decrement", "Brightness automatic on", "Brightness automatic off",
+    "Gamma correction on", "Gamma correction off", "Power on", "Power off", "Clock refresh",
+    "Animation start", "Animation abort", "Overlay date show", "Overlay temperature show",
+    "Overlay text show", "Overlay abort", "Settings save", "Settings reset", "System restart",
+    "Time resynchronise", "Network reconnect", "Animation next", "Animation previous",
+    "Clock mode next", "Display toggle", "Brightness automatic toggle", "Gamma correction toggle",
+    "Colour reset")};
 
 /*
  * The command numbers and the value lists of the enumerations come out of the firmware
@@ -154,107 +128,101 @@ static_assert(
     "the remote procedure names have fallen behind MsgCmdRemoteProcedureCallParser::RpcIdType");
 
 // The names of Clock::ModeType.
-constexpr char const* const kClockModeValueNames[]{"Wessi", "Ossi", "Rhein-Ruhr", "Schwaben"};
+constexpr auto kClockModeValueNames{utl::make_array("Wessi", "Ossi", "Rhein-Ruhr", "Schwaben")};
 
 // Animations::AnimationIdType, under the same switches as the enum. Its values shift as
 // soon as one animation is switched off, so a fixed list would name the wrong ones.
-constexpr char const* const kAnimationValueNames[]{"None",
+constexpr utl::array<char const*, Animations::kNumberOfAnimations> kAnimationValueNames{
+    {"None",
 #if ANIMATIONS_SUPPORT_CURSOR
-                                                   "Cursor",
+     "Cursor",
 #endif
 #if ANIMATIONS_SUPPORT_TELETYPE
-                                                   "Teletype",
+     "Teletype",
 #endif
 #if ANIMATIONS_SUPPORT_DROP
-                                                   "Drop",
+     "Drop",
 #endif
 #if ANIMATIONS_SUPPORT_SHIFT
-                                                   "Shift",
+     "Shift",
 #endif
 #if ANIMATIONS_SUPPORT_FADE
-                                                   "Fade",
+     "Fade",
 #endif
 #if ANIMATIONS_SUPPORT_SNAKE
-                                                   "Snake",
+     "Snake",
 #endif
 #if ANIMATIONS_SUPPORT_WIPE
-                                                   "Wipe",
+     "Wipe",
 #endif
 #if ANIMATIONS_SUPPORT_CUBE
-                                                   "Cube",
+     "Cube",
 #endif
 #if ANIMATIONS_SUPPORT_FLICKER
-                                                   "Flicker",
+     "Flicker",
 #endif
 #if ANIMATIONS_SUPPORT_SQUEEZE
-                                                   "Squeeze",
+     "Squeeze",
 #endif
 #if ANIMATIONS_SUPPORT_EXPLODE_PIXELS
-                                                   "Explode pixels",
+     "Explode pixels",
 #endif
 #if ANIMATIONS_SUPPORT_EXPLODE_WORDS
-                                                   "Explode words",
+     "Explode words",
 #endif
 #if ANIMATIONS_SUPPORT_MATRIX
-                                                   "Matrix",
+     "Matrix",
 #endif
 #if ANIMATIONS_SUPPORT_ROLL
-                                                   "Roll",
+     "Roll",
 #endif
 #if ANIMATIONS_SUPPORT_COLLAPSE
-                                                   "Collapse"
+     "Collapse"
 #endif
-};
+    }};
+// Sized by the enumeration, under whose switches the names stand: a name too many does not
+// compile, and one too few leaves the last entry empty, which this catches.
+static_assert(kAnimationValueNames[Animations::kNumberOfAnimations - 1u] != nullptr,
+              "an animation has no name");
 
 // The names of Animations::ModeType.
-constexpr char const* const kAnimationModeValueNames[]{"Fixed", "Random", "Sequence"};
+constexpr auto kAnimationModeValueNames{utl::make_array("Fixed", "Random", "Sequence")};
 
-// The names of Text::FontType, under the same switches as the enum.
-constexpr char const* const kFontValueNames[]{
-#if TEXT_SUPPORT_FONT_5X8
-    "5x8",
-#endif
-#if TEXT_SUPPORT_FONT_7X9
-    "7x9",
-#endif
-#if TEXT_SUPPORT_FONT_7X10
-    "7x10",
-#endif
-#if TEXT_SUPPORT_FONT_9X10
-    "9x10",
-#endif
-#if TEXT_SUPPORT_FONT_10X10
-    "10x10"
-#endif
-};
+// The names of Text::FontType, every one of them: the enumeration keeps a font the build leaves
+// out, which then draws nothing (see Text), so a name left out would shift those behind it.
+constexpr auto kFontValueNames{utl::make_array("5x8", "7x9", "7x10", "9x10", "10x10")};
+static_assert(NumberOf(kFontValueNames) == Text::kNumberOfFonts,
+              "a font without a name, or a name without a font");
 
 // Where the values are named, the names are the range: the first one sits at the minimum
 // and there are as many values as names.
 // Four initializers of the option, as MEASURED gives two.
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
-#define NAMED(Minimum, Names) \
-  (Minimum), static_cast<uint16_t>((Minimum) + NumberOf(Names) - 1u), Names, NumberOf(Names)
+#define NAMED(Minimum, Names)                                                         \
+  (Minimum), static_cast<uint16_t>((Minimum) + NumberOf(Names) - 1u), (Names).data(), \
+      NumberOf(Names)
 
 // The options of MsgCmdRemoteProcedureCallParser. Starts at one, RpcIdType::kNone being left out.
-constexpr OptionType kRemoteProcedureCallOptions[]{
-    {'P', "Procedure", ArgumentType::kUint8, NAMED(1u, kRemoteProcedureValueNames)}};
+constexpr auto kRemoteProcedureCallOptions{utl::make_array(
+    OptionType{'P', "Procedure", ArgumentType::kUint8, NAMED(1u, kRemoteProcedureValueNames)})};
 
 // The options of MsgCmdDisplayColorParser.
-constexpr OptionType kDisplayColorOptions[]{{'R', "Red", ArgumentType::kUint8, 0u, kByteMax},
-                                            {'G', "Green", ArgumentType::kUint8, 0u, kByteMax},
-                                            {'B', "Blue", ArgumentType::kUint8, 0u, kByteMax}};
+constexpr auto kDisplayColorOptions{
+    utl::make_array(OptionType{'R', "Red", ArgumentType::kUint8, 0u, kByteMax},
+                    OptionType{'G', "Green", ArgumentType::kUint8, 0u, kByteMax},
+                    OptionType{'B', "Blue", ArgumentType::kUint8, 0u, kByteMax})};
 
 // The options of MsgCmdDisplayBrightnessParser.
-constexpr OptionType kDisplayBrightnessOptions[]{
-    {'B', "Brightness", ArgumentType::kUint8, 0u, kByteMax},
-    {'A', "Automatic", ArgumentType::kUint8, NAMED(0u, kBooleanValueNames)},
-    {'G', "Gamma correction", ArgumentType::kUint8, NAMED(0u, kBooleanValueNames)}};
+constexpr auto kDisplayBrightnessOptions{utl::make_array(
+    OptionType{'B', "Brightness", ArgumentType::kUint8, 0u, kByteMax},
+    OptionType{'A', "Automatic", ArgumentType::kUint8, NAMED(0u, kBooleanValueNames)},
+    OptionType{'G', "Gamma correction", ArgumentType::kUint8, NAMED(0u, kBooleanValueNames)})};
 
 // MsgCmdDisplayPixelParser. The index is a uint16 as soon as the display has more than
 // 255 pixels; 110 here, so the parser compiles it as a uint8.
-constexpr OptionType kDisplayPixelOptions[]{
-    {'I', "Index", ArgumentType::kUint8, 0u, DISPLAY_NUMBER_OF_PIXELS - 1u},
-    {'S', "State", ArgumentType::kUint8, NAMED(0u, kBooleanValueNames)}};
+constexpr auto kDisplayPixelOptions{utl::make_array(
+    OptionType{'I', "Index", ArgumentType::kUint8, 0u, DISPLAY_NUMBER_OF_PIXELS - 1u},
+    OptionType{'S', "State", ArgumentType::kUint8, NAMED(0u, kBooleanValueNames)})};
 
 /*
  * MsgCmdBaseOverlayParser, shared by the date, temperature and text commands. Only the
@@ -263,16 +231,16 @@ constexpr OptionType kDisplayPixelOptions[]{
  * never answered. It is therefore the last entry rather than one in the middle, which
  * lets those two share this table and simply stop one option short of it.
  */
-constexpr OptionType kOverlayOptions[]{
-    {'P', "Period (minutes)", ArgumentType::kUint8, 1u, kByteMax},
-    {'E', "Endurance (s)", ArgumentType::kUint8, 1u, kByteMax},
-    {'M', "Month", ArgumentType::kUint8, 0u, 12u},
-    {'D', "Day", ArgumentType::kUint8, 0u, 31u},
-    {'V', "Valid in days", ArgumentType::kUint8, 0u, kByteMax},
-    {'A', "Active", ArgumentType::kUint8, NAMED(0u, kBooleanValueNames)},
-    {'S', "Speed", ArgumentType::kUint8, 0u, kByteMax},
-    {'F', "Font", ArgumentType::kUint8, NAMED(0u, kFontValueNames)},
-    {'T', "Text", ArgumentType::kString, 0u, 0u}};
+constexpr auto kOverlayOptions{
+    utl::make_array(OptionType{'P', "Period (minutes)", ArgumentType::kUint8, 1u, kByteMax},
+                    OptionType{'E', "Endurance (s)", ArgumentType::kUint8, 1u, kByteMax},
+                    OptionType{'M', "Month", ArgumentType::kUint8, 0u, 12u},
+                    OptionType{'D', "Day", ArgumentType::kUint8, 0u, 31u},
+                    OptionType{'V', "Valid in days", ArgumentType::kUint8, 0u, kByteMax},
+                    OptionType{'A', "Active", ArgumentType::kUint8, NAMED(0u, kBooleanValueNames)},
+                    OptionType{'S', "Speed", ArgumentType::kUint8, 0u, kByteMax},
+                    OptionType{'F', "Font", ArgumentType::kUint8, NAMED(0u, kFontValueNames)},
+                    OptionType{'T', "Text", ArgumentType::kString, 0u, 0u})};
 
 // The overlays that have no text of their own stop one short of the shared table. Derived
 // from its length rather than written out, so it follows if an option is added.
@@ -297,32 +265,32 @@ static_assert(
  */
 #define READ_ONLY 0u, 0u, nullptr, 0u, true
 
-constexpr OptionType kStatusOptions[]{
-    {'V', "Firmware version", ArgumentType::kString, READ_ONLY},
-    /*
-     * Three fields rather than one count. A single number has to be in some unit, and
-     * every unit that fits a uint16 runs out on a clock that is meant to hang on a wall
-     * for years - minutes did, after 45 days. Days carry the range, hours and minutes the
-     * resolution, and none of them has to be divided by a reader.
-     */
-    {'U', "Uptime (days)", ArgumentType::kUint16, READ_ONLY},
-    {'H', "Uptime (hours)", ArgumentType::kUint8, READ_ONLY},
-    {'N', "Uptime (minutes)", ArgumentType::kUint8, READ_ONLY},
-    {'I', "Illuminance (lx)", ArgumentType::kUint16, READ_ONLY},
-    {'T', "Temperature", ArgumentType::kString, READ_ONLY},
-    {'A', "Address", ArgumentType::kString, READ_ONLY},
-    {'Q', "Link quality (dBm)", ArgumentType::kString, READ_ONLY},
-    {'M', "Free memory (KiB)", ArgumentType::kUint16, READ_ONLY}};
+constexpr auto kStatusOptions{
+    utl::make_array(OptionType{'V', "Firmware version", ArgumentType::kString, READ_ONLY},
+                    /*
+                     * Three fields rather than one count. A single number has to be in some unit,
+                     * and every unit that fits a uint16 runs out on a clock that is meant to hang
+                     * on a wall for years - minutes did, after 45 days. Days carry the range, hours
+                     * and minutes the resolution, and none of them has to be divided by a reader.
+                     */
+                    OptionType{'U', "Uptime (days)", ArgumentType::kUint16, READ_ONLY},
+                    OptionType{'H', "Uptime (hours)", ArgumentType::kUint8, READ_ONLY},
+                    OptionType{'N', "Uptime (minutes)", ArgumentType::kUint8, READ_ONLY},
+                    OptionType{'I', "Illuminance (lx)", ArgumentType::kUint16, READ_ONLY},
+                    OptionType{'T', "Temperature", ArgumentType::kString, READ_ONLY},
+                    OptionType{'A', "Address", ArgumentType::kString, READ_ONLY},
+                    OptionType{'Q', "Link quality (dBm)", ArgumentType::kString, READ_ONLY},
+                    OptionType{'M', "Free memory (KiB)", ArgumentType::kUint16, READ_ONLY})};
 
 // MsgCmdNightSwitchParser. Brightness zero is the display switched off rather than a
 // dimming of nothing, which is what lets one field carry both wishes.
-constexpr OptionType kNightSwitchOptions[]{
-    {'A', "Active", ArgumentType::kUint8, NAMED(0u, kBooleanValueNames)},
-    {'H', "Start hour", ArgumentType::kUint8, 0u, 23u},
-    {'M', "Start minute", ArgumentType::kUint8, 0u, 59u},
-    {'E', "End hour", ArgumentType::kUint8, 0u, 23u},
-    {'N', "End minute", ArgumentType::kUint8, 0u, 59u},
-    {'B', "Night brightness", ArgumentType::kUint8, 0u, kByteMax}};
+constexpr auto kNightSwitchOptions{
+    utl::make_array(OptionType{'A', "Active", ArgumentType::kUint8, NAMED(0u, kBooleanValueNames)},
+                    OptionType{'H', "Start hour", ArgumentType::kUint8, 0u, 23u},
+                    OptionType{'M', "Start minute", ArgumentType::kUint8, 0u, 59u},
+                    OptionType{'E', "End hour", ArgumentType::kUint8, 0u, 23u},
+                    OptionType{'N', "End minute", ArgumentType::kUint8, 0u, 59u},
+                    OptionType{'B', "Night brightness", ArgumentType::kUint8, 0u, kByteMax})};
 
 /*
  * MsgCmdColorCycleParser. The hue is read-only: it is where the wheel has got to, which is
@@ -330,49 +298,55 @@ constexpr OptionType kNightSwitchOptions[]{
  * kind of number as the animation speed above, scheduler ticks per step, and zero there is a
  * cycle standing still rather than a value to refuse.
  */
-constexpr OptionType kColorCycleOptions[]{
-    {'A', "Active", ArgumentType::kUint8, NAMED(0u, kBooleanValueNames)},
-    {'S', "Speed", ArgumentType::kUint8, 0u, kByteMax},
-    {'H', "Hue", ArgumentType::kUint8, READ_ONLY}};
+constexpr auto kColorCycleOptions{
+    utl::make_array(OptionType{'A', "Active", ArgumentType::kUint8, NAMED(0u, kBooleanValueNames)},
+                    OptionType{'S', "Speed", ArgumentType::kUint8, 0u, kByteMax},
+                    OptionType{'H', "Hue", ArgumentType::kUint8, READ_ONLY})};
 
 /*
  * MsgCmdConsoleParser. The password is an input and never an answer, the same as the pass
  * phrase below; what is read back is whether one is set. Sending the command with no password
  * at all clears it, which is the way back for a clock nobody can log into any more.
  */
-constexpr OptionType kConsoleOptions[]{{'P', "Console password", ArgumentType::kString, 0u, 0u},
-                                       {'A', "Protected", ArgumentType::kUint8, READ_ONLY}};
+constexpr auto kConsoleOptions{
+    utl::make_array(OptionType{'P', "Console password", ArgumentType::kString, 0u, 0u},
+                    OptionType{'A', "Protected", ArgumentType::kUint8, READ_ONLY})};
 
 // MsgCmdNetworkParser. The pass phrase is an input and never an answer, so it carries no
 // range and is never read back - see the parser for why.
-constexpr OptionType kNetworkOptions[]{{'S', "Network name", ArgumentType::kString, 0u, 0u},
-                                       {'P', "Pass phrase", ArgumentType::kString, 0u, 0u}};
+constexpr auto kNetworkOptions{
+    utl::make_array(OptionType{'S', "Network name", ArgumentType::kString, 0u, 0u},
+                    OptionType{'P', "Pass phrase", ArgumentType::kString, 0u, 0u})};
 
 // The options of MsgCmdClockModeParser.
-constexpr OptionType kClockModeOptions[]{
-    {'M', "Mode", ArgumentType::kUint8, NAMED(0u, kClockModeValueNames)},
-    {'I', "It is permanently", ArgumentType::kUint8, NAMED(0u, kBooleanValueNames)}};
+constexpr auto kClockModeOptions{utl::make_array(
+    OptionType{'M', "Mode", ArgumentType::kUint8, NAMED(0u, kClockModeValueNames)},
+    OptionType{'I', "It is permanently", ArgumentType::kUint8, NAMED(0u, kBooleanValueNames)})};
 
 // The options of MsgCmdAnimationParser.
-constexpr OptionType kAnimationOptions[]{
-    {'A', "Animation", ArgumentType::kUint8, NAMED(0u, kAnimationValueNames)},
-    {'M', "Mode", ArgumentType::kUint8, NAMED(0u, kAnimationModeValueNames)},
-    {'S', "Speed", ArgumentType::kUint8, 0u, kByteMax},
-    {'F', "Favourite", ArgumentType::kUint8, 0u, kByteMax}};
+constexpr auto kAnimationOptions{utl::make_array(
+    OptionType{'A', "Animation", ArgumentType::kUint8, NAMED(0u, kAnimationValueNames)},
+    OptionType{'M', "Mode", ArgumentType::kUint8, NAMED(0u, kAnimationModeValueNames)},
+    OptionType{'S', "Speed", ArgumentType::kUint8, 0u, kByteMax},
+    OptionType{'F', "Favourite", ArgumentType::kUint8, 0u, kByteMax})};
 
 // The options of MsgCmdTimeParser.
-constexpr OptionType kTimeOptions[]{
-    {'H', "Hour", ArgumentType::kUint8, MEASURED(ClockTime::HourType, ClockTime::IsHourValid)},
-    {'M', "Minute", ArgumentType::kUint8,
-     MEASURED(ClockTime::MinuteType, ClockTime::IsMinuteValid)},
-    {'S', "Second", ArgumentType::kUint8,
-     MEASURED(ClockTime::SecondType, ClockTime::IsSecondValid)}};
+constexpr auto kTimeOptions{
+    utl::make_array(OptionType{'H', "Hour", ArgumentType::kUint8,
+                               MEASURED(ClockTime::HourType, ClockTime::IsHourValid)},
+                    OptionType{'M', "Minute", ArgumentType::kUint8,
+                               MEASURED(ClockTime::MinuteType, ClockTime::IsMinuteValid)},
+                    OptionType{'S', "Second", ArgumentType::kUint8,
+                               MEASURED(ClockTime::SecondType, ClockTime::IsSecondValid)})};
 
 // The options of MsgCmdDateParser.
-constexpr OptionType kDateOptions[]{
-    {'Y', "Year", ArgumentType::kUint16, MEASURED(ClockDate::YearType, ClockDate::IsYearValid)},
-    {'M', "Month", ArgumentType::kUint8, MEASURED(ClockDate::MonthType, ClockDate::IsMonthValid)},
-    {'D', "Day", ArgumentType::kUint8, MEASURED(ClockDate::DayType, ClockDate::IsDayValid)}};
+constexpr auto kDateOptions{
+    utl::make_array(OptionType{'Y', "Year", ArgumentType::kUint16,
+                               MEASURED(ClockDate::YearType, ClockDate::IsYearValid)},
+                    OptionType{'M', "Month", ArgumentType::kUint8,
+                               MEASURED(ClockDate::MonthType, ClockDate::IsMonthValid)},
+                    OptionType{'D', "Day", ArgumentType::kUint8,
+                               MEASURED(ClockDate::DayType, ClockDate::IsDayValid)})};
 
 /*
  * The numbers come from the enumeration itself, so they follow it instead of having to be
@@ -381,45 +355,47 @@ constexpr OptionType kDateOptions[]{
  * is not a command that can be sent. Sending a command with no option at all asks the
  * firmware for its current settings, which is why every entry is useful on its own.
  */
-constexpr CommandType kCommands[]{
-    {utl::to_underlying(MsgCmdParser::CommandType::kRemoteProcedureCall), "Remote procedure call",
-     kRemoteProcedureCallOptions, NumberOf(kRemoteProcedureCallOptions)},
-    {utl::to_underlying(MsgCmdParser::CommandType::kDisplayColor), "Display colour",
-     kDisplayColorOptions, NumberOf(kDisplayColorOptions)},
-    {utl::to_underlying(MsgCmdParser::CommandType::kDisplayBrightness), "Display brightness",
-     kDisplayBrightnessOptions, NumberOf(kDisplayBrightnessOptions)},
-    {utl::to_underlying(MsgCmdParser::CommandType::kDisplayPixel), "Display pixel",
-     kDisplayPixelOptions, NumberOf(kDisplayPixelOptions)},
+constexpr auto kCommands{utl::make_array(
+    CommandType{utl::to_underlying(MsgCmdParser::CommandType::kRemoteProcedureCall),
+                "Remote procedure call", kRemoteProcedureCallOptions.data(),
+                NumberOf(kRemoteProcedureCallOptions)},
+    CommandType{utl::to_underlying(MsgCmdParser::CommandType::kDisplayColor), "Display colour",
+                kDisplayColorOptions.data(), NumberOf(kDisplayColorOptions)},
+    CommandType{utl::to_underlying(MsgCmdParser::CommandType::kDisplayBrightness),
+                "Display brightness", kDisplayBrightnessOptions.data(),
+                NumberOf(kDisplayBrightnessOptions)},
+    CommandType{utl::to_underlying(MsgCmdParser::CommandType::kDisplayPixel), "Display pixel",
+                kDisplayPixelOptions.data(), NumberOf(kDisplayPixelOptions)},
 #if OVERLAYS_SUPPORT_DATE
-    {utl::to_underlying(MsgCmdParser::CommandType::kOverlayDate), "Overlay date", kOverlayOptions,
-     kNumberOfOverlayOptionsWithoutText},
+    CommandType{utl::to_underlying(MsgCmdParser::CommandType::kOverlayDate), "Overlay date",
+                kOverlayOptions.data(), kNumberOfOverlayOptionsWithoutText},
 #endif
 #if OVERLAYS_SUPPORT_TEMPERATURE
-    {utl::to_underlying(MsgCmdParser::CommandType::kOverlayTemperature), "Overlay temperature",
-     kOverlayOptions, kNumberOfOverlayOptionsWithoutText},
+    CommandType{utl::to_underlying(MsgCmdParser::CommandType::kOverlayTemperature),
+                "Overlay temperature", kOverlayOptions.data(), kNumberOfOverlayOptionsWithoutText},
 #endif
 #if OVERLAYS_SUPPORT_TEXT
-    {utl::to_underlying(MsgCmdParser::CommandType::kOverlayText), "Overlay text", kOverlayOptions,
-     NumberOf(kOverlayOptions)},
+    CommandType{utl::to_underlying(MsgCmdParser::CommandType::kOverlayText), "Overlay text",
+                kOverlayOptions.data(), NumberOf(kOverlayOptions)},
 #endif
-    {utl::to_underlying(MsgCmdParser::CommandType::kClockMode), "Clock mode", kClockModeOptions,
-     NumberOf(kClockModeOptions)},
-    {utl::to_underlying(MsgCmdParser::CommandType::kAnimation), "Animation", kAnimationOptions,
-     NumberOf(kAnimationOptions)},
-    {utl::to_underlying(MsgCmdParser::CommandType::kTime), "Time", kTimeOptions,
-     NumberOf(kTimeOptions)},
-    {utl::to_underlying(MsgCmdParser::CommandType::kDate), "Date", kDateOptions,
-     NumberOf(kDateOptions)},
-    {utl::to_underlying(MsgCmdParser::CommandType::kStatus), "Status", kStatusOptions,
-     NumberOf(kStatusOptions)},
-    {utl::to_underlying(MsgCmdParser::CommandType::kNetwork), "Network", kNetworkOptions,
-     NumberOf(kNetworkOptions)},
-    {utl::to_underlying(MsgCmdParser::CommandType::kNightSwitch), "Night switch",
-     kNightSwitchOptions, NumberOf(kNightSwitchOptions)},
-    {utl::to_underlying(MsgCmdParser::CommandType::kColorCycle), "Colour cycle", kColorCycleOptions,
-     NumberOf(kColorCycleOptions)},
-    {utl::to_underlying(MsgCmdParser::CommandType::kConsole), "Console access", kConsoleOptions,
-     NumberOf(kConsoleOptions)}};
+    CommandType{utl::to_underlying(MsgCmdParser::CommandType::kClockMode), "Clock mode",
+                kClockModeOptions.data(), NumberOf(kClockModeOptions)},
+    CommandType{utl::to_underlying(MsgCmdParser::CommandType::kAnimation), "Animation",
+                kAnimationOptions.data(), NumberOf(kAnimationOptions)},
+    CommandType{utl::to_underlying(MsgCmdParser::CommandType::kTime), "Time", kTimeOptions.data(),
+                NumberOf(kTimeOptions)},
+    CommandType{utl::to_underlying(MsgCmdParser::CommandType::kDate), "Date", kDateOptions.data(),
+                NumberOf(kDateOptions)},
+    CommandType{utl::to_underlying(MsgCmdParser::CommandType::kStatus), "Status",
+                kStatusOptions.data(), NumberOf(kStatusOptions)},
+    CommandType{utl::to_underlying(MsgCmdParser::CommandType::kNetwork), "Network",
+                kNetworkOptions.data(), NumberOf(kNetworkOptions)},
+    CommandType{utl::to_underlying(MsgCmdParser::CommandType::kNightSwitch), "Night switch",
+                kNightSwitchOptions.data(), NumberOf(kNightSwitchOptions)},
+    CommandType{utl::to_underlying(MsgCmdParser::CommandType::kColorCycle), "Colour cycle",
+                kColorCycleOptions.data(), NumberOf(kColorCycleOptions)},
+    CommandType{utl::to_underlying(MsgCmdParser::CommandType::kConsole), "Console access",
+                kConsoleOptions.data(), NumberOf(kConsoleOptions)})};
 
 constexpr byte kNumberOfCommands{NumberOf(kCommands)};
 
