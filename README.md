@@ -111,9 +111,10 @@ Or through the [Makefile](Makefile), which is the index over the presets and eve
 is not CMake: `make` lists every target, `make tests` is the line above, `make run` starts
 the window, and `make check` is everything CI runs.
 
-That way requires CMake ≥ 3.25 for the presets, Ninja, a C++17 compiler and wxWidgets 3.x
-(GTK on Linux). Without the presets the platform is the `PLATFORM` switch,
-`-DPLATFORM=simulator` by default. See the [simulator README](platform/simulator/README.md) for details.
+That way requires CMake ≥ 3.25 for the presets, Ninja, a C++17 compiler, wxWidgets 3.x
+(GTK on Linux) and GoogleTest, which the configure asks for unless
+`-DWORDCLOCK_BUILD_TESTS=OFF` leaves the tests out. Without the presets the platform is the
+`PLATFORM` switch, `-DPLATFORM=simulator` by default. See the [simulator README](platform/simulator/README.md) for details.
 
 The on-device platforms are not built with CMake. The `esp32` and `rp2350` platforms use
 PlatformIO:

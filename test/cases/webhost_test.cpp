@@ -5,14 +5,14 @@
 
 #include "sim/WebHost.h"
 
-#include <array>     // NOLINT(build/include_order)
-#include <chrono>    // NOLINT(build/include_order)
-#include <future>    // NOLINT(build/include_order)
-#include <iostream>  // NOLINT(build/include_order)
-#include <string>    // NOLINT(build/include_order)
-#include <thread>    // NOLINT(build/include_order)
+#include <gtest/gtest.h>  // NOLINT(build/include_order)
 
-#include "test/cases.h"
+#include <array>   // NOLINT(build/include_order)
+#include <chrono>  // NOLINT(build/include_order)
+#include <future>  // NOLINT(build/include_order)
+#include <string>  // NOLINT(build/include_order)
+#include <thread>  // NOLINT(build/include_order)
+
 #include "test/check.h"
 
 #ifndef _WIN32
@@ -31,18 +31,17 @@
  * ends this case late and failed rather than never. Needs the port, so a simulator left
  * open next to the tests skips the case rather than failing it.
  */
-void TestWebHostOutlastsAnIdleConnection() {
+TEST(WebHostTest, OutlastsAnIdleConnection) {
 #ifndef _WIN32
   WebHost& host{WebHost::GetInstance()};
 
   if (!host.Begin().IsOk()) {
-    std::cerr << "skipped: port " << WEB_HOST_PORT << " is taken, the web host case needs it\n";
-    return;
+    GTEST_SKIP() << "port " << WEB_HOST_PORT << " is taken, the web host case needs it";
   }
 
   int const idle{socket(AF_INET, SOCK_STREAM, 0)};
   if (idle < 0) {
-    Expect(false, "the case must get a socket of its own");
+    ADD_FAILURE() << "the case must get a socket of its own";
     host.End();
     return;
   }
@@ -51,8 +50,8 @@ void TestWebHostOutlastsAnIdleConnection() {
   address.sin_family = AF_INET;
   address.sin_port = htons(WEB_HOST_PORT);
   address.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
-  Expect(connect(idle, reinterpret_cast<sockaddr*>(&address), sizeof(address)) == 0,
-         "the idle connection must reach the host");
+  EXPECT_TRUE(connect(idle, reinterpret_cast<sockaddr*>(&address), sizeof(address)) == 0)
+      << "the idle connection must reach the host";
 
   std::promise<void> task_done;
   std::thread closer{[idle, done = task_done.get_future()] {
@@ -70,8 +69,8 @@ void TestWebHostOutlastsAnIdleConnection() {
   close(idle);
   host.End();
 
-  Expect(elapsed < std::chrono::seconds(1),
-         "an idle connection must not hold the tick until it closes");
+  EXPECT_TRUE(elapsed < std::chrono::seconds(1))
+      << "an idle connection must not hold the tick until it closes";
 #endif
 }
 
@@ -113,26 +112,26 @@ std::string Exchange(WebHost& host, std::string const& request) {
  * them, and one without digits counts as none - so the upload is not drained, and its request is
  * answered as any other that has no route. Needs the port, as the case above.
  */
-void TestWebHostReadsTheAnnouncedLength() {
+TEST(WebHostTest, ReadsTheAnnouncedLength) {
 #ifndef _WIN32
   WebHost& host{WebHost::GetInstance()};
 
   if (!host.Begin().IsOk()) {
-    std::cerr << "skipped: port " << WEB_HOST_PORT << " is taken, the web host case needs it\n";
-    return;
+    GTEST_SKIP() << "port " << WEB_HOST_PORT << " is taken, the web host case needs it";
   }
 
   std::string const refused{
       Exchange(host, "POST /update HTTP/1.1\r\nContent-Length: \t5\r\n\r\nhello")};
-  Expect(refused.find("HTTP/1.1 400 Bad Request\r\n") == 0u,
-         "a short upload must be refused with a 400");
-  Expect(refused.find(R"({"ok":false,"error":"5 bytes is too small to be a firmware image"})") !=
-             std::string::npos,
-         "the refusal must name the bytes that arrived");
+  EXPECT_TRUE(refused.find("HTTP/1.1 400 Bad Request\r\n") == 0u)
+      << "a short upload must be refused with a 400";
+  EXPECT_TRUE(
+      refused.find(R"({"ok":false,"error":"5 bytes is too small to be a firmware image"})") !=
+      std::string::npos)
+      << "the refusal must name the bytes that arrived";
 
   std::string const unread{Exchange(host, "POST /update HTTP/1.1\r\nContent-Length: abc\r\n\r\n")};
-  Expect(unread.find("HTTP/1.1 404 Not Found\r\n") == 0u,
-         "a length without digits must count as none");
+  EXPECT_TRUE(unread.find("HTTP/1.1 404 Not Found\r\n") == 0u)
+      << "a length without digits must count as none";
 
   host.End();
 #endif

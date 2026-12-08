@@ -5,13 +5,14 @@
 
 #include "Text.h"
 
+#include <gtest/gtest.h>
+
 #include <array>
 #include <string>
 
 #include "Display.h"
 #include "Pixels.h"
 #include "TextError.h"
-#include "test/cases.h"
 #include "test/check.h"
 
 /*
@@ -24,37 +25,37 @@
  * and are refused for the wrong reason. The case is checked anyway, because it is the one
  * a port would meet.
  */
-void TestCharacterToGlyphMapping() {
+TEST(TextTest, CharacterToGlyphMapping) {
   Text& text{Text::GetInstance()};
 
   for (char character{' '}; character < '\x7F'; character++) {
     if (!text.SetChar(0u, 0u, character, Text::FontType::kFont5x8).IsOk()) {
-      Expect(false, "every printable character must have a glyph");
+      EXPECT_TRUE(false) << "every printable character must have a glyph";
       break;
     }
   }
 
-  Expect(text.SetChar(0u, 0u, '\n', Text::FontType::kFont5x8) == TextError::kNoGlyph,
-         "a control character has no glyph");
-  Expect(text.SetChar(0u, 0u, '\x1F', Text::FontType::kFont5x8) == TextError::kNoGlyph,
-         "and neither has the last one below the space");
+  EXPECT_TRUE(text.SetChar(0u, 0u, '\n', Text::FontType::kFont5x8) == TextError::kNoGlyph)
+      << "a control character has no glyph";
+  EXPECT_TRUE(text.SetChar(0u, 0u, '\x1F', Text::FontType::kFont5x8) == TextError::kNoGlyph)
+      << "and neither has the last one below the space";
 
   /* The umlauts, which sit behind the ASCII range in every table. */
   std::array const umlauts{'\xC4', '\xD6', '\xDC', '\xE4', '\xF6', '\xFC'};
   for (char const umlaut : umlauts) {
     if (!text.SetChar(0u, 0u, umlaut, Text::FontType::kFont5x8).IsOk()) {
-      Expect(false, "every umlaut must have a glyph");
+      EXPECT_TRUE(false) << "every umlaut must have a glyph";
       break;
     }
   }
 
-  Expect(text.SetChar(0u, 0u, '\xE0', Text::FontType::kFont5x8) == TextError::kNoGlyph,
-         "a Latin-1 byte that is none of the seven must be refused");
+  EXPECT_TRUE(text.SetChar(0u, 0u, '\xE0', Text::FontType::kFont5x8) == TextError::kNoGlyph)
+      << "a Latin-1 byte that is none of the seven must be refused";
 
   // Every font is built in here, so a font past the last is the one that is not.
-  Expect(text.SetChar(0u, 0u, 'A', static_cast<Text::FontType>(Text::kNumberOfFonts)) ==
-             TextError::kFontNotBuiltIn,
-         "and a glyph that has one, in a font that is not built in");
+  EXPECT_TRUE(text.SetChar(0u, 0u, 'A', static_cast<Text::FontType>(Text::kNumberOfFonts)) ==
+              TextError::kFontNotBuiltIn)
+      << "and a glyph that has one, in a font that is not built in";
 
   /*
    * The degree sign, appended past the umlauts so the temperature overlay can show a
@@ -68,8 +69,8 @@ void TestCharacterToGlyphMapping() {
 
     Display::GetInstance().Clear();
     description = "font " + std::to_string(font) + " must draw the degree sign";
-    Expect(text.SetChar(0u, 0u, '\xB0', font_type).IsOk() && IsAnyPixelLit(ReadPixels()),
-           description.c_str());
+    EXPECT_TRUE(text.SetChar(0u, 0u, '\xB0', font_type).IsOk() && IsAnyPixelLit(ReadPixels()))
+        << description.c_str();
   }
 
   /*
@@ -87,8 +88,8 @@ void TestCharacterToGlyphMapping() {
   text.SetChar(0u, 0u, ' ', Text::FontType::kFont5x8);
   PixelBufferType const space{ReadPixels()};
 
-  Expect(!ArePixelsEqual(sign, space),
-         "the substituting conversion must not fall back to the space");
+  EXPECT_TRUE(!ArePixelsEqual(sign, space))
+      << "the substituting conversion must not fall back to the space";
 
   // Every font carries the same character set, and a glyph nobody can see would be a
   // table read as the wrong packing.
@@ -97,10 +98,10 @@ void TestCharacterToGlyphMapping() {
     std::string description;
 
     description = "font " + std::to_string(font) + " must have a width for a letter";
-    Expect(Text::GetFontCharWidth(font_type, 'A') > 0u, description.c_str());
+    EXPECT_TRUE(Text::GetFontCharWidth(font_type, 'A') > 0u) << description.c_str();
 
     description = "font " + std::to_string(font) + " must be able to draw a letter";
-    Expect(text.SetChar(0u, 0u, 'A', font_type).IsOk(), description.c_str());
+    EXPECT_TRUE(text.SetChar(0u, 0u, 'A', font_type).IsOk()) << description.c_str();
   }
 
   Display::GetInstance().Clear();
@@ -117,7 +118,7 @@ void TestCharacterToGlyphMapping() {
  * Checked against the space over a lit display rather than an empty one: on a dark display
  * drawing a blank glyph and drawing nothing at all are the same picture.
  */
-void TestUndrawableCharacterShiftsAsASpace() {
+TEST(TextTest, UndrawableCharacterShiftsAsASpace) {
   Text& text{Text::GetInstance()};
   Display& display{Display::GetInstance()};
 
@@ -140,13 +141,14 @@ void TestUndrawableCharacterShiftsAsASpace() {
   PixelBufferType const space{shift_over(' ')};
   PixelBufferType const letter{shift_over('A')};
 
-  Expect(ArePixelsEqual(unmapped, space),
-         "a character with no glyph must shift through as the space");
+  EXPECT_TRUE(ArePixelsEqual(unmapped, space))
+      << "a character with no glyph must shift through as the space";
   // Otherwise the case above would also pass on a display the shift left dark, which is
   // the one picture that says nothing about what was drawn into it.
-  Expect(!ArePixelsEqual(letter, space),
-         "while a letter must not leave the same picture as the space");
-  Expect(IsAnyPixelLit(space), "and the shift must leave something lit to have cleared around");
+  EXPECT_TRUE(!ArePixelsEqual(letter, space))
+      << "while a letter must not leave the same picture as the space";
+  EXPECT_TRUE(IsAnyPixelLit(space))
+      << "and the shift must leave something lit to have cleared around";
 
   text.Stop();
   display.Clear();

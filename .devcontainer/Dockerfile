@@ -19,6 +19,8 @@ FROM ${BASE_IMAGE}
 # PlatformIO block below, which installs them for the same two jobs. wx-common is not
 # listed either, but for a different reason — libwxgtk3.2-dev depends on it, and it
 # is what puts the wx-config that find_package needs on the PATH.
+# libgtest-dev is GoogleTest, which the core's tests in test/ are written on, as the
+# template's are; apt-packages.txt names it as well, for the workflows.
 # xvfb gives the simulator an X server nobody sees, for tools/web-smoke.py: the pages need the
 # simulator behind them, and the simulator opens a window wherever it runs.
 # imagemagick, xdotool and x11-utils are not needed to build or run the simulator.
@@ -59,6 +61,7 @@ RUN apt-get update && export DEBIAN_FRONTEND=noninteractive && \
         gcc-avr \
         avr-libc \
         ninja-build \
+        libgtest-dev \
         libwxgtk3.2-dev \
         imagemagick \
         librsvg2-bin \

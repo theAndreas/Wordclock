@@ -123,11 +123,12 @@ local feature that a rebuild has to pick up — see
 
 ### 2. CMake on the host
 
-Requires CMake ≥ 3.25 for the presets, a C++17 compiler and wxWidgets 3.x (GTK build on Linux).
+Requires CMake ≥ 3.25 for the presets, a C++17 compiler, wxWidgets 3.x (GTK build on Linux)
+and GoogleTest for the tests, which `-DWORDCLOCK_BUILD_TESTS=OFF` leaves out.
 
 ```bash
-# Install wxWidgets (Debian/Ubuntu)
-sudo apt install cmake ninja-build libwxgtk3.2-dev
+# Install wxWidgets and GoogleTest (Debian/Ubuntu)
+sudo apt install cmake ninja-build libwxgtk3.2-dev libgtest-dev
 
 # From the repository root — the preset selects this backend, PLATFORM=simulator:
 cmake --preset default

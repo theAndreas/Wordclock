@@ -5,6 +5,8 @@
 
 #include "Persistence/persistence.h"
 
+#include <gtest/gtest.h>
+
 #include <array>
 #include <fstream>
 #include <ios>
@@ -21,7 +23,6 @@
 #include "Pixels.h"
 #include "StorageError.h"
 #include "sim/Storage.h"
-#include "test/cases.h"
 #include "test/check.h"
 
 namespace {
@@ -64,36 +65,36 @@ bool DamageStoredChecksum() {
 }  // namespace
 
 /*
- * The whole persistence path, on the store the simulator really writes to. Runs last
- * because it leaves the clock and the display on values of its own, and it clears the
- * store afterwards so a second run starts where this one did.
+ * The whole persistence path, on the store the simulator really writes to. It clears the
+ * store afterwards, so that a second run starts where this one did.
  */
-void TestPersistence() {
+TEST(PersistenceTest, SavesAndRestoresOnTheRealStore) {
   Storage& storage{Storage::GetInstance()};
   Display& display{Display::GetInstance()};
   Clock& clock{Clock::GetInstance()};
 
-  Expect(storage.Clear().IsOk(), "clearing an empty store must succeed");
-  Expect(persistence::Load() == StorageError::kNotFound,
-         "an empty store must report that nothing was restored");
+  EXPECT_TRUE(storage.Clear().IsOk()) << "clearing an empty store must succeed";
+  EXPECT_TRUE(persistence::Load() == StorageError::kNotFound)
+      << "an empty store must report that nothing was restored";
 
   /* What the store refuses before it opens anything. */
   std::array<byte, Storage::kCapacity + 1u> blob{};
-  Expect((storage.Write(nullptr, 1u) == StorageError::kInvalidBlob) &&
-             (storage.Write(blob.data(), 0u) == StorageError::kInvalidBlob) &&
-             (storage.Write(blob.data(), blob.size()) == StorageError::kInvalidBlob),
-         "a blob of no bytes, or of more than the store holds, must not be written");
-  Expect((storage.Read(nullptr, 1u) == StorageError::kInvalidBlob) &&
-             (storage.Read(blob.data(), blob.size()) == StorageError::kInvalidBlob),
-         "nor be read");
-  Expect(persistence::Load() == StorageError::kNotFound,
-         "and none of it may have reached the store");
+  EXPECT_TRUE((storage.Write(nullptr, 1u) == StorageError::kInvalidBlob) &&
+              (storage.Write(blob.data(), 0u) == StorageError::kInvalidBlob) &&
+              (storage.Write(blob.data(), blob.size()) == StorageError::kInvalidBlob))
+      << "a blob of no bytes, or of more than the store holds, must not be written";
+  EXPECT_TRUE((storage.Read(nullptr, 1u) == StorageError::kInvalidBlob) &&
+              (storage.Read(blob.data(), blob.size()) == StorageError::kInvalidBlob))
+      << "nor be read";
+  EXPECT_TRUE(persistence::Load() == StorageError::kNotFound)
+      << "and none of it may have reached the store";
 
   // A directory where the file goes is a store that will not open for writing, on every host.
-  Expect(std::filesystem::create_directory(STORAGE_FILE_NAME) &&
-             (storage.Write(blob.data(), 1u) == StorageError::kUnavailable),
-         "a store that cannot be opened must say so");
-  Expect(std::filesystem::remove(STORAGE_FILE_NAME), "the test must take its directory away");
+  EXPECT_TRUE(std::filesystem::create_directory(STORAGE_FILE_NAME) &&
+              (storage.Write(blob.data(), 1u) == StorageError::kUnavailable))
+      << "a store that cannot be opened must say so";
+  EXPECT_TRUE(std::filesystem::remove(STORAGE_FILE_NAME))
+      << "the test must take its directory away";
 
   display.SetColor(10u, 20u, 30u);
   display.SetBrightness(123u);
@@ -112,35 +113,36 @@ void TestPersistence() {
   Animations::GetInstance().SetTaskCycle(Animations::AnimationIdType::kNone, 1u);
   Illuminance::GetInstance().SetCalibrationValuesMaxValue(1u);
 
-  Expect(persistence::Load().IsOk(), "a stored configuration must be restored");
-  Expect((display.GetColorRed() == 10u) && (display.GetColorGreen() == 20u) &&
-             (display.GetColorBlue() == 30u),
-         "the colour must come back");
-  Expect(display.GetBrightness() == 123u, "the brightness must come back");
-  Expect(display.GetBrightnessUseGammaCorrection(), "the gamma correction switch must come back");
-  Expect(clock.GetMode() == Clock::ModeType::kSchwaben, "the clock mode must come back");
-  Expect(Animations::GetInstance().GetTaskCycle(Animations::AnimationIdType::kNone) == 42u,
-         "an animation speed must come back");
-  Expect(Illuminance::GetInstance().GetCalibrationValuesMaxValue() == 4321u,
-         "the sensor calibration must come back");
+  EXPECT_TRUE(persistence::Load().IsOk()) << "a stored configuration must be restored";
+  EXPECT_TRUE((display.GetColorRed() == 10u) && (display.GetColorGreen() == 20u) &&
+              (display.GetColorBlue() == 30u))
+      << "the colour must come back";
+  EXPECT_TRUE(display.GetBrightness() == 123u) << "the brightness must come back";
+  EXPECT_TRUE(display.GetBrightnessUseGammaCorrection())
+      << "the gamma correction switch must come back";
+  EXPECT_TRUE(clock.GetMode() == Clock::ModeType::kSchwaben) << "the clock mode must come back";
+  EXPECT_TRUE(Animations::GetInstance().GetTaskCycle(Animations::AnimationIdType::kNone) == 42u)
+      << "an animation speed must come back";
+  EXPECT_TRUE(Illuminance::GetInstance().GetCalibrationValuesMaxValue() == 4321u)
+      << "the sensor calibration must come back";
 
   // Nothing changed since that restore, so nothing may be written - which is the whole
   // reason there is no dirty flag to forget.
-  Expect(storage.Clear().IsOk(), "clearing a written store must succeed");
+  EXPECT_TRUE(storage.Clear().IsOk()) << "clearing a written store must succeed";
   persistence::Task();
-  Expect(persistence::Load() == StorageError::kNotFound,
-         "an unchanged configuration must not have been written");
+  EXPECT_TRUE(persistence::Load() == StorageError::kNotFound)
+      << "an unchanged configuration must not have been written";
 
   /* And a blob whose checksum no longer fits must be refused rather than applied. */
   display.SetColor(11u, 22u, 33u);
   persistence::Task();
-  Expect(DamageStoredChecksum(), "the test must be able to damage the stored blob");
+  EXPECT_TRUE(DamageStoredChecksum()) << "the test must be able to damage the stored blob";
   display.SetColor(4u, 5u, 6u);
-  Expect(persistence::Load() == PersistenceError::kInvalidFormat,
-         "a blob with a wrong checksum must be refused as not of the format");
-  Expect(display.GetColorRed() == 4u, "a refused blob must leave the settings alone");
+  EXPECT_TRUE(persistence::Load() == PersistenceError::kInvalidFormat)
+      << "a blob with a wrong checksum must be refused as not of the format";
+  EXPECT_TRUE(display.GetColorRed() == 4u) << "a refused blob must leave the settings alone";
 
-  Expect(storage.Clear().IsOk(), "the test must leave the store as it found it");
+  EXPECT_TRUE(storage.Clear().IsOk()) << "the test must leave the store as it found it";
 }
 
 /*
@@ -148,7 +150,7 @@ void TestPersistence() {
  * cannot do: write before the plug is pulled rather than within the next period, and get
  * a clock back to what it left the factory as without erasing its flash over USB.
  */
-void TestPersistenceSaveAndReset() {
+TEST(PersistenceTest, SaveAndReset) {
   Storage& storage{Storage::GetInstance()};
   Display& display{Display::GetInstance()};
   Clock& clock{Clock::GetInstance()};
@@ -156,13 +158,13 @@ void TestPersistenceSaveAndReset() {
   display.SetColor(1u, 2u, 3u);
   clock.SetMode(Clock::ModeType::kOssi);
   clock.SetShowItIsPermanently(false);
-  Expect(persistence::Save().IsOk(), "saving must write the configuration");
+  EXPECT_TRUE(persistence::Save().IsOk()) << "saving must write the configuration";
 
   display.SetColor(9u, 9u, 9u);
   clock.SetShowItIsPermanently(true);
-  Expect(persistence::Load().IsOk(), "what was saved must come back");
-  Expect(display.GetColorRed() == 1u, "and it must be what was saved");
-  Expect(!clock.GetShowItIsPermanently(), "including the it is rule");
+  EXPECT_TRUE(persistence::Load().IsOk()) << "what was saved must come back";
+  EXPECT_TRUE(display.GetColorRed() == 1u) << "and it must be what was saved";
+  EXPECT_TRUE(!clock.GetShowItIsPermanently()) << "including the it is rule";
 
   /*
    * The overlays, which used to be the one configured thing a power cut took away. The
@@ -183,7 +185,7 @@ void TestPersistenceSaveAndReset() {
   (void)overlays.SetDatePeriodInMinutes(5u);
   overlays.SetDateIsActive(true);
 
-  Expect(persistence::Save().IsOk(), "saving must write the overlays too");
+  EXPECT_TRUE(persistence::Save().IsOk()) << "saving must write the overlays too";
 
   overlays.SetTextText("x", 2u);
   (void)overlays.SetTextPeriodInMinutes(1u);
@@ -193,40 +195,41 @@ void TestPersistenceSaveAndReset() {
   overlays.SetTextIsActive(false);
   overlays.SetDateIsActive(false);
 
-  Expect(persistence::Load().IsOk(), "the stored overlays must come back");
-  Expect("Herzlichen Glueckwunsch" == std::string_view{overlays.GetTextText()},
-         "the overlay text must come back whole");
-  Expect(overlays.GetTextPeriodInMinutes() == 17u, "and its period");
-  Expect(overlays.GetTextEnduranceInSeconds() == 9u, "and its endurance");
-  Expect((overlays.GetTextMonth() == 7u) && (overlays.GetTextDay() == 23u), "and its date");
-  Expect(overlays.GetTextValidInDays() == 3u, "and how long that date stays valid");
-  Expect(overlays.GetTextSpeed() == 4u, "and its speed");
-  Expect(overlays.GetTextFont() == Text::FontType::kFont5x8, "and its font");
-  Expect(overlays.GetTextIsActive(), "and whether it is switched on");
-  Expect((overlays.GetDatePeriodInMinutes() == 5u) && overlays.GetDateIsActive(),
-         "a second overlay must not have been read out of the first one's slot");
+  EXPECT_TRUE(persistence::Load().IsOk()) << "the stored overlays must come back";
+  EXPECT_TRUE("Herzlichen Glueckwunsch" == std::string_view{overlays.GetTextText()})
+      << "the overlay text must come back whole";
+  EXPECT_TRUE(overlays.GetTextPeriodInMinutes() == 17u) << "and its period";
+  EXPECT_TRUE(overlays.GetTextEnduranceInSeconds() == 9u) << "and its endurance";
+  EXPECT_TRUE((overlays.GetTextMonth() == 7u) && (overlays.GetTextDay() == 23u)) << "and its date";
+  EXPECT_TRUE(overlays.GetTextValidInDays() == 3u) << "and how long that date stays valid";
+  EXPECT_TRUE(overlays.GetTextSpeed() == 4u) << "and its speed";
+  EXPECT_TRUE(overlays.GetTextFont() == Text::FontType::kFont5x8) << "and its font";
+  EXPECT_TRUE(overlays.GetTextIsActive()) << "and whether it is switched on";
+  EXPECT_TRUE((overlays.GetDatePeriodInMinutes() == 5u) && overlays.GetDateIsActive())
+      << "a second overlay must not have been read out of the first one's slot";
 
-  Expect(persistence::Reset().IsOk(), "resetting must empty the store");
-  Expect(overlays.GetTextText()[0] == '\0', "the reset must empty the overlay text");
-  Expect((overlays.GetTextPeriodInMinutes() == 1u) && (overlays.GetTextSpeed() == 1u),
-         "the reset must put the overlay settings back");
-  Expect(!overlays.GetTextIsActive() && !overlays.GetDateIsActive(),
-         "the reset must switch every overlay off again");
-  Expect((display.GetColorRed() == 255u) && (display.GetColorGreen() == 255u) &&
-             (display.GetColorBlue() == 255u),
-         "the reset must put the colour back to white");
-  Expect(display.GetBrightness() == 255u, "the reset must put the brightness back");
+  EXPECT_TRUE(persistence::Reset().IsOk()) << "resetting must empty the store";
+  EXPECT_TRUE(overlays.GetTextText()[0] == '\0') << "the reset must empty the overlay text";
+  EXPECT_TRUE((overlays.GetTextPeriodInMinutes() == 1u) && (overlays.GetTextSpeed() == 1u))
+      << "the reset must put the overlay settings back";
+  EXPECT_TRUE(!overlays.GetTextIsActive() && !overlays.GetDateIsActive())
+      << "the reset must switch every overlay off again";
+  EXPECT_TRUE((display.GetColorRed() == 255u) && (display.GetColorGreen() == 255u) &&
+              (display.GetColorBlue() == 255u))
+      << "the reset must put the colour back to white";
+  EXPECT_TRUE(display.GetBrightness() == 255u) << "the reset must put the brightness back";
   // Qualified because the macro expands to the bare enumerator, and asked through the
   // macro rather than through the mode it happens to name today.
-  Expect(clock.GetMode() == Clock::CLOCK_INITIAL_MODE, "the reset must put the clock mode back");
-  Expect(Animations::GetInstance().GetAnimation() == Animations::AnimationIdType::kNone,
-         "the reset must deselect the animation");
+  EXPECT_TRUE(clock.GetMode() == Clock::CLOCK_INITIAL_MODE)
+      << "the reset must put the clock mode back";
+  EXPECT_TRUE(Animations::GetInstance().GetAnimation() == Animations::AnimationIdType::kNone)
+      << "the reset must deselect the animation";
 
   // The store stays empty rather than being refilled with the defaults on the next
   // period - an empty store is what a clock that was never configured has.
   persistence::Task();
-  Expect(persistence::Load() == StorageError::kNotFound,
-         "the task after a reset must leave the store empty");
+  EXPECT_TRUE(persistence::Load() == StorageError::kNotFound)
+      << "the task after a reset must leave the store empty";
 
-  Expect(storage.Clear().IsOk(), "the test must leave the store as it found it");
+  EXPECT_TRUE(storage.Clear().IsOk()) << "the test must leave the store as it found it";
 }

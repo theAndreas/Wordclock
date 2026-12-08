@@ -210,13 +210,19 @@ target_link_libraries(Wordclock PRIVATE WordclockCore WordclockShims)
 if(WORDCLOCK_BUILD_TESTS)
     # One binary out of several files, not one binary per file: the ESP32 side went that
     # way and had to build an object cache to stop compiling the core once per executable.
+    find_package(GTest REQUIRED)
+    include(GoogleTest)
     file(GLOB TEST_CASES CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/test/cases/*.cpp)
-    add_executable(WordclockTests ${CMAKE_SOURCE_DIR}/test/WordclockTests.cpp ${TEST_CASES})
+    add_executable(WordclockTests ${CMAKE_SOURCE_DIR}/test/main.cpp ${TEST_CASES})
     # The root, so that a test names its helpers as "test/check.h", as Google wants an include to name
     # the folder.
     target_include_directories(WordclockTests PRIVATE ${CMAKE_SOURCE_DIR})
-    target_link_libraries(WordclockTests PRIVATE WordclockCore WordclockShims)
-    add_test(NAME WordclockTests COMMAND WordclockTests)
+    target_link_libraries(WordclockTests PRIVATE WordclockCore WordclockShims GTest::gtest)
+    # Each test a process of its own, so that none starts from what another left in the
+    # singletons. The lock is for the store, the simulator's file in the working directory:
+    # every test takes it, as the list does not say which of them save, so ctest -j runs them
+    # one after another all the same.
+    gtest_discover_tests(WordclockTests PROPERTIES RESOURCE_LOCK simulator_storage)
 endif()
 
 # --------------------------------------------------------------------------

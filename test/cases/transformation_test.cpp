@@ -5,13 +5,14 @@
 
 #include "Transformation/transformation.h"
 
+#include <gtest/gtest.h>
+
 #include <array>
 #include <cstddef>
 
 #include "Animations.h"
 #include "Clock.h"
 #include "Display.h"
-#include "test/cases.h"
 #include "test/check.h"
 #include "utl/index_error.h"
 
@@ -173,58 +174,58 @@ int NumberOfSteps(RollType roll) {
 }
 }  // namespace
 
-void TestShiftsMoveEveryPixelByOne() {
+TEST(TransformationTest, ShiftsMoveEveryPixelByOne) {
   GridType const pattern{Pattern()};
 
   for (bool const rotate : {false, true}) {
     WriteGrid(pattern);
     transformation::ShiftRight(rotate);
-    Expect(ReadGrid() == Shifted(pattern, 0, 1, rotate),
-           "a shift to the right must move every pixel one column");
+    EXPECT_TRUE(ReadGrid() == Shifted(pattern, 0, 1, rotate))
+        << "a shift to the right must move every pixel one column";
     WriteGrid(pattern);
     transformation::ShiftLeft(rotate);
-    Expect(ReadGrid() == Shifted(pattern, 0, -1, rotate),
-           "a shift to the left must move every pixel one column");
+    EXPECT_TRUE(ReadGrid() == Shifted(pattern, 0, -1, rotate))
+        << "a shift to the left must move every pixel one column";
     WriteGrid(pattern);
     transformation::ShiftDown(rotate);
-    Expect(ReadGrid() == Shifted(pattern, 1, 0, rotate),
-           "a shift down must move every pixel one row");
+    EXPECT_TRUE(ReadGrid() == Shifted(pattern, 1, 0, rotate))
+        << "a shift down must move every pixel one row";
     WriteGrid(pattern);
     transformation::ShiftUp(rotate);
-    Expect(ReadGrid() == Shifted(pattern, -1, 0, rotate),
-           "a shift up must move every pixel one row");
+    EXPECT_TRUE(ReadGrid() == Shifted(pattern, -1, 0, rotate))
+        << "a shift up must move every pixel one row";
 
     // The first and the last line, where the edge is, and one in between.
     for (byte const row : {byte{0u}, byte{4u}, byte{kRows - 1u}}) {
       WriteGrid(pattern);
-      Expect(transformation::ShiftRowRight(row, rotate).IsOk() &&
-                 (ReadGrid() == ShiftedRow(pattern, row, 1, rotate)),
-             "a row must shift right on its own");
+      EXPECT_TRUE(transformation::ShiftRowRight(row, rotate).IsOk() &&
+                  (ReadGrid() == ShiftedRow(pattern, row, 1, rotate)))
+          << "a row must shift right on its own";
       WriteGrid(pattern);
-      Expect(transformation::ShiftRowLeft(row, rotate).IsOk() &&
-                 (ReadGrid() == ShiftedRow(pattern, row, -1, rotate)),
-             "a row must shift left on its own");
+      EXPECT_TRUE(transformation::ShiftRowLeft(row, rotate).IsOk() &&
+                  (ReadGrid() == ShiftedRow(pattern, row, -1, rotate)))
+          << "a row must shift left on its own";
     }
     for (byte const column : {byte{0u}, byte{3u}, byte{kColumns - 1u}}) {
       WriteGrid(pattern);
-      Expect(transformation::ShiftColumnDown(column, rotate).IsOk() &&
-                 (ReadGrid() == ShiftedColumn(pattern, column, 1, rotate)),
-             "a column must shift down on its own");
+      EXPECT_TRUE(transformation::ShiftColumnDown(column, rotate).IsOk() &&
+                  (ReadGrid() == ShiftedColumn(pattern, column, 1, rotate)))
+          << "a column must shift down on its own";
       WriteGrid(pattern);
-      Expect(transformation::ShiftColumnUp(column, rotate).IsOk() &&
-                 (ReadGrid() == ShiftedColumn(pattern, column, -1, rotate)),
-             "a column must shift up on its own");
+      EXPECT_TRUE(transformation::ShiftColumnUp(column, rotate).IsOk() &&
+                  (ReadGrid() == ShiftedColumn(pattern, column, -1, rotate)))
+          << "a column must shift up on its own";
     }
   }
 
   WriteGrid(pattern);
-  Expect((transformation::ShiftRowRight(kRows) == utl::IndexError::kOutOfRange) &&
-             (transformation::ShiftRowLeft(kRows) == utl::IndexError::kOutOfRange),
-         "a row off the grid must be refused");
-  Expect((transformation::ShiftColumnDown(kColumns) == utl::IndexError::kOutOfRange) &&
-             (transformation::ShiftColumnUp(kColumns) == utl::IndexError::kOutOfRange),
-         "and so must a column");
-  Expect(ReadGrid() == pattern, "with nothing moved");
+  EXPECT_TRUE((transformation::ShiftRowRight(kRows) == utl::IndexError::kOutOfRange) &&
+              (transformation::ShiftRowLeft(kRows) == utl::IndexError::kOutOfRange))
+      << "a row off the grid must be refused";
+  EXPECT_TRUE((transformation::ShiftColumnDown(kColumns) == utl::IndexError::kOutOfRange) &&
+              (transformation::ShiftColumnUp(kColumns) == utl::IndexError::kOutOfRange))
+      << "and so must a column";
+  EXPECT_TRUE(ReadGrid() == pattern) << "with nothing moved";
 
   Display::GetInstance().Clear();
 }
@@ -273,7 +274,7 @@ void CheckRollOfWordChange(Animations& animations, byte hour, byte minute,
   WordChangeType const change{ReadGrid(), next};
 
   animations.SetAnimation(Animations::AnimationIdType::kRoll);
-  Expect(animations.SetTime(hour, minute).IsOk(), "the roll must start on a word change");
+  EXPECT_TRUE(animations.SetTime(hour, minute).IsOk()) << "the roll must start on a word change";
 
   FramesType frames{};
   std::size_t const number_of_frames{RecordFrames(animations, frames)};
@@ -285,9 +286,9 @@ void CheckRollOfWordChange(Animations& animations, byte hour, byte minute,
       seen[roll] = true;
     }
   }
-  Expect(any,
-         "every frame of a roll must be the previous time rolled on and the new one rolled in");
-  Expect(ReadGrid() == next, "and the roll must end on the new time");
+  EXPECT_TRUE(any)
+      << "every frame of a roll must be the previous time rolled on and the new one rolled in";
+  EXPECT_TRUE(ReadGrid() == next) << "and the roll must end on the new time";
 }
 
 }  // namespace
@@ -301,7 +302,7 @@ void CheckRollOfWordChange(Animations& animations, byte hour, byte minute,
  * direction a roll took is read off the frames rather than computed: the case is about the
  * rolling, and it should not break when the choice of direction is made differently.
  */
-void TestRollAnimationRollsEveryWay() {
+TEST(TransformationTest, RollAnimationRollsEveryWay) {
 #if ANIMATIONS_SUPPORT_ROLL
   Animations& animations{Animations::GetInstance()};
   Clock::ModeType const clock_mode_before{Clock::GetInstance().GetMode()};
@@ -316,10 +317,10 @@ void TestRollAnimationRollsEveryWay() {
     }
   }
 
-  Expect(seen[static_cast<byte>(RollType::kRight)] && seen[static_cast<byte>(RollType::kLeft)],
-         "the roll must go right and left on some word change");
-  Expect(seen[static_cast<byte>(RollType::kDown)] && seen[static_cast<byte>(RollType::kUp)],
-         "and down and up on some other");
+  EXPECT_TRUE(seen[static_cast<byte>(RollType::kRight)] && seen[static_cast<byte>(RollType::kLeft)])
+      << "the roll must go right and left on some word change";
+  EXPECT_TRUE(seen[static_cast<byte>(RollType::kDown)] && seen[static_cast<byte>(RollType::kUp)])
+      << "and down and up on some other";
 
   animations.SetAnimation(Animations::AnimationIdType::kNone);
   Clock::GetInstance().SetMode(clock_mode_before);

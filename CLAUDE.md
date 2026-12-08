@@ -165,7 +165,10 @@ with the copyright, an SPDX line and a `\file` block. What a block holds, and ho
 ## Layout
 
 - `src/` — the platform-independent clock, a folder per module, shared by every target.
-- `test/` — the core's regression tests and fuzzers, built with the simulator's backend.
+- `test/` — the core's regression tests and fuzzers, built with the simulator's backend. The
+  tests are GoogleTest's, and ctest runs each in a process of its own, so none starts from
+  what another left in the singletons; a run of the binary alone, every case in one process,
+  does not promise that yet.
 - `extern/Utl/` — [Utl](https://github.com/theAndreas/Utl), the small standard library the
   firmware builds on, as a git submodule pinned to a release. The CMake builds and the host
   suites compile its sources with the firmware's flags and include its headers as a system's;
