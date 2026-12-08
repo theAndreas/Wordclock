@@ -298,7 +298,7 @@ void WebHost::AnswerUpdate(SocketType socket, size_t received) {
   static constexpr size_t kSmallestPlausibleImage{size_t{64u} * 1024u};
 
   if (received >= kSmallestPlausibleImage) {
-    static constexpr char kAccepted[] = "{\"ok\":true}";
+    static constexpr char kAccepted[] = R"({"ok":true})";
 
     Serial.print("Web: update of ");
     static constexpr size_t kBytesPerKibibyte{1024u};
@@ -309,8 +309,8 @@ void WebHost::AnswerUpdate(SocketType socket, size_t received) {
     return;
   }
 
-  std::string const refused{"{\"ok\":false,\"error\":\"" + std::to_string(received) +
-                            " bytes is too small to be a firmware image\"}"};
+  std::string const refused{R"({"ok":false,"error":")" + std::to_string(received) +
+                            R"( bytes is too small to be a firmware image"})"};
 
   SendResponse(socket, ResponseType{"400 Bad Request", "application/json", refused.data(),
                                     refused.size(), false});
@@ -483,8 +483,8 @@ void WebHost::SetNonBlocking(SocketType socket) {
   u_long mode{1u};
   ioctlsocket(socket, FIONBIO, &mode);
 #else
-  // fcntl() takes and gives its flags as an int.
-  // NOLINTNEXTLINE(bugprone-signed-bitwise)
+  // fcntl() takes and gives its flags as an int, and is variadic: POSIX has no other call for them.
+  // NOLINTNEXTLINE(bugprone-signed-bitwise,cppcoreguidelines-pro-type-vararg)
   fcntl(socket, F_SETFL, fcntl(socket, F_GETFL, 0) | O_NONBLOCK);
 #endif
 }
@@ -505,7 +505,7 @@ void WebHost::SetBlocking(SocketType socket) {
   u_long mode{0u};
   ioctlsocket(socket, FIONBIO, &mode);
 #else
-  // NOLINTNEXTLINE(bugprone-signed-bitwise): fcntl()'s flags, as above.
+  // NOLINTNEXTLINE(bugprone-signed-bitwise,cppcoreguidelines-pro-type-vararg): as above.
   fcntl(socket, F_SETFL, fcntl(socket, F_GETFL, 0) & ~O_NONBLOCK);
 #endif
 }

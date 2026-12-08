@@ -78,6 +78,9 @@ class Animation {
   static constexpr unsigned kMinutesPerHour{60u};
 
   /*! \brief The state the animation is in; each animation moves it on itself. */
+  // Protected: each animation reads and sets it throughout its steps, and an accessor pair for
+  // that would be the member under another name.
+  // NOLINTNEXTLINE(misc-non-private-member-variables-in-classes)
   StateType state_{StateType::kNone};
 
   /*!

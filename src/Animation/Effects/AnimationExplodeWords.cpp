@@ -122,12 +122,12 @@ bool AnimationExplodeWords::SetNextWordToClear() {
   current_column_ = Display::IndexToColumn(current_word_index_) + current_word_length_;
   current_row_ = Display::IndexToRow(current_word_index_);
 
-  do {
+  for (bool row_left{true}; row_left; row_left = SetNextRowToClear()) {
     if (SetNextWordToClearInColumn()) {
       return true;
     }
     current_column_ = 0;
-  } while (SetNextRowToClear());
+  }
 
   return false;
 }

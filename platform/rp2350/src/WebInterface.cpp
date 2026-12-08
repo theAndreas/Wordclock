@@ -286,7 +286,7 @@ void SendUpdateResult(AsyncWebServerRequest* request, bool ok, char const* reaso
   char answer[kAnswerCapacity]{};
 
   if (ok) {
-    string_tools::StringCopy(answer, "{\"ok\":true}", sizeof(answer));
+    string_tools::StringCopy(answer, R"({"ok":true})", sizeof(answer));
   } else {
     /*
      * The reason bounded, as on the ESP32: an unbounded one would be cut off together with the
@@ -295,9 +295,9 @@ void SendUpdateResult(AsyncWebServerRequest* request, bool ok, char const* reaso
     utl::string_view const text{reason};
     utl::string_view const bounded{
         text.data(), (text.size() < kRefusalReasonLength) ? text.size() : kRefusalReasonLength};
-    (void)(string_tools::StringAppend(answer, "{\"ok\":false,\"error\":\"", sizeof(answer)) &&
+    (void)(string_tools::StringAppend(answer, R"({"ok":false,"error":")", sizeof(answer)) &&
            string_tools::StringAppend(answer, bounded, sizeof(answer)) &&
-           string_tools::StringAppend(answer, "\"}", sizeof(answer)));
+           string_tools::StringAppend(answer, R"("})", sizeof(answer)));
     ReportUpdateRefusal(reason);
   }
 
