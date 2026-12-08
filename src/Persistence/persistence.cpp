@@ -27,6 +27,7 @@
 #include "Text.h"
 #include "utl/array.h"
 #include "utl/bit.h"
+#include "utl/span.h"
 
 namespace persistence {
 namespace {
@@ -149,10 +150,10 @@ SettingsType last_saved{};
  * is what makes the padding a defined value to sum over.
  */
 byte CalcChecksum(SettingsType const& settings) {
-  byte const* bytes{reinterpret_cast<byte const*>(&settings)};
+  utl::span<byte const> const bytes{reinterpret_cast<byte const*>(&settings), sizeof(SettingsType)};
   byte checksum{0u};
 
-  for (size_t index{0u}; index < sizeof(SettingsType); index++) {
+  for (size_t index{0u}; index < bytes.size(); index++) {
     if (index == offsetof(SettingsType, checksum)) {
       continue;
     }
@@ -215,8 +216,7 @@ void GatherOverlays(SettingsType& settings) {
   text.font = static_cast<byte>(overlays.GetTextFont());
   text.is_active = overlays.GetTextIsActive() ? 1u : 0u;
 
-  string_tools::StringCopy(settings.overlay_text.data(), overlays.GetTextText(),
-                           OVERLAY_TEXT_TEXT_SIZE);
+  string_tools::StringCopy(settings.overlay_text, overlays.GetTextText());
 #endif
 }
 
