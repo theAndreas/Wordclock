@@ -22,6 +22,7 @@
 #include "utl/array.h"
 #include "utl/charconv.h"
 #include "utl/null_character.h"
+#include "utl/span.h"
 #include "utl/string_view.h"
 // clang-format on
 
@@ -77,14 +78,13 @@ bool IsCredentialStoreReady() {
   return is_mounted;
 }
 
-void BuildCredentialPath(char const* key, char* path, size_t capacity) {
+void BuildCredentialPath(char const* key, utl::span<char> path) {
   // The namespace and the keys are this file's own constants, and the assertion beside
   // kCredentialPathLength holds the longest pair to it, so the appends are whole.
   path[0u] = utl::kNullCharacter;
-  (void)(string_tools::StringAppend(path, "/", capacity) &&
-         string_tools::StringAppend(path, kNetworkNamespace, capacity) &&
-         string_tools::StringAppend(path, "/", capacity) &&
-         string_tools::StringAppend(path, key, capacity));
+  (void)(string_tools::StringAppend(path, "/") &&
+         string_tools::StringAppend(path, kNetworkNamespace) &&
+         string_tools::StringAppend(path, "/") && string_tools::StringAppend(path, key));
 }
 
 // Reads one stored string into a buffer that has room for it, terminator included. An
@@ -102,7 +102,7 @@ utl::Status ReadStoredString(char const* key, char* string, size_t capacity) {
   }
 
   utl::array<char, kCredentialPathLength> path{};
-  BuildCredentialPath(key, path.data(), path.size());
+  BuildCredentialPath(key, path);
 
   File stored{LittleFS.open(path.data(), "r")};
   if (!stored) {
@@ -137,10 +137,10 @@ utl::Status WriteStoredString(char const* key, char const* string) {
   utl::array<char, kCredentialPathLength> path{};
   utl::array<char, kStagedPathLength> staged{};
   LittleFS.mkdir(kNetworkNamespace);
-  BuildCredentialPath(key, path.data(), path.size());
+  BuildCredentialPath(key, path);
   // kStagedPathLength holds a path and the suffix.
-  string_tools::StringCopy(staged.data(), path.data(), staged.size());
-  (void)string_tools::StringAppend(staged.data(), kStagedSuffix, staged.size());
+  string_tools::StringCopy(staged, path.data());
+  (void)string_tools::StringAppend(staged, kStagedSuffix);
 
   File stored{LittleFS.open(staged.data(), "w")};
   if (!stored) {
@@ -171,7 +171,7 @@ utl::Status CopyIfItFits(char const* value, char* string, size_t capacity) {
     return SystemError::kInvalidString;
   }
 
-  string_tools::StringCopy(string, value, capacity);
+  string_tools::StringCopy(utl::span<char>{string, capacity}, value);
   return utl::Status::Ok();
 }
 
@@ -400,7 +400,7 @@ utl::Status System::SetConsolePassword(char const* password) {
     }
 
     utl::array<char, kCredentialPathLength> path{};
-    BuildCredentialPath(kConsolePasswordKey, path.data(), path.size());
+    BuildCredentialPath(kConsolePasswordKey, path);
     // A file that was never there is the state being asked for, so its absence is not a
     // failure to report.
     LittleFS.remove(path.data());

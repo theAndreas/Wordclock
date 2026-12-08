@@ -142,7 +142,7 @@ void ReportUpdateRefusal(char const* reason) {
     return;
   }
 
-  string_tools::StringCopy(update_refusal.data(), reason, update_refusal.size());
+  string_tools::StringCopy(update_refusal, reason);
   update_refusal_pending.store(true, std::memory_order_release);
 }
 
@@ -287,7 +287,7 @@ void SendUpdateResult(AsyncWebServerRequest* request, bool ok, char const* reaso
   utl::array<char, kAnswerCapacity> answer{};
 
   if (ok) {
-    string_tools::StringCopy(answer.data(), R"({"ok":true})", answer.size());
+    string_tools::StringCopy(answer, R"({"ok":true})");
   } else {
     /*
      * The reason bounded, as on the ESP32: an unbounded one would be cut off together with the
@@ -296,9 +296,9 @@ void SendUpdateResult(AsyncWebServerRequest* request, bool ok, char const* reaso
     utl::string_view const text{reason};
     utl::string_view const bounded{
         text.data(), (text.size() < kRefusalReasonLength) ? text.size() : kRefusalReasonLength};
-    (void)(string_tools::StringAppend(answer.data(), R"({"ok":false,"error":")", answer.size()) &&
-           string_tools::StringAppend(answer.data(), bounded, answer.size()) &&
-           string_tools::StringAppend(answer.data(), R"("})", answer.size()));
+    (void)(string_tools::StringAppend(answer, R"({"ok":false,"error":")") &&
+           string_tools::StringAppend(answer, bounded) &&
+           string_tools::StringAppend(answer, R"("})"));
     ReportUpdateRefusal(reason);
   }
 

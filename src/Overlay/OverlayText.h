@@ -13,6 +13,7 @@
 #include "Overlay.h"
 #include "utl/array.h"
 #include "utl/null_character.h"
+#include "utl/span.h"
 
 // The configuration: what a build chooses, which CLAUDE.md keeps as #define.
 // NOLINTBEGIN(cppcoreguidelines-macro-usage)
@@ -93,7 +94,7 @@ class OverlayText : public Overlay<OverlayText> {
    *          writes behind the overlay's buffer. A `length` of 0 leaves the text as it was.
    */
   void SetText(char const* text, LengthType length) {
-    string_tools::StringCopy(text_.data(), text, length);
+    string_tools::StringCopy(utl::span<char>{text_.data(), length}, text);
   }
 };
 

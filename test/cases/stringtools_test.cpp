@@ -5,12 +5,13 @@
 
 #include <gtest/gtest.h>
 
-#include <array>
 #include <limits>
 #include <string_view>
 
 #include "Communication/string_tools.h"
 #include "test/check.h"
+#include "utl/array.h"
+#include "utl/span.h"
 
 using string_tools::ResultType;
 
@@ -43,36 +44,32 @@ bool Reads(char const* text, ResultType result, string_tools::PositionType read,
 
 // A size of 0 has no room for the terminator, and used to write it before the buffer.
 TEST(StringToolsTest, StringCopyIntoNoRoom) {
-  std::array<char, 4u> buffer{"xyz"};
-  string_tools::StringCopy(&buffer[1], "abc", 0);
+  utl::array<char, 4u> buffer{"xyz"};
+  string_tools::StringCopy(utl::span<char>{&buffer[1], 0u}, "abc");
   EXPECT_TRUE("xyz" == std::string_view{buffer.data()}) << "a copy of size 0 writes nothing";
 
-  string_tools::StringCopy(buffer.data(), "abcdef", buffer.size());
+  string_tools::StringCopy(buffer, "abcdef");
   EXPECT_TRUE("abc" == std::string_view{buffer.data()})
       << "a copy is cut to the buffer and terminated";
 }
 
 // An append that does not fit keeps what does and says so, which is what ends a chain of them.
 TEST(StringToolsTest, StringAppendStopsAtTheEnd) {
-  std::array<char, 6u> buffer{"ab"};
-  EXPECT_TRUE(string_tools::StringAppend(buffer.data(), "cd", buffer.size()))
-      << "an append that fits is whole";
+  utl::array<char, 6u> buffer{"ab"};
+  EXPECT_TRUE(string_tools::StringAppend(buffer, "cd")) << "an append that fits is whole";
   EXPECT_TRUE("abcd" == std::string_view{buffer.data()}) << "an append goes behind the string";
-  EXPECT_TRUE(!string_tools::StringAppend(buffer.data(), "efg", buffer.size()))
-      << "a cut append says so";
+  EXPECT_TRUE(!string_tools::StringAppend(buffer, "efg")) << "a cut append says so";
   EXPECT_TRUE("abcde" == std::string_view{buffer.data()})
       << "a cut append keeps what fits, terminated";
-  EXPECT_TRUE(!string_tools::StringAppend(buffer.data(), "h", buffer.size()))
-      << "a full buffer takes nothing";
-  EXPECT_TRUE(string_tools::StringAppend(buffer.data(), "", buffer.size()))
-      << "nothing is whole in a full buffer";
+  EXPECT_TRUE(!string_tools::StringAppend(buffer, "h")) << "a full buffer takes nothing";
+  EXPECT_TRUE(string_tools::StringAppend(buffer, "")) << "nothing is whole in a full buffer";
   EXPECT_TRUE("abcde" == std::string_view{buffer.data()}) << "a full buffer is left as it was";
-  EXPECT_TRUE(!string_tools::StringAppend(&buffer[1], "x", 0))
+  EXPECT_TRUE(!string_tools::StringAppend(utl::span<char>{&buffer[1], 0u}, "x"))
       << "an append of size 0 says it is cut";
   EXPECT_TRUE("abcde" == std::string_view{buffer.data()}) << "an append of size 0 writes nothing";
 
-  std::array<char, 3u> unterminated{{'a', 'b', 'c'}};
-  EXPECT_TRUE(!string_tools::StringAppend(unterminated.data(), "x", unterminated.size()))
+  utl::array<char, 3u> unterminated{{'a', 'b', 'c'}};
+  EXPECT_TRUE(!string_tools::StringAppend(unterminated, "x"))
       << "a buffer without a terminator takes nothing";
   EXPECT_TRUE(unterminated[2] == 'c') << "a buffer without a terminator is left as it was";
 }

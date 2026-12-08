@@ -21,6 +21,7 @@
 #include "utl/bit.h"
 #include "utl/charconv.h"
 #include "utl/null_character.h"
+#include "utl/span.h"
 #include "utl/string_view.h"
 // clang-format on
 
@@ -137,7 +138,7 @@ utl::Status CopyIfItFits(char const* value, char* string, size_t capacity) {
     return SystemError::kInvalidString;
   }
 
-  string_tools::StringCopy(string, value, capacity);
+  string_tools::StringCopy(utl::span<char>{string, capacity}, value);
   return utl::Status::Ok();
 }
 
@@ -346,9 +347,9 @@ bool System::IsConsoleCredentialValid(char const* credential) const {
   constexpr size_t kEncodedLength{((kExpectedLength + 2u) / 3u * 4u) + 1u};
   utl::array<char, kExpectedLength> expected{};
   // Sized for the longest password, so it cannot be cut; a cut one is refused all the same.
-  if (!(string_tools::StringAppend(expected.data(), kConsoleUserName, expected.size()) &&
-        string_tools::StringAppend(expected.data(), ":", expected.size()) &&
-        string_tools::StringAppend(expected.data(), password.data(), expected.size()))) {
+  if (!(string_tools::StringAppend(expected, kConsoleUserName) &&
+        string_tools::StringAppend(expected, ":") &&
+        string_tools::StringAppend(expected, password.data()))) {
     return false;
   }
 
