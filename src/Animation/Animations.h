@@ -89,7 +89,7 @@ class Animations {
    * An animation whose `ANIMATIONS_SUPPORT_*` switch is 0 has no value here, and the ids
    * behind it move down by one.
    */
-  enum class AnimationIdType : byte {
+  enum class AnimationIdType : uint8_t {
     kNone, /*!< No animation: the time is drawn without a transition. */
 #if ANIMATIONS_SUPPORT_CURSOR
     kCursor, /*!< Cursor, AnimationCursor. */
@@ -140,8 +140,8 @@ class Animations {
   };
 
   /*! \brief The number of animation ids, AnimationIdType::kNone included. */
-  static constexpr byte kNumberOfAnimations{
-      static_cast<byte>(AnimationIdType::kNumberOfAnimations)};
+  static constexpr uint8_t kNumberOfAnimations{
+      static_cast<uint8_t>(AnimationIdType::kNumberOfAnimations)};
 
   /*!
    * \brief The mode: which animation runs on a word change.
@@ -158,7 +158,7 @@ class Animations {
   };
 
   /*! \brief The number of modes. */
-  static constexpr byte kNumberOfModes{static_cast<byte>(ModeType::kNumberOfModes)};
+  static constexpr uint8_t kNumberOfModes{static_cast<uint8_t>(ModeType::kNumberOfModes)};
 
  private:
   /*
@@ -217,14 +217,14 @@ class Animations {
       >;
   // clang-format on
 
-  static constexpr byte kTaskCycleInitValue{ANIMATIONS_TASK_CYCLE_INIT_VALUE};
+  static constexpr uint8_t kTaskCycleInitValue{ANIMATIONS_TASK_CYCLE_INIT_VALUE};
 
   // AnimationIdType::kNone means no animation at all, so the ids a mode may pick start
   // behind it
-  static constexpr byte kFirstAnimation{utl::to_underlying(AnimationIdType::kNone) + 1u};
-  static constexpr byte kNumberOfSelectableAnimations{kNumberOfAnimations - kFirstAnimation};
+  static constexpr uint8_t kFirstAnimation{utl::to_underlying(AnimationIdType::kNone) + 1u};
+  static constexpr uint8_t kNumberOfSelectableAnimations{kNumberOfAnimations - kFirstAnimation};
   /* odd factor of the hash in CalcRandomAnimation(), see there */
-  static constexpr byte kRandomHashFactor{181u};
+  static constexpr uint8_t kRandomHashFactor{181u};
   /* half the bits of random_state_, whose high byte is folded onto its low one first */
   static constexpr uint8_t kStateHalfBits{8u};
 
@@ -241,7 +241,7 @@ class Animations {
       utl::Bit<uint32_t>::ToMask(kNumberOfAnimations) - 1u,
       utl::Bit<uint32_t>::Invert(utl::Bit<uint32_t>::ToMask(kFirstAnimation) - 1u)))};
 
-  utl::array<byte, kNumberOfAnimations> task_cycles_{};
+  utl::array<uint8_t, kNumberOfAnimations> task_cycles_{};
   /* what the user selected, used as it is in ModeType::kFixed */
   AnimationIdType animation_id_{AnimationIdType::kNone};
   /* what is really running, equal to animation_id_ unless a mode selected something */
@@ -264,7 +264,7 @@ class Animations {
   void SelectAnimationOfMode();
   AnimationIdType CalcRandomAnimation();
   [[nodiscard]] AnimationIdType CalcNextAnimation() const;
-  [[nodiscard]] byte NumberOfFavourites() const;
+  [[nodiscard]] uint8_t NumberOfFavourites() const;
 
   /*
    * The round a knob walks, which is not the one CalcNextAnimation() walks: that one
@@ -330,7 +330,7 @@ class Animations {
    * \return The task cycle in ticks, 0 for an animation that is stopped.
    * \pre `animation_id` is valid, IsAnimationValid(); it is not checked.
    */
-  [[nodiscard]] byte GetTaskCycle(AnimationIdType animation_id) const {
+  [[nodiscard]] uint8_t GetTaskCycle(AnimationIdType animation_id) const {
     return task_cycles_[utl::to_underlying(animation_id)];
   }
 
@@ -342,7 +342,7 @@ class Animations {
    *
    * \return The task cycle in ticks, 0 for an animation that is stopped.
    */
-  [[nodiscard]] byte GetTaskCycle() const {
+  [[nodiscard]] uint8_t GetTaskCycle() const {
     return task_cycles_[utl::to_underlying(current_animation_id_)];
   }
 
@@ -358,7 +358,7 @@ class Animations {
    * \return Ok, or AnimationError::kInvalidAnimation if `animation_id` is not valid,
    *         IsAnimationValid(); the task cycles are then left as they were.
    */
-  utl::Status SetTaskCycle(AnimationIdType animation_id, byte cycle);
+  utl::Status SetTaskCycle(AnimationIdType animation_id, uint8_t cycle);
 
   /*!
    * \brief Selects `animation_id`, the animation ModeType::kFixed runs, and makes it the current
@@ -499,7 +499,7 @@ class Animations {
    * \return What the `SetTime()` of the current animation returns, or with none what
    *         Clock::SetTime(byte, byte) returns. The pick of the mode stands either way.
    */
-  utl::Status SetTime(byte hour, byte minute);
+  utl::Status SetTime(uint8_t hour, uint8_t minute);
 
   /*!
    * \brief Ends a running animation by initialising it.

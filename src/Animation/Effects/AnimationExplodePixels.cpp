@@ -18,7 +18,7 @@ void AnimationExplodePixels::Init() {
   Reset();
 }
 
-utl::Status AnimationExplodePixels::SetTime(byte hour, byte minute) {
+utl::Status AnimationExplodePixels::SetTime(uint8_t hour, uint8_t minute) {
   // The words first, as a running animation takes the newer time and ends on it.
   utl::Status return_value{Clock::GetInstance().GetClockWords(hour, minute, clock_words_table_)};
   if (return_value.IsOk() && (state_ != StateType::kIdle)) {
@@ -78,20 +78,20 @@ void AnimationExplodePixels::SetStateToSetTime() {
   shift_counter_ = kShiftCounterMaxValue;
 }
 
-void AnimationExplodePixels::ShiftQuadrants(DisplayPixels& pixels, byte number_of_shifts) {
+void AnimationExplodePixels::ShiftQuadrants(DisplayPixels& pixels, uint8_t number_of_shifts) {
   for (uint_fast8_t row{0u}; row < DISPLAY_NUMBER_OF_ROWS; row++) {
     for (uint_fast8_t column{0u}; column < DISPLAY_NUMBER_OF_COLUMNS; column++) {
-      if (pixels.GetPixel(static_cast<byte>(column), static_cast<byte>(row))) {
-        SetNewPixel(static_cast<byte>(column), static_cast<byte>(row),
-                    ShiftColumnTowardsCenter(static_cast<byte>(column), number_of_shifts),
-                    ShiftRowTowardsCenter(static_cast<byte>(row), number_of_shifts));
+      if (pixels.GetPixel(static_cast<uint8_t>(column), static_cast<uint8_t>(row))) {
+        SetNewPixel(static_cast<uint8_t>(column), static_cast<uint8_t>(row),
+                    ShiftColumnTowardsCenter(static_cast<uint8_t>(column), number_of_shifts),
+                    ShiftRowTowardsCenter(static_cast<uint8_t>(row), number_of_shifts));
       }
     }
   }
 }
 
-template <void (*Shift)(byte column, byte row)>
-void AnimationExplodePixels::ShiftIfLit(byte column, byte row) {
+template <void (*Shift)(uint8_t column, uint8_t row)>
+void AnimationExplodePixels::ShiftIfLit(uint8_t column, uint8_t row) {
   if (Display::GetInstance().GetPixel(column, row)) {
     Shift(column, row);
   }
@@ -105,9 +105,9 @@ void AnimationExplodePixels::ShiftQuadrantUpperLeft() {
   }
 }
 
-void AnimationExplodePixels::ShiftDownRight(byte column, byte row) {
-  byte column_next{column};
-  byte row_next{row};
+void AnimationExplodePixels::ShiftDownRight(uint8_t column, uint8_t row) {
+  uint8_t column_next{column};
+  uint8_t row_next{row};
 
   if (column < kColumnCenter) {
     column_next++;
@@ -121,14 +121,14 @@ void AnimationExplodePixels::ShiftDownRight(byte column, byte row) {
 void AnimationExplodePixels::ShiftQuadrantUpperRight() {
   for (uint_fast8_t column{kColumnCenter + 1u}; column < DISPLAY_NUMBER_OF_COLUMNS; column++) {
     for (int8_t row{kRowCenter - 1u}; row >= 0; row--) {
-      ShiftIfLit<ShiftDownLeft>(static_cast<byte>(column), ToCoordinate(row));
+      ShiftIfLit<ShiftDownLeft>(static_cast<uint8_t>(column), ToCoordinate(row));
     }
   }
 }
 
-void AnimationExplodePixels::ShiftDownLeft(byte column, byte row) {
-  byte column_next{column};
-  byte row_next{row};
+void AnimationExplodePixels::ShiftDownLeft(uint8_t column, uint8_t row) {
+  uint8_t column_next{column};
+  uint8_t row_next{row};
 
   if (column > kColumnCenter) {
     column_next--;
@@ -147,9 +147,9 @@ void AnimationExplodePixels::ShiftQuadrantLowerLeft() {
   }
 }
 
-void AnimationExplodePixels::ShiftUpRight(byte column, byte row) {
-  byte column_next{column};
-  byte row_next{row};
+void AnimationExplodePixels::ShiftUpRight(uint8_t column, uint8_t row) {
+  uint8_t column_next{column};
+  uint8_t row_next{row};
 
   if (column < kColumnCenter) {
     column_next++;
@@ -163,14 +163,14 @@ void AnimationExplodePixels::ShiftUpRight(byte column, byte row) {
 void AnimationExplodePixels::ShiftQuadrantLowerRight() {
   for (uint_fast8_t column{kColumnCenter}; column < DISPLAY_NUMBER_OF_COLUMNS; column++) {
     for (int8_t row{kRowCenter}; row < static_cast<int8_t>(DISPLAY_NUMBER_OF_ROWS); row++) {
-      ShiftIfLit<ShiftUpLeft>(static_cast<byte>(column), ToCoordinate(row));
+      ShiftIfLit<ShiftUpLeft>(static_cast<uint8_t>(column), ToCoordinate(row));
     }
   }
 }
 
-void AnimationExplodePixels::ShiftUpLeft(byte column, byte row) {
-  byte column_next{column};
-  byte row_next{row};
+void AnimationExplodePixels::ShiftUpLeft(uint8_t column, uint8_t row) {
+  uint8_t column_next{column};
+  uint8_t row_next{row};
 
   if (column > kColumnCenter) {
     column_next--;
@@ -181,16 +181,16 @@ void AnimationExplodePixels::ShiftUpLeft(byte column, byte row) {
   ClearOldAndSetNewPixel(column, row, column_next, row_next);
 }
 
-void AnimationExplodePixels::ClearOldAndSetNewPixel(byte column_old, byte row_old, byte column_new,
-                                                    byte row_new) {
+void AnimationExplodePixels::ClearOldAndSetNewPixel(uint8_t column_old, uint8_t row_old,
+                                                    uint8_t column_new, uint8_t row_new) {
   if ((column_old != column_new) || (row_old != row_new)) {
     Display::GetInstance().ClearPixel(column_old, row_old);
     Display::GetInstance().SetPixel(column_new, row_new);
   }
 }
 
-void AnimationExplodePixels::SetNewPixel(byte column_old, byte row_old, byte column_new,
-                                         byte row_new) {
+void AnimationExplodePixels::SetNewPixel(uint8_t column_old, uint8_t row_old, uint8_t column_new,
+                                         uint8_t row_new) {
   if ((column_old != column_new) || (row_old != row_new)) {
     Display::GetInstance().SetPixel(column_new, row_new);
   }

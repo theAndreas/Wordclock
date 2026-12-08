@@ -14,7 +14,7 @@
 #include "DisplayWord.h"
 
 bool Animation::IsPixelPartOfClockWords(ClockWords::WordsListType const clock_words_table,
-                                        byte column, byte row) {
+                                        uint8_t column, uint8_t row) {
   for (display_words::WordIdType const word_id : clock_words_table) {
     if (word_id == display_words::WordIdType::kNone) {
       break;
@@ -29,22 +29,22 @@ bool Animation::IsPixelPartOfClockWords(ClockWords::WordsListType const clock_wo
 }
 
 bool Animation::IsPixelPartOfClockWords(ClockWords::WordsListType const clock_words_table,
-                                        byte index) {
-  byte const row{static_cast<byte>(index / DISPLAY_NUMBER_OF_COLUMNS)};
-  byte const column{static_cast<byte>(index % DISPLAY_NUMBER_OF_COLUMNS)};
+                                        uint8_t index) {
+  uint8_t const row{static_cast<uint8_t>(index / DISPLAY_NUMBER_OF_COLUMNS)};
+  uint8_t const column{static_cast<uint8_t>(index % DISPLAY_NUMBER_OF_COLUMNS)};
 
   return IsPixelPartOfClockWords(clock_words_table, column, row);
 }
 
-byte Animation::SelectByTime(byte hour, byte minute, byte number_of_values) {
+uint8_t Animation::SelectByTime(uint8_t hour, uint8_t minute, uint8_t number_of_values) {
   /*
    * Lets an animation vary from minute to minute without keeping a random generator
    * of its own. A plain modulo of the minute would not do, because it walks through
    * the values in a fixed order; two multiplications with an xor fold in between
    * scatter them as a random generator would.
    */
-  byte hash{static_cast<byte>(((hour * kMinutesPerHour) + minute) * kSelectHashFactor)};
-  hash = static_cast<byte>(FoldHash(hash) * kSelectHashFactor);
+  uint8_t hash{static_cast<uint8_t>(((hour * kMinutesPerHour) + minute) * kSelectHashFactor)};
+  hash = static_cast<uint8_t>(FoldHash(hash) * kSelectHashFactor);
 
   return ScaleHash(hash, number_of_values);
 }
@@ -56,7 +56,7 @@ void Animation::FinishWithClockWords(ClockWords::WordsListType const& clock_word
 }
 
 // The time was checked when the animation took it, by its Init().
-void Animation::FinishWithTime(byte hour, byte minute) {
+void Animation::FinishWithTime(uint8_t hour, uint8_t minute) {
   Display::GetInstance().Clear();
   (void)Clock::GetInstance().SetTime(hour, minute);
   state_ = StateType::kIdle;

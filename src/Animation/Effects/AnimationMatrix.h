@@ -44,36 +44,36 @@
 class AnimationMatrix : public Animation {
  private:
   /* number of frames a column stays dark before its drop enters the display */
-  static constexpr byte kMaxStartDelay{DISPLAY_NUMBER_OF_ROWS};
+  static constexpr uint8_t kMaxStartDelay{DISPLAY_NUMBER_OF_ROWS};
   /* the drop has to run past the last row until its trail has left the display */
-  static constexpr byte kNumberOfFrames{4u * DISPLAY_NUMBER_OF_ROWS};
+  static constexpr uint8_t kNumberOfFrames{4u * DISPLAY_NUMBER_OF_ROWS};
   /* fade step from which letters of the new time are shown, see DrawColumn() */
-  static constexpr byte kRevealFadeStep{3u};
+  static constexpr uint8_t kRevealFadeStep{3u};
   /*
    * last fade step of the trail, above it a pixel goes dark. The original has no
    * such limit, its trail always reaches up to the first row. With the limit the
    * trail follows the drop out of the display instead of leaving a dim haze
    * behind, so the animation ends on a black display showing only the new time.
    */
-  static constexpr byte kTrailFadeSteps{6u};
+  static constexpr uint8_t kTrailFadeSteps{6u};
   /* odd factor of the hash in StartFrame(), see there */
-  static constexpr byte kStartFrameHashFactor{181u};
+  static constexpr uint8_t kStartFrameHashFactor{181u};
   /*
    * per pixel brightness of the brightest trail pixel, divided by the fade step for
    * the ones behind it. The drop head and the letters of the new time do not use it,
    * they are set without a brightness and are therefore at full display brightness.
    */
-  static constexpr byte kTrailBrightness{255u};
+  static constexpr uint8_t kTrailBrightness{255u};
 
   ClockWords::WordsListType clock_words_table_{{display_words::WordIdType::kNone}};
-  byte frame_counter_{0u};
+  uint8_t frame_counter_{0u};
   /* varies the start frames from minute to minute, see StartFrame() */
-  byte seed_{0u};
+  uint8_t seed_{0u};
 
   void Reset();
   void SetTimeTask();
-  void DrawColumn(byte column, byte head);
-  [[nodiscard]] byte StartFrame(byte column) const;
+  void DrawColumn(uint8_t column, uint8_t head);
+  [[nodiscard]] uint8_t StartFrame(uint8_t column) const;
 
  public:
   /*! \brief Makes the animation, with GetState() kNone until Init(). */
@@ -99,7 +99,7 @@ class AnimationMatrix : public Animation {
    *         animation is then left as it was, or AnimationError::kBusy if it is not idle; a running
    *         one then runs on, but ends on the words of `hour`:`minute`.
    */
-  utl::Status SetTime(byte hour, byte minute);
+  utl::Status SetTime(uint8_t hour, uint8_t minute);
 
   /*!
    * \brief Takes one step of the animation; does nothing while it is idle.

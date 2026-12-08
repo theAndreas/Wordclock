@@ -44,7 +44,7 @@ utl::Status Animations::Show() const {
   return AnimationError::kNoneRunning;
 }
 
-utl::Status Animations::SetTaskCycle(AnimationIdType animation_id, byte cycle) {
+utl::Status Animations::SetTaskCycle(AnimationIdType animation_id, uint8_t cycle) {
   if (!IsAnimationValid(animation_id)) {
     return AnimationError::kInvalidAnimation;
   }
@@ -99,7 +99,7 @@ void Animations::InitCurrentAnimation() {
       utl::Overload([](utl::monostate) {}, [](auto& animation) { animation.Init(); }));
 }
 
-utl::Status Animations::SetTime(byte hour, byte minute) {
+utl::Status Animations::SetTime(uint8_t hour, uint8_t minute) {
   /*
    * Only while nothing is running, so a word change during a still running animation starts
    * nothing here; the running animation gets the time and ends on it. A new run starts from
@@ -271,12 +271,12 @@ Animations::AnimationIdType Animations::CalcRandomAnimation() {
   unsigned const state{random_state_};
   unsigned const folded_state{utl::Bit<unsigned>::ToggleBitGroup(
       state, utl::Bit<unsigned>::ShiftDown(state, kStateHalfBits))};
-  byte hash{static_cast<byte>(folded_state * kRandomHashFactor)};
-  hash = static_cast<byte>(Animation::FoldHash(hash) * kRandomHashFactor);
+  uint8_t hash{static_cast<uint8_t>(folded_state * kRandomHashFactor)};
+  hash = static_cast<uint8_t>(Animation::FoldHash(hash) * kRandomHashFactor);
 
   // Drawn among the favourites only, so the draw counts them and then walks to the one it landed
   // on.
-  byte offset{Animation::ScaleHash(hash, NumberOfFavourites())};
+  uint8_t offset{Animation::ScaleHash(hash, NumberOfFavourites())};
 
   for (uint_fast8_t animation_id{kFirstAnimation}; animation_id < kNumberOfAnimations;
        animation_id++) {
@@ -293,7 +293,7 @@ Animations::AnimationIdType Animations::CalcRandomAnimation() {
 }
 
 Animations::AnimationIdType Animations::CalcNextAnimation() const {
-  byte next{utl::to_underlying(current_animation_id_)};
+  uint8_t next{utl::to_underlying(current_animation_id_)};
 
   // Walks on until it finds a favourite. It cannot loop forever, because at least
   // one favourite is always set and there are only that many animations to try.
@@ -314,8 +314,8 @@ Animations::AnimationIdType Animations::CalcNextAnimation() const {
   return animation_id_;
 }
 
-byte Animations::NumberOfFavourites() const {
-  byte count{0u};
+uint8_t Animations::NumberOfFavourites() const {
+  uint8_t count{0u};
 
   for (uint_fast8_t animation_id{kFirstAnimation}; animation_id < kNumberOfAnimations;
        animation_id++) {

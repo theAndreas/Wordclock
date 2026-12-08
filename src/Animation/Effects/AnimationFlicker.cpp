@@ -18,7 +18,7 @@ void AnimationFlicker::Init() {
   Reset();
 }
 
-utl::Status AnimationFlicker::SetTime(byte hour, byte minute) {
+utl::Status AnimationFlicker::SetTime(uint8_t hour, uint8_t minute) {
   if (!Clock::IsTimeValid(hour, minute)) {
     return ClockError::kInvalidTime;
   }

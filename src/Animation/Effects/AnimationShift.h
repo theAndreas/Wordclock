@@ -50,11 +50,11 @@ class AnimationShift : public Animation {
   ClockWords::WordsListType clock_words_table_{{display_words::WordIdType::kNone}};
 
 #if ANIMATION_SHIFT_HORIZONTAL
-  byte current_column_{0u};
+  uint8_t current_column_{0u};
 #endif
 
 #if ANIMATION_SHIFT_VERTICAL
-  byte current_row_{0u};
+  uint8_t current_row_{0u};
 #endif
 
   void Reset();
@@ -83,7 +83,7 @@ class AnimationShift : public Animation {
    *         animation is then left as it was, or AnimationError::kBusy if it is not idle; a running
    *         one then runs on, but ends on the words of `hour`:`minute`.
    */
-  utl::Status SetTime(byte hour, byte minute);
+  utl::Status SetTime(uint8_t hour, uint8_t minute);
 
   /*!
    * \brief Takes one step of the animation; does nothing while it is idle.

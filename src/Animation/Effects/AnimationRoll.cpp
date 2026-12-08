@@ -20,7 +20,7 @@ void AnimationRoll::Init() {
   Reset();
 }
 
-utl::Status AnimationRoll::SetTime(byte hour, byte minute) {
+utl::Status AnimationRoll::SetTime(uint8_t hour, uint8_t minute) {
   // The words first, as a running animation takes the newer time and ends on it.
   utl::Status return_value{Clock::GetInstance().GetClockWords(hour, minute, clock_words_table_)};
   if (return_value.IsOk() && (state_ != StateType::kIdle)) {
@@ -75,15 +75,15 @@ void AnimationRoll::RollHorizontal() {
     transformation::ShiftRight();
     for (uint_fast8_t row{0u}; row < DISPLAY_NUMBER_OF_ROWS; row++) {
       if (IsPixelPartOfClockWords(clock_words_table_, DISPLAY_NUMBER_OF_COLUMNS - step_ - 1u,
-                                  static_cast<byte>(row))) {
-        Display::GetInstance().SetPixel(0u, static_cast<byte>(row));
+                                  static_cast<uint8_t>(row))) {
+        Display::GetInstance().SetPixel(0u, static_cast<uint8_t>(row));
       }
     }
   } else {
     transformation::ShiftLeft();
     for (uint_fast8_t row{0u}; row < DISPLAY_NUMBER_OF_ROWS; row++) {
-      if (IsPixelPartOfClockWords(clock_words_table_, step_, static_cast<byte>(row))) {
-        Display::GetInstance().SetPixel(DISPLAY_NUMBER_OF_COLUMNS - 1u, static_cast<byte>(row));
+      if (IsPixelPartOfClockWords(clock_words_table_, step_, static_cast<uint8_t>(row))) {
+        Display::GetInstance().SetPixel(DISPLAY_NUMBER_OF_COLUMNS - 1u, static_cast<uint8_t>(row));
       }
     }
   }
@@ -94,22 +94,22 @@ void AnimationRoll::RollVertical() {
   if (direction_ == DirectionType::kDown) {
     transformation::ShiftDown();
     for (uint_fast8_t column{0u}; column < DISPLAY_NUMBER_OF_COLUMNS; column++) {
-      if (IsPixelPartOfClockWords(clock_words_table_, static_cast<byte>(column),
+      if (IsPixelPartOfClockWords(clock_words_table_, static_cast<uint8_t>(column),
                                   DISPLAY_NUMBER_OF_ROWS - step_ - 1u)) {
-        Display::GetInstance().SetPixel(static_cast<byte>(column), 0u);
+        Display::GetInstance().SetPixel(static_cast<uint8_t>(column), 0u);
       }
     }
   } else {
     transformation::ShiftUp();
     for (uint_fast8_t column{0u}; column < DISPLAY_NUMBER_OF_COLUMNS; column++) {
-      if (IsPixelPartOfClockWords(clock_words_table_, static_cast<byte>(column), step_)) {
-        Display::GetInstance().SetPixel(static_cast<byte>(column), DISPLAY_NUMBER_OF_ROWS - 1u);
+      if (IsPixelPartOfClockWords(clock_words_table_, static_cast<uint8_t>(column), step_)) {
+        Display::GetInstance().SetPixel(static_cast<uint8_t>(column), DISPLAY_NUMBER_OF_ROWS - 1u);
       }
     }
   }
 }
 
-byte AnimationRoll::NumberOfSteps() const {
+uint8_t AnimationRoll::NumberOfSteps() const {
   if ((direction_ == DirectionType::kRight) || (direction_ == DirectionType::kLeft)) {
     return DISPLAY_NUMBER_OF_COLUMNS;
   }
@@ -117,6 +117,6 @@ byte AnimationRoll::NumberOfSteps() const {
   return DISPLAY_NUMBER_OF_ROWS;
 }
 
-AnimationRoll::DirectionType AnimationRoll::CalcDirection(byte hour, byte minute) {
+AnimationRoll::DirectionType AnimationRoll::CalcDirection(uint8_t hour, uint8_t minute) {
   return static_cast<DirectionType>(SelectByTime(hour, minute, kNumberOfDirections));
 }

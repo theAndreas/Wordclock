@@ -19,7 +19,7 @@ void AnimationShift::Init() {
   Reset();
 }
 
-utl::Status AnimationShift::SetTime(byte hour, byte minute) {
+utl::Status AnimationShift::SetTime(uint8_t hour, uint8_t minute) {
   // The words first, as a running animation takes the newer time and ends on it.
   utl::Status return_value{Clock::GetInstance().GetClockWords(hour, minute, clock_words_table_)};
   if (return_value.IsOk() && (state_ != StateType::kIdle)) {
@@ -82,8 +82,8 @@ void AnimationShift::SetTimeTask() {
     for (uint_fast8_t row{0u}; row < DISPLAY_NUMBER_OF_ROWS; row++) {
       if (IsPixelPartOfClockWords(clock_words_table_,
                                   DISPLAY_NUMBER_OF_COLUMNS - current_column_ - 1u,
-                                  static_cast<byte>(row))) {
-        Display::GetInstance().SetPixel(0u, static_cast<byte>(row));
+                                  static_cast<uint8_t>(row))) {
+        Display::GetInstance().SetPixel(0u, static_cast<uint8_t>(row));
       }
     }
     current_column_++;

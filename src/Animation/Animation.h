@@ -19,7 +19,7 @@
  *
  * An animation carries the display from the time it shows to a new one, in up to two phases:
  * StateType::kClearTime takes the previous time off, StateType::kSetTime puts the new one on.
- * Each animation derives from this class and has an `Init()`, a `SetTime(byte, byte)` and a
+ * Each animation derives from this class and has an `Init()`, a `SetTime(uint8_t, uint8_t)` and a
  * `Task()` of its own. They are not virtual: Animations holds every animation and calls them on
  * the one it runs.
  */
@@ -43,8 +43,9 @@ class Animation {
    * \param[in] hash The hash to fold.
    * \return `hash` with its high half XORed onto its low half.
    */
-  static constexpr byte FoldHash(byte hash) {
-    return utl::Bit<byte>::ToggleBitGroup(hash, utl::Bit<byte>::ShiftDown(hash, kHashHalfBits));
+  static constexpr uint8_t FoldHash(uint8_t hash) {
+    return utl::Bit<uint8_t>::ToggleBitGroup(hash,
+                                             utl::Bit<uint8_t>::ShiftDown(hash, kHashHalfBits));
   }
 
   /*!
@@ -57,8 +58,8 @@ class Animation {
    * \param[in] number_of_values How many values the result is taken from.
    * \return A value from 0 to `number_of_values` - 1.
    */
-  static constexpr byte ScaleHash(byte hash, byte number_of_values) {
-    return static_cast<byte>(
+  static constexpr uint8_t ScaleHash(uint8_t hash, uint8_t number_of_values) {
+    return static_cast<uint8_t>(
         utl::Bit<unsigned>::ShiftDown(static_cast<unsigned>(hash) * number_of_values, kHashBits));
   }
 
@@ -68,12 +69,12 @@ class Animation {
   /*! \brief Half of them, what FoldHash() shifts by. */
   static constexpr uint8_t kHashHalfBits{kHashBits / 2u};
   /*! \brief The odd factor of the hash in SelectByTime(). */
-  static constexpr byte kSelectHashFactor{181u};
+  static constexpr uint8_t kSelectHashFactor{181u};
   /*!
    * \brief The minutes of an hour, to count a time of day in minutes.
    *
-   * Unsigned rather than a byte, so the products it starts stay unsigned: promoted to a 16-bit int,
-   * the hash in SelectByTime() would overflow it.
+   * Unsigned rather than a uint8_t, so the products it starts stay unsigned: promoted to a 16-bit
+   * int, the hash in SelectByTime() would overflow it.
    */
   static constexpr unsigned kMinutesPerHour{60u};
 
@@ -120,7 +121,7 @@ class Animation {
    * \param[in] minute The minute, 0 to 59.
    * \note If `hour` or `minute` is out of range, nothing is lit and the display is left cleared.
    */
-  void FinishWithTime(byte hour, byte minute);
+  void FinishWithTime(uint8_t hour, uint8_t minute);
 
   /*!
    * \brief Returns a value below `number_of_values` that depends on `hour` and `minute` only.
@@ -134,7 +135,7 @@ class Animation {
    * \param[in] number_of_values The number of values to choose from.
    * \return The value, from 0 to `number_of_values` - 1; 0 if `number_of_values` is 0.
    */
-  static byte SelectByTime(byte hour, byte minute, byte number_of_values);
+  static uint8_t SelectByTime(uint8_t hour, uint8_t minute, uint8_t number_of_values);
 
  public:
   /*! \brief Makes an animation in the state StateType::kNone, before its `Init()`. */
@@ -157,8 +158,8 @@ class Animation {
    * \param[in] row The row, counted from 0.
    * \return True if a word of the list stands in `row` and covers `column`.
    */
-  static bool IsPixelPartOfClockWords(ClockWords::WordsListType clock_words_table, byte column,
-                                      byte row);
+  static bool IsPixelPartOfClockWords(ClockWords::WordsListType clock_words_table, uint8_t column,
+                                      uint8_t row);
 
   /*!
    * \brief Returns whether the pixel at `index` belongs to a word of `clock_words_table`.
@@ -169,7 +170,7 @@ class Animation {
    * \param[in] index The index of the pixel, row * DISPLAY_NUMBER_OF_COLUMNS + column.
    * \return True if a word of the list covers the pixel.
    */
-  static bool IsPixelPartOfClockWords(ClockWords::WordsListType clock_words_table, byte index);
+  static bool IsPixelPartOfClockWords(ClockWords::WordsListType clock_words_table, uint8_t index);
 };
 
 #endif  // WORDCLOCK_SRC_ANIMATION_ANIMATION_H_

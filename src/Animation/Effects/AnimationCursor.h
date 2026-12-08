@@ -29,7 +29,7 @@
 class AnimationCursor : public Animation {
  private:
   ClockWords::WordsListType clock_words_table_{{display_words::WordIdType::kNone}};
-  byte current_pixel_index_{0u};
+  uint8_t current_pixel_index_{0u};
 
   void Reset();
 
@@ -55,7 +55,7 @@ class AnimationCursor : public Animation {
    *         animation is then left as it was, or AnimationError::kBusy if it is not idle; a running
    *         one then runs on, but ends on the words of `hour`:`minute`.
    */
-  utl::Status SetTime(byte hour, byte minute);
+  utl::Status SetTime(uint8_t hour, uint8_t minute);
 
   /*!
    * \brief Takes one step of the animation; does nothing while it is idle.
