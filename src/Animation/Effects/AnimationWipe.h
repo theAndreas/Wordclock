@@ -47,6 +47,7 @@ class AnimationWipe : public Animation {
   bool SetNextIndex();
   static void SetPixelDown(byte column, byte row);
   static void SetPixelRight(byte column, byte row);
+  static bool StepDownLeft(byte& column, byte& row);
 
  public:
   /*! \brief Makes the animation, with GetState() kNone until Init(). */

@@ -95,10 +95,6 @@ second look.** `.clang-tidy` turned each off with a reason when Wordclock came o
 against what the check finds now. Counted on 2026-12-07, each place once over every target, the
 tests and the fuzzers:
 
-- **Little or nothing left: on, with the rest fixed or reasoned at its place.**
-  cppcoreguidelines-pro-type-vararg (2, the simulator's `snprintf`),
-  misc-non-private-member-variables-in-classes (2), cppcoreguidelines-avoid-do-while (4) and
-  modernize-raw-string-literal (7).
 - **On, and off in the one folder its reason lives in**, by a `.clang-tidy` there:
   bugprone-std-namespace-modification (65) and google-runtime-float (5) in the AVR's
   `include/stl/`, cppcoreguidelines-pro-type-union-access (11) in `platform/avr-dx/`, whose
@@ -121,8 +117,8 @@ tests and the fuzzers:
   frameworks' headers).
 
 What settles each is the pull request that turns it on, or a reason in `.clang-tidy` that still
-holds against what it finds. The first group comes before the rest of the checks that are off
-for now, in a few small pull requests; the others after those.
+holds against what it finds. Those that found little or nothing are on again since #253 to #255,
+each place fixed or reasoned where it is; the rest come after the checks that are off for now.
 
 **Wordclock still writes some of what Utl offers.** The AVR's shims of `<limits>` and
 `<type_traits>` in `platform/avr-dx/include/stl/` have no public counterpart there and stay, as

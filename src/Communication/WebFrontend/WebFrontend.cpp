@@ -286,7 +286,7 @@ static_assert((sizeof(kAssets) / sizeof(kAssets[0])) <= WebFrontend::kMaxAssets,
 
 // The names of an option's values, as the array "values" of its object.
 void WriteValueNames(ChunkWriter& writer, message_catalog::OptionType const& option) {
-  writer.Put(",\"values\":[");
+  writer.Put(R"(,"values":[)");
   for (uint_fast8_t name_index{0u}; name_index < option.number_of_value_names; name_index++) {
     if (name_index > 0u) {
       writer.Put(',');
@@ -298,15 +298,15 @@ void WriteValueNames(ChunkWriter& writer, message_catalog::OptionType const& opt
 
 // One option of a command, as the object of the catalog's JSON that the pages build forms from.
 void WriteOption(ChunkWriter& writer, message_catalog::OptionType const& option) {
-  writer.Put("{\"short\":\"");
+  writer.Put(R"({"short":")");
   writer.Put(option.short_name);
-  writer.Put("\",\"label\":");
+  writer.Put(R"(","label":)");
   writer.PutString(option.label);
-  writer.Put(",\"type\":");
+  writer.Put(R"(,"type":)");
   writer.PutNumber(static_cast<uint16_t>(option.argument));
-  writer.Put(",\"min\":");
+  writer.Put(R"(,"min":)");
   writer.PutNumber(option.minimum);
-  writer.Put(",\"max\":");
+  writer.Put(R"(,"max":)");
   writer.PutNumber(option.maximum);
 
   /*
@@ -315,7 +315,7 @@ void WriteOption(ChunkWriter& writer, message_catalog::OptionType const& option)
    * that say so.
    */
   if (option.read_only) {
-    writer.Put(",\"readonly\":true");
+    writer.Put(R"(,"readonly":true)");
   }
 
   if ((option.value_names != nullptr) && (option.number_of_value_names > 0u)) {
@@ -359,11 +359,11 @@ void WebFrontend::WriteCommands(WebResponseBody& body) {
     if (index > 0u) {
       writer.Put(',');
     }
-    writer.Put("{\"number\":");
+    writer.Put(R"({"number":)");
     writer.PutNumber(command.number);
-    writer.Put(",\"label\":");
+    writer.Put(R"(,"label":)");
     writer.PutString(command.label);
-    writer.Put(",\"options\":[");
+    writer.Put(R"(,"options":[)");
 
     for (uint_fast8_t option_index{0u}; option_index < command.number_of_options; option_index++) {
       if (option_index > 0u) {
@@ -381,11 +381,11 @@ void WebFrontend::WriteCommands(WebResponseBody& body) {
 void WebFrontend::WriteDisplay(WebResponseBody& body) {
   ChunkWriter writer{body};
 
-  writer.Put("{\"columns\":");
+  writer.Put(R"({"columns":)");
   writer.PutNumber(DISPLAY_CHARACTERS_NUMBER_OF_COLUMNS);
-  writer.Put(",\"rows\":");
+  writer.Put(R"(,"rows":)");
   writer.PutNumber(DISPLAY_CHARACTERS_NUMBER_OF_ROWS);
-  writer.Put(",\"letters\":\"");
+  writer.Put(R"(,"letters":")");
 
   for (uint_fast8_t index{0u}; index < DISPLAY_CHARACTERS_NUMBER_OF_CHARACTERS; index++) {
     char utf8[2u];
@@ -397,7 +397,7 @@ void WebFrontend::WriteDisplay(WebResponseBody& body) {
     }
   }
 
-  writer.Put("\"}");
+  writer.Put(R"("})");
   writer.Finish();
 }
 

@@ -126,7 +126,7 @@ void TestWebHostReadsTheAnnouncedLength() {
       Exchange(host, "POST /update HTTP/1.1\r\nContent-Length: \t5\r\n\r\nhello")};
   Expect(refused.find("HTTP/1.1 400 Bad Request\r\n") == 0u,
          "a short upload must be refused with a 400");
-  Expect(refused.find("{\"ok\":false,\"error\":\"5 bytes is too small to be a firmware image\"}") !=
+  Expect(refused.find(R"({"ok":false,"error":"5 bytes is too small to be a firmware image"})") !=
              std::string::npos,
          "the refusal must name the bytes that arrived");
 

@@ -51,7 +51,7 @@ void AnimationWipe::ClearTimeTask() {
   byte column{Display::IndexToColumn(index_)};
   byte row{Display::IndexToRow(index_)};
 
-  do {
+  for (bool on_grid{true}; on_grid; on_grid = StepDownLeft(column, row)) {
     if (Display::GetInstance().GetPixel(column, row)) {
       if (set_pixel_state_ == SetPixelStateType::kDown) {
         SetPixelDown(column, row);
@@ -59,7 +59,7 @@ void AnimationWipe::ClearTimeTask() {
         SetPixelRight(column, row);
       }
     }
-  } while ((column-- != 0u) && (row++ < (DISPLAY_NUMBER_OF_ROWS - 1u)));
+  }
 
   if (set_pixel_state_ == SetPixelStateType::kDown) {
     set_pixel_state_ = SetPixelStateType::kRight;
@@ -77,15 +77,20 @@ void AnimationWipe::SetTimeTask() {
   byte column{Display::IndexToColumn(index_)};
   byte row{Display::IndexToRow(index_)};
 
-  do {
+  for (bool on_grid{true}; on_grid; on_grid = StepDownLeft(column, row)) {
     if (IsPixelPartOfClockWords(clock_words_table_, column, row)) {
       Display::GetInstance().SetPixel(column, row);
     }
-  } while ((column-- != 0u) && (row++ < (DISPLAY_NUMBER_OF_ROWS - 1u)));
+  }
 
   if (!SetNextIndex()) {
     FinishWithClockWords(clock_words_table_);
   }
+}
+
+// One pixel further down to the left along a diagonal; false once that leaves the grid.
+bool AnimationWipe::StepDownLeft(byte& column, byte& row) {
+  return (column-- != 0u) && (row++ < (DISPLAY_NUMBER_OF_ROWS - 1u));
 }
 
 bool AnimationWipe::SetNextIndex() {

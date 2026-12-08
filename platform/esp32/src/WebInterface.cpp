@@ -183,7 +183,7 @@ esp_err_t SendUpdateResult(httpd_req_t* request, bool ok, char const* reason) {
 
   if (ok) {
     httpd_resp_set_status(request, "200 OK");
-    string_tools::StringCopy(body, "{\"ok\":true}", sizeof(body));
+    string_tools::StringCopy(body, R"({"ok":true})", sizeof(body));
   } else {
     httpd_resp_set_status(request, "400 Bad Request");
     /*
@@ -193,9 +193,9 @@ esp_err_t SendUpdateResult(httpd_req_t* request, bool ok, char const* reason) {
     utl::string_view const text{reason};
     utl::string_view const bounded{text.data(),
                                    (text.size() < kReasonLength) ? text.size() : kReasonLength};
-    (void)(string_tools::StringAppend(body, "{\"ok\":false,\"error\":\"", sizeof(body)) &&
+    (void)(string_tools::StringAppend(body, R"({"ok":false,"error":")", sizeof(body)) &&
            string_tools::StringAppend(body, bounded, sizeof(body)) &&
-           string_tools::StringAppend(body, "\"}", sizeof(body)));
+           string_tools::StringAppend(body, R"("})", sizeof(body)));
     Serial.print(F("Web: update refused - "));
     Serial.println(reason);
   }

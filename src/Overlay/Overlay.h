@@ -81,6 +81,8 @@ class Overlay {
 
  protected:
   /*! \brief The state the overlay is in; the derived overlay reads it in its `Task()`. */
+  // Protected, as Animation's: an accessor pair would be the member under another name.
+  // NOLINTNEXTLINE(misc-non-private-member-variables-in-classes)
   StateType state_{StateType::kDisabled};
 
   /*! \brief Makes an overlay with the settings of a new clock, switched off. */

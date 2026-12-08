@@ -50,13 +50,9 @@ Checks: >
   -misc-include-cleaner,
   -performance-enum-size,
   -bugprone-throwing-static-initialization,
-  -cppcoreguidelines-avoid-do-while,
   -cppcoreguidelines-pro-type-reinterpret-cast,
-  -cppcoreguidelines-pro-type-vararg,
   -google-runtime-float,
   -google-runtime-int,
-  -misc-non-private-member-variables-in-classes,
-  -modernize-raw-string-literal,
   -readability-redundant-casting,
   -readability-use-anyofallof,
   -readability-use-std-min-max,
@@ -120,17 +116,12 @@ Checks: >
 # cert-err58-cpp, bugprone-throwing-static-initialization: one check under two names. It reports
 #   the singletons and the PROGMEM tables, a static object whose constructor could throw. Nothing
 #   here throws, and the whole design is static objects.
-# cppcoreguidelines-avoid-do-while: a do-while is the loop that runs at least once, as writing
-#   the digits of a number does for 0; the while it would become needs its first pass written
-#   out before it.
 # cppcoreguidelines-pro-type-union-access: the AVR's 16-bit registers, which its vendor header
 #   declares as unions of the word and its two bytes, TCB0.CCMP among them.
 # cppcoreguidelines-pro-type-reinterpret-cast: a register or a buffer read as bytes is what a
 #   firmware is made of - the settings blob to and from the store, a socket's address, F()'s
 #   strings, which the cores declare as a type of their own. Over fifty findings, none of them
 #   avoidable but by memcpy, which hides the same cast in a call.
-# cppcoreguidelines-pro-type-vararg: snprintf is the formatting every target has; the AVR has no
-#   <format> and no streams.
 # google-runtime-int, google-runtime-float: every finding is a name that is someone else's -
 #   Arduino's millis() and Print::print(unsigned long), and the list of integer and floating
 #   point types the AVR's stand-in for <type_traits> has to spell as the standard does.
@@ -139,12 +130,6 @@ Checks: >
 #   core's own headers include "Arduino.h" again and find this one, a cycle the include guards
 #   end. Every finding lies in the frameworks' headers, which the filter above does not keep out
 #   of this check.
-# misc-non-private-member-variables-in-classes: the state of an animation and of an overlay is
-#   kept in their base classes and driven by the derived ones, through the CRTP of Overlay. An
-#   accessor pair on it would be the member under another name.
-# modernize-raw-string-literal: it reports a JSON fragment once three quotes are escaped in it,
-#   and leaves the fragment beside it with two; half a writer in raw strings reads worse than
-#   all of it escaped.
 # misc-include-cleaner: a source leans on what its own header includes, as Google's rule allows
 #   and CLAUDE.md asks; the check wants every name's header included where it is used, which
 #   would put the headers of byte and of utl::Status into nearly every file.
