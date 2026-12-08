@@ -42,19 +42,14 @@ Checks: >
   -readability-identifier-length,
   -readability-named-parameter,
   -bugprone-easily-swappable-parameters,
-  -bugprone-narrowing-conversions,
   -bugprone-std-namespace-modification,
   -bugprone-suspicious-enum-usage,
-  -bugprone-too-small-loop-variable,
   -cert-err58-cpp,
   -cert-int09-c,
-  -cert-str34-c,
-  -clang-analyzer-optin.performance.Padding,
   -cppcoreguidelines-pro-type-union-access,
   -misc-header-include-cycle,
   -misc-include-cleaner,
   -performance-enum-size,
-  -performance-unnecessary-value-param,
   -readability-enum-initial-value,
   -bugprone-throwing-static-initialization,
   -clang-diagnostic-enum-enum-conversion,
@@ -67,7 +62,6 @@ Checks: >
   -misc-non-private-member-variables-in-classes,
   -modernize-raw-string-literal,
   -readability-redundant-casting,
-  -readability-suspicious-call-argument,
   -readability-use-anyofallof,
   -readability-use-std-min-max,
   -bugprone-dynamic-static-initializers,
@@ -122,17 +116,11 @@ Checks: >
 # bugprone-easily-swappable-parameters: it reports every SetPixel(byte column, byte row). The
 #   answer would be a type per coordinate, which is not what this firmware is; the parameters are
 #   named and the call sites are two lines from the definition.
-# bugprone-narrowing-conversions, cert-str34-c: 183 findings, which is byte arithmetic itself:
-#   every b = b + 1 promotes to int and narrows back. The alternative is a cast on every line of
-#   the display and animation code, which would hide the few casts that mean something.
 # bugprone-std-namespace-modification: avr-gcc ships no libstdc++, and platform/avr-dx/include/stl
 #   writes the part of std the core uses - array, limits, type_traits. Each of its declarations
 #   is a finding, and none lies anywhere else.
 # bugprone-suspicious-enum-usage: it reports every wxWidgets flag combination - wxLEFT | wxTOP is
 #   two enumerators of two enumerations, which is how that library is written.
-# bugprone-too-small-loop-variable: a byte counting over a table of a hundred entries. The
-#   truncation it warns about needs a container larger than the loop variable can address, and
-#   every table here is fixed and small - the largest is 110 pixels.
 # cert-err58-cpp, bugprone-throwing-static-initialization: one check under two names. It reports
 #   the singletons and the PROGMEM tables, a static object whose constructor could throw. Nothing
 #   here throws, and the whole design is static objects.
@@ -142,8 +130,6 @@ Checks: >
 # clang-diagnostic-enum-enum-conversion: the same as bugprone-suspicious-enum-usage, from the
 #   compiler: wxWidgets' flags, and the AVR vendor header's group configurations, which are
 #   enumerations of their own that a register takes ORed together, USART_CMODE | USART_CHSIZE.
-# clang-analyzer-optin.performance.Padding: it reports the message catalog's two structs. Their
-#   field order is the order the tables are written in, and those tables sit in flash.
 # cppcoreguidelines-avoid-do-while: a do-while is the loop that runs at least once, as writing
 #   the digits of a number does for 0; the while it would become needs its first pass written
 #   out before it.
@@ -177,13 +163,8 @@ Checks: >
 # performance-enum-size: it would put ": uint8_t" on some sixty enumerations, several of them
 #   members of structs that PROGMEM tables are memcpy_P'd out of, where the layout is the format
 #   of those tables.
-# performance-unnecessary-value-param: it reports Pixel, ClockDate and ClockTime passed by value.
-#   On a controller with two-byte pointers a three-byte value is cheaper by value than by
-#   reference, the opposite of what the check assumes.
 # readability-redundant-casting: what it calls redundant is so where an int has 16 bits, as on
 #   the AVR, and needed where it has 32: int16_t arithmetic is int arithmetic on the AVR alone.
-# readability-suspicious-call-argument: it compares names, and Bit::WriteBit(value, bit,
-#   bit_value) called with pixel_row, column and pixel_value looks swapped to it by the prefix.
 # readability-use-anyofallof, readability-use-std-min-max: <algorithm> is not in the std the
 #   AVR has, and the core is shared by every target.
 # bugprone-dynamic-static-initializers: every finding is a singleton's GetInstance(), whose

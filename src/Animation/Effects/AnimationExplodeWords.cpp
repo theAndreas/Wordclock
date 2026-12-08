@@ -157,7 +157,7 @@ bool AnimationExplodeWords::SetNextRowToClear() {
 
 bool AnimationExplodeWords::SetNextWordToSet() {
   for (uint_fast8_t index{static_cast<uint_fast8_t>(clock_words_table_index_ + 1u)};
-       index < clock_words_table_.size(); index++) {
+       index < ClockWords::kMaxNumberOfWords; index++) {
     if (clock_words_table_[index] != display_words::WordIdType::kNone) {
       clock_words_table_index_ = static_cast<byte>(index);
       SetWordToSet(clock_words_table_[clock_words_table_index_]);
