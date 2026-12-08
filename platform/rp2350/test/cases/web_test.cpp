@@ -33,6 +33,7 @@
 #include "WebInterface.h"
 #include "WordclockSerial.h"
 #include "utl/charconv_error.h"
+#include "utl/span.h"
 #include "utl/status.h"
 
 /*
@@ -571,7 +572,7 @@ TEST(WebTest, AnswersEverybodyWithNoPassword) {
   EXPECT_FALSE(System::GetInstance().IsConsoleProtected())
       << "a clock with no password is not protected";
   char none[16]{};
-  EXPECT_EQ(System::GetInstance().GetConsolePassword(none, sizeof(none)), SystemError::kNotFound)
+  EXPECT_EQ(System::GetInstance().GetConsolePassword(none), SystemError::kNotFound)
       << "and has none to hand out";
   request_authorised = false;
   EXPECT_FALSE(Fetch("/display").empty()) << "and answers a request that carries no credential";
@@ -593,16 +594,16 @@ TEST(WebTest, KeepsThePasswordAWriteCouldNotReplace) {
       << "a password whose write stops short is refused";
   littleFsWriteBudget() = static_cast<size_t>(-1);
   char kept[16]{};
-  EXPECT_TRUE(System::GetInstance().GetConsolePassword(kept, sizeof(kept)).IsOk() &&
+  EXPECT_TRUE(System::GetInstance().GetConsolePassword(kept).IsOk() &&
               (std::strcmp(kept, "hunter2") == 0))
       << "and the password before it stays";
   EXPECT_EQ(littleFsStore().count("/wc-network/console-pass.new"), 0u)
       << "and nothing is left beside it";
   char untouched[1]{'x'};
-  EXPECT_TRUE(
-      (System::GetInstance().GetConsolePassword(untouched, 0u) == SystemError::kInvalidString) &&
-      (untouched[0] == 'x'))
-      << "a capacity of 0 is refused, and the buffer left alone";
+  EXPECT_TRUE((System::GetInstance().GetConsolePassword(utl::span<char>{untouched, 0u}) ==
+               SystemError::kInvalidString) &&
+              (untouched[0] == 'x'))
+      << "an empty buffer is refused, and left alone";
 
   EXPECT_TRUE(System::GetInstance().SetConsolePassword("").IsOk()) << "the password can be cleared";
 }
@@ -662,7 +663,7 @@ TEST(WebTest, TakesTheCommandLinePasswordUpToTheNextOption) {
 
   StartServer();
   run("16 -Psecret -A1\n");
-  EXPECT_TRUE(System::GetInstance().GetConsolePassword(password, sizeof(password)).IsOk() &&
+  EXPECT_TRUE(System::GetInstance().GetConsolePassword(password).IsOk() &&
               (strcmp(password, "secret") == 0))
       << "a password is taken up to the next option";
   run("16\n");

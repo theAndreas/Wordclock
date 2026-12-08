@@ -58,7 +58,7 @@ bool IsNetworkJoined() { return WiFi.status() == WL_CONNECTED; }
  * Padding included, because a browser's header carries it and a comparison of the two has to
  * see the same string.
  */
-void ToBase64(char const* plain, size_t length, char* target, size_t capacity) {
+void ToBase64(utl::string_view plain, utl::span<char> target) {
   static constexpr char kAlphabet[] =
       "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
   // Three bytes of the input are four characters of six bits each, the first in the top bits.
@@ -68,24 +68,24 @@ void ToBase64(char const* plain, size_t length, char* target, size_t capacity) {
   static constexpr uint32_t kSextetMask{0x3Fu};
   size_t out{0u};
 
-  for (size_t in{0u}; in < length; in += 3u) {
+  for (size_t in{0u}; in < plain.size(); in += 3u) {
     uint32_t const byte0{static_cast<uint8_t>(plain[in])};
-    uint32_t const byte1{((in + 1u) < length) ? static_cast<uint8_t>(plain[in + 1u]) : 0u};
-    uint32_t const byte2{((in + 2u) < length) ? static_cast<uint8_t>(plain[in + 2u]) : 0u};
+    uint32_t const byte1{((in + 1u) < plain.size()) ? static_cast<uint8_t>(plain[in + 1u]) : 0u};
+    uint32_t const byte2{((in + 2u) < plain.size()) ? static_cast<uint8_t>(plain[in + 2u]) : 0u};
     uint32_t const triple{TripleBits::Combine(TripleBits::ShiftUp(byte0, 2u * kByteBits),
                                               TripleBits::ShiftUp(byte1, kByteBits), byte2)};
 
-    if ((out + 4u) >= capacity) {
+    if ((out + 4u) >= target.size()) {
       break;
     }
 
     target[out++] = kAlphabet[TripleBits::ReadBitGroup(triple, kSextetMask, 3u * kSextetBits)];
     target[out++] = kAlphabet[TripleBits::ReadBitGroup(triple, kSextetMask, 2u * kSextetBits)];
-    target[out++] = ((in + 1u) < length)
+    target[out++] = ((in + 1u) < plain.size())
                         ? kAlphabet[TripleBits::ReadBitGroup(triple, kSextetMask, kSextetBits)]
                         : '=';
     target[out++] =
-        ((in + 2u) < length) ? kAlphabet[TripleBits::ReadBitGroup(triple, kSextetMask)] : '=';
+        ((in + 2u) < plain.size()) ? kAlphabet[TripleBits::ReadBitGroup(triple, kSextetMask)] : '=';
   }
   target[out] = utl::kNullCharacter;
 }
@@ -96,7 +96,7 @@ void ToBase64(char const* plain, size_t length, char* target, size_t capacity) {
  * getString() counts the terminator, so an empty value answers 1 and reads as stored - an open
  * network's empty pass phrase does. ReadStoredSsid() takes an empty name for none.
  */
-utl::Status ReadStoredString(char const* key, char* string, size_t capacity) {
+utl::Status ReadStoredString(char const* key, utl::span<char> string) {
   string[0u] = utl::kNullCharacter;
 
   Preferences store;
@@ -104,7 +104,7 @@ utl::Status ReadStoredString(char const* key, char* string, size_t capacity) {
     return SystemError::kNotStored;
   }
 
-  size_t const length{store.getString(key, string, capacity)};
+  size_t const length{store.getString(key, string.data(), string.size())};
   store.end();
 
   if (length == 0u) {
@@ -122,23 +122,22 @@ utl::Status ReadStoredString(char const* key, char* string, size_t capacity) {
  * and a name stored empty by a firmware before SetNetworkCredentials() removed it would otherwise
  * be joined.
  */
-bool ReadStoredSsid(char* ssid) {
-  return ReadStoredString(kSsidKey, ssid, System::kSsidStringLength).IsOk() &&
-         (ssid[0u] != utl::kNullCharacter);
+bool ReadStoredSsid(utl::span<char> ssid) {
+  return ReadStoredString(kSsidKey, ssid).IsOk() && (ssid[0u] != utl::kNullCharacter);
 }
 
 constexpr bool IsSsidCompiledIn() { return sizeof(WORDCLOCK_WIFI_SSID) > 1u; }
 
 // Copies into the caller's buffer only if the whole string fits, so a value that grew
 // past what the field was sized for is reported as no value rather than as half of one.
-utl::Status CopyIfItFits(char const* value, char* string, size_t capacity) {
+utl::Status CopyIfItFits(char const* value, utl::span<char> string) {
   string[0u] = utl::kNullCharacter;
 
-  if (utl::string_view{value}.size() >= capacity) {
+  if (utl::string_view{value}.size() >= string.size()) {
     return SystemError::kInvalidString;
   }
 
-  string_tools::StringCopy(utl::span<char>{string, capacity}, value);
+  string_tools::StringCopy(string, value);
   return utl::Status::Ok();
 }
 
@@ -158,17 +157,17 @@ utl::Result<uint16_t> System::GetFreeMemoryInKibibytes() const {
   return static_cast<uint16_t>(ESP.getFreeHeap() / kBytesPerKibibyte);
 }
 
-utl::Status System::GetNetworkAddress(char* string) const {
+utl::Status System::GetNetworkAddress(utl::span<char> string) const {
   string[0u] = utl::kNullCharacter;
 
   if (!IsNetworkJoined()) {
     return SystemError::kNotJoined;
   }
 
-  return CopyIfItFits(WiFi.localIP().toString().c_str(), string, kAddressStringLength);
+  return CopyIfItFits(WiFi.localIP().toString().c_str(), string);
 }
 
-utl::Status System::GetLinkQuality(char* string) const {
+utl::Status System::GetLinkQuality(utl::span<char> string) const {
   string[0u] = utl::kNullCharacter;
 
   if (!IsNetworkJoined()) {
@@ -181,7 +180,7 @@ utl::Status System::GetLinkQuality(char* string) const {
    * out that the rest does not.
    */
   utl::Result<char*> const number_end{
-      utl::to_chars(string, &string[kLinkQualityStringLength - 1u], static_cast<int>(WiFi.RSSI()))};
+      utl::to_chars(string.data(), &string[string.size() - 1u], static_cast<int>(WiFi.RSSI()))};
   if (!number_end.IsOk()) {
     string[0u] = utl::kNullCharacter;
     return number_end.status();
@@ -190,13 +189,13 @@ utl::Status System::GetLinkQuality(char* string) const {
   return utl::Status::Ok();
 }
 
-utl::Status System::GetNetworkSsid(char* ssid) const {
+utl::Status System::GetNetworkSsid(utl::span<char> ssid) const {
   if (ReadStoredSsid(ssid)) {
     return utl::Status::Ok();
   }
 
   if (IsSsidCompiledIn()) {
-    return CopyIfItFits(WORDCLOCK_WIFI_SSID, ssid, kSsidStringLength);
+    return CopyIfItFits(WORDCLOCK_WIFI_SSID, ssid);
   }
 
   ssid[0u] = utl::kNullCharacter;
@@ -206,7 +205,7 @@ utl::Status System::GetNetworkSsid(char* ssid) const {
 bool System::IsNetworkConfigured() const {
   utl::array<char, kSsidStringLength> ssid{};
 
-  return GetNetworkSsid(ssid.data()).IsOk();
+  return GetNetworkSsid(ssid).IsOk();
 }
 
 utl::Status System::SetNetworkCredentials(char const* ssid, char const* password) {
@@ -231,7 +230,7 @@ utl::Status System::SetNetworkCredentials(char const* ssid, char const* password
    * point. An empty pass phrase is kept, as it is an open network's.
    */
   bool stored{false};
-  if (ssid[0u] == utl::kNullCharacter) {
+  if (utl::string_view{ssid}.empty()) {
     store.remove(kSsidKey);
     store.remove(kPasswordKey);
     stored = !store.isKey(kSsidKey);
@@ -260,10 +259,10 @@ void System::StartNetwork() {
 
   // The pass phrase from where the name came from: a stored one, which may be empty for an
   // open network, beside a stored name; the compiled-in one beside the compiled-in name.
-  if (ReadStoredSsid(ssid.data())) {
-    (void)ReadStoredString(kPasswordKey, password.data(), kPasswordStringLength);
-  } else if (GetNetworkSsid(ssid.data()).IsOk()) {
-    (void)CopyIfItFits(WORDCLOCK_WIFI_PASSWORD, password.data(), kPasswordStringLength);
+  if (ReadStoredSsid(ssid)) {
+    (void)ReadStoredString(kPasswordKey, password);
+  } else if (GetNetworkSsid(ssid).IsOk()) {
+    (void)CopyIfItFits(WORDCLOCK_WIFI_PASSWORD, password);
   } else {
     // Arduino's WiFi object, as the core writes it; the host suite's stand-in is an object too.
     WiFi.mode(WIFI_AP);  // NOLINT(readability-static-accessed-through-instance)
@@ -324,7 +323,7 @@ utl::Status System::ReconnectNetwork() {
 bool System::IsConsoleProtected() const {
   utl::array<char, kPasswordStringLength> password{};
 
-  return ReadStoredString(kConsolePasswordKey, password.data(), kPasswordStringLength).IsOk();
+  return ReadStoredString(kConsolePasswordKey, password).IsOk();
 }
 
 /*
@@ -338,7 +337,7 @@ bool System::IsConsoleCredentialValid(char const* credential) const {
   }
 
   utl::array<char, kPasswordStringLength> password{};
-  if (!ReadStoredString(kConsolePasswordKey, password.data(), kPasswordStringLength).IsOk()) {
+  if (!ReadStoredString(kConsolePasswordKey, password).IsOk()) {
     return true;
   }
 
@@ -354,8 +353,7 @@ bool System::IsConsoleCredentialValid(char const* credential) const {
   }
 
   utl::array<char, kEncodedLength> encoded{};
-  ToBase64(expected.data(), utl::string_view{expected.data()}.size(), encoded.data(),
-           encoded.size());
+  ToBase64(utl::string_view{expected.data()}, encoded);
 
   // The whole of both, length included: a comparison on the shorter of the two would accept a
   // prefix, which for a password is the one comparison that must not be lenient.
@@ -378,7 +376,7 @@ utl::Status System::SetConsolePassword(char const* password) {
   // An empty password removes the key rather than storing nothing under it, so that
   // IsConsoleProtected() has one state to recognise instead of two.
   bool const stored{
-      (password[0u] == utl::kNullCharacter)
+      utl::string_view{password}.empty()
           ? store.remove(kConsolePasswordKey)
           : (store.putString(kConsolePasswordKey, password) == utl::string_view{password}.size())};
   store.end();

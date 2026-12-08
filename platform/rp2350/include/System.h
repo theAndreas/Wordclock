@@ -24,6 +24,7 @@
 
 #include "Arduino.h"
 #include "utl/result.h"
+#include "utl/span.h"
 #include "utl/status.h"
 
 // The configuration: what a build chooses, which CLAUDE.md keeps as #define.
@@ -143,12 +144,12 @@ class System {
    * IsNetworkJoined() says so; otherwise this is refused. It is also refused if the address does
    * not fit `string`.
    *
-   * \param[out] string A buffer of kAddressStringLength.
+   * \param[out] string A buffer of kAddressStringLength characters or more.
    * \return Ok, or SystemError::kNotJoined while the clock is on no network, the access point open
    *         among it, or SystemError::kInvalidString if the address does not fit; `string` is then
    *         an empty string.
    */
-  utl::Status GetNetworkAddress(char* string) const;
+  [[nodiscard]] utl::Status GetNetworkAddress(utl::span<char> string) const;
 
   /*!
    * \brief Writes the received signal strength, in dBm.
@@ -157,13 +158,13 @@ class System {
    * rather than a number because it is negative, and the answer format
    * carries unsigned values.
    *
-   * \param[out] string A buffer of kLinkQualityStringLength.
+   * \param[out] string A buffer of kLinkQualityStringLength characters or more.
    * \return Ok, or SystemError::kNotJoined while the clock is on no network, or
    *         utl::CharconvError::kValueTooLarge if the strength has more digits than the buffer
    *         holds; `string` is then an empty string. Refused while the access point is open, as
    *         IsNetworkJoined() is false then.
    */
-  utl::Status GetLinkQuality(char* string) const;
+  [[nodiscard]] utl::Status GetLinkQuality(utl::span<char> string) const;
 
   /*!
    * \brief Writes the name of the network the clock is configured for.
@@ -175,12 +176,12 @@ class System {
    *
    * The pass phrase is deliberately not readable: it goes in and is never handed back out.
    *
-   * \param[out] ssid A buffer of kSsidStringLength.
+   * \param[out] ssid A buffer of kSsidStringLength characters or more.
    * \return Ok, or SystemError::kNotConfigured if no network is configured or
    *         SystemError::kInvalidString if the compiled-in name does not fit; `ssid` is then an
    *         empty string.
    */
-  utl::Status GetNetworkSsid(char* ssid) const;
+  [[nodiscard]] utl::Status GetNetworkSsid(utl::span<char> ssid) const;
 
   /*!
    * \brief Returns whether a network is configured for the clock to join.
@@ -253,15 +254,13 @@ class System {
    * compares it - where the ESP32's own check encodes and compares a blob. It reads the store on
    * every call.
    *
-   * \param[out] password A buffer of `capacity` characters.
-   * \param[in] capacity The length of `password`, its terminator included.
-   * \return Ok, or SystemError::kInvalidString if `password` is null or `capacity` is 0,
-   *         SystemError::kNotStored if the filesystem did not mount, or SystemError::kNotFound if
-   *         no password is stored; `password` is then an empty string, unless it is null or
-   *         `capacity` is 0, which leave it alone. A stored password longer than `capacity` - 1 is
-   *         cut short to that, and still answers Ok.
+   * \param[out] password The buffer, its terminator included.
+   * \return Ok, or SystemError::kInvalidString if `password` is empty, SystemError::kNotStored if
+   *         the filesystem did not mount, or SystemError::kNotFound if no password is stored;
+   *         `password` is then an empty string, unless it is empty and so left alone. A stored
+   *         password longer than its size - 1 is cut short to that, and still answers Ok.
    */
-  utl::Status GetConsolePassword(char* password, size_t capacity) const;
+  [[nodiscard]] utl::Status GetConsolePassword(utl::span<char> password) const;
 
   /*!
    * \brief Stores the password the web console asks for, or clears it for an empty one.

@@ -26,6 +26,7 @@
 #include "SystemError.h"
 #include "utl/null_character.h"
 #include "utl/result.h"
+#include "utl/span.h"
 #include "utl/status.h"
 
 // The configuration: what a build chooses, which CLAUDE.md keeps as #define.
@@ -101,11 +102,11 @@ class System {
    *
    * Refused in the simulator, which has no network.
    *
-   * \param[out] string A buffer of kAddressStringLength.
+   * \param[out] string A buffer of kAddressStringLength characters or more.
    * \return Ok, or SystemError::kNotJoined while the clock is on no network; `string` is then an
    *         empty string.
    */
-  utl::Status GetNetworkAddress(char* string) const {
+  [[nodiscard]] utl::Status GetNetworkAddress(utl::span<char> string) const {
     string[0u] = utl::kNullCharacter;
     return SystemError::kNotJoined;
   }
@@ -115,11 +116,11 @@ class System {
    *
    * Refused in the simulator, which has no network.
    *
-   * \param[out] string A buffer of kSsidStringLength.
+   * \param[out] string A buffer of kSsidStringLength characters or more.
    * \return Ok, or SystemError::kNotConfigured if no network is configured; `string` is then an
    *         empty string.
    */
-  utl::Status GetNetworkSsid(char* string) const {
+  [[nodiscard]] utl::Status GetNetworkSsid(utl::span<char> string) const {
     string[0u] = utl::kNullCharacter;
     return SystemError::kNotConfigured;
   }
@@ -181,11 +182,11 @@ class System {
    *
    * Refused in the simulator, which has no network.
    *
-   * \param[out] string A buffer of kLinkQualityStringLength.
+   * \param[out] string A buffer of kLinkQualityStringLength characters or more.
    * \return Ok, or SystemError::kNotJoined while the clock is on no network; `string` is then an
    *         empty string.
    */
-  utl::Status GetLinkQuality(char* string) const {
+  [[nodiscard]] utl::Status GetLinkQuality(utl::span<char> string) const {
     string[0u] = utl::kNullCharacter;
     return SystemError::kNotJoined;
   }

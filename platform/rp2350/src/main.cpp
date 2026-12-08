@@ -54,7 +54,7 @@ uint32_t next_tick_ms{0u};
 void ReportNetwork() {
   utl::array<char, System::kSsidStringLength> ssid{};
 
-  if (System::GetInstance().GetNetworkSsid(ssid.data()).IsOk()) {
+  if (System::GetInstance().GetNetworkSsid(ssid).IsOk()) {
     Serial.print(F("WiFi: joining "));
     Serial.println(ssid.data());
   } else {
