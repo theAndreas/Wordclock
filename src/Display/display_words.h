@@ -27,7 +27,7 @@
 namespace display_words {
 
 /*! \brief The words of the clock, by id. */
-enum class WordIdType : byte {
+enum class WordIdType : uint8_t {
   kNone,         /*!< No word: its length of 0 lights nothing. */
   kEs,           /*!< The word ES. */
   kIst,          /*!< The word IST. */
@@ -59,7 +59,7 @@ enum class WordIdType : byte {
 };
 
 /*! \brief The number of words, `kNone` included. */
-constexpr byte kNumberOfWords{static_cast<byte>(WordIdType::kNumberOfWords)};
+constexpr uint8_t kNumberOfWords{static_cast<uint8_t>(WordIdType::kNumberOfWords)};
 
 /*! \brief An entry of the word table: a DisplayWord. */
 using DisplayWordsTableElementType = DisplayWord;
@@ -80,7 +80,7 @@ utl::Result<DisplayWord> GetDisplayWordAt(WordIdType word_id);
  * \return The number of its letters, or utl::IndexError::kOutOfRange if `word_id` is not a word,
  *         such as `kNumberOfWords`.
  */
-utl::Result<byte> GetDisplayWordLengthAt(WordIdType word_id);
+utl::Result<uint8_t> GetDisplayWordLengthAt(WordIdType word_id);
 
 /*!
  * \brief Returns the column of the first letter of the word `word_id`, or why not.
@@ -89,7 +89,7 @@ utl::Result<byte> GetDisplayWordLengthAt(WordIdType word_id);
  * \return The column, counted from 0, or utl::IndexError::kOutOfRange if `word_id` is not a word,
  *         such as `kNumberOfWords`.
  */
-utl::Result<byte> GetDisplayWordColumnAt(WordIdType word_id);
+utl::Result<uint8_t> GetDisplayWordColumnAt(WordIdType word_id);
 
 /*!
  * \brief Returns the row of the word `word_id`, or why not.
@@ -98,7 +98,7 @@ utl::Result<byte> GetDisplayWordColumnAt(WordIdType word_id);
  * \return The row, counted from 0, or utl::IndexError::kOutOfRange if `word_id` is not a word, such
  *         as `kNumberOfWords`.
  */
-utl::Result<byte> GetDisplayWordRowAt(WordIdType word_id);
+utl::Result<uint8_t> GetDisplayWordRowAt(WordIdType word_id);
 
 /*!
  * \brief Returns where the word `word_id` stands.
@@ -115,7 +115,7 @@ DisplayWord GetDisplayWord(WordIdType word_id);
  * \param[in] word_id The id of the word.
  * \return The row, counted from 0, or 0 if `word_id` is not a word.
  */
-byte GetDisplayWordRow(WordIdType word_id);
+uint8_t GetDisplayWordRow(WordIdType word_id);
 
 /*!
  * \brief Returns the column of the first letter of the word `word_id`.
@@ -123,7 +123,7 @@ byte GetDisplayWordRow(WordIdType word_id);
  * \param[in] word_id The id of the word.
  * \return The column, counted from 0, or 0 if `word_id` is not a word.
  */
-byte GetDisplayWordColumn(WordIdType word_id);
+uint8_t GetDisplayWordColumn(WordIdType word_id);
 
 /*!
  * \brief Returns the length of the word `word_id`.
@@ -131,7 +131,7 @@ byte GetDisplayWordColumn(WordIdType word_id);
  * \param[in] word_id The id of the word.
  * \return The number of its letters, or 0 if `word_id` is not a word.
  */
-byte GetDisplayWordLength(WordIdType word_id);
+uint8_t GetDisplayWordLength(WordIdType word_id);
 
 /*!
  * \brief Returns whether `word_id` is a word of the table, `kNone` included.

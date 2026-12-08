@@ -53,7 +53,7 @@ static_assert(kDisplayWordsTable.size() == kNumberOfWords,
               "a word without its place, or a place without its word");
 
 // The unchecked read. The public readers check the id and then call this.
-DisplayWordsTableElementType GetDisplayWordsTableElement(byte word_id) {
+DisplayWordsTableElementType GetDisplayWordsTableElement(uint8_t word_id) {
   return utl::flash_span<DisplayWordsTableElementType>{kDisplayWordsTable}[word_id];
 }
 
@@ -66,11 +66,11 @@ DisplayWord GetDisplayWord(WordIdType word_id) {
   return GetDisplayWordsTableElement(utl::to_underlying(word_id));
 }
 
-byte GetDisplayWordRow(WordIdType word_id) { return GetDisplayWord(word_id).GetRow(); }
+uint8_t GetDisplayWordRow(WordIdType word_id) { return GetDisplayWord(word_id).GetRow(); }
 
-byte GetDisplayWordColumn(WordIdType word_id) { return GetDisplayWord(word_id).GetColumn(); }
+uint8_t GetDisplayWordColumn(WordIdType word_id) { return GetDisplayWord(word_id).GetColumn(); }
 
-byte GetDisplayWordLength(WordIdType word_id) { return GetDisplayWord(word_id).GetLength(); }
+uint8_t GetDisplayWordLength(WordIdType word_id) { return GetDisplayWord(word_id).GetLength(); }
 
 utl::Result<DisplayWord> GetDisplayWordAt(WordIdType word_id) {
   if (!IsWordIdValid(word_id)) {
@@ -79,21 +79,21 @@ utl::Result<DisplayWord> GetDisplayWordAt(WordIdType word_id) {
   return GetDisplayWordsTableElement(utl::to_underlying(word_id));
 }
 
-utl::Result<byte> GetDisplayWordLengthAt(WordIdType word_id) {
+utl::Result<uint8_t> GetDisplayWordLengthAt(WordIdType word_id) {
   if (!IsWordIdValid(word_id)) {
     return utl::IndexError::kOutOfRange;
   }
   return GetDisplayWordsTableElement(utl::to_underlying(word_id)).GetLength();
 }
 
-utl::Result<byte> GetDisplayWordColumnAt(WordIdType word_id) {
+utl::Result<uint8_t> GetDisplayWordColumnAt(WordIdType word_id) {
   if (!IsWordIdValid(word_id)) {
     return utl::IndexError::kOutOfRange;
   }
   return GetDisplayWordsTableElement(utl::to_underlying(word_id)).GetColumn();
 }
 
-utl::Result<byte> GetDisplayWordRowAt(WordIdType word_id) {
+utl::Result<uint8_t> GetDisplayWordRowAt(WordIdType word_id) {
   if (!IsWordIdValid(word_id)) {
     return utl::IndexError::kOutOfRange;
   }

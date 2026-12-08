@@ -48,31 +48,31 @@ constexpr utl::array<
  * swapping its arguments; the two that did not compensate read past the end of the
  * table for the last column. Nothing called any of them, so nothing showed it.
  */
-DisplayCharactersTableElementType GetDisplayCharactersTableElement(byte column, byte row) {
+DisplayCharactersTableElementType GetDisplayCharactersTableElement(uint8_t column, uint8_t row) {
   return utl::flash_span<DisplayCharactersTableElementType>{kDisplayCharactersTable[row]}[column];
 }
-DisplayCharactersTableElementType GetDisplayCharactersTableElement(byte index) {
-  byte column{0u};
-  byte row{0u};
+DisplayCharactersTableElementType GetDisplayCharactersTableElement(uint8_t index) {
+  uint8_t column{0u};
+  uint8_t row{0u};
   IndexToColumnAndRow(index, column, row);
   return GetDisplayCharactersTableElement(column, row);
 }
 
 }  // namespace
 
-void IndexToColumnAndRow(byte index, byte& column, byte& row) {
+void IndexToColumnAndRow(uint8_t index, uint8_t& column, uint8_t& row) {
   column = index % DISPLAY_CHARACTERS_NUMBER_OF_COLUMNS;
   row = index / DISPLAY_CHARACTERS_NUMBER_OF_COLUMNS;
 }
 
-char GetCharacter(byte column, byte row) {
+char GetCharacter(uint8_t column, uint8_t row) {
   if (!IsColumnAndRowValid(column, row)) {
     return kNoCharacter;
   }
   return GetDisplayCharactersTableElement(column, row);
 }
 
-char GetCharacter(byte index) {
+char GetCharacter(uint8_t index) {
   if (!IsIndexValid(index)) {
     return kNoCharacter;
   }
@@ -86,14 +86,14 @@ char GetCharacter(CharacterIdType character_id) {
   return GetDisplayCharactersTableElement(utl::to_underlying(character_id));
 }
 
-utl::Result<char> GetCharacterAt(byte column, byte row) {
+utl::Result<char> GetCharacterAt(uint8_t column, uint8_t row) {
   if (!IsColumnAndRowValid(column, row)) {
     return utl::IndexError::kOutOfRange;
   }
   return GetDisplayCharactersTableElement(column, row);
 }
 
-utl::Result<char> GetCharacterAt(byte index) {
+utl::Result<char> GetCharacterAt(uint8_t index) {
   if (!IsIndexValid(index)) {
     return utl::IndexError::kOutOfRange;
   }

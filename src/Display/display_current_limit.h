@@ -55,7 +55,7 @@ using CurrentType = uint32_t;
  * \brief The answer where the supply is not the binding constraint, 255, and the value the strip's
  *        master carries when nothing is being held back.
  */
-constexpr byte kNoLimit{255u};
+constexpr uint8_t kNoLimit{255u};
 
 /*! \brief What the functions of the namespace are built from, not part of its interface. */
 namespace internal {
@@ -80,7 +80,7 @@ constexpr CurrentType kChannelCurrentAtFullMicroAmps{20000u};
 constexpr CurrentType kIdleCurrentPerLedMicroAmps{1000u};
 
 /*! \brief The value of a channel at full, 255. */
-constexpr byte kChannelValueAtFull{255u};
+constexpr uint8_t kChannelValueAtFull{255u};
 
 /*
  * Dimming multiplies by the brightness and shifts by eight, so the factor a brightness
@@ -99,7 +99,7 @@ constexpr CurrentType kBrightnessScale{256u};
  */
 // Bounded by 255 * 765 * 20000, which stays inside 32 bits with room to spare - so no
 // display this code could be built for overflows it.
-constexpr CurrentType GetLitCurrentAtFullMicroAmps(byte lit_pixels, uint16_t channel_sum) {
+constexpr CurrentType GetLitCurrentAtFullMicroAmps(uint8_t lit_pixels, uint16_t channel_sum) {
   return static_cast<CurrentType>(lit_pixels) * channel_sum * kChannelCurrentAtFullMicroAmps /
          kChannelValueAtFull;
 }
@@ -116,7 +116,7 @@ constexpr CurrentType GetLitCurrentAtFullMicroAmps(byte lit_pixels, uint16_t cha
  * \param[in] led_count The number of LEDs of the strip.
  * \return The current, 1 mA per LED, in microamps.
  */
-constexpr CurrentType GetIdleCurrentMicroAmps(byte led_count) {
+constexpr CurrentType GetIdleCurrentMicroAmps(uint8_t led_count) {
   return static_cast<CurrentType>(led_count) * internal::kIdleCurrentPerLedMicroAmps;
 }
 
@@ -128,7 +128,7 @@ namespace internal {
  * \param[in] led_count The number of LEDs of the strip.
  * \return The current, in microamps, or 0 if the idle current takes up the whole budget.
  */
-constexpr CurrentType GetAvailableMicroAmps(byte led_count) {
+constexpr CurrentType GetAvailableMicroAmps(uint8_t led_count) {
   CurrentType const idle{GetIdleCurrentMicroAmps(led_count)};
 
   return (kBudgetMicroAmps > idle) ? (kBudgetMicroAmps - idle) : 0u;
@@ -145,7 +145,7 @@ constexpr CurrentType GetAvailableMicroAmps(byte led_count) {
  * \param[in] blue The blue channel, 0 to 255.
  * \return The sum, 0 to 765.
  */
-constexpr uint16_t ToChannelSum(byte red, byte green, byte blue) {
+constexpr uint16_t ToChannelSum(uint8_t red, uint8_t green, uint8_t blue) {
   return static_cast<uint16_t>(red + green + blue);
 }
 
@@ -162,7 +162,7 @@ constexpr uint16_t ToChannelSum(byte red, byte green, byte blue) {
  * \param[in] channel_sum The colour of the lit pixels, as ToChannelSum() gives it.
  * \return The current, in microamps.
  */
-constexpr CurrentType GetCurrentAtFullBrightnessMicroAmps(byte led_count, byte lit_pixels,
+constexpr CurrentType GetCurrentAtFullBrightnessMicroAmps(uint8_t led_count, uint8_t lit_pixels,
                                                           uint16_t channel_sum) {
   return GetIdleCurrentMicroAmps(led_count) +
          internal::GetLitCurrentAtFullMicroAmps(lit_pixels, channel_sum);
@@ -186,7 +186,7 @@ constexpr CurrentType GetCurrentAtFullBrightnessMicroAmps(byte led_count, byte l
  *         if the lit pixels at full brightness fit what is left of it, and else what is left times
  *         256 over their current at full brightness, rounded down.
  */
-constexpr byte ToBrightnessLimit(byte led_count, byte lit_pixels, uint16_t channel_sum) {
+constexpr uint8_t ToBrightnessLimit(uint8_t led_count, uint8_t lit_pixels, uint16_t channel_sum) {
   CurrentType const available{internal::GetAvailableMicroAmps(led_count)};
   CurrentType const at_full{internal::GetLitCurrentAtFullMicroAmps(lit_pixels, channel_sum)};
 
@@ -197,7 +197,7 @@ constexpr byte ToBrightnessLimit(byte led_count, byte lit_pixels, uint16_t chann
     return kNoLimit;
   }
 
-  return static_cast<byte>(available * internal::kBrightnessScale / at_full);
+  return static_cast<uint8_t>(available * internal::kBrightnessScale / at_full);
 }
 
 }  // namespace display_current_limit

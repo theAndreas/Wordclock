@@ -149,7 +149,7 @@ class Display {
   using WordIdType = display_words::WordIdType;
 
  private:
-  static constexpr byte kWordLengthUnlimited{0u};
+  static constexpr uint8_t kWordLengthUnlimited{0u};
   StateType state_{StateType::kNone};
   /*
    * Whether the display was last asked to be on, true because a strip comes up lit. Kept
@@ -164,24 +164,24 @@ class Display {
    * initial brightness, so the first task establishes a defined state; the display is
    * still empty then, which makes that first pass free.
    */
-  byte applied_brightness_{0u};
+  uint8_t applied_brightness_{0u};
   /*
    * master the strip was last handed. Full, because that is where Pixels starts - and
    * because writing it marks the frame dirty, so this exists to write it only when the cap
    * has actually moved rather than on every task run.
    */
-  byte applied_current_limit_{display_current_limit::kNoLimit};
+  uint8_t applied_current_limit_{display_current_limit::kNoLimit};
   utl::reference_wrapper<Pixels> pixel_stripe_;
   DisplayColor color_;
   DisplayBrightness brightness_;
 
   explicit Display(Pixel color);
-  Display(byte red, byte green, byte blue);
+  Display(ColorType red, ColorType green, ColorType blue);
   ~Display() = default;
 
   // The one place a column and a row become an index on the strip, so the wiring is
   // written once instead of as a #if in every entry point that takes a column.
-  static byte ToIndex(byte column, byte row) {
+  static uint8_t ToIndex(uint8_t column, uint8_t row) {
 #if DISPLAY_LED_STRIPE_SERPENTINE
     /* if led stripe is snake or serpentine the odd row: count from right to left */
     return TransformToSerpentine(column, row);
@@ -201,10 +201,10 @@ class Display {
   void ApplyCurrentLimit();
   void ResumeAtCurrentLimit();
 
-  [[nodiscard]] byte GetNumberOfLitPixels() const;
-  [[nodiscard]] byte GetCurrentLimit() const;
+  [[nodiscard]] uint8_t GetNumberOfLitPixels() const;
+  [[nodiscard]] uint8_t GetCurrentLimit() const;
 
-  [[nodiscard]] Pixel GetColorDimmed(byte brightness) const;
+  [[nodiscard]] Pixel GetColorDimmed(uint8_t brightness) const;
 
   /*
    * The colour a lit pixel is written in, decided here once rather than at every writer -
@@ -267,7 +267,7 @@ class Display {
    *
    * \return The brightness setting, from 0 to 255.
    */
-  [[nodiscard]] byte GetBrightness() const { return brightness_.GetBrightness(); }
+  [[nodiscard]] uint8_t GetBrightness() const { return brightness_.GetBrightness(); }
 
   /*!
    * \brief Sets whether the brightness follows the light sensor, and applies it at once.
@@ -359,7 +359,7 @@ class Display {
    * \note Where DisplayColor does the dimming, as by default, no brightness turns a lit pixel off:
    *       DisplayColor dims a colour that is above 0 to 1 at the least.
    */
-  void SetBrightness(byte brightness);
+  void SetBrightness(uint8_t brightness);
 
   /*!
    * \brief Lights the letter `character_id` in the colour of the display.
@@ -416,7 +416,7 @@ class Display {
    * \return Ok, or utl::IndexError::kOutOfRange if `word_id` is not a word, such as
    *         `kNumberOfWords`; nothing is then lit.
    */
-  utl::Status SetWord(WordIdType word_id, byte max_length = kWordLengthUnlimited);
+  utl::Status SetWord(WordIdType word_id, uint8_t max_length = kWordLengthUnlimited);
 
   /*!
    * \brief Turns the letters of the word `word_id` off.
@@ -443,7 +443,7 @@ class Display {
    * \return Ok, or utl::IndexError::kOutOfRange if `column` or `row` lies off the grid; the pixels
    *         are then left as they were.
    */
-  utl::Status WritePixel(byte column, byte row, PixelValueType value) {
+  utl::Status WritePixel(uint8_t column, uint8_t row, PixelValueType value) {
     return value ? SetPixel(column, row) : ClearPixel(column, row);
   }
 
@@ -467,7 +467,7 @@ class Display {
    * \return Ok, or utl::IndexError::kOutOfRange if `column` or `row` lies off the grid; the pixels
    *         are then left as they were.
    */
-  utl::Status SetPixel(byte column, byte row);
+  utl::Status SetPixel(uint8_t column, uint8_t row);
 
   /*!
    * \brief Lights the pixel at `index` in the colour of the display.
@@ -492,7 +492,7 @@ class Display {
    * \return Ok, or utl::IndexError::kOutOfRange if `column` or `row` lies off the grid; the pixels
    *         are then left as they were.
    */
-  utl::Status SetPixel(byte column, byte row, byte brightness);
+  utl::Status SetPixel(uint8_t column, uint8_t row, uint8_t brightness);
 
   /*!
    * \brief Turns the pixel at `column` and `row` off.
@@ -502,7 +502,7 @@ class Display {
    * \return Ok, or utl::IndexError::kOutOfRange if `column` or `row` lies off the grid; the pixels
    *         are then left as they were.
    */
-  utl::Status ClearPixel(byte column, byte row);
+  utl::Status ClearPixel(uint8_t column, uint8_t row);
 
   /*!
    * \brief Turns the pixel at `index` off.
@@ -522,7 +522,7 @@ class Display {
    * \return Ok, or utl::IndexError::kOutOfRange if `column` or `row` lies off the grid; the pixels
    *         are then left as they were.
    */
-  utl::Status TogglePixel(byte column, byte row);
+  utl::Status TogglePixel(uint8_t column, uint8_t row);
 
   /*!
    * \brief Turns the pixel at `index` off if it is lit, and lights it in the colour of the display
@@ -542,7 +542,7 @@ class Display {
    * \return True if the pixel is lit, or utl::IndexError::kOutOfRange if `column` or `row` lies off
    *         the grid.
    */
-  utl::Result<PixelValueType> GetPixelAt(byte column, byte row) const;
+  utl::Result<PixelValueType> GetPixelAt(uint8_t column, uint8_t row) const;
 
   /*!
    * \brief Returns whether the pixel at `index` is lit, or why not.
@@ -559,7 +559,7 @@ class Display {
    * \param[in] row The row of the grid, counted from 0.
    * \return True if the pixel is lit; false if `column` or `row` lies off the grid.
    */
-  [[nodiscard]] PixelValueType GetPixel(byte column, byte row) const;
+  [[nodiscard]] PixelValueType GetPixel(uint8_t column, uint8_t row) const;
 
   /*!
    * \brief Returns whether the pixel at `index` is lit.
@@ -576,7 +576,7 @@ class Display {
    * \return The pixels, bit n for column n, or utl::IndexError::kOutOfRange if `row` lies off the
    *         grid.
    */
-  utl::Result<PixelRowType> GetPixelRowAt(byte row) const;
+  utl::Result<PixelRowType> GetPixelRowAt(uint8_t row) const;
 
   /*!
    * \brief Returns which pixels of the row `row` are lit.
@@ -584,7 +584,7 @@ class Display {
    * \param[in] row The row of the grid, counted from 0.
    * \return The pixels, bit n for column n; 0 if `row` lies off the grid.
    */
-  [[nodiscard]] PixelRowType GetPixelRow(byte row) const;
+  [[nodiscard]] PixelRowType GetPixelRow(uint8_t row) const;
 
   /*!
    * \brief Returns which pixels of the column `column` are lit, or why not.
@@ -593,7 +593,7 @@ class Display {
    * \return The pixels, bit n for row n, or utl::IndexError::kOutOfRange if `column` lies off the
    *         grid.
    */
-  utl::Result<PixelColumnType> GetPixelColumnAt(byte column) const;
+  utl::Result<PixelColumnType> GetPixelColumnAt(uint8_t column) const;
 
   /*!
    * \brief Returns which pixels of the column `column` are lit.
@@ -601,7 +601,7 @@ class Display {
    * \param[in] column The column of the grid, counted from 0.
    * \return The pixels, bit n for row n; 0 if `column` lies off the grid.
    */
-  [[nodiscard]] PixelColumnType GetPixelColumn(byte column) const;
+  [[nodiscard]] PixelColumnType GetPixelColumn(uint8_t column) const;
 
   /*!
    * \brief Lights the pixels of the row `row` whose bits are set, and turns the others off.
@@ -612,7 +612,7 @@ class Display {
    * \return Ok, or utl::IndexError::kOutOfRange if `row` lies off the grid; the pixels are then
    *         left as they were.
    */
-  utl::Status SetPixelRow(byte row, PixelRowType pixel_row);
+  utl::Status SetPixelRow(uint8_t row, PixelRowType pixel_row);
 
   /*!
    * \brief Lights the pixels of the column `column` whose bits are set, and turns the others off.
@@ -622,7 +622,7 @@ class Display {
    * \return Ok, or utl::IndexError::kOutOfRange if `column` lies off the grid; the pixels are then
    *         left as they were.
    */
-  utl::Status SetPixelColumn(byte column, PixelColumnType pixel_column);
+  utl::Status SetPixelColumn(uint8_t column, PixelColumnType pixel_column);
 
   /*!
    * \brief Returns whether `index` is the index of a pixel.
@@ -644,7 +644,7 @@ class Display {
    * \return True if `column` lies below DISPLAY_NUMBER_OF_COLUMNS and `row` below
    *         DISPLAY_NUMBER_OF_ROWS.
    */
-  static constexpr bool IsColumnAndRowValid(byte column, byte row) {
+  static constexpr bool IsColumnAndRowValid(uint8_t column, uint8_t row) {
     return (column < DISPLAY_NUMBER_OF_COLUMNS) && (row < DISPLAY_NUMBER_OF_ROWS);
   }
 
@@ -937,7 +937,7 @@ class Display {
    * \param[in] level 255 for no dimming; below that, the brightness is scaled by (`level` + 1) /
    *                  256, rounding down.
    */
-  void SetBrightnessFadeLevel(byte level) {
+  void SetBrightnessFadeLevel(uint8_t level) {
     brightness_.SetFadeLevel(level);
     ApplyBrightness();
   }
@@ -949,7 +949,7 @@ class Display {
   }
 
   /*! \brief Returns the night level, 255 while the night does not dim the display. */
-  [[nodiscard]] byte GetBrightnessNightLevel() const { return brightness_.GetNightLevel(); }
+  [[nodiscard]] uint8_t GetBrightnessNightLevel() const { return brightness_.GetNightLevel(); }
 
   /*!
    * \brief Dims the display by the night level `level`, and applies it at once.
@@ -960,7 +960,7 @@ class Display {
    * \param[in] level 255 for no dimming; below that, the brightness is scaled by (`level` + 1) /
    *                  256, rounding down.
    */
-  void SetBrightnessNightLevel(byte level) {
+  void SetBrightnessNightLevel(uint8_t level) {
     brightness_.SetNightLevel(level);
     ApplyBrightness();
   }
@@ -999,7 +999,7 @@ class Display {
    * \param[out] column The column, counted from 0.
    * \param[out] row The row, counted from 0.
    */
-  static void IndexToColumnAndRow(IndexType index, byte& column, byte& row) {
+  static void IndexToColumnAndRow(IndexType index, uint8_t& column, uint8_t& row) {
     row = index / DISPLAY_NUMBER_OF_COLUMNS;
     column = index % DISPLAY_NUMBER_OF_COLUMNS;
   }
@@ -1010,7 +1010,7 @@ class Display {
    * \param[in] index The index of the pixel.
    * \return The column, counted from 0.
    */
-  static byte IndexToColumn(IndexType index) { return index % DISPLAY_NUMBER_OF_COLUMNS; }
+  static uint8_t IndexToColumn(IndexType index) { return index % DISPLAY_NUMBER_OF_COLUMNS; }
 
   /*!
    * \brief Returns the row of the pixel `index`.
@@ -1019,7 +1019,7 @@ class Display {
    * \return The row, counted from 0. It is not checked: an index past the last pixel gives a row
    *         past the last row.
    */
-  static byte IndexToRow(IndexType index) { return index / DISPLAY_NUMBER_OF_COLUMNS; }
+  static uint8_t IndexToRow(IndexType index) { return index / DISPLAY_NUMBER_OF_COLUMNS; }
 
   /*!
    * \brief Returns the index of the pixel at `column` and `row` on a path that runs from left to
@@ -1031,7 +1031,7 @@ class Display {
    * \param[in] row The row, counted from 0.
    * \return The index along that path. Neither is checked.
    */
-  static byte TransformToSerpentine(byte column, byte row);
+  static uint8_t TransformToSerpentine(uint8_t column, uint8_t row);
 
   /*!
    * \brief Returns TransformToSerpentine() of the column and the row of the pixel `index`.
@@ -1039,7 +1039,7 @@ class Display {
    * \param[in] index The index of the pixel.
    * \return The index along the serpentine path. It is not checked.
    */
-  static byte TransformToSerpentine(IndexType index);
+  static uint8_t TransformToSerpentine(IndexType index);
 
   /*!
    * \brief Returns the index of the pixel at `column` and `row`.
@@ -1049,8 +1049,8 @@ class Display {
    * \return row * DISPLAY_NUMBER_OF_COLUMNS + column. It is not checked: a column past the last one
    *         gives the index of a pixel in a later row.
    */
-  static byte ColumnAndRowToIndex(byte column, byte row) {
-    return static_cast<byte>((row * DISPLAY_NUMBER_OF_COLUMNS) + column);
+  static uint8_t ColumnAndRowToIndex(uint8_t column, uint8_t row) {
+    return static_cast<uint8_t>((row * DISPLAY_NUMBER_OF_COLUMNS) + column);
   }
 };
 

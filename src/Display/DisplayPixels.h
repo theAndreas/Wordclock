@@ -57,7 +57,7 @@ class DisplayPixels {
    * \param[in] row The row of the grid, counted from 0.
    * \return True if the pixel is lit.
    */
-  [[nodiscard]] boolean GetPixel(byte column, byte row) const {
+  [[nodiscard]] boolean GetPixel(uint8_t column, uint8_t row) const {
     return pixels_buffer_[row][column];
   }
 
@@ -67,7 +67,7 @@ class DisplayPixels {
    * \param[in] column The column of the grid, counted from 0.
    * \param[in] row The row of the grid, counted from 0.
    */
-  void SetPixel(byte column, byte row) { pixels_buffer_[row][column] = true; }
+  void SetPixel(uint8_t column, uint8_t row) { pixels_buffer_[row][column] = true; }
 
   /*!
    * \brief Lights the pixel at `index`.
@@ -85,7 +85,7 @@ class DisplayPixels {
    * \param[in] column The column of the grid, counted from 0.
    * \param[in] row The row of the grid, counted from 0.
    */
-  void ClearPixel(byte column, byte row) { pixels_buffer_[row][column] = false; }
+  void ClearPixel(uint8_t column, uint8_t row) { pixels_buffer_[row][column] = false; }
 
   /*!
    * \brief Lights or clears the pixel at `column` and `row`.
@@ -94,7 +94,7 @@ class DisplayPixels {
    * \param[in] row The row of the grid, counted from 0.
    * \param[in] value True to light the pixel, false to clear it.
    */
-  void WritePixel(byte column, byte row, bool value) { pixels_buffer_[row][column] = value; }
+  void WritePixel(uint8_t column, uint8_t row, bool value) { pixels_buffer_[row][column] = value; }
 
   /*!
    * \brief Lights the letters of the word `word_id`.
@@ -120,8 +120,8 @@ class DisplayPixels {
     for (uint_fast8_t column{0u}; column < DISPLAY_NUMBER_OF_COLUMNS; column++) {
       for (uint_fast8_t row{0u}; row < DISPLAY_NUMBER_OF_ROWS; row++) {
         Display::GetInstance().WritePixel(
-            static_cast<byte>(column), static_cast<byte>(row),
-            GetPixel(static_cast<byte>(column), static_cast<byte>(row)));
+            static_cast<uint8_t>(column), static_cast<uint8_t>(row),
+            GetPixel(static_cast<uint8_t>(column), static_cast<uint8_t>(row)));
       }
     }
   }
@@ -135,8 +135,8 @@ class DisplayPixels {
   void GetPixelsFromDisplay() {
     for (uint_fast8_t column{0u}; column < DISPLAY_NUMBER_OF_COLUMNS; column++) {
       for (uint_fast8_t row{0u}; row < DISPLAY_NUMBER_OF_ROWS; row++) {
-        pixels_buffer_[row][static_cast<uint8_t>(column)] =
-            Display::GetInstance().GetPixel(static_cast<byte>(column), static_cast<byte>(row));
+        pixels_buffer_[row][static_cast<uint8_t>(column)] = Display::GetInstance().GetPixel(
+            static_cast<uint8_t>(column), static_cast<uint8_t>(row));
       }
     }
   }
