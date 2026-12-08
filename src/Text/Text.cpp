@@ -36,7 +36,7 @@ constexpr bool IsPixelLit(Word word, uint_fast8_t position) {
  * nowhere near the run, so they follow its end rather than shifting every index after them, and
  * the numbers are the tables' own.
  */
-bool ToAppendedGlyphIndex(char character, byte& index) {
+bool ToAppendedGlyphIndex(char character, uint8_t& index) {
   // NOLINTBEGIN(readability-magic-numbers)
   switch (character) {
     case '\xC4':
@@ -68,8 +68,8 @@ bool ToAppendedGlyphIndex(char character, byte& index) {
 
 }  // namespace
 
-utl::Status Text::SetChar(byte column, byte row, char character, FontType font) {
-  utl::Result<byte> const font_index{ConvertCharToFontIndex(character)};
+utl::Status Text::SetChar(uint8_t column, uint8_t row, char character, FontType font) {
+  utl::Result<uint8_t> const font_index{ConvertCharToFontIndex(character)};
   if (!font_index.IsOk()) {
     return font_index.status();
   }
@@ -77,7 +77,7 @@ utl::Status Text::SetChar(byte column, byte row, char character, FontType font) 
 }
 
 template <typename FontClass>
-utl::Status Text::SetFontIndexHorizontal(byte column, byte row, byte font_index) {
+utl::Status Text::SetFontIndexHorizontal(uint8_t column, uint8_t row, uint8_t font_index) {
   typename FontClass::FontCharType font_char;
   utl::Status const status{FontClass::GetChar(font_index, font_char)};
   if (!status.IsOk()) {
@@ -88,7 +88,7 @@ utl::Status Text::SetFontIndexHorizontal(byte column, byte row, byte font_index)
 }
 
 template <typename FontClass>
-utl::Status Text::SetFontIndexVertical(byte column, byte row, byte font_index) {
+utl::Status Text::SetFontIndexVertical(uint8_t column, uint8_t row, uint8_t font_index) {
   typename FontClass::FontCharType font_char;
   utl::Status const status{FontClass::GetChar(font_index, font_char)};
   if (!status.IsOk()) {
@@ -97,7 +97,7 @@ utl::Status Text::SetFontIndexVertical(byte column, byte row, byte font_index) {
   return SetCharFontVertical(column, row, font_char, FontClass::kHeight);
 }
 
-utl::Status Text::SetFontIndex(byte column, byte row, byte font_index, FontType font) {
+utl::Status Text::SetFontIndex(uint8_t column, uint8_t row, uint8_t font_index, FontType font) {
 #if TEXT_SUPPORT_FONT_5X8
   if (font == FontType::kFont5x8) {
     return SetFontIndexVertical<FontSprite5x8>(column, row, font_index);
@@ -162,7 +162,7 @@ void Text::Stop() {
   shift_.state = ShiftStateType::kIdle;
 }
 
-byte Text::GetFontHeight(FontType font) {
+uint8_t Text::GetFontHeight(FontType font) {
 #if TEXT_SUPPORT_FONT_5X8
   if (font == FontType::kFont5x8) {
     return FontSprite5x8::kHeight;
@@ -191,7 +191,7 @@ byte Text::GetFontHeight(FontType font) {
   return 0;
 }
 
-byte Text::GetFontWidth(FontType font) {
+uint8_t Text::GetFontWidth(FontType font) {
 #if TEXT_SUPPORT_FONT_5X8
   if (font == FontType::kFont5x8) {
     return FontSprite5x8::kWidth;
@@ -221,7 +221,7 @@ byte Text::GetFontWidth(FontType font) {
 }
 
 template <typename FontClass>
-byte Text::GetCharWidth(byte font_index) {
+uint8_t Text::GetCharWidth(uint8_t font_index) {
   typename FontClass::FontCharType font_char;
   if (!FontClass::GetChar(font_index, font_char).IsOk()) {
     return 0u;
@@ -229,9 +229,9 @@ byte Text::GetCharWidth(byte font_index) {
   return font_char.GetWidth();
 }
 
-byte Text::GetFontCharWidth(FontType font, char character) {
+uint8_t Text::GetFontCharWidth(FontType font, char character) {
   // A character without a glyph is shifted through as the space, so it is as wide as one.
-  byte const font_index{ConvertCharToFontIndex(character).ValueOr(kSpaceFontIndex)};
+  uint8_t const font_index{ConvertCharToFontIndex(character).ValueOr(kSpaceFontIndex)};
 
 #if TEXT_SUPPORT_FONT_5X8
   if (font == FontType::kFont5x8) {
@@ -327,9 +327,9 @@ void Text::CharShiftTask() {
       }
     } else {
       shift_.counter--;
-      byte const column{
-          static_cast<byte>(DISPLAY_NUMBER_OF_COLUMNS - shift_.char_width + shift_.counter)};
-      byte const row{GetRowCenter(shift_.font)};
+      uint8_t const column{
+          static_cast<uint8_t>(DISPLAY_NUMBER_OF_COLUMNS - shift_.char_width + shift_.counter)};
+      uint8_t const row{GetRowCenter(shift_.font)};
       /*
        * A character SetChar refuses is shifted through as a space, which is the blank
        * glyph and therefore clears the cells the previous step wrote. Leaving it out
@@ -343,22 +343,22 @@ void Text::CharShiftTask() {
   }
 }
 
-template <typename RowType, byte RowsSize>
-void Text::SetCharFontHorizontal(byte column, byte row,
+template <typename RowType, uint8_t RowsSize>
+void Text::SetCharFontHorizontal(uint8_t column, uint8_t row,
                                  FontCharHorizontal<RowType, RowsSize> const& font_char) {
   // Up to the glyph's own rows, which are the font's height: no row read can fail.
   for (uint_fast8_t font_row{0u}; font_row < font_char.GetNumberOfRows(); font_row++) {
-    byte const row_abs{static_cast<byte>(row + font_row)};
-    SetCharRow(font_char.GetRow(static_cast<byte>(font_row)), column, row_abs,
+    uint8_t const row_abs{static_cast<uint8_t>(row + font_row)};
+    SetCharRow(font_char.GetRow(static_cast<uint8_t>(font_row)), column, row_abs,
                font_char.GetWidth());
   }
 }
 
 template <typename RowType>
-void Text::SetCharRow(RowType char_row, byte column, byte row_abs, byte font_width) {
+void Text::SetCharRow(RowType char_row, uint8_t column, uint8_t row_abs, uint8_t font_width) {
   // Only the part of the row that lies on the grid is written, so no write can fail.
   for (uint_fast8_t font_column{0u}; font_column < font_width; font_column++) {
-    byte const column_abs{static_cast<byte>(column + font_column)};
+    uint8_t const column_abs{static_cast<uint8_t>(column + font_column)};
     if ((column_abs < DISPLAY_NUMBER_OF_COLUMNS) && (row_abs < DISPLAY_NUMBER_OF_ROWS)) {
       Display::GetInstance().WritePixel(column_abs, row_abs, IsPixelLit(char_row, font_column));
     } else {
@@ -367,13 +367,14 @@ void Text::SetCharRow(RowType char_row, byte column, byte row_abs, byte font_wid
   }
 }
 
-template <typename ColumnType, byte ColumnsSize>
-utl::Status Text::SetCharFontVertical(byte column, byte row,
+template <typename ColumnType, uint8_t ColumnsSize>
+utl::Status Text::SetCharFontVertical(uint8_t column, uint8_t row,
                                       FontCharVertical<ColumnType, ColumnsSize> const& font_char,
-                                      byte font_height) {
+                                      uint8_t font_height) {
   for (uint_fast8_t font_column{0u}; font_column < font_char.GetWidth(); font_column++) {
-    utl::Result<ColumnType> const char_column{font_char.GetColumn(static_cast<byte>(font_column))};
-    byte const column_abs{static_cast<byte>(column + font_column)};
+    utl::Result<ColumnType> const char_column{
+        font_char.GetColumn(static_cast<uint8_t>(font_column))};
+    uint8_t const column_abs{static_cast<uint8_t>(column + font_column)};
     if (!char_column.IsOk()) {
       return char_column.status();
     }
@@ -383,10 +384,11 @@ utl::Status Text::SetCharFontVertical(byte column, byte row,
 }
 
 template <typename ColumnType>
-void Text::SetCharColumn(ColumnType char_column, byte column_abs, byte row, byte font_height) {
+void Text::SetCharColumn(ColumnType char_column, uint8_t column_abs, uint8_t row,
+                         uint8_t font_height) {
   // Only the part of the column that lies on the grid is written, so no write can fail.
   for (uint_fast8_t font_row{0u}; font_row < font_height; font_row++) {
-    byte const row_abs{static_cast<byte>(row + font_row)};
+    uint8_t const row_abs{static_cast<uint8_t>(row + font_row)};
     if ((column_abs < DISPLAY_NUMBER_OF_COLUMNS) && (row_abs < DISPLAY_NUMBER_OF_ROWS)) {
       Display::GetInstance().WritePixel(column_abs, row_abs, IsPixelLit(char_column, font_row));
     } else {
@@ -396,8 +398,8 @@ void Text::SetCharColumn(ColumnType char_column, byte column_abs, byte row, byte
 }
 
 // Converts `character` to the index of its glyph in the font tables.
-utl::Result<byte> Text::ConvertCharToFontIndex(char character) {
-  byte appended{0u};
+utl::Result<uint8_t> Text::ConvertCharToFontIndex(char character) {
+  uint8_t appended{0u};
 
   if (ToAppendedGlyphIndex(character, appended)) {
     return appended;
@@ -408,10 +410,10 @@ utl::Result<byte> Text::ConvertCharToFontIndex(char character) {
    * of those, every Latin-1 byte above the six umlauts passes a lower bound on its own
    * and indexes past the end of a font table that has 102 entries.
    */
-  byte const value{static_cast<byte>(character)};
+  uint8_t const value{static_cast<uint8_t>(character)};
 
   if ((value >= kAsciiCharMin) && (value <= kAsciiCharMax)) {
-    return static_cast<byte>(value - kAsciiCharMin);
+    return static_cast<uint8_t>(value - kAsciiCharMin);
   }
   return TextError::kNoGlyph;
 }

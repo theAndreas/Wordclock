@@ -32,7 +32,7 @@ enum class Orientation {
  * \tparam FontCharType The type of a glyph, a FontCharHorizontal or a FontCharVertical.
  * \tparam FontTableSize The number of glyphs in the table.
  */
-template <typename FontCharType, byte FontTableSize>
+template <typename FontCharType, uint8_t FontTableSize>
 class Font {
  public:
   /*! \brief The glyph table: one glyph per index, from 0. */
@@ -56,7 +56,8 @@ class Font {
    * \return Ok, or utl::IndexError::kOutOfRange if `index` lies past the end of the table;
    *         `font_char` is then left as it was.
    */
-  static utl::Status GetChar(FontTableType const& font_table, byte index, FontCharType& font_char) {
+  static utl::Status GetChar(FontTableType const& font_table, uint8_t index,
+                             FontCharType& font_char) {
     if (!IsIndexValid(index)) {
       return utl::IndexError::kOutOfRange;
     }
@@ -73,7 +74,7 @@ class Font {
    * \param[in] index The index.
    * \return True if `index` lies below FontTableSize.
    */
-  static constexpr bool IsIndexValid(byte index) { return index < FontTableSize; }
+  static constexpr bool IsIndexValid(uint8_t index) { return index < FontTableSize; }
 };
 
 #endif  // WORDCLOCK_SRC_FONT_FONT_H_

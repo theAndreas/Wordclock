@@ -21,7 +21,7 @@
  */
 class FontChar {
  private:
-  byte width_;
+  uint8_t width_;
 
  protected:
   /*! \brief Makes a glyph zero columns wide. */
@@ -32,11 +32,11 @@ class FontChar {
    *
    * \param[in] width The width in columns.
    */
-  explicit constexpr FontChar(byte width) : width_{width} {}
+  explicit constexpr FontChar(uint8_t width) : width_{width} {}
 
  public:
   /*! \brief Returns the width of the glyph in columns. */
-  [[nodiscard]] byte GetWidth() const { return width_; }
+  [[nodiscard]] uint8_t GetWidth() const { return width_; }
 };
 
 /*!
@@ -45,10 +45,10 @@ class FontChar {
  * The rows count from 0 at the top. Bit 0 of a row is its leftmost pixel; the bits from the
  * glyph's width on are not drawn.
  *
- * \tparam RowType The word of a row, `byte` or `uint16_t`, with a bit per pixel of the row.
+ * \tparam RowType The word of a row, `uint8_t` or `uint16_t`, with a bit per pixel of the row.
  * \tparam RowsSize The number of rows, the height of the font.
  */
-template <typename RowType, byte RowsSize>
+template <typename RowType, uint8_t RowsSize>
 class FontCharHorizontal : public FontChar {
  private:
   using RowsType = utl::array<RowType, RowsSize>;
@@ -61,14 +61,14 @@ class FontCharHorizontal : public FontChar {
    * \param[in] width The width in columns.
    * \param[in] rows The rows, from the top.
    */
-  constexpr FontCharHorizontal(byte width, utl::array<RowType, RowsSize> rows)
+  constexpr FontCharHorizontal(uint8_t width, utl::array<RowType, RowsSize> rows)
       : FontChar{width}, rows_{rows} {}
 
   /*! \brief Makes an empty glyph: zero columns wide, every row cleared. */
   constexpr FontCharHorizontal() : FontChar{0u}, rows_{} {}
 
   /*! \brief Returns the number of rows, RowsSize: the height of the font. */
-  static constexpr byte GetNumberOfRows() { return RowsSize; }
+  static constexpr uint8_t GetNumberOfRows() { return RowsSize; }
 
   /*!
    * \brief Returns the row at `index`, unchecked.
@@ -80,7 +80,7 @@ class FontCharHorizontal : public FontChar {
    * \return The row.
    * \pre `index` < RowsSize.
    */
-  [[nodiscard]] RowType GetRow(byte index) const { return rows_[index]; }
+  [[nodiscard]] RowType GetRow(uint8_t index) const { return rows_[index]; }
 
   /*!
    * \brief Returns the row at `index`, checked.
@@ -88,7 +88,7 @@ class FontCharHorizontal : public FontChar {
    * \param[in] index The row, counted from 0 at the top.
    * \return The row, or utl::IndexError::kOutOfRange if `index` lies past the last row.
    */
-  utl::Result<RowType> GetRowAt(byte index) const {
+  utl::Result<RowType> GetRowAt(uint8_t index) const {
     if (index >= RowsSize) {
       return utl::IndexError::kOutOfRange;
     }
@@ -102,11 +102,11 @@ class FontCharHorizontal : public FontChar {
  * The columns count from 0 at the left; those from the glyph's width on are not drawn. Bit 0 of a
  * column is its top pixel.
  *
- * \tparam ColumnType The word of a column, `byte` or `uint16_t`, with a bit per pixel of the
+ * \tparam ColumnType The word of a column, `uint8_t` or `uint16_t`, with a bit per pixel of the
  *                    column.
  * \tparam ColumnsSize The number of columns, the width of the font.
  */
-template <typename ColumnType, byte ColumnsSize>
+template <typename ColumnType, uint8_t ColumnsSize>
 class FontCharVertical : public FontChar {
  private:
   using ColumnsType = utl::array<ColumnType, ColumnsSize>;
@@ -119,7 +119,7 @@ class FontCharVertical : public FontChar {
    * \param[in] width The width in columns.
    * \param[in] columns The columns, from the left.
    */
-  constexpr FontCharVertical(byte width, utl::array<ColumnType, ColumnsSize> columns)
+  constexpr FontCharVertical(uint8_t width, utl::array<ColumnType, ColumnsSize> columns)
       : FontChar{width}, columns_{columns} {}
 
   /*! \brief Makes an empty glyph: zero columns wide, every column cleared. */
@@ -131,7 +131,7 @@ class FontCharVertical : public FontChar {
    * \param[in] index The column, counted from 0 at the left.
    * \return The column, or utl::IndexError::kOutOfRange if `index` lies past the last column.
    */
-  utl::Result<ColumnType> GetColumn(byte index) const {
+  utl::Result<ColumnType> GetColumn(uint8_t index) const {
     if (!IsIndexValid(index)) {
       return utl::IndexError::kOutOfRange;
     }
@@ -144,7 +144,7 @@ class FontCharVertical : public FontChar {
    * \param[in] index The column.
    * \return True if `index` lies below ColumnsSize.
    */
-  static constexpr bool IsIndexValid(byte index) { return index < ColumnsSize; }
+  static constexpr bool IsIndexValid(uint8_t index) { return index < ColumnsSize; }
 };
 
 #endif  // WORDCLOCK_SRC_FONT_FONTCHAR_H_
