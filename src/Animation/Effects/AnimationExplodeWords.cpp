@@ -18,7 +18,7 @@ void AnimationExplodeWords::Init() {
   Reset();
 }
 
-utl::Status AnimationExplodeWords::SetTime(byte hour, byte minute) {
+utl::Status AnimationExplodeWords::SetTime(uint8_t hour, uint8_t minute) {
   // The words first, as a running animation takes the newer time and ends on it.
   utl::Status return_value{Clock::GetInstance().GetClockWords(hour, minute, clock_words_table_)};
   if (return_value.IsOk() && (state_ != StateType::kIdle)) {
@@ -93,7 +93,7 @@ void AnimationExplodeWords::SetTimeTask() {
   }
 }
 
-bool AnimationExplodeWords::ShiftWord(byte final_colum, byte final_row) {
+bool AnimationExplodeWords::ShiftWord(uint8_t final_colum, uint8_t final_row) {
   if ((current_column_ == GetNextColumn(final_colum)) && (current_row_ == GetNextRow(final_row))) {
     return false;
   }
@@ -107,14 +107,14 @@ bool AnimationExplodeWords::ShiftWord(byte final_colum, byte final_row) {
 void AnimationExplodeWords::ToggleWordOnDisplay() const {
   for (uint_fast8_t column_index{current_column_};
        column_index < (current_column_ + current_word_length_); column_index++) {
-    Display::GetInstance().TogglePixel(static_cast<byte>(column_index), current_row_);
+    Display::GetInstance().TogglePixel(static_cast<uint8_t>(column_index), current_row_);
   }
 }
 
 void AnimationExplodeWords::SetWordOnDisplay() const {
   for (uint_fast8_t column_index{current_column_};
        column_index < (current_column_ + current_word_length_); column_index++) {
-    Display::GetInstance().SetPixel(static_cast<byte>(column_index), current_row_);
+    Display::GetInstance().SetPixel(static_cast<uint8_t>(column_index), current_row_);
   }
 }
 
@@ -159,7 +159,7 @@ bool AnimationExplodeWords::SetNextWordToSet() {
   for (uint_fast8_t index{static_cast<uint_fast8_t>(clock_words_table_index_ + 1u)};
        index < ClockWords::kMaxNumberOfWords; index++) {
     if (clock_words_table_[index] != display_words::WordIdType::kNone) {
-      clock_words_table_index_ = static_cast<byte>(index);
+      clock_words_table_index_ = static_cast<uint8_t>(index);
       SetWordToSet(clock_words_table_[clock_words_table_index_]);
       return true;
     }
@@ -175,8 +175,8 @@ void AnimationExplodeWords::SetWordToSet(display_words::WordIdType word_id) {
 }
 
 void AnimationExplodeWords::SetWordIndex(display_words::WordIdType word_id) {
-  byte const column{display_words::GetDisplayWordColumn(word_id)};
-  byte const row{display_words::GetDisplayWordRow(word_id)};
+  uint8_t const column{display_words::GetDisplayWordColumn(word_id)};
+  uint8_t const row{display_words::GetDisplayWordRow(word_id)};
   current_word_index_ = Display::ColumnAndRowToIndex(column, row);
 }
 
@@ -193,7 +193,7 @@ void AnimationExplodeWords::SetWordLength() {
   current_word_length_ = 1u;
   for (uint_fast8_t column{static_cast<uint_fast8_t>(current_column_ + 1u)};
        column < DISPLAY_NUMBER_OF_COLUMNS; column++) {
-    if (!Display::GetInstance().GetPixel(static_cast<byte>(column), current_row_)) {
+    if (!Display::GetInstance().GetPixel(static_cast<uint8_t>(column), current_row_)) {
       break;
     }
     current_word_length_++;

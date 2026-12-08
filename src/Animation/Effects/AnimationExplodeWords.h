@@ -35,17 +35,17 @@
 class AnimationExplodeWords : public Animation {
  public:
   /*! \brief The column of the centre, DISPLAY_NUMBER_OF_COLUMNS / 2. */
-  static constexpr byte kColumnCenter{DISPLAY_NUMBER_OF_COLUMNS / 2u};
+  static constexpr uint8_t kColumnCenter{DISPLAY_NUMBER_OF_COLUMNS / 2u};
   /*! \brief The row of the centre, DISPLAY_NUMBER_OF_ROWS / 2. */
-  static constexpr byte kRowCenter{DISPLAY_NUMBER_OF_ROWS / 2u};
+  static constexpr uint8_t kRowCenter{DISPLAY_NUMBER_OF_ROWS / 2u};
 
  private:
   ClockWords::WordsListType clock_words_table_{{display_words::WordIdType::kNone}};
-  byte clock_words_table_index_{0u};
-  byte current_word_index_{0u};
-  byte current_word_length_{0u};
-  byte current_column_{0u};
-  byte current_row_{0u};
+  uint8_t clock_words_table_index_{0u};
+  uint8_t current_word_index_{0u};
+  uint8_t current_word_length_{0u};
+  uint8_t current_column_{0u};
+  uint8_t current_row_{0u};
 
   void Reset();
   void ClearTimeTask();
@@ -58,31 +58,31 @@ class AnimationExplodeWords : public Animation {
   bool SetNextWordToSet();
   void SetWordIndex(display_words::WordIdType word_id);
   void SetWordLength();
-  bool ShiftWord(byte final_colum, byte final_row);
+  bool ShiftWord(uint8_t final_colum, uint8_t final_row);
   void ToggleWordOnDisplay() const;
   void SetWordOnDisplay() const;
 
-  // byte getFinalIndex() const { return
+  // uint8_t getFinalIndex() const { return
   // Display::GetInstance().ColumnAndRowToIndex(getFinalColumn(), getFinalRow()); }
-  static byte GetClearFinalRow() { return kRowCenter; }
+  static uint8_t GetClearFinalRow() { return kRowCenter; }
   /*
    * Through the display's instance although the two are static: through the class they cost the
    * AVR 46 bytes of flash more, measured, as the inliner then takes them otherwise.
    */
   // NOLINTBEGIN(readability-static-accessed-through-instance)
-  [[nodiscard]] byte GetSetFinalRow() const {
+  [[nodiscard]] uint8_t GetSetFinalRow() const {
     return Display::GetInstance().IndexToRow(current_word_index_);
   }
-  [[nodiscard]] byte GetClearFinalColumn() const {
+  [[nodiscard]] uint8_t GetClearFinalColumn() const {
     return kColumnCenter - (current_word_length_ / 2u);
   }
-  [[nodiscard]] byte GetSetFinalColumn() const {
+  [[nodiscard]] uint8_t GetSetFinalColumn() const {
     return Display::GetInstance().IndexToColumn(current_word_index_);
   }
   // NOLINTEND(readability-static-accessed-through-instance)
 
-  [[nodiscard]] byte GetNextColumn(byte final_column) const {
-    byte next_column{current_column_};
+  [[nodiscard]] uint8_t GetNextColumn(uint8_t final_column) const {
+    uint8_t next_column{current_column_};
     if (current_column_ < final_column) {
       next_column++;
     }
@@ -92,8 +92,8 @@ class AnimationExplodeWords : public Animation {
     return next_column;
   }
 
-  [[nodiscard]] byte GetNextRow(byte final_row) const {
-    byte next_row{current_row_};
+  [[nodiscard]] uint8_t GetNextRow(uint8_t final_row) const {
+    uint8_t next_row{current_row_};
     if (current_row_ < final_row) {
       next_row++;
     }
@@ -126,7 +126,7 @@ class AnimationExplodeWords : public Animation {
    *         animation is then left as it was, or AnimationError::kBusy if it is not idle; a running
    *         one then runs on, but ends on the words of `hour`:`minute`.
    */
-  utl::Status SetTime(byte hour, byte minute);
+  utl::Status SetTime(uint8_t hour, uint8_t minute);
 
   /*!
    * \brief Takes one step of the animation; does nothing while it is idle.

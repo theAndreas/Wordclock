@@ -18,7 +18,7 @@ void AnimationFade::Init() {
   Reset();
 }
 
-utl::Status AnimationFade::SetTime(byte hour, byte minute) {
+utl::Status AnimationFade::SetTime(uint8_t hour, uint8_t minute) {
   if (!Clock::IsTimeValid(hour, minute)) {
     return ClockError::kInvalidTime;
   }

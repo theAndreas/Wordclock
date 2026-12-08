@@ -17,7 +17,7 @@ void AnimationTeletype::Init() {
   Reset();
 }
 
-utl::Status AnimationTeletype::SetTime(byte hour, byte minute) {
+utl::Status AnimationTeletype::SetTime(uint8_t hour, uint8_t minute) {
   // The words first, as a running animation takes the newer time and ends on it.
   utl::Status return_value{Clock::GetInstance().GetClockWords(hour, minute, clock_words_table_)};
   if (return_value.IsOk() && (state_ != StateType::kIdle)) {
@@ -58,7 +58,7 @@ void AnimationTeletype::Reset() {
 }
 
 bool AnimationTeletype::SetNextWordIndex() {
-  if ((current_word_index_ + 1u) < static_cast<byte>(clock_words_table_.size())) {
+  if ((current_word_index_ + 1u) < static_cast<uint8_t>(clock_words_table_.size())) {
     current_word_index_++;
     return true;
   }

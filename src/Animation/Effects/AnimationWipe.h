@@ -38,16 +38,16 @@ class AnimationWipe : public Animation {
 
  private:
   ClockWords::WordsListType clock_words_table_{{display_words::WordIdType::kNone}};
-  byte index_{0u};
+  uint8_t index_{0u};
   SetPixelStateType set_pixel_state_{SetPixelStateType::kDown};
 
   void Reset();
   void ClearTimeTask();
   void SetTimeTask();
   bool SetNextIndex();
-  static void SetPixelDown(byte column, byte row);
-  static void SetPixelRight(byte column, byte row);
-  static bool StepDownLeft(byte& column, byte& row);
+  static void SetPixelDown(uint8_t column, uint8_t row);
+  static void SetPixelRight(uint8_t column, uint8_t row);
+  static bool StepDownLeft(uint8_t& column, uint8_t& row);
 
  public:
   /*! \brief Makes the animation, with GetState() kNone until Init(). */
@@ -71,7 +71,7 @@ class AnimationWipe : public Animation {
    *         animation is then left as it was, or AnimationError::kBusy if it is not idle; a running
    *         one then runs on, but ends on the words of `hour`:`minute`.
    */
-  utl::Status SetTime(byte hour, byte minute);
+  utl::Status SetTime(uint8_t hour, uint8_t minute);
 
   /*!
    * \brief Takes one step of the animation; does nothing while it is idle.

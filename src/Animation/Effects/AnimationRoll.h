@@ -47,20 +47,21 @@ class AnimationRoll : public Animation {
     kNumberOfDirections /*!< The number of directions, not a direction. */
   };
 
-  /*! \brief The number of directions of DirectionType, as a byte. */
-  static constexpr byte kNumberOfDirections{static_cast<byte>(DirectionType::kNumberOfDirections)};
+  /*! \brief The number of directions of DirectionType, as a number. */
+  static constexpr uint8_t kNumberOfDirections{
+      static_cast<uint8_t>(DirectionType::kNumberOfDirections)};
 
  private:
   ClockWords::WordsListType clock_words_table_{{display_words::WordIdType::kNone}};
-  byte step_{0u};
+  uint8_t step_{0u};
   DirectionType direction_{DirectionType::kRight};
 
   void Reset();
   void SetTimeTask();
   void RollHorizontal();
   void RollVertical();
-  [[nodiscard]] byte NumberOfSteps() const;
-  static DirectionType CalcDirection(byte hour, byte minute);
+  [[nodiscard]] uint8_t NumberOfSteps() const;
+  static DirectionType CalcDirection(uint8_t hour, uint8_t minute);
 
  public:
   /*! \brief Makes the animation, with GetState() kNone until Init(). */
@@ -88,7 +89,7 @@ class AnimationRoll : public Animation {
    *         animation is then left as it was, or AnimationError::kBusy if it is not idle; a running
    *         one then runs on, but ends on the words of `hour`:`minute`.
    */
-  utl::Status SetTime(byte hour, byte minute);
+  utl::Status SetTime(uint8_t hour, uint8_t minute);
 
   /*!
    * \brief Takes one step of the animation; does nothing while it is idle.

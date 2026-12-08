@@ -18,7 +18,7 @@ void AnimationCube::Init() {
   Reset();
 }
 
-utl::Status AnimationCube::SetTime(byte hour, byte minute) {
+utl::Status AnimationCube::SetTime(uint8_t hour, uint8_t minute) {
   // The words first, as a running animation takes the newer time and ends on it.
   utl::Status return_value{Clock::GetInstance().GetClockWords(hour, minute, clock_words_table_)};
   if (return_value.IsOk() && (state_ != StateType::kIdle)) {
@@ -93,25 +93,27 @@ void AnimationCube::SetTimeTask() {
 
 void AnimationCube::ClearBorderPixelsWithoutClockPixels() {
   for (uint_fast8_t column{border_.column_start}; column <= border_.column_end; column++) {
-    if (!IsPixelPartOfClockWords(clock_words_table_, static_cast<byte>(column),
+    if (!IsPixelPartOfClockWords(clock_words_table_, static_cast<uint8_t>(column),
                                  border_.row_start)) {
       // clear border top
-      Display::GetInstance().ClearPixel(static_cast<byte>(column), border_.row_start);
+      Display::GetInstance().ClearPixel(static_cast<uint8_t>(column), border_.row_start);
     }
-    if (!IsPixelPartOfClockWords(clock_words_table_, static_cast<byte>(column), border_.row_end)) {
+    if (!IsPixelPartOfClockWords(clock_words_table_, static_cast<uint8_t>(column),
+                                 border_.row_end)) {
       // clear border bottom
-      Display::GetInstance().ClearPixel(static_cast<byte>(column), border_.row_end);
+      Display::GetInstance().ClearPixel(static_cast<uint8_t>(column), border_.row_end);
     }
   }
   for (uint_fast8_t row{border_.row_start}; row <= border_.row_end; row++) {
     if (!IsPixelPartOfClockWords(clock_words_table_, border_.column_start,
-                                 static_cast<byte>(row))) {
+                                 static_cast<uint8_t>(row))) {
       // clear border left
-      Display::GetInstance().ClearPixel(border_.column_start, static_cast<byte>(row));
+      Display::GetInstance().ClearPixel(border_.column_start, static_cast<uint8_t>(row));
     }
-    if (!IsPixelPartOfClockWords(clock_words_table_, border_.column_end, static_cast<byte>(row))) {
+    if (!IsPixelPartOfClockWords(clock_words_table_, border_.column_end,
+                                 static_cast<uint8_t>(row))) {
       // clear border right
-      Display::GetInstance().ClearPixel(border_.column_end, static_cast<byte>(row));
+      Display::GetInstance().ClearPixel(border_.column_end, static_cast<uint8_t>(row));
     }
   }
 }
@@ -119,15 +121,15 @@ void AnimationCube::ClearBorderPixelsWithoutClockPixels() {
 void AnimationCube::WriteBorderPixels(bool value) const {
   for (uint_fast8_t column{border_.column_start}; column <= border_.column_end; column++) {
     // set border top
-    Display::GetInstance().WritePixel(static_cast<byte>(column), border_.row_start, value);
+    Display::GetInstance().WritePixel(static_cast<uint8_t>(column), border_.row_start, value);
     // set border bottom
-    Display::GetInstance().WritePixel(static_cast<byte>(column), border_.row_end, value);
+    Display::GetInstance().WritePixel(static_cast<uint8_t>(column), border_.row_end, value);
   }
   for (uint_fast8_t row{border_.row_start}; row <= border_.row_end; row++) {
     // set border left
-    Display::GetInstance().WritePixel(border_.column_start, static_cast<byte>(row), value);
+    Display::GetInstance().WritePixel(border_.column_start, static_cast<uint8_t>(row), value);
     // set border right
-    Display::GetInstance().WritePixel(border_.column_end, static_cast<byte>(row), value);
+    Display::GetInstance().WritePixel(border_.column_end, static_cast<uint8_t>(row), value);
   }
 }
 

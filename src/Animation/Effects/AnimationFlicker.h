@@ -38,12 +38,12 @@
  */
 class AnimationFlicker : public Animation {
  private:
-  byte minute_{0u};
-  byte hour_{0u};
+  uint8_t minute_{0u};
+  uint8_t hour_{0u};
   bool is_clock_set_{false};
   // Whether the display was on when the run started; a display that was off is not flickered.
   bool display_was_enabled_{true};
-  byte flicker_counter_{ANIMATION_FLICKER_COUNTER_INIT_VALUE};
+  uint8_t flicker_counter_{ANIMATION_FLICKER_COUNTER_INIT_VALUE};
 
   void Reset();
   void ClearTimeTask();
@@ -73,7 +73,7 @@ class AnimationFlicker : public Animation {
    *         animation is then left as it was, or AnimationError::kBusy if it is not idle; a running
    *         one then runs on, but ends on the words of `hour`:`minute`.
    */
-  utl::Status SetTime(byte hour, byte minute);
+  utl::Status SetTime(uint8_t hour, uint8_t minute);
 
   /*!
    * \brief Takes one step of the animation; does nothing while it is idle.

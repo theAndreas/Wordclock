@@ -17,7 +17,7 @@ void AnimationSnake::Init() {
   Reset();
 }
 
-utl::Status AnimationSnake::SetTime(byte hour, byte minute) {
+utl::Status AnimationSnake::SetTime(uint8_t hour, uint8_t minute) {
   // The words first, as a running animation takes the newer time and ends on it.
   utl::Status return_value{Clock::GetInstance().GetClockWords(hour, minute, clock_words_table_)};
   if (return_value.IsOk() && (state_ != StateType::kIdle)) {
@@ -34,7 +34,7 @@ utl::Status AnimationSnake::SetTime(byte hour, byte minute) {
 
 void AnimationSnake::Task() {
   if (state_ == StateType::kSetTime) {
-    byte const snake_end_index_trans{Display::TransformToSerpentine(snake_end_index_)};
+    uint8_t const snake_end_index_trans{Display::TransformToSerpentine(snake_end_index_)};
     Display::GetInstance().SetPixel(Display::TransformToSerpentine(snake_begin_index_));
 
     if (((snake_begin_index_ - snake_end_index_) == ANIMATION_SNAKE_LENGTH) ||

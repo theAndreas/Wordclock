@@ -19,7 +19,7 @@ void AnimationDrop::Init() {
   Reset();
 }
 
-utl::Status AnimationDrop::SetTime(byte hour, byte minute) {
+utl::Status AnimationDrop::SetTime(uint8_t hour, uint8_t minute) {
   // The words first, as a running animation takes the newer time and ends on it.
   utl::Status return_value{Clock::GetInstance().GetClockWords(hour, minute, clock_words_table_)};
   if (return_value.IsOk() && (state_ != StateType::kIdle)) {
@@ -51,7 +51,7 @@ void AnimationDrop::Reset() {
   row_ = 0u;
   column_ = 0u;
   clock_words_table_.fill(display_words::WordIdType::kNone);
-  current_word_index_ = static_cast<byte>(clock_words_table_.size() - 1u);
+  current_word_index_ = static_cast<uint8_t>(clock_words_table_.size() - 1u);
 }
 
 void AnimationDrop::ClearTimeTask() {
@@ -75,12 +75,12 @@ void AnimationDrop::ClearTimeTask() {
 void AnimationDrop::SetTimeTask() {
   DisplayWord const current_word{
       display_words::GetDisplayWord(clock_words_table_[current_word_index_])};
-  byte const max_column{static_cast<byte>(
+  uint8_t const max_column{static_cast<uint8_t>(
       display_words::GetDisplayWordColumn(clock_words_table_[current_word_index_]) +
       current_word.GetLength() - 1u)};
 
   if (SetNextRow(current_word.GetRow())) {
-    Display::GetInstance().ClearPixel(column_, static_cast<byte>(row_ - 1u));
+    Display::GetInstance().ClearPixel(column_, static_cast<uint8_t>(row_ - 1u));
   } else {
     if (!SetNextColumn(max_column)) {
       FinishWithClockWords(clock_words_table_);
@@ -109,7 +109,7 @@ bool AnimationDrop::SetNextWordIndex() {
    * an implementation-defined conversion rather than by arithmetic.
    */
   for (int index{static_cast<int>(current_word_index_) - 1}; index >= 0; index--) {
-    byte const word_index{static_cast<byte>(index)};
+    uint8_t const word_index{static_cast<uint8_t>(index)};
     if (clock_words_table_[word_index] != display_words::WordIdType::kNone) {
       current_word_index_ = word_index;
       return true;
@@ -125,7 +125,7 @@ void AnimationDrop::SetStateToSetTime() {
   state_ = StateType::kSetTime;
 }
 
-bool AnimationDrop::SetNextRow(byte max_row) {
+bool AnimationDrop::SetNextRow(uint8_t max_row) {
   if (row_ >= max_row) {
     return false;
   }
@@ -133,7 +133,7 @@ bool AnimationDrop::SetNextRow(byte max_row) {
   return true;
 }
 
-bool AnimationDrop::SetNextColumn(byte max_column) {
+bool AnimationDrop::SetNextColumn(uint8_t max_column) {
   if (column_ < max_column) {
     column_++;
     row_ = 0u;

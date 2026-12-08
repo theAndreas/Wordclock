@@ -45,10 +45,10 @@ class AnimationCube : public Animation {
  public:
   /*! \brief A frame: its first and last column and its first and last row, counted from 0. */
   struct BorderType {
-    byte column_start; /*!< The left column. */
-    byte column_end;   /*!< The right column. */
-    byte row_start;    /*!< The top row. */
-    byte row_end;      /*!< The bottom row. */
+    uint8_t column_start; /*!< The left column. */
+    uint8_t column_end;   /*!< The right column. */
+    uint8_t row_start;    /*!< The top row. */
+    uint8_t row_end;      /*!< The bottom row. */
   };
 
   /*! \brief Where the frame stands in its half. */
@@ -99,7 +99,7 @@ class AnimationCube : public Animation {
    *         animation is then left as it was, or AnimationError::kBusy if it is not idle; a running
    *         one then runs on, but ends on the words of `hour`:`minute`.
    */
-  utl::Status SetTime(byte hour, byte minute);
+  utl::Status SetTime(uint8_t hour, uint8_t minute);
 
   /*!
    * \brief Takes one step of the animation; does nothing while it is idle.

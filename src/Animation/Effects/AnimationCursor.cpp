@@ -18,7 +18,7 @@ void AnimationCursor::Init() {
   Reset();
 }
 
-utl::Status AnimationCursor::SetTime(byte hour, byte minute) {
+utl::Status AnimationCursor::SetTime(uint8_t hour, uint8_t minute) {
   // The words first, as a running animation takes the newer time and ends on it.
   utl::Status return_value{Clock::GetInstance().GetClockWords(hour, minute, clock_words_table_)};
   if (return_value.IsOk() && (state_ != StateType::kIdle)) {

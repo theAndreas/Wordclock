@@ -18,7 +18,7 @@ void AnimationSqueeze::Init() {
   Reset();
 }
 
-utl::Status AnimationSqueeze::SetTime(byte hour, byte minute) {
+utl::Status AnimationSqueeze::SetTime(uint8_t hour, uint8_t minute) {
   // The words first, as a running animation takes the newer time and ends on it.
   utl::Status return_value{Clock::GetInstance().GetClockWords(hour, minute, clock_words_table_)};
   if (return_value.IsOk() && (state_ != StateType::kIdle)) {
@@ -63,11 +63,11 @@ void AnimationSqueeze::ClearTimeTask() {
    * result depend on where the rows wrap.
    */
   for (uint_fast8_t row{0u}; row < DISPLAY_NUMBER_OF_ROWS; row++) {
-    ClearRow(static_cast<byte>(row));
+    ClearRow(static_cast<uint8_t>(row));
   }
 }
 
-void AnimationSqueeze::ClearRow(byte row) {
+void AnimationSqueeze::ClearRow(uint8_t row) {
   // Takes one letter off every block of the row, on the side the direction says, so
   // all words of the row get shorter at the same time.
   if (direction_ == DirectionType::kFromLeft) {
@@ -77,27 +77,27 @@ void AnimationSqueeze::ClearRow(byte row) {
   }
 }
 
-void AnimationSqueeze::ClearFirstLetterOfEveryBlock(byte row) {
+void AnimationSqueeze::ClearFirstLetterOfEveryBlock(uint8_t row) {
   for (uint_fast8_t column{0u}; column < DISPLAY_NUMBER_OF_COLUMNS; column++) {
-    if (Display::GetInstance().GetPixel(static_cast<byte>(column), row)) {
-      Display::GetInstance().ClearPixel(static_cast<byte>(column), row);
+    if (Display::GetInstance().GetPixel(static_cast<uint8_t>(column), row)) {
+      Display::GetInstance().ClearPixel(static_cast<uint8_t>(column), row);
 
       /* skip the rest of this block, only its first letter goes this frame */
       while (((column + 1u) < DISPLAY_NUMBER_OF_COLUMNS) &&
-             Display::GetInstance().GetPixel(static_cast<byte>(column + 1u), row)) {
+             Display::GetInstance().GetPixel(static_cast<uint8_t>(column + 1u), row)) {
         column++;
       }
     }
   }
 }
 
-void AnimationSqueeze::ClearLastLetterOfEveryBlock(byte row) {
+void AnimationSqueeze::ClearLastLetterOfEveryBlock(uint8_t row) {
   for (int8_t column{DISPLAY_NUMBER_OF_COLUMNS - 1}; column >= 0; column--) {
-    if (Display::GetInstance().GetPixel(static_cast<byte>(column), row)) {
-      Display::GetInstance().ClearPixel(static_cast<byte>(column), row);
+    if (Display::GetInstance().GetPixel(static_cast<uint8_t>(column), row)) {
+      Display::GetInstance().ClearPixel(static_cast<uint8_t>(column), row);
 
       while (((column - 1) >= 0) &&
-             Display::GetInstance().GetPixel(static_cast<byte>(column - 1), row)) {
+             Display::GetInstance().GetPixel(static_cast<uint8_t>(column - 1), row)) {
         column--;
       }
     }
@@ -111,7 +111,7 @@ void AnimationSqueeze::SetTimeTask() {
 
 void AnimationSqueeze::SetMaxWordLength() {
   for (display_words::WordIdType const word_id : clock_words_table_) {
-    byte const current_word_length{display_words::GetDisplayWordLength(word_id)};
+    uint8_t const current_word_length{display_words::GetDisplayWordLength(word_id)};
     if (current_word_length > max_word_length_) {
       max_word_length_ = current_word_length;
     }

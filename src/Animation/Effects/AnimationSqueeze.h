@@ -42,22 +42,23 @@ class AnimationSqueeze : public Animation {
     kNumberOfDirections /*!< The number of directions, not a direction. */
   };
 
-  /*! \brief The number of directions of DirectionType, as a byte. */
-  static constexpr byte kNumberOfDirections{static_cast<byte>(DirectionType::kNumberOfDirections)};
+  /*! \brief The number of directions of DirectionType, as a number. */
+  static constexpr uint8_t kNumberOfDirections{
+      static_cast<uint8_t>(DirectionType::kNumberOfDirections)};
 
  private:
   ClockWords::WordsListType clock_words_table_{{display_words::WordIdType::kNone}};
-  byte max_word_length_{0u};
-  byte current_length_{1u};
+  uint8_t max_word_length_{0u};
+  uint8_t current_length_{1u};
   DirectionType direction_{DirectionType::kFromLeft};
 
   void Reset();
   void ClearTimeTask();
   void SetTimeTask();
 
-  void ClearRow(byte row);
-  static void ClearFirstLetterOfEveryBlock(byte row);
-  static void ClearLastLetterOfEveryBlock(byte row);
+  void ClearRow(uint8_t row);
+  static void ClearFirstLetterOfEveryBlock(uint8_t row);
+  static void ClearLastLetterOfEveryBlock(uint8_t row);
   void SetMaxWordLength();
 
  public:
@@ -83,7 +84,7 @@ class AnimationSqueeze : public Animation {
    *         animation is then left as it was, or AnimationError::kBusy if it is not idle; a running
    *         one then runs on, but ends on the words of `hour`:`minute`.
    */
-  utl::Status SetTime(byte hour, byte minute);
+  utl::Status SetTime(uint8_t hour, uint8_t minute);
 
   /*!
    * \brief Takes one step of the animation; does nothing while it is idle.
