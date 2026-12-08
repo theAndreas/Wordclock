@@ -7,24 +7,19 @@
  * A clock other than that default is asked for, or the order could not be seen.
  */
 #include <Wire.h>
+#include <gtest/gtest.h>
 
 #include "I2cBus.h"
-#include "platform/test/check.h"
 
 namespace {
 constexpr byte kPinSda{4u};
 constexpr byte kPinScl{5u};
 constexpr uint32_t kFastClockHz{400000u};
 
-void TestOpenSetsThePinsAndTheClock() {
+TEST(I2cBusTest, OpenSetsThePinsAndTheClock) {
   Wire = TwoWire{};
-  Check(I2cBus::Open(kPinSda, kPinScl, kFastClockHz).IsOk(), "the bus counts as open");
-  Check((Wire.Sda == kPinSda) && (Wire.Scl == kPinScl), "on the pins asked for");
-  Check(Wire.Clock == kFastClockHz, "at the clock asked for, set after begin()");
+  EXPECT_TRUE(I2cBus::Open(kPinSda, kPinScl, kFastClockHz).IsOk()) << "the bus counts as open";
+  EXPECT_TRUE((Wire.Sda == kPinSda) && (Wire.Scl == kPinScl)) << "on the pins asked for";
+  EXPECT_EQ(Wire.Clock, kFastClockHz) << "at the clock asked for, set after begin()";
 }
 }  // namespace
-
-int main() {
-  TestOpenSetsThePinsAndTheClock();
-  return Report();
-}

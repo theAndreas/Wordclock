@@ -10,6 +10,7 @@
  * machine reads. The check is the same question asked of a different container: green,
  * then red, then blue, from the top of the word down.
  */
+#include <gtest/gtest.h>
 #include <hardware/clocks.h>
 #include <hardware/dma.h>
 #include <hardware/pio.h>
@@ -21,7 +22,6 @@
 #include "Pixels.h"
 #include "PixelsError.h"
 #include "WS2812Pio.h"
-#include "platform/test/check.h"
 
 static uint32_t captured[256];
 static size_t captured_count = 0;
@@ -90,7 +90,7 @@ static byte Green(uint32_t word) { return static_cast<byte>((word >> 24u) & 0xFF
 static byte Red(uint32_t word) { return static_cast<byte>((word >> 16u) & 0xFFu); }
 static byte Blue(uint32_t word) { return static_cast<byte>((word >> 8u) & 0xFFu); }
 
-int main() {
+TEST(FrameTest, PutsWhatIsDrawnOnTheWire) {
   /*
    * Before the frame, because the transmitter is a singleton that, once ready, stays so. The
    * state machine used to be taken without asking the SDK, so a library that had claimed it
@@ -99,43 +99,43 @@ int main() {
   WS2812Pio& transmitter = WS2812Pio::GetInstance();
   state_machine_claimed = true;
   transmitter.Init(10);
-  Check(!transmitter.IsReady() && programs_loaded == 0,
-        "a state machine claimed elsewhere is left alone, and nothing is loaded");
+  EXPECT_TRUE(!transmitter.IsReady() && programs_loaded == 0)
+      << "a state machine claimed elsewhere is left alone, and nothing is loaded";
 
   state_machine_claimed = false;
   dma_channel_free = false;
   transmitter.Init(10);
-  Check(!transmitter.IsReady() && programs_loaded == 0 && !state_machine_claimed,
-        "a call that finds no DMA channel gives back the program and the state machine");
+  EXPECT_TRUE(!transmitter.IsReady() && programs_loaded == 0 && !state_machine_claimed)
+      << "a call that finds no DMA channel gives back the program and the state machine";
   dma_channel_free = true;
 
   WS2812Pio::WordType const word{0u};
   Pixels& p = Pixels::GetInstance();
-  Check(transmitter.Transmit(&word, 1u) == PixelsError::kNotInitialised,
-        "a transmitter that is not set up sends nothing");
-  Check(p.Render() == PixelsError::kNotInitialised && p.IsDirty(),
-        "and the frame stays owed until it is");
+  EXPECT_EQ(transmitter.Transmit(&word, 1u), PixelsError::kNotInitialised)
+      << "a transmitter that is not set up sends nothing";
+  EXPECT_TRUE(p.Render() == PixelsError::kNotInitialised && p.IsDirty())
+      << "and the frame stays owed until it is";
   p.Init(10);
-  Check(transmitter.IsReady() && programs_loaded == 1 && state_machine_claimed,
-        "a call that succeeds holds the state machine and the program");
+  EXPECT_TRUE(transmitter.IsReady() && programs_loaded == 1 && state_machine_claimed)
+      << "a call that succeeds holds the state machine and the program";
 
   p.ClearPixels();
   p.SetPixel(0u, 10u, 20u, 30u);  // Red=10, Green=20, Blue=30
   p.SetPixel(12u, 1u, 2u, 3u);    // row 1, column 1 -> word 12
   p.Render();
 
-  Check(captured_count == 110u, "frame is one word per LED");
-  Check(Green(captured[0]) == 20u && Red(captured[0]) == 10u && Blue(captured[0]) == 30u,
-        "pixel 0 goes out as green, red, blue from the top of the word");
-  Check(Green(captured[12]) == 2u && Red(captured[12]) == 1u && Blue(captured[12]) == 3u,
-        "pixel 12 goes out as green, red, blue in word 12");
+  EXPECT_EQ(captured_count, 110u) << "frame is one word per LED";
+  EXPECT_TRUE(Green(captured[0]) == 20u && Red(captured[0]) == 10u && Blue(captured[0]) == 30u)
+      << "pixel 0 goes out as green, red, blue from the top of the word";
+  EXPECT_TRUE(Green(captured[12]) == 2u && Red(captured[12]) == 1u && Blue(captured[12]) == 3u)
+      << "pixel 12 goes out as green, red, blue in word 12";
   // The eight low bits are never shifted out - autopull refills after 24 - so nothing
   // may depend on them, and nothing here checks them.
-  Check(!p.IsDirty(), "render clears the dirty flag");
+  EXPECT_FALSE(p.IsDirty()) << "render clears the dirty flag";
 
   captured_count = 0;
   p.Render();
-  Check(captured_count == 0u, "an unchanged frame is not retransmitted");
+  EXPECT_EQ(captured_count, 0u) << "an unchanged frame is not retransmitted";
 
   p.DisablePixels();
   p.Render();
@@ -143,23 +143,22 @@ int main() {
   for (size_t i = 0; i < captured_count; i++) {
     if ((captured[i] & 0xFFFFFF00u) != 0u) all_dark = false;
   }
-  Check(all_dark, "disablePixels blanks the frame");
+  EXPECT_TRUE(all_dark) << "disablePixels blanks the frame";
 
   p.EnablePixels();
   p.Render();
-  Check(Green(captured[0]) == 20u && Red(captured[0]) == 10u && Blue(captured[0]) == 30u,
-        "enablePixels restores it without a redraw");
+  EXPECT_TRUE(Green(captured[0]) == 20u && Red(captured[0]) == 10u && Blue(captured[0]) == 30u)
+      << "enablePixels restores it without a redraw";
 
-  Check(transmitter.Transmit(nullptr, 1u) == PixelsError::kNotSent &&
-            transmitter.Transmit(&word, 0u) == PixelsError::kNotSent,
-        "a frame of no words is not sent");
+  EXPECT_TRUE(transmitter.Transmit(nullptr, 1u) == PixelsError::kNotSent &&
+              transmitter.Transmit(&word, 0u) == PixelsError::kNotSent)
+      << "a frame of no words is not sent";
 
   dma_busy = true;
-  Check(transmitter.Transmit(&word, 1u) == PixelsError::kBusy,
-        "nor one while DMA still feeds the previous");
+  EXPECT_EQ(transmitter.Transmit(&word, 1u), PixelsError::kBusy)
+      << "nor one while DMA still feeds the previous";
   p.SetPixel(0u, 1u, 1u, 1u);
-  Check(p.Render() == PixelsError::kBusy && !p.IsDirty(),
-        "which render reports, and does not try again on every tick");
+  EXPECT_TRUE(p.Render() == PixelsError::kBusy && !p.IsDirty())
+      << "which render reports, and does not try again on every tick";
   dma_busy = false;
-  return Report();
 }

@@ -6,7 +6,6 @@ down is checked twice over on two different frameworks — and written down once
 
 ```
 platform/test/
-├── check.h     the one assertion the tests share, and the tally main() returns
 └── cases/
     ├── bh1750_test.cpp         what the light sensor refuses, and a sensor that does not answer
     ├── ds3231_test.cpp         the clock chip in both directions
@@ -37,3 +36,9 @@ platform/rp2350/test/run.sh
 
 A case added here is therefore built by both, and one that only compiles against one of
 them breaks the other's job in CI rather than going unnoticed.
+
+The cases are GoogleTest's, as the core's are, and each binary is linked with its `main()`. A
+binary runs every case of its file in one process, so a case sets up what it reads rather than
+trusting the one before it: the serial cases empty the port's input first, the web cases start
+the server and close a client they opened. `--gtest_shuffle` runs them in another order, which
+is how a case that leans on another is found.

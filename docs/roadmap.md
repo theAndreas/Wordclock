@@ -137,9 +137,6 @@ further cut would go by number rather than by kind. The classes of static functi
 since the move onto the template, as C-18 asks, but the fonts and the overlay parsers, which stay
 classes as the rule allows for a template argument.
 
-**The backends' host suites have a harness of their own.** The core's tests are GoogleTest's,
-but `platform/esp32/test/` and `platform/rp2350/test/` still count their own `Check()`.
-
 **The web hosts refuse with the platform's error.** When the framework does not start the
 web server, the ESP32's and the simulator's answer `SystemError::kRefused`; the RP2350's
 cannot fail. The rule wants the module's own group, but a web group would today hold that

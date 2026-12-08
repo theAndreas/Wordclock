@@ -7,6 +7,7 @@
  * has to keep the frame the driver handed over - the shared stub throws it away.
  */
 #include <driver/rmt_tx.h>
+#include <gtest/gtest.h>
 
 #include <cstdio>
 #include <cstring>
@@ -14,7 +15,6 @@
 #include "Arduino.h"
 #include "Pixels.h"
 #include "PixelsError.h"
-#include "platform/test/check.h"
 
 static byte captured[512];
 static size_t captured_size = 0;
@@ -45,10 +45,14 @@ esp_err_t rmt_transmit(rmt_channel_handle_t, rmt_encoder_handle_t, void const* d
   return ESP_OK;
 }
 
-int main() {
+/*
+ * One case, because its first step is the one before Init(), and the strip is a singleton that
+ * stays set up once it is.
+ */
+TEST(FrameTest, PutsWhatIsDrawnOnTheWire) {
   Pixels& p = Pixels::GetInstance();
-  Check(p.Render() == PixelsError::kNotInitialised && p.IsDirty(),
-        "before Init() there is no channel, and the frame stays owed");
+  EXPECT_TRUE(p.Render() == PixelsError::kNotInitialised && p.IsDirty())
+      << "before Init() there is no channel, and the frame stays owed";
   p.Init(10);
 
   p.ClearPixels();
@@ -56,16 +60,16 @@ int main() {
   p.SetPixel(12u, 1u, 2u, 3u);    // row 1, column 1 -> byte offset 36
   p.Render();
 
-  Check(captured_size == 330u, "frame is 110 * 3 bytes");
-  Check(captured[0] == 20u && captured[1] == 10u && captured[2] == 30u,
-        "pixel 0 goes out as green, red, blue");
-  Check(captured[36] == 2u && captured[37] == 1u && captured[38] == 3u,
-        "pixel 12 goes out as green, red, blue at offset 36");
-  Check(!p.IsDirty(), "render clears the dirty flag");
+  EXPECT_EQ(captured_size, 330u) << "frame is 110 * 3 bytes";
+  EXPECT_TRUE(captured[0] == 20u && captured[1] == 10u && captured[2] == 30u)
+      << "pixel 0 goes out as green, red, blue";
+  EXPECT_TRUE(captured[36] == 2u && captured[37] == 1u && captured[38] == 3u)
+      << "pixel 12 goes out as green, red, blue at offset 36";
+  EXPECT_FALSE(p.IsDirty()) << "render clears the dirty flag";
 
   captured_size = 0;
   p.Render();
-  Check(captured_size == 0u, "an unchanged frame is not retransmitted");
+  EXPECT_EQ(captured_size, 0u) << "an unchanged frame is not retransmitted";
 
   p.DisablePixels();
   p.Render();
@@ -73,22 +77,22 @@ int main() {
   for (size_t i = 0; i < captured_size; i++) {
     if (captured[i] != 0u) all_dark = false;
   }
-  Check(all_dark, "disablePixels blanks the frame");
+  EXPECT_TRUE(all_dark) << "disablePixels blanks the frame";
 
   p.EnablePixels();
   p.Render();
-  Check(captured[0] == 20u && captured[1] == 10u && captured[2] == 30u,
-        "enablePixels restores it without a redraw");
+  EXPECT_TRUE(captured[0] == 20u && captured[1] == 10u && captured[2] == 30u)
+      << "enablePixels restores it without a redraw";
 
   p.SetPixel(0u, 1u, 1u, 1u);
   previous_frame_pending = true;
-  Check(p.Render() == PixelsError::kBusy && !p.IsDirty(),
-        "a previous frame that does not finish keeps this one off the wire");
+  EXPECT_TRUE(p.Render() == PixelsError::kBusy && !p.IsDirty())
+      << "a previous frame that does not finish keeps this one off the wire";
   previous_frame_pending = false;
 
   p.SetPixel(0u, 2u, 2u, 2u);
   frame_refused = true;
-  Check(p.Render() == PixelsError::kNotSent && !p.IsDirty(), "and a frame the driver refuses");
+  EXPECT_TRUE(p.Render() == PixelsError::kNotSent && !p.IsDirty())
+      << "and a frame the driver refuses";
   frame_refused = false;
-  return Report();
 }
