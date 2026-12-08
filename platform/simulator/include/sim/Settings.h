@@ -37,11 +37,16 @@
 class Settings : public wxDialog {
  private:
   /* Own range, so the ids stay clear of the pixel matrix window's. */
-  static constexpr int kIdSliderIlluminance{2000};
-  static constexpr int kIdStaticBoxIlluminance{2001};
-  static constexpr int kIdSliderTemperature{2002};
-  static constexpr int kIdCheckboxTemperatureConnected{2003};
-  static constexpr int kIdStaticBoxTemperature{2004};
+  // Ids for wxWidgets, which takes them and is handed them as int; an enum class would want a
+  // cast at every use.
+  // NOLINTNEXTLINE(cppcoreguidelines-use-enum-class)
+  enum {
+    kIdSliderIlluminance = 2000,
+    kIdStaticBoxIlluminance,
+    kIdSliderTemperature,
+    kIdCheckboxTemperatureConnected,
+    kIdStaticBoxTemperature
+  };
 
   wxSlider* illuminance_slider_{nullptr};
   wxSlider* temperature_slider_{nullptr};

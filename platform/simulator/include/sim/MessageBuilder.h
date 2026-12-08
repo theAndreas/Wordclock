@@ -43,23 +43,25 @@
 class MessageBuilder : public wxDialog {
  private:
   // Own range, clear of the other windows'. The option rows get contiguous ranges of
-  // their own, which is what lets one handler serve all of them.
-  static constexpr int kIdStaticBoxMessage{3000};
-  static constexpr int kIdChoiceCommand{3001};
-  static constexpr int kIdTextCtrlPreview{3002};
-  static constexpr int kIdButtonInsert{3003};
+  // their own, which is what lets one handler serve all of them, and are computed with as int,
+  // as wxWidgets takes every id: an enum class would want a cast at every use. Each range starts
+  // at a value of its own and counts on from there, hence the mixed initial values.
+  // NOLINTNEXTLINE(cppcoreguidelines-use-enum-class,readability-enum-initial-value,cert-int09-c)
+  enum {
+    kIdStaticBoxMessage = 3000,
+    kIdChoiceCommand,
+    kIdTextCtrlPreview,
+    kIdButtonInsert,
 
-  // The last option row's id, counted from the first's.
-  static constexpr int kIdOptionLastOffset{message_catalog::kMaxNumberOfOptions - 1};
+    kIdCheckboxOptionFirst = 3100,
+    kIdCheckboxOptionLast = kIdCheckboxOptionFirst + message_catalog::kMaxNumberOfOptions - 1,
 
-  static constexpr int kIdCheckboxOptionFirst{3100};
-  static constexpr int kIdCheckboxOptionLast{kIdCheckboxOptionFirst + kIdOptionLastOffset};
+    kIdTextOptionFirst = 3200,
+    kIdTextOptionLast = kIdTextOptionFirst + message_catalog::kMaxNumberOfOptions - 1,
 
-  static constexpr int kIdTextOptionFirst{3200};
-  static constexpr int kIdTextOptionLast{kIdTextOptionFirst + kIdOptionLastOffset};
-
-  static constexpr int kIdChoiceOptionFirst{3300};
-  static constexpr int kIdChoiceOptionLast{kIdChoiceOptionFirst + kIdOptionLastOffset};
+    kIdChoiceOptionFirst = 3300,
+    kIdChoiceOptionLast = kIdChoiceOptionFirst + message_catalog::kMaxNumberOfOptions - 1
+  };
 
   /*
    * One row per option of the selected command: whether it is part of the message at
