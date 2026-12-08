@@ -21,6 +21,8 @@
 #include "Arduino.h"
 #include "Pixels.h"
 #include "PixelsError.h"
+
+#include "utl/array.h"
 // clang-format on
 
 namespace {
@@ -69,7 +71,7 @@ constexpr size_t kFrameSize{PIXELS_NUMBER_OF_LEDS * Pixel::GetNumberOfColors()};
  * writing new pixels while the driver's interrupt is still reading the old frame, and
  * sharing one buffer would put half of each on the strip.
  */
-byte frame_buffer[kFrameSize]{};
+utl::array<byte, kFrameSize> frame_buffer{};
 
 rmt_channel_handle_t rmt_channel{nullptr};
 rmt_encoder_handle_t rmt_encoder{nullptr};
@@ -237,7 +239,7 @@ void Pixels::SetBrightness(byte brightness, bool /*gamma_correction*/) {
 void Pixels::FillFrameBuffer() const {
   // The check takes the writes through *target++ below for reads (clang-tidy 23).
   // NOLINTNEXTLINE(misc-const-correctness)
-  byte* target{frame_buffer};
+  byte* target{frame_buffer.data()};
 
   for (uint_fast8_t index{0u}; index < PIXELS_NUMBER_OF_LEDS; index++) {
     PixelType const pixel{GetOutputPixel(static_cast<byte>(index))};
@@ -263,7 +265,7 @@ utl::Status Pixels::TransmitFrame() {
   rmt_transmit_config_t transmit_config{};
   transmit_config.loop_count = 0;
 
-  if (rmt_transmit(rmt_channel, rmt_encoder, frame_buffer, sizeof(frame_buffer),
+  if (rmt_transmit(rmt_channel, rmt_encoder, frame_buffer.data(), frame_buffer.size(),
                    &transmit_config) != ESP_OK) {
     return PixelsError::kNotSent;
   }

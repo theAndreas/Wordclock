@@ -33,6 +33,8 @@
 #include "WebInterface.h"
 #include "WordclockConfiguration.h"
 #include "WordclockMain.h"
+
+#include "utl/array.h"
 // clang-format on
 
 namespace {
@@ -50,11 +52,11 @@ uint32_t next_tick_ms{0u};
  * answer.
  */
 void ReportNetwork() {
-  char ssid[System::kSsidStringLength]{};
+  utl::array<char, System::kSsidStringLength> ssid{};
 
-  if (System::GetInstance().GetNetworkSsid(ssid).IsOk()) {
+  if (System::GetInstance().GetNetworkSsid(ssid.data()).IsOk()) {
     Serial.print(F("WiFi: joining "));
-    Serial.println(ssid);
+    Serial.println(ssid.data());
   } else {
     Serial.print(F("WiFi: no network configured, console on the access point "));
     Serial.println(SYSTEM_ACCESS_POINT_SSID);

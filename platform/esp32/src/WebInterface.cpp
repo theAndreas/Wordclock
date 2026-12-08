@@ -21,6 +21,7 @@
 #include "WebInterface.h"
 #include "WebTransport.h"
 #include "WordclockSerial.h"
+#include "utl/array.h"
 #include "utl/string_view.h"
 
 #include <atomic>  // NOLINT(build/include_order)
@@ -51,7 +52,7 @@ constexpr int kNoClient{-1};
  */
 struct ClientTableType {
   // Value-initialised, as C++20 does on its own and C++17 does only when asked.
-  std::atomic<int> slots[kMaxClients]{};
+  utl::array<std::atomic<int>, kMaxClients> slots{};
 
   ClientTableType() {
     for (std::atomic<int>& slot : slots) {
@@ -119,11 +120,12 @@ bool IsRequestAuthorised(httpd_req_t* request) {
   // header longer than that cannot be one this clock would accept: the room beyond the password
   // takes the scheme, the user name and what Base64 adds to both.
   static constexpr size_t kHeaderBeyondPassword{128u};
-  char header[SYSTEM_PASSWORD_STRING_LENGTH + kHeaderBeyondPassword]{};
+  utl::array<char, SYSTEM_PASSWORD_STRING_LENGTH + kHeaderBeyondPassword> header{};
   static constexpr char kScheme[] = "Basic ";
 
-  if (httpd_req_get_hdr_value_str(request, "Authorization", header, sizeof(header)) == ESP_OK) {
-    if (utl::string_view{header}.starts_with(kScheme) &&
+  if (httpd_req_get_hdr_value_str(request, "Authorization", header.data(), header.size()) ==
+      ESP_OK) {
+    if (utl::string_view{header.data()}.starts_with(kScheme) &&
         System::GetInstance().IsConsoleCredentialValid(&header[sizeof(kScheme) - 1u])) {
       return true;
     }
@@ -177,13 +179,13 @@ esp_err_t SendUpdateResult(httpd_req_t* request, bool ok, char const* reason) {
   // The frame of the refusal and the longest reason, with room to spare.
   static constexpr size_t kBodyCapacity{192u};
   static constexpr size_t kReasonLength{120u};
-  char body[kBodyCapacity]{};
+  utl::array<char, kBodyCapacity> body{};
 
   httpd_resp_set_type(request, "application/json");
 
   if (ok) {
     httpd_resp_set_status(request, "200 OK");
-    string_tools::StringCopy(body, R"({"ok":true})", sizeof(body));
+    string_tools::StringCopy(body.data(), R"({"ok":true})", body.size());
   } else {
     httpd_resp_set_status(request, "400 Bad Request");
     /*
@@ -193,14 +195,14 @@ esp_err_t SendUpdateResult(httpd_req_t* request, bool ok, char const* reason) {
     utl::string_view const text{reason};
     utl::string_view const bounded{text.data(),
                                    (text.size() < kReasonLength) ? text.size() : kReasonLength};
-    (void)(string_tools::StringAppend(body, R"({"ok":false,"error":")", sizeof(body)) &&
-           string_tools::StringAppend(body, bounded, sizeof(body)) &&
-           string_tools::StringAppend(body, R"("})", sizeof(body)));
+    (void)(string_tools::StringAppend(body.data(), R"({"ok":false,"error":")", body.size()) &&
+           string_tools::StringAppend(body.data(), bounded, body.size()) &&
+           string_tools::StringAppend(body.data(), R"("})", body.size()));
     Serial.print(F("Web: update refused - "));
     Serial.println(reason);
   }
 
-  return httpd_resp_send(request, body, HTTPD_RESP_USE_STRLEN);
+  return httpd_resp_send(request, body.data(), HTTPD_RESP_USE_STRLEN);
 }
 
 /*
@@ -213,11 +215,11 @@ esp_err_t SendUpdateResult(httpd_req_t* request, bool ok, char const* reason) {
  */
 char const* WriteImage(httpd_req_t* request, size_t announced) {
   static constexpr size_t kChunkSize{1024u};
-  char chunk[kChunkSize];
+  utl::array<char, kChunkSize> chunk{};
   size_t received{0u};
 
   while (received < announced) {
-    int const read{httpd_req_recv(request, chunk, sizeof(chunk))};
+    int const read{httpd_req_recv(request, chunk.data(), chunk.size())};
 
     /*
      * A dropped connection halfway through, which is the case the abort exists for: without it
@@ -228,7 +230,7 @@ char const* WriteImage(httpd_req_t* request, size_t announced) {
       Update.abort();  // NOLINT(bugprone-unsafe-functions)
       return "the upload stopped before the image was complete";
     }
-    if (Update.write(reinterpret_cast<uint8_t*>(chunk), static_cast<size_t>(read)) !=
+    if (Update.write(reinterpret_cast<uint8_t*>(chunk.data()), static_cast<size_t>(read)) !=
         static_cast<size_t>(read)) {
       char const* const reason{Update.errorString()};
       Update.abort();  // NOLINT(bugprone-unsafe-functions): the framework's, as above
@@ -358,10 +360,10 @@ esp_err_t HandleSocket(httpd_req_t* request) {
     return ESP_OK;
   }
 
-  uint8_t payload[WEB_FRONTEND_MAX_FRAME_LENGTH + 1u]{};
+  utl::array<uint8_t, WEB_FRONTEND_MAX_FRAME_LENGTH + 1u> payload{};
   httpd_ws_frame_t frame{};
   frame.type = HTTPD_WS_TYPE_TEXT;
-  frame.payload = payload;
+  frame.payload = payload.data();
 
   // Asking with the buffer's size rather than in two steps: a frame that does not fit is
   // refused whole, so half a command can never reach the parser.
@@ -380,7 +382,7 @@ esp_err_t HandleSocket(httpd_req_t* request) {
 
   // The terminator and the empty-frame case are WebFrontend's, so that a command coming off
   // a socket reaches the parser the same way on either backend.
-  WebFrontend::InjectCommand(reinterpret_cast<char const*>(payload), frame.len);
+  WebFrontend::InjectCommand(reinterpret_cast<char const*>(payload.data()), frame.len);
 
   return ESP_OK;
 }
@@ -430,7 +432,7 @@ void RegisterRoutes() {
    * max_uri_handlers in MakeServerConfig() has to still be large enough, which is why that number
    * is said out loud rather than left at its default.
    */
-  static httpd_uri_t asset_uris[WebFrontend::kMaxAssets]{};
+  static utl::array<httpd_uri_t, WebFrontend::kMaxAssets> asset_uris{};
 
   for (uint_fast8_t index{0u}; index < WebFrontend::GetNumberOfAssets(); index++) {
     WebFrontend::AssetType const& asset{WebFrontend::GetAsset(static_cast<byte>(index))};

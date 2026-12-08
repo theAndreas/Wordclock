@@ -15,6 +15,7 @@
 #include "Arduino.h"
 #include "PixelsError.h"
 #include "WS2812Pio.h"
+#include "utl/array.h"
 #include "utl/bit.h"
 
 namespace {
@@ -35,7 +36,7 @@ constexpr uint8_t kBlueShift{8u};
  * pixels while DMA is still fetching the old frame, and sharing one buffer would put half
  * of each on the strip.
  */
-WS2812Pio::WordType frame_buffer[kFrameSize]{};
+utl::array<WS2812Pio::WordType, kFrameSize> frame_buffer{};
 
 }  // namespace
 
@@ -168,5 +169,5 @@ utl::Status Pixels::TransmitFrame() {
 
   FillFrameBuffer();
 
-  return driver.Transmit(frame_buffer, kFrameSize);
+  return driver.Transmit(frame_buffer.data(), kFrameSize);
 }

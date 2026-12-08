@@ -28,6 +28,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include <array>
 #include <atomic>
 
 #include "utl/bit.h"
@@ -111,10 +112,12 @@ class WordclockSerial {
   static_assert(utl::Bit<size_t>::ReadBitGroup(kInjectBufferSize, kInjectBufferSize - 1u) == 0u,
                 "WordclockSerial: the inject buffer size has to be a power of two");
 
-  char line_buffer_[kLineLength]{};
+  // std::array, not utl::array: Utl's array includes its errors, and so this header, the circle
+  // above.
+  std::array<char, kLineLength> line_buffer_{};
   size_t line_used_{0u};
 
-  char inject_buffer_[kInjectBufferSize]{};
+  std::array<char, kInjectBufferSize> inject_buffer_{};
   /*
    * One producer - the web socket's event handler - and one consumer, the firmware's tick.
    * That is what makes two atomic indices enough and a lock unnecessary: each side writes

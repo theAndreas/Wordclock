@@ -23,6 +23,8 @@
 #include "Arduino.h"
 #include "PixelsError.h"
 #include "WS2812Pio.h"
+
+#include "utl/array.h"
 // clang-format on
 
 namespace {
@@ -44,22 +46,21 @@ namespace {
  * the operands. The delay is what is left of the five-bit field, hence the four-bit limit
  * the header asserts against.
  */
-constexpr uint16_t kInstructions[]{
+constexpr auto kInstructions{utl::make_array(
     // out x, 1 side 0 [8]: opcode 011, side 0 + delay 8 -> 01000, destination X 001,
     // bit count 1 -> 00001.
-    0x6821u,
+    uint16_t{0x6821u},
     // jmp !x, 3 side 1 [7]: opcode 000, side 1 + delay 7 -> 10111, condition !X 001,
     // address 3 -> 00011.
-    0x1723u,
+    uint16_t{0x1723u},
     // jmp 0 side 1 [7]: opcode 000, side 1 + delay 7 -> 10111, condition always 000,
     // address 0 -> 00000.
-    0x1700u,
+    uint16_t{0x1700u},
     // nop side 0 [7], which is mov y, y: opcode 101, side 0 + delay 7 -> 00111,
     // destination Y 010, operation none 00, source Y 010.
-    0xA742u,
-};
+    uint16_t{0xA742u})};
 
-constexpr uint kInstructionCount{sizeof(kInstructions) / sizeof(kInstructions[0])};
+constexpr uint kInstructionCount{static_cast<uint>(kInstructions.size())};
 constexpr uint kWrapTargetOffset{0u};
 constexpr uint kWrapOffset{3u};
 
@@ -70,7 +71,7 @@ PIO Block() { return pio_get_instance((WS2812_PIO_BLOCK_INDEX == 0u) ? 0u : 1u);
 
 pio_program_t Program() {
   pio_program_t program{};
-  program.instructions = kInstructions;
+  program.instructions = kInstructions.data();
   program.length = kInstructionCount;
   /*
    * Anywhere the loader finds room, rather than a fixed address: nothing else in this

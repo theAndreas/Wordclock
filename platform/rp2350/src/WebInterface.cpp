@@ -23,6 +23,7 @@
 #include "WebInterface.h"
 #include "WebTransport.h"
 #include "WordclockSerial.h"
+#include "utl/array.h"
 #include "utl/string_view.h"
 
 #include <atomic>  // NOLINT(build/include_order)
@@ -108,14 +109,14 @@ bool IsCredentialAccepted(AsyncWebServerRequest const* request) {
     return true;
   }
 
-  char password[SYSTEM_PASSWORD_STRING_LENGTH]{};
-  if (!system.GetConsolePassword(password, sizeof(password)).IsOk()) {
+  utl::array<char, SYSTEM_PASSWORD_STRING_LENGTH> password{};
+  if (!system.GetConsolePassword(password.data(), password.size()).IsOk()) {
     return true;
   }
 
   // Basic and not digest: what a browser sends for digest is a hash of a nonce this server
   // would have to keep, and over plain http the two are worth the same anyway.
-  return request->authenticate(kConsoleUserName, password);
+  return request->authenticate(kConsoleUserName, password.data());
 }
 
 // The check, and the browser asked for the password where it fails.
@@ -134,14 +135,14 @@ bool IsRequestAuthorised(AsyncWebServerRequest* request) {
  * Written only while no report is pending, so the tick never reads a reason being written.
  */
 std::atomic<bool> update_refusal_pending{false};
-char update_refusal[kRefusalReasonLength + 1u]{};
+utl::array<char, kRefusalReasonLength + 1u> update_refusal{};
 
 void ReportUpdateRefusal(char const* reason) {
   if (update_refusal_pending.load(std::memory_order_acquire)) {
     return;
   }
 
-  string_tools::StringCopy(update_refusal, reason, sizeof(update_refusal));
+  string_tools::StringCopy(update_refusal.data(), reason, update_refusal.size());
   update_refusal_pending.store(true, std::memory_order_release);
 }
 
@@ -283,10 +284,10 @@ void HandleAsset(AsyncWebServerRequest* request, WebFrontend::AssetType const& a
 void SendUpdateResult(AsyncWebServerRequest* request, bool ok, char const* reason) {
   // The frame of the refusal and the longest reason, with room to spare.
   static constexpr size_t kAnswerCapacity{128u};
-  char answer[kAnswerCapacity]{};
+  utl::array<char, kAnswerCapacity> answer{};
 
   if (ok) {
-    string_tools::StringCopy(answer, R"({"ok":true})", sizeof(answer));
+    string_tools::StringCopy(answer.data(), R"({"ok":true})", answer.size());
   } else {
     /*
      * The reason bounded, as on the ESP32: an unbounded one would be cut off together with the
@@ -295,15 +296,15 @@ void SendUpdateResult(AsyncWebServerRequest* request, bool ok, char const* reaso
     utl::string_view const text{reason};
     utl::string_view const bounded{
         text.data(), (text.size() < kRefusalReasonLength) ? text.size() : kRefusalReasonLength};
-    (void)(string_tools::StringAppend(answer, R"({"ok":false,"error":")", sizeof(answer)) &&
-           string_tools::StringAppend(answer, bounded, sizeof(answer)) &&
-           string_tools::StringAppend(answer, R"("})", sizeof(answer)));
+    (void)(string_tools::StringAppend(answer.data(), R"({"ok":false,"error":")", answer.size()) &&
+           string_tools::StringAppend(answer.data(), bounded, answer.size()) &&
+           string_tools::StringAppend(answer.data(), R"("})", answer.size()));
     ReportUpdateRefusal(reason);
   }
 
   request->send(request->beginResponse(ok ? kHttpOk : kHttpBadRequest, "application/json",
-                                       reinterpret_cast<uint8_t const*>(answer),
-                                       utl::string_view{answer}.size()));
+                                       reinterpret_cast<uint8_t const*>(answer.data()),
+                                       utl::string_view{answer.data()}.size()));
 }
 
 /*
@@ -544,7 +545,7 @@ void WebInterface::BroadcastFrame() {
   // From the tick, so it is a line of its own; see ReportUpdateRefusal().
   if (update_refusal_pending.load(std::memory_order_acquire)) {
     Serial.print(F("Web: update refused - "));
-    Serial.println(update_refusal);
+    Serial.println(update_refusal.data());
     update_refusal_pending.store(false, std::memory_order_release);
   }
 
