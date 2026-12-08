@@ -11,6 +11,7 @@
 #include "Arduino.h"
 #include "PixelsError.h"
 #include "WS2812.h"
+#include "utl/array.h"
 
 namespace {
 constexpr uint16_t kFrameSize{PIXELS_NUMBER_OF_LEDS * Pixel::GetNumberOfColors()};
@@ -21,7 +22,7 @@ constexpr uint16_t kFrameSize{PIXELS_NUMBER_OF_LEDS * Pixel::GetNumberOfColors()
  * pixels while the previous frame is still going out, and sharing one buffer would put
  * half of each on the strip.
  */
-byte frame_buffer[kFrameSize]{};
+utl::array<byte, kFrameSize> frame_buffer{};
 
 }  // namespace
 
@@ -34,7 +35,7 @@ byte frame_buffer[kFrameSize]{};
 void Pixels::FillFrameBuffer() const {
   // The check takes the writes through *target++ below for reads (clang-tidy 23).
   // NOLINTNEXTLINE(misc-const-correctness)
-  byte* target{frame_buffer};
+  byte* target{frame_buffer.data()};
 
   for (uint_fast8_t index{0u}; index < PIXELS_NUMBER_OF_LEDS; index++) {
     PixelType const pixel{GetOutputPixel(index)};
@@ -48,7 +49,7 @@ void Pixels::FillFrameBuffer() const {
 utl::Status Pixels::TransmitFrame() {
   FillFrameBuffer();
 
-  return WS2812::GetInstance().Send(frame_buffer, kFrameSize);
+  return WS2812::GetInstance().Send(frame_buffer.data(), kFrameSize);
 }
 
 void Pixels::Init(byte pin) {

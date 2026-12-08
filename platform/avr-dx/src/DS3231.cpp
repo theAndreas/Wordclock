@@ -11,6 +11,7 @@
 #include "Arduino.h"
 #include "RealTimeClockError.h"
 #include "Twi.h"
+#include "utl/array.h"
 #include "utl/bit.h"
 #include "utl/index_error.h"
 #include "utl/utility.h"
@@ -95,7 +96,7 @@ utl::Status DS3231::ReadRegisters(byte register_address, byte* values, byte leng
  * chip holding a time assembled from two different ones.
  */
 utl::Status DS3231::WriteRegisters(byte register_address, byte const* values, byte length) {
-  byte buffer[kDateTimeNumberOfBytes + 1u]{};
+  utl::array<byte, kDateTimeNumberOfBytes + 1u> buffer{};
 
   if (length > kDateTimeNumberOfBytes) {
     return utl::IndexError::kOutOfRange;
@@ -106,7 +107,7 @@ utl::Status DS3231::WriteRegisters(byte register_address, byte const* values, by
     buffer[index + 1u] = values[index];
   }
 
-  return Twi::GetInstance().Write(DS3231_I2C_ADDR, buffer, static_cast<byte>(length + 1u));
+  return Twi::GetInstance().Write(DS3231_I2C_ADDR, buffer.data(), static_cast<byte>(length + 1u));
 }
 
 /*
@@ -137,9 +138,9 @@ utl::Status DS3231::ClearOscillatorStopped() {
 }
 
 void DS3231::ReadTemperature() {
-  byte registers[kTemperatureNumberOfBytes]{};
+  utl::array<byte, kTemperatureNumberOfBytes> registers{};
 
-  if (ReadRegisters(kRegTemperatureMsb, registers, kTemperatureNumberOfBytes).IsOk()) {
+  if (ReadRegisters(kRegTemperatureMsb, registers.data(), kTemperatureNumberOfBytes).IsOk()) {
     temperature_ = ToTenths(static_cast<int8_t>(registers[0u]), registers[1u]);
     temperature_valid_ = true;
   }
@@ -161,18 +162,19 @@ void DS3231::Task() {
 utl::Status DS3231::GetDateTime(ClockDateTime& date_time) {
   StartBus();
 
-  byte registers[kDateTimeNumberOfBytes]{};
-  utl::Status const status{CheckOscillatorRunning().AndThen(
-      [&registers] { return ReadRegisters(kRegSeconds, registers, kDateTimeNumberOfBytes); })};
+  utl::array<byte, kDateTimeNumberOfBytes> registers{};
+  utl::Status const status{CheckOscillatorRunning().AndThen([&registers] {
+    return ReadRegisters(kRegSeconds, registers.data(), kDateTimeNumberOfBytes);
+  })};
   if (!status.IsOk()) {
     return status;
   }
 
-  return ToDateTime(registers, date_time);
+  return ToDateTime(registers.data(), date_time);
 }
 
 utl::Status DS3231::SetDateTime(ClockDateTime const& date_time) {
-  byte registers[kDateTimeNumberOfBytes]{};
+  utl::array<byte, kDateTimeNumberOfBytes> registers{};
 
   registers[kRegisterSeconds] = ToBcd(date_time.GetTimeSecond());
   registers[kRegisterMinutes] = ToBcd(date_time.GetTimeMinute());
@@ -184,7 +186,7 @@ utl::Status DS3231::SetDateTime(ClockDateTime const& date_time) {
   registers[kRegisterYear] = ToBcd(static_cast<byte>(date_time.GetDateYear() - kYearOfCentury));
 
   StartBus();
-  return WriteRegisters(kRegSeconds, registers, kDateTimeNumberOfBytes)
+  return WriteRegisters(kRegSeconds, registers.data(), kDateTimeNumberOfBytes)
       .AndThen(ClearOscillatorStopped);
 }
 // NOLINTEND(readability-convert-member-functions-to-static)

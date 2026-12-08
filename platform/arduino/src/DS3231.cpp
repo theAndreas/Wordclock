@@ -14,6 +14,7 @@
 #include "I2cBus.h"
 #include "I2cError.h"
 #include "RealTimeClockError.h"
+#include "utl/array.h"
 #include "utl/bit.h"
 #include "utl/utility.h"
 // clang-format on
@@ -90,19 +91,19 @@ void DS3231::Task() {
 }
 
 utl::Status DS3231::GetDateTime(ClockDateTime& date_time) {
-  byte registers[kDateTimeNumberOfBytes]{};
+  utl::array<byte, kDateTimeNumberOfBytes> registers{};
   utl::Status const status{StartBus().AndThen(CheckOscillatorRunning).AndThen([&registers] {
-    return ReadRegisters(kRegSeconds, registers, kDateTimeNumberOfBytes);
+    return ReadRegisters(kRegSeconds, registers.data(), kDateTimeNumberOfBytes);
   })};
   if (!status.IsOk()) {
     return status;
   }
 
-  return ToDateTime(registers, date_time);
+  return ToDateTime(registers.data(), date_time);
 }
 
 utl::Status DS3231::SetDateTime(ClockDateTime const& date_time) {
-  byte registers[kDateTimeNumberOfBytes]{};
+  utl::array<byte, kDateTimeNumberOfBytes> registers{};
 
   registers[kRegisterSeconds] = ToBcd(date_time.GetTimeSecond());
   registers[kRegisterMinutes] = ToBcd(date_time.GetTimeMinute());
@@ -114,8 +115,9 @@ utl::Status DS3231::SetDateTime(ClockDateTime const& date_time) {
   registers[kRegisterYear] = ToBcd(static_cast<byte>(date_time.GetDateYear() - kYearOfCentury));
 
   return StartBus()
-      .AndThen(
-          [&registers] { return WriteRegisters(kRegSeconds, registers, kDateTimeNumberOfBytes); })
+      .AndThen([&registers] {
+        return WriteRegisters(kRegSeconds, registers.data(), kDateTimeNumberOfBytes);
+      })
       .AndThen(ClearOscillatorStopped);
 }
 
@@ -219,9 +221,9 @@ utl::Status DS3231::ClearOscillatorStopped() {
  * room does.
  */
 void DS3231::ReadTemperature() {
-  byte registers[kTemperatureNumberOfBytes]{};
+  utl::array<byte, kTemperatureNumberOfBytes> registers{};
 
-  if (ReadRegisters(kRegTemperatureMsb, registers, kTemperatureNumberOfBytes).IsOk()) {
+  if (ReadRegisters(kRegTemperatureMsb, registers.data(), kTemperatureNumberOfBytes).IsOk()) {
     temperature_ = ToTenths(static_cast<int8_t>(registers[0u]), registers[1u]);
     temperature_valid_ = true;
   }

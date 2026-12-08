@@ -11,6 +11,7 @@
 #include "Arduino.h"
 #include "IlluminanceError.h"
 #include "Twi.h"
+#include "utl/array.h"
 #include "utl/bit.h"
 
 utl::Status BH1750::Init(ModeType mode) {
@@ -118,10 +119,10 @@ utl::Status BH1750::SendCommand(byte command) {
  * bounds that is the caller - see CountReadFailure().
  */
 utl::Status BH1750::ReadIlluminance() {
-  byte raw_value[kIlluminanceRawValueNumberOfBytes]{};
+  utl::array<byte, kIlluminanceRawValueNumberOfBytes> raw_value{};
 
-  utl::Status const status{
-      Twi::GetInstance().Read(BH1750_I2C_ADDR, raw_value, kIlluminanceRawValueNumberOfBytes)};
+  utl::Status const status{Twi::GetInstance().Read(BH1750_I2C_ADDR, raw_value.data(),
+                                                   kIlluminanceRawValueNumberOfBytes)};
   if (status.IsOk()) {
     illuminance_ = ConvertRawToLux(CombineRawValueParts(raw_value[0u], raw_value[1u]));
   }

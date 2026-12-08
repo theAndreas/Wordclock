@@ -12,6 +12,7 @@
 
 #include "Arduino.h"
 #include "TwiError.h"
+#include "utl/array.h"
 #include "utl/bit.h"
 
 namespace {
@@ -176,9 +177,9 @@ utl::Status Twi::Read(byte address, byte* data, byte length) {
 // NOLINTEND(readability-make-member-function-const)
 
 utl::Status Twi::WriteRegister(byte address, byte register_address, byte value) {
-  byte const buffer[]{register_address, value};
+  utl::array<byte, 2u> const buffer{{register_address, value}};
 
-  return Write(address, buffer, sizeof(buffer));
+  return Write(address, buffer.data(), static_cast<byte>(buffer.size()));
 }
 
 utl::Status Twi::ReadRegister(byte address, byte register_address, byte* data, byte length) {
