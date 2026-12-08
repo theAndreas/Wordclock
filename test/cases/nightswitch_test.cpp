@@ -71,7 +71,7 @@ TEST(NightSwitchTest, NightWindowIncludesMidnight) {
   night_switch.SetEndMinute(30u);
 
   SetTime(22u, 59u, 0u);
-  EXPECT_TRUE(!night_switch.IsNight()) << "a minute before the start is still day";
+  EXPECT_FALSE(night_switch.IsNight()) << "a minute before the start is still day";
   SetTime(23u, 0u, 0u);
   EXPECT_TRUE(night_switch.IsNight()) << "the start minute itself is night";
   SetTime(2u, 0u, 0u);
@@ -79,9 +79,9 @@ TEST(NightSwitchTest, NightWindowIncludesMidnight) {
   SetTime(6u, 29u, 0u);
   EXPECT_TRUE(night_switch.IsNight()) << "a minute before the end is still night";
   SetTime(6u, 30u, 0u);
-  EXPECT_TRUE(!night_switch.IsNight()) << "the end minute itself is day";
+  EXPECT_FALSE(night_switch.IsNight()) << "the end minute itself is day";
   SetTime(12u, 0u, 0u);
-  EXPECT_TRUE(!night_switch.IsNight()) << "midday is day";
+  EXPECT_FALSE(night_switch.IsNight()) << "midday is day";
 
   /* A window inside one day, which must not be read as its own inverse. */
   night_switch.SetStartHour(1u);
@@ -91,12 +91,12 @@ TEST(NightSwitchTest, NightWindowIncludesMidnight) {
   SetTime(3u, 0u, 0u);
   EXPECT_TRUE(night_switch.IsNight()) << "a window inside one day holds in the middle";
   SetTime(23u, 0u, 0u);
-  EXPECT_TRUE(!night_switch.IsNight()) << "and not outside it";
+  EXPECT_FALSE(night_switch.IsNight()) << "and not outside it";
 
   /* Both ends the same minute is nothing configured, not a whole day. */
   night_switch.SetEndHour(1u);
   SetTime(1u, 0u, 0u);
-  EXPECT_TRUE(!night_switch.IsNight()) << "an empty window is never night";
+  EXPECT_FALSE(night_switch.IsNight()) << "an empty window is never night";
 }
 
 // What the window does to the display, and what it does not do to the brightness setting -
@@ -121,12 +121,12 @@ TEST(NightSwitchTest, DimsWithoutLosingTheSetting) {
   EXPECT_TRUE(IsAnyOutputPixelLit()) << "before the window the display is on";
 
   TickAt(23u, 0u);
-  EXPECT_TRUE(!IsAnyOutputPixelLit())
+  EXPECT_FALSE(IsAnyOutputPixelLit())
       << "a brightness of zero switches the display off for the night";
 
   TickAt(6u, 0u);
   EXPECT_TRUE(IsAnyOutputPixelLit()) << "morning gives it back";
-  EXPECT_TRUE(display.GetBrightness() == 120u) << "and gives back the brightness that was set";
+  EXPECT_EQ(display.GetBrightness(), 120u) << "and gives back the brightness that was set";
 
   /*
    * Dimming rather than switching off: still lit, still not the day brightness, and the
@@ -136,11 +136,11 @@ TEST(NightSwitchTest, DimsWithoutLosingTheSetting) {
   night_switch.SetNightBrightness(16u);
   TickAt(23u, 0u);
   EXPECT_TRUE(IsAnyOutputPixelLit()) << "a dimmed night is still lit";
-  EXPECT_TRUE(display.GetBrightness() == 120u) << "and leaves the brightness setting alone";
-  EXPECT_TRUE(display.GetBrightnessNightLevel() == 16u) << "the dimming is the night level";
+  EXPECT_EQ(display.GetBrightness(), 120u) << "and leaves the brightness setting alone";
+  EXPECT_EQ(display.GetBrightnessNightLevel(), 16u) << "the dimming is the night level";
 
   TickAt(6u, 0u);
-  EXPECT_TRUE(display.GetBrightnessNightLevel() == 255u) << "which morning clears again";
+  EXPECT_EQ(display.GetBrightnessNightLevel(), 255u) << "which morning clears again";
 
   night_switch.SetIsActive(false);
 }
@@ -165,7 +165,7 @@ TEST(NightSwitchTest, ActsOnTheCrossingOnly) {
 
   TickAt(22u, 0u);
   TickAt(23u, 0u);
-  EXPECT_TRUE(!IsAnyOutputPixelLit()) << "the window switches the display off";
+  EXPECT_FALSE(IsAnyOutputPixelLit()) << "the window switches the display off";
 
   display.Enable();
   EXPECT_TRUE(IsAnyOutputPixelLit()) << "a hand switches it back on";
@@ -180,7 +180,7 @@ TEST(NightSwitchTest, ActsOnTheCrossingOnly) {
   // And switching the whole timer off hands the display back rather than leaving it
   // wherever the last edge put it.
   TickAt(23u, 0u);
-  EXPECT_TRUE(!IsAnyOutputPixelLit()) << "the next night switches it off again";
+  EXPECT_FALSE(IsAnyOutputPixelLit()) << "the next night switches it off again";
   night_switch.SetIsActive(false);
   EXPECT_TRUE(IsAnyOutputPixelLit()) << "switching the timer off gives the display back";
 }
@@ -200,19 +200,19 @@ TEST(NightSwitchTest, NightWithNoBrightnessCutsTheSupply) {
   EXPECT_TRUE(Power::IsSupplyOn()) << "before the window the strip is powered";
 
   TickBothAt(23u, 0u);
-  EXPECT_TRUE(!IsAnyOutputPixelLit()) << "the window darkens the display";
-  EXPECT_TRUE(!Power::IsSupplyOn())
+  EXPECT_FALSE(IsAnyOutputPixelLit()) << "the window darkens the display";
+  EXPECT_FALSE(Power::IsSupplyOn())
       << "and takes the supply with it, which is what saves the current";
   EXPECT_TRUE(display.IsOutputSuspended()) << "with the data line gated behind it";
 
   TickBothAt(2u, 0u);
-  EXPECT_TRUE(!Power::IsSupplyOn()) << "and the rail stays down for the rest of the night";
+  EXPECT_FALSE(Power::IsSupplyOn()) << "and the rail stays down for the rest of the night";
 
   TickBothAt(6u, 0u);
   EXPECT_TRUE(Power::IsSupplyOn()) << "morning gives the supply back";
-  EXPECT_TRUE(!display.IsOutputSuspended()) << "and releases the data line";
+  EXPECT_FALSE(display.IsOutputSuspended()) << "and releases the data line";
   EXPECT_TRUE(IsAnyOutputPixelLit()) << "so the clock face reaches the strip again";
-  EXPECT_TRUE(display.GetBrightness() == 120u) << "with the brightness that was set";
+  EXPECT_EQ(display.GetBrightness(), 120u) << "with the brightness that was set";
 
   // A dimmed night is a lit strip, so there is nothing to save and the rail stays up -
   // cutting it there would take the dimming that was asked for with it.
@@ -246,12 +246,12 @@ TEST(NightSwitchTest, DisplaySwitchedOnAtNightGetsItsSupplyBack) {
 
   display.Enable();
   EXPECT_TRUE(display.IsEnabled()) << "a hand switches the display back on";
-  EXPECT_TRUE(!Power::IsSupplyOn())
+  EXPECT_FALSE(Power::IsSupplyOn())
       << "which is all it can do - the supply is not the display's to ask for";
 
   TickBothAt(2u, 0u);
   EXPECT_TRUE(Power::IsSupplyOn()) << "so the next tick hands the rail back";
-  EXPECT_TRUE(!display.IsOutputSuspended()) << "and releases the line";
+  EXPECT_FALSE(display.IsOutputSuspended()) << "and releases the line";
   EXPECT_TRUE(IsAnyOutputPixelLit())
       << "which is what makes that hand mean something at two in the morning";
 

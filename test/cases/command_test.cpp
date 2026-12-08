@@ -185,15 +185,15 @@ TEST(CommandTest, ClockModeCommandSetsTheWording) {
 
   clock.SetMode(Clock::ModeType::kWessi);
   Send(CommandType::kClockMode, Option('M', utl::to_underlying(Clock::ModeType::kOssi)));
-  EXPECT_TRUE(clock.GetMode() == Clock::ModeType::kOssi) << "-M selects the regional mode";
+  EXPECT_EQ(clock.GetMode(), Clock::ModeType::kOssi) << "-M selects the regional mode";
 
   Send(CommandType::kClockMode, Option('M', Clock::kNumberOfModes));
-  EXPECT_TRUE(clock.GetMode() == Clock::ModeType::kOssi) << "a mode past the last is refused";
+  EXPECT_EQ(clock.GetMode(), Clock::ModeType::kOssi) << "a mode past the last is refused";
 
   Send(CommandType::kClockMode, "-I1");
   EXPECT_TRUE(clock.GetShowItIsPermanently()) << "-I1 has ES IST stand at every time";
   Send(CommandType::kClockMode, "-I0");
-  EXPECT_TRUE(!clock.GetShowItIsPermanently()) << "and -I0 only at the full and the half hour";
+  EXPECT_FALSE(clock.GetShowItIsPermanently()) << "and -I0 only at the full and the half hour";
 
   clock.SetMode(mode_before);
   clock.SetShowItIsPermanently(it_is_before);
@@ -233,22 +233,22 @@ TEST(CommandTest, ColorCycleCommandStartsAndStops) {
   PixelBufferType const chosen{DrawClockFace(10u, 0u)};
 
   Send(CommandType::kColorCycle, "-S7");
-  EXPECT_TRUE(cycle.GetTaskCycle() == 7u) << "-S sets the ticks per step of hue";
-  EXPECT_TRUE(!cycle.GetIsActive()) << "without starting the cycle";
+  EXPECT_EQ(cycle.GetTaskCycle(), 7u) << "-S sets the ticks per step of hue";
+  EXPECT_FALSE(cycle.GetIsActive()) << "without starting the cycle";
 
   Send(CommandType::kColorCycle, "-A1");
   EXPECT_TRUE(cycle.GetIsActive()) << "-A1 starts the cycle";
-  EXPECT_TRUE(!ArePixelsEqual(ReadPixels(), chosen))
+  EXPECT_FALSE(ArePixelsEqual(ReadPixels(), chosen))
       << "which paints the words in its own hue at once";
   EXPECT_TRUE(IsColor(display.GetColor(), 10u, 20u, 30u))
       << "while the colour of command 2 is kept";
 
   byte const hue{cycle.GetHue()};
   Send(CommandType::kColorCycle, Option('H', (hue + 1u) % 256u));
-  EXPECT_TRUE(cycle.GetHue() == hue) << "the hue is answered but cannot be set";
+  EXPECT_EQ(cycle.GetHue(), hue) << "the hue is answered but cannot be set";
 
   Send(CommandType::kColorCycle, "-A0");
-  EXPECT_TRUE(!cycle.GetIsActive()) << "-A0 stops the cycle";
+  EXPECT_FALSE(cycle.GetIsActive()) << "-A0 stops the cycle";
   EXPECT_TRUE(ArePixelsEqual(ReadPixels(), chosen))
       << "and puts the colour of command 2 back at once";
 
@@ -276,13 +276,13 @@ TEST(CommandTest, NightSwitchCommandSetsTheWindow) {
       << "-H and -M set the start of the night";
   EXPECT_TRUE((night_switch.GetEndHour() == 6u) && (night_switch.GetEndMinute() == 15u))
       << "-E and -N set its end";
-  EXPECT_TRUE(night_switch.GetNightBrightness() == 40u) << "-B sets what the night dims to";
-  EXPECT_TRUE(!night_switch.GetIsActive()) << "none of them switches the night switch on";
+  EXPECT_EQ(night_switch.GetNightBrightness(), 40u) << "-B sets what the night dims to";
+  EXPECT_FALSE(night_switch.GetIsActive()) << "none of them switches the night switch on";
 
   Send(CommandType::kNightSwitch, "-A1");
   EXPECT_TRUE(night_switch.GetIsActive()) << "-A1 switches it on";
   Send(CommandType::kNightSwitch, "-A0");
-  EXPECT_TRUE(!night_switch.GetIsActive()) << "and -A0 off";
+  EXPECT_FALSE(night_switch.GetIsActive()) << "and -A0 off";
 
   night_switch.SetStartHour(start_hour_before);
   night_switch.SetStartMinute(start_minute_before);
@@ -309,25 +309,25 @@ TEST(CommandTest, OverlayCommandSetsTheTemperatureOverlay) {
                       Text::kNumberOfFonts};
 
   Send(CommandType::kOverlayTemperature, "-P15 -E8 -M3 -D4 -V5 -S100 " + Option('F', font));
-  EXPECT_TRUE(overlays.GetTemperaturePeriodInMinutes() == 15u) << "-P sets the period";
-  EXPECT_TRUE(overlays.GetTemperatureEnduranceInSeconds() == 8u) << "-E sets the endurance";
+  EXPECT_EQ(overlays.GetTemperaturePeriodInMinutes(), 15u) << "-P sets the period";
+  EXPECT_EQ(overlays.GetTemperatureEnduranceInSeconds(), 8u) << "-E sets the endurance";
   EXPECT_TRUE((overlays.GetTemperatureMonth() == 3u) && (overlays.GetTemperatureDay() == 4u))
       << "-M and -D set the date it is limited to";
-  EXPECT_TRUE(overlays.GetTemperatureValidInDays() == 5u) << "-V sets the days it goes on for";
-  EXPECT_TRUE(overlays.GetTemperatureSpeed() == 100u) << "-S sets the speed of the text";
-  EXPECT_TRUE(static_cast<unsigned>(utl::to_underlying(overlays.GetTemperatureFont())) == font)
+  EXPECT_EQ(overlays.GetTemperatureValidInDays(), 5u) << "-V sets the days it goes on for";
+  EXPECT_EQ(overlays.GetTemperatureSpeed(), 100u) << "-S sets the speed of the text";
+  EXPECT_EQ(static_cast<unsigned>(utl::to_underlying(overlays.GetTemperatureFont())), font)
       << "-F sets the font";
 
   Send(CommandType::kOverlayTemperature, "-P0 -E0 " + Option('F', Text::kNumberOfFonts));
-  EXPECT_TRUE(overlays.GetTemperaturePeriodInMinutes() == 15u) << "a period of 0 is refused";
-  EXPECT_TRUE(overlays.GetTemperatureEnduranceInSeconds() == 8u) << "an endurance of 0 is refused";
-  EXPECT_TRUE(static_cast<unsigned>(utl::to_underlying(overlays.GetTemperatureFont())) == font)
+  EXPECT_EQ(overlays.GetTemperaturePeriodInMinutes(), 15u) << "a period of 0 is refused";
+  EXPECT_EQ(overlays.GetTemperatureEnduranceInSeconds(), 8u) << "an endurance of 0 is refused";
+  EXPECT_EQ(static_cast<unsigned>(utl::to_underlying(overlays.GetTemperatureFont())), font)
       << "a font past the last is refused";
 
   Send(CommandType::kOverlayTemperature, "-A1");
   EXPECT_TRUE(overlays.GetTemperatureIsActive()) << "-A1 switches the overlay on";
   Send(CommandType::kOverlayTemperature, "-A0");
-  EXPECT_TRUE(!overlays.GetTemperatureIsActive()) << "and -A0 off";
+  EXPECT_FALSE(overlays.GetTemperatureIsActive()) << "and -A0 off";
 
   overlays.SetTemperaturePeriodInMinutes(period_before);
   overlays.SetTemperatureEnduranceInSeconds(endurance_before);
@@ -365,35 +365,35 @@ TEST(CommandTest, ProceduresChangeTheDisplay) {
 
   display.SetBrightness(100u);
   Call(RpcIdType::kDisplayBrightnessIncrement);
-  EXPECT_TRUE(display.GetBrightness() == 101u) << "the brightness steps up by one";
+  EXPECT_EQ(display.GetBrightness(), 101u) << "the brightness steps up by one";
   Call(RpcIdType::kDisplayBrightnessDecrement);
   Call(RpcIdType::kDisplayBrightnessDecrement);
-  EXPECT_TRUE(display.GetBrightness() == 99u) << "and down by one";
+  EXPECT_EQ(display.GetBrightness(), 99u) << "and down by one";
 
   Call(RpcIdType::kDisplayBrightnessAutomaticOn);
   EXPECT_TRUE(display.GetBrightnessUseAutomatic()) << "the automatic is switched on";
   Call(RpcIdType::kDisplayBrightnessAutomaticToggle);
-  EXPECT_TRUE(!display.GetBrightnessUseAutomatic()) << "toggled off";
+  EXPECT_FALSE(display.GetBrightnessUseAutomatic()) << "toggled off";
   Call(RpcIdType::kDisplayBrightnessAutomaticToggle);
   EXPECT_TRUE(display.GetBrightnessUseAutomatic()) << "toggled on again";
   Call(RpcIdType::kDisplayBrightnessAutomaticOff);
-  EXPECT_TRUE(!display.GetBrightnessUseAutomatic()) << "and switched off";
+  EXPECT_FALSE(display.GetBrightnessUseAutomatic()) << "and switched off";
 
   Call(RpcIdType::kDisplayBrightnessGammaCorrectionOn);
   EXPECT_TRUE(display.GetBrightnessUseGammaCorrection()) << "the gamma correction is switched on";
   Call(RpcIdType::kDisplayBrightnessGammaCorrectionToggle);
-  EXPECT_TRUE(!display.GetBrightnessUseGammaCorrection()) << "toggled off";
+  EXPECT_FALSE(display.GetBrightnessUseGammaCorrection()) << "toggled off";
   Call(RpcIdType::kDisplayBrightnessGammaCorrectionToggle);
   EXPECT_TRUE(display.GetBrightnessUseGammaCorrection()) << "toggled on again";
   Call(RpcIdType::kDisplayBrightnessGammaCorrectionOff);
-  EXPECT_TRUE(!display.GetBrightnessUseGammaCorrection()) << "and switched off";
+  EXPECT_FALSE(display.GetBrightnessUseGammaCorrection()) << "and switched off";
 
   Call(RpcIdType::kDisplayDisable);
-  EXPECT_TRUE(!display.IsEnabled()) << "the display is switched off";
+  EXPECT_FALSE(display.IsEnabled()) << "the display is switched off";
   Call(RpcIdType::kDisplayToggle);
   EXPECT_TRUE(display.IsEnabled()) << "toggled on";
   Call(RpcIdType::kDisplayToggle);
-  EXPECT_TRUE(!display.IsEnabled()) << "toggled off again";
+  EXPECT_FALSE(display.IsEnabled()) << "toggled off again";
   Call(RpcIdType::kDisplayEnable);
   EXPECT_TRUE(display.IsEnabled()) << "and switched on";
 
@@ -419,14 +419,14 @@ TEST(CommandTest, ProcedureSelectionsWrapAround) {
   EXPECT_TRUE(animations.SetAnimation(last_animation).IsOk())
       << "the last animation must be selectable";
   Call(RpcIdType::kAnimationNext);
-  EXPECT_TRUE(animations.GetAnimation() == Animations::AnimationIdType::kNone)
+  EXPECT_EQ(animations.GetAnimation(), Animations::AnimationIdType::kNone)
       << "after the last animation comes id 0";
   Call(RpcIdType::kAnimationPrevious);
-  EXPECT_TRUE(animations.GetAnimation() == last_animation) << "and before id 0 the last";
+  EXPECT_EQ(animations.GetAnimation(), last_animation) << "and before id 0 the last";
 
   clock.SetMode(static_cast<Clock::ModeType>(Clock::kNumberOfModes - 1u));
   Call(RpcIdType::kClockModeNext);
-  EXPECT_TRUE(clock.GetMode() == static_cast<Clock::ModeType>(0u))
+  EXPECT_EQ(clock.GetMode(), static_cast<Clock::ModeType>(0u))
       << "after the last regional mode comes the first";
 
   animations.SetAnimation(animation_before);
@@ -461,12 +461,12 @@ TEST(CommandTest, DisplayBrightnessCommandSetsTheBrightness) {
   display.SetBrightnessUseAutomatic(false);
   display.SetBrightnessUseGammaCorrection(false);
   Send(CommandType::kDisplayBrightness, "-B77");
-  EXPECT_TRUE(display.GetBrightness() == 77u) << "-B sets the brightness asked for";
+  EXPECT_EQ(display.GetBrightness(), 77u) << "-B sets the brightness asked for";
 
   Send(CommandType::kDisplayBrightness, "-A1 -G1");
   EXPECT_TRUE(display.GetBrightnessUseAutomatic()) << "-A1 has it follow the light sensor";
   EXPECT_TRUE(display.GetBrightnessUseGammaCorrection()) << "-G1 has it gamma corrected";
-  EXPECT_TRUE(display.GetBrightness() == 77u) << "neither touches the brightness asked for";
+  EXPECT_EQ(display.GetBrightness(), 77u) << "neither touches the brightness asked for";
 
   Send(CommandType::kDisplayBrightness, "-A0 -G0");
   EXPECT_TRUE(!display.GetBrightnessUseAutomatic() && !display.GetBrightnessUseGammaCorrection())
@@ -520,32 +520,32 @@ TEST(CommandTest, AnimationCommandSelectsAndTunes) {
   unsigned const last_id{utl::to_underlying(last)};
 
   Send(CommandType::kAnimation, Option('A', first_id));
-  EXPECT_TRUE(animations.GetAnimation() == first) << "-A selects the animation";
+  EXPECT_EQ(animations.GetAnimation(), first) << "-A selects the animation";
   Send(CommandType::kAnimation, Option('A', Animations::kNumberOfAnimations));
-  EXPECT_TRUE(animations.GetAnimation() == first) << "an id past the last is refused";
+  EXPECT_EQ(animations.GetAnimation(), first) << "an id past the last is refused";
 
   Send(CommandType::kAnimation, Option('M', utl::to_underlying(Animations::ModeType::kSequence)));
-  EXPECT_TRUE(animations.GetMode() == Animations::ModeType::kSequence) << "-M sets the mode";
+  EXPECT_EQ(animations.GetMode(), Animations::ModeType::kSequence) << "-M sets the mode";
   Send(CommandType::kAnimation, Option('M', Animations::kNumberOfModes));
-  EXPECT_TRUE(animations.GetMode() == Animations::ModeType::kSequence)
+  EXPECT_EQ(animations.GetMode(), Animations::ModeType::kSequence)
       << "a mode past the last is refused";
 
   // -S speaks speed, the scheduler cycles; 255 is the fastest, a cycle of one.
   Send(CommandType::kAnimation, "-S255");
-  EXPECT_TRUE(animations.GetTaskCycle(first) == 1u)
+  EXPECT_EQ(animations.GetTaskCycle(first), 1u)
       << "-S without -A sets the speed of the selected animation";
   Send(CommandType::kAnimation, Option('A', last_id) + " -S1");
   EXPECT_TRUE((animations.GetAnimation() == last) && (animations.GetTaskCycle(last) == UINT8_MAX))
       << "-S with -A sets the speed of that one";
-  EXPECT_TRUE(animations.GetTaskCycle(first) == 1u) << "and leaves the one selected before alone";
+  EXPECT_EQ(animations.GetTaskCycle(first), 1u) << "and leaves the one selected before alone";
   Send(CommandType::kAnimation, Option('A', Animations::kNumberOfAnimations) + " -S255");
-  EXPECT_TRUE(animations.GetTaskCycle(last) == UINT8_MAX)
+  EXPECT_EQ(animations.GetTaskCycle(last), UINT8_MAX)
       << "-S behind a refused -A is refused with it";
 
   Send(CommandType::kAnimation, Option('A', first_id) + " -F1");
   EXPECT_TRUE(animations.IsFavourite(first)) << "-F1 makes the animation a favourite";
   Send(CommandType::kAnimation, "-A0 -F1");
-  EXPECT_TRUE(!animations.IsFavourite(Animations::AnimationIdType::kNone))
+  EXPECT_FALSE(animations.IsFavourite(Animations::AnimationIdType::kNone))
       << "id 0 cannot be a favourite";
 
   // Down to the one favourite, which the modes that pick among them could not do without.
@@ -602,8 +602,8 @@ TEST(CommandTest, OverlayCommandsReachTheirOwnOverlay) {
   // The text runs to the end of the line here; before a further option it would keep the
   // space in front of it.
   Send(CommandType::kOverlayText, "-P30 -THallo Welt");
-  EXPECT_TRUE(overlays.GetTextPeriodInMinutes() == 30u) << "the text command sets the text overlay";
-  EXPECT_TRUE(std::string(overlays.GetTextText()) == "Hallo Welt")
+  EXPECT_EQ(overlays.GetTextPeriodInMinutes(), 30u) << "the text command sets the text overlay";
+  EXPECT_EQ(std::string(overlays.GetTextText()), "Hallo Welt")
       << "-T sets its text, spaces and all";
   EXPECT_TRUE((overlays.GetDatePeriodInMinutes() == 20u) &&
               (overlays.GetTemperaturePeriodInMinutes() == 1u))
@@ -641,9 +641,9 @@ TEST(CommandTest, WebCommandArrivesInLatin1) {
   WebFrontend::InjectCommand(frame.data(), frame.size());
   communication.Task();
   communication.Task();
-  EXPECT_TRUE(std::string(overlays.GetTextText()) ==
-              "Gr\xFC\xDF"
-              "e 25\xB0 ? ?a ?")
+  EXPECT_EQ(std::string(overlays.GetTextText()),
+            "Gr\xFC\xDF"
+            "e 25\xB0 ? ?a ?")
       << "a text from the web socket arrives as Latin-1";
 
   overlays.SetTextText(text_before.c_str(), static_cast<Overlays::LengthType>(text_before.size()));
@@ -684,7 +684,7 @@ TEST(CommandTest, ProceduresReachTheirTargets) {
   Call(RpcIdType::kClockRefresh);
   animations.SetAnimation(FirstAnimation());
   Call(RpcIdType::kAnimationStart);
-  EXPECT_TRUE(animations.GetState() == Animations::StateType::kPending)
+  EXPECT_EQ(animations.GetState(), Animations::StateType::kPending)
       << "the animation start runs the selected animation";
   Call(RpcIdType::kAnimationAbort);
   EXPECT_TRUE((animations.GetState() == Animations::StateType::kIdle) &&
@@ -696,7 +696,7 @@ TEST(CommandTest, ProceduresReachTheirTargets) {
   bool const date_active_before{overlays.GetDateIsActive()};
   overlays.SetDateIsActive(true);
   Call(RpcIdType::kOverlayDateShow);
-  EXPECT_TRUE(overlays.GetState() == Overlays::OverlayType::StateType::kShow)
+  EXPECT_EQ(overlays.GetState(), Overlays::OverlayType::StateType::kShow)
       << "the date overlay shows on demand";
   Call(RpcIdType::kOverlayAbort);
   overlays.SetDateIsActive(date_active_before);
@@ -705,7 +705,7 @@ TEST(CommandTest, ProceduresReachTheirTargets) {
   bool const text_active_before{overlays.GetTextIsActive()};
   overlays.SetTextIsActive(true);
   Call(RpcIdType::kOverlayTextShow);
-  EXPECT_TRUE(overlays.GetState() == Overlays::OverlayType::StateType::kShow)
+  EXPECT_EQ(overlays.GetState(), Overlays::OverlayType::StateType::kShow)
       << "the text overlay shows on demand";
   Call(RpcIdType::kOverlayAbort);
   overlays.SetTextIsActive(text_active_before);
@@ -713,7 +713,7 @@ TEST(CommandTest, ProceduresReachTheirTargets) {
   // The temperature overlay is refused while the clock chip has no reading, which the
   // simulator's never has; the case for that is in overlay_test.cpp.
   Call(RpcIdType::kOverlayTemperatureShow);
-  EXPECT_TRUE(overlays.GetState() != Overlays::OverlayType::StateType::kShow)
+  EXPECT_NE(overlays.GetState(), Overlays::OverlayType::StateType::kShow)
       << "and the temperature overlay not without a reading";
 
   // Each bound from what the sensor reads at the moment of the call.
@@ -723,9 +723,9 @@ TEST(CommandTest, ProceduresReachTheirTargets) {
   Call(RpcIdType::kIlluminanceCalibrationMaxValue);
   BH1750::SetSimulatedIlluminance(12u);
   Call(RpcIdType::kIlluminanceCalibrationMinValue);
-  EXPECT_TRUE(illuminance.GetCalibrationValuesMaxValue() == 321u)
+  EXPECT_EQ(illuminance.GetCalibrationValuesMaxValue(), 321u)
       << "the bright bound is what the sensor read then";
-  EXPECT_TRUE(illuminance.GetCalibrationValuesMinValue() == 12u) << "and the dark bound too";
+  EXPECT_EQ(illuminance.GetCalibrationValuesMinValue(), 12u) << "and the dark bound too";
   illuminance.SetCalibrationValuesMaxValue(calibration_before.max_value);
   illuminance.SetCalibrationValuesMinValue(calibration_before.min_value);
   BH1750::SetSimulatedIlluminance(illuminance_before);
@@ -736,7 +736,7 @@ TEST(CommandTest, ProceduresReachTheirTargets) {
     Call(RpcIdType::kPowerOff);
     Pixels::GetInstance().ClearDirty();
     Power::GetInstance().Task();
-    EXPECT_TRUE(!Power::IsSupplyOn()) << "the power off cuts the supply";
+    EXPECT_FALSE(Power::IsSupplyOn()) << "the power off cuts the supply";
     Call(RpcIdType::kPowerOn);
     Power::GetInstance().Task();
     EXPECT_TRUE(Power::IsSupplyOn()) << "and the power on brings it back";
@@ -755,9 +755,8 @@ TEST(CommandTest, ProceduresReachTheirTargets) {
   EXPECT_TRUE(persistence::Load().IsOk() && (display.GetBrightness() == 77u))
       << "the save writes the settings to the store";
   Call(RpcIdType::kSettingsReset);
-  EXPECT_TRUE(display.GetBrightness() == 255u)
-      << "the reset puts the settings back to a new clock's";
-  EXPECT_TRUE(persistence::Load() == StorageError::kNotFound) << "and empties the store";
+  EXPECT_EQ(display.GetBrightness(), 255u) << "the reset puts the settings back to a new clock's";
+  EXPECT_EQ(persistence::Load(), StorageError::kNotFound) << "and empties the store";
   display.SetBrightness(brightness_before);
   display.Clear();
 

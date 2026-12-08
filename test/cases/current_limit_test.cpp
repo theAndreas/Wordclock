@@ -60,12 +60,12 @@ void StartFromWhiteClockFace() {
  * and one more lit letter must never allow more brightness than the last.
  */
 TEST(CurrentLimitTest, FitsTheBudgetAtEveryLitCount) {
-  EXPECT_TRUE(display_current_limit::ToBrightnessLimit(
-                  PIXELS_NUMBER_OF_LEDS, 0u, kWhiteChannelSum) == display_current_limit::kNoLimit)
+  EXPECT_EQ(display_current_limit::ToBrightnessLimit(PIXELS_NUMBER_OF_LEDS, 0u, kWhiteChannelSum),
+            display_current_limit::kNoLimit)
       << "a display with nothing lit must not be held back";
-  EXPECT_TRUE(display_current_limit::ToBrightnessLimit(PIXELS_NUMBER_OF_LEDS, PIXELS_NUMBER_OF_LEDS,
-                                                       kWhiteChannelSum) <
-              display_current_limit::kNoLimit)
+  EXPECT_LT(display_current_limit::ToBrightnessLimit(PIXELS_NUMBER_OF_LEDS, PIXELS_NUMBER_OF_LEDS,
+                                                     kWhiteChannelSum),
+            display_current_limit::kNoLimit)
       << "a full white display must be held back, or this budget leaves nothing to test";
 
   byte previous{display_current_limit::kNoLimit};
@@ -73,8 +73,8 @@ TEST(CurrentLimitTest, FitsTheBudgetAtEveryLitCount) {
     byte const limit{
         display_current_limit::ToBrightnessLimit(PIXELS_NUMBER_OF_LEDS, lit, kWhiteChannelSum)};
 
-    EXPECT_TRUE(limit <= previous) << "one more lit letter must never allow more brightness";
-    EXPECT_TRUE(ToCurrentMicroAmps(lit, kWhiteChannelSum, limit) <= kBudgetMicroAmps)
+    EXPECT_LE(limit, previous) << "one more lit letter must never allow more brightness";
+    EXPECT_LE(ToCurrentMicroAmps(lit, kWhiteChannelSum, limit), kBudgetMicroAmps)
         << "the brightness the limit allows must stay inside the budget";
     previous = limit;
   }
@@ -91,18 +91,17 @@ TEST(CurrentLimitTest, FollowsTheColour) {
   byte const red_limit{display_current_limit::ToBrightnessLimit(
       PIXELS_NUMBER_OF_LEDS, PIXELS_NUMBER_OF_LEDS, kRedChannelSum)};
 
-  EXPECT_TRUE(white_limit < red_limit)
+  EXPECT_LT(white_limit, red_limit)
       << "white must be held back harder than red on the same letters";
 
   Display& display{Display::GetInstance()};
 
   StartFromWhiteClockFace();
   display.Test();
-  EXPECT_TRUE(GetMaster() == white_limit)
-      << "a full white display must be capped at the white limit";
+  EXPECT_EQ(GetMaster(), white_limit) << "a full white display must be capped at the white limit";
 
   display.SetColor(255u, 0u, 0u);
-  EXPECT_TRUE(GetMaster() == red_limit) << "and turning it red must lift the cap to the red one";
+  EXPECT_EQ(GetMaster(), red_limit) << "and turning it red must lift the cap to the red one";
 
   StartFromWhiteClockFace();
 }
@@ -118,15 +117,15 @@ TEST(CurrentLimitTest, LeavesTheRestoredFaceAlone) {
 
   StartFromWhiteClockFace();
   PixelBufferType const clock_face{ReadPixels()};
-  EXPECT_TRUE(GetMaster() == display_current_limit::kNoLimit)
+  EXPECT_EQ(GetMaster(), display_current_limit::kNoLimit)
       << "a clock face on this budget must run uncapped";
 
   display.Test();
-  EXPECT_TRUE(GetMaster() < display_current_limit::kNoLimit) << "the display test must be capped";
+  EXPECT_LT(GetMaster(), display_current_limit::kNoLimit) << "the display test must be capped";
 
   DrawClockFace(10u, 4u);
   DisplayManager::GetInstance().Task();
-  EXPECT_TRUE(GetMaster() == display_current_limit::kNoLimit)
+  EXPECT_EQ(GetMaster(), display_current_limit::kNoLimit)
       << "the cap must lift again once the letters go";
   EXPECT_TRUE(ArePixelsEqual(ReadPixels(), clock_face))
       << "and the face must come back exactly as it was";
@@ -142,14 +141,14 @@ TEST(CurrentLimitTest, DoesNotSwitchTheDisplayOn) {
   StartFromWhiteClockFace();
   display.Test();
   display.Disable();
-  EXPECT_TRUE(GetMaster() == 0u) << "a disabled display must have its master at zero";
+  EXPECT_EQ(GetMaster(), 0u) << "a disabled display must have its master at zero";
 
   DisplayManager::GetInstance().Task();
-  EXPECT_TRUE(GetMaster() == 0u) << "and a task must not put a cap there instead";
+  EXPECT_EQ(GetMaster(), 0u) << "and a task must not put a cap there instead";
 
   display.Enable();
-  EXPECT_TRUE(GetMaster() == display_current_limit::ToBrightnessLimit(
-                                 PIXELS_NUMBER_OF_LEDS, PIXELS_NUMBER_OF_LEDS, kWhiteChannelSum))
+  EXPECT_EQ(GetMaster(), display_current_limit::ToBrightnessLimit(
+                             PIXELS_NUMBER_OF_LEDS, PIXELS_NUMBER_OF_LEDS, kWhiteChannelSum))
       << "switching back on must go through the cap rather than to full";
 
   StartFromWhiteClockFace();

@@ -47,9 +47,9 @@ TEST(PowerTest, SupplyCutWaitsForTheBlankedFrame) {
   EXPECT_TRUE(IsAnyOutputPixelLit()) << "and must be putting something out";
 
   EXPECT_TRUE(power.SwitchSupplyOff().IsOk()) << "a fitted switch must accept being asked";
-  EXPECT_TRUE(!IsAnyOutputPixelLit()) << "the ask must darken the strip over the data line first";
+  EXPECT_FALSE(IsAnyOutputPixelLit()) << "the ask must darken the strip over the data line first";
   EXPECT_TRUE(Power::IsSupplyOn()) << "and must not have cut the supply yet";
-  EXPECT_TRUE(!display.IsOutputSuspended())
+  EXPECT_FALSE(display.IsOutputSuspended())
       << "nor gated the line the blanked frame still has to go out on";
 
   // The frame is only asked for at this point, not gone. A task here must find that out
@@ -60,7 +60,7 @@ TEST(PowerTest, SupplyCutWaitsForTheBlankedFrame) {
 
   RenderOnce();
   power.Task();
-  EXPECT_TRUE(!Power::IsSupplyOn()) << "once the frame is off the wire the supply must go";
+  EXPECT_FALSE(Power::IsSupplyOn()) << "once the frame is off the wire the supply must go";
   EXPECT_TRUE(display.IsOutputSuspended()) << "and the data line must be gated behind it";
 
   /* Left as it was found, for a run of every case in one process. */
@@ -87,12 +87,12 @@ TEST(PowerTest, SupplyReturnsBeforeTheDataLine) {
   EXPECT_TRUE(power.SwitchSupplyOn().IsOk()) << "a fitted switch must accept being asked back";
   EXPECT_TRUE(Power::IsSupplyOn()) << "the supply must come up on the ask";
   EXPECT_TRUE(display.IsOutputSuspended()) << "and the data line must stay gated for that tick";
-  EXPECT_TRUE(!IsAnyOutputPixelLit()) << "so nothing is put out while the rail is still settling";
+  EXPECT_FALSE(IsAnyOutputPixelLit()) << "so nothing is put out while the rail is still settling";
 
   power.Task();
-  EXPECT_TRUE(!display.IsOutputSuspended()) << "the next task must release the line";
+  EXPECT_FALSE(display.IsOutputSuspended()) << "the next task must release the line";
   EXPECT_TRUE(IsAnyOutputPixelLit()) << "and give the display back";
-  EXPECT_TRUE(power.GetState() == Power::StateType::kSupplyOn)
+  EXPECT_EQ(power.GetState(), Power::StateType::kSupplyOn)
       << "which leaves the sequence idle again";
 
   // The strip forgot its registers with its supply, so the buffer has to be marked for a
@@ -111,9 +111,9 @@ TEST(PowerTest, SupplyOffIsNotDisplayDisable) {
   StartFromRunningClock();
 
   display.Disable();
-  EXPECT_TRUE(!IsAnyOutputPixelLit()) << "disabling the display must darken it";
+  EXPECT_FALSE(IsAnyOutputPixelLit()) << "disabling the display must darken it";
   EXPECT_TRUE(Power::IsSupplyOn()) << "but must leave the strip powered";
-  EXPECT_TRUE(!display.IsOutputSuspended()) << "and must not gate the data line";
+  EXPECT_FALSE(display.IsOutputSuspended()) << "and must not gate the data line";
 
   display.Enable();
   EXPECT_TRUE(IsAnyOutputPixelLit()) << "and it must come back without the supply having moved";
@@ -133,15 +133,15 @@ TEST(PowerTest, SupplyRequestsAreReversible) {
   // same as once off, and a caller with no readback would have nothing to do with a no.
   EXPECT_TRUE(power.SwitchSupplyOn().IsOk())
       << "asking for a supply that is already on must be honoured";
-  EXPECT_TRUE(power.GetState() == Power::StateType::kSupplyOn) << "and must not start a sequence";
+  EXPECT_EQ(power.GetState(), Power::StateType::kSupplyOn) << "and must not start a sequence";
 
   // Changed mind while the blanked frame is still going out. The supply never went, so
   // there is nothing to bring up - only the darkness to undo.
   power.SwitchSupplyOff();
-  EXPECT_TRUE(power.GetState() == Power::StateType::kBlanking)
+  EXPECT_EQ(power.GetState(), Power::StateType::kBlanking)
       << "the ask must put the sequence into blanking";
   EXPECT_TRUE(power.SwitchSupplyOn().IsOk()) << "and must be revocable while it is still there";
-  EXPECT_TRUE(power.GetState() == Power::StateType::kSupplyOn)
+  EXPECT_EQ(power.GetState(), Power::StateType::kSupplyOn)
       << "which takes the sequence straight back";
   EXPECT_TRUE(Power::IsSupplyOn() && IsAnyOutputPixelLit())
       << "with the strip powered and lit again";
@@ -152,10 +152,10 @@ TEST(PowerTest, SupplyRequestsAreReversible) {
   RenderOnce();
   power.Task();
   power.SwitchSupplyOn();
-  EXPECT_TRUE(power.GetState() == Power::StateType::kSettling)
+  EXPECT_EQ(power.GetState(), Power::StateType::kSettling)
       << "the ask back must settle rather than finish";
   EXPECT_TRUE(power.SwitchSupplyOff().IsOk()) << "and must itself be revocable";
-  EXPECT_TRUE(!Power::IsSupplyOn()) << "which drops the port again";
+  EXPECT_FALSE(Power::IsSupplyOn()) << "which drops the port again";
   EXPECT_TRUE(display.IsOutputSuspended())
       << "with the line still gated, as it never stopped being";
 

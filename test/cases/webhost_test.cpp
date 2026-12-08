@@ -50,7 +50,7 @@ TEST(WebHostTest, OutlastsAnIdleConnection) {
   address.sin_family = AF_INET;
   address.sin_port = htons(WEB_HOST_PORT);
   address.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
-  EXPECT_TRUE(connect(idle, reinterpret_cast<sockaddr*>(&address), sizeof(address)) == 0)
+  EXPECT_EQ(connect(idle, reinterpret_cast<sockaddr*>(&address), sizeof(address)), 0)
       << "the idle connection must reach the host";
 
   std::promise<void> task_done;
@@ -69,7 +69,7 @@ TEST(WebHostTest, OutlastsAnIdleConnection) {
   close(idle);
   host.End();
 
-  EXPECT_TRUE(elapsed < std::chrono::seconds(1))
+  EXPECT_LT(elapsed, std::chrono::seconds(1))
       << "an idle connection must not hold the tick until it closes";
 #endif
 }
@@ -122,15 +122,14 @@ TEST(WebHostTest, ReadsTheAnnouncedLength) {
 
   std::string const refused{
       Exchange(host, "POST /update HTTP/1.1\r\nContent-Length: \t5\r\n\r\nhello")};
-  EXPECT_TRUE(refused.find("HTTP/1.1 400 Bad Request\r\n") == 0u)
+  EXPECT_EQ(refused.find("HTTP/1.1 400 Bad Request\r\n"), 0u)
       << "a short upload must be refused with a 400";
-  EXPECT_TRUE(
-      refused.find(R"({"ok":false,"error":"5 bytes is too small to be a firmware image"})") !=
-      std::string::npos)
+  EXPECT_NE(refused.find(R"({"ok":false,"error":"5 bytes is too small to be a firmware image"})"),
+            std::string::npos)
       << "the refusal must name the bytes that arrived";
 
   std::string const unread{Exchange(host, "POST /update HTTP/1.1\r\nContent-Length: abc\r\n\r\n")};
-  EXPECT_TRUE(unread.find("HTTP/1.1 404 Not Found\r\n") == 0u)
+  EXPECT_EQ(unread.find("HTTP/1.1 404 Not Found\r\n"), 0u)
       << "a length without digits must count as none";
 
   host.End();
