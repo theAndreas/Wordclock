@@ -80,7 +80,9 @@ ISR(USART0_DRE_vect) {
     return;
   }
 
-  USART0.TXDATAL = frame_data[frame_position];
+  // Through the pointer and length Transmit() left: a span has no volatile form to share with it.
+  USART0.TXDATAL =
+      frame_data[frame_position];  // NOLINT(cppcoreguidelines-pro-bounds-pointer-arithmetic)
   frame_position++;
 }
 /*! \endcond */

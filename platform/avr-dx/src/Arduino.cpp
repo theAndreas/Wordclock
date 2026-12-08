@@ -225,9 +225,10 @@ void SerialPort::print(char const* text) {
     return;
   }
 
+  // Walked to its terminator: a view of it would first have to find its length, 24 bytes of flash.
   while (*text != '\0') {
     write(*text);
-    text++;
+    text++;  // NOLINT(cppcoreguidelines-pro-bounds-pointer-arithmetic)
   }
 }
 
@@ -238,20 +239,29 @@ void SerialPort::print(__FlashStringHelper const* text) {
 
   char const* address{reinterpret_cast<char const*>(text)};
 
+  /*
+   * A string in flash, read a byte at a time at its address up to its terminator: no view reads
+   * flash, and a flash_span would need the length first.
+   */
+  // NOLINTBEGIN(cppcoreguidelines-pro-bounds-pointer-arithmetic)
   for (char character{static_cast<char>(pgm_read_byte(address))}; character != '\0';
        character = static_cast<char>(pgm_read_byte(++address))) {
     write(character);
   }
+  // NOLINTEND(cppcoreguidelines-pro-bounds-pointer-arithmetic)
 }
 
 size_t Print::print(__FlashStringHelper const* text) {
   size_t count{0u};
   if (text != nullptr) {
     char const* address{reinterpret_cast<char const*>(text)};
+    // As in SerialPort::print() above.
+    // NOLINTBEGIN(cppcoreguidelines-pro-bounds-pointer-arithmetic)
     for (char character{static_cast<char>(pgm_read_byte(address))}; character != '\0';
          character = static_cast<char>(pgm_read_byte(++address))) {
       count += write(static_cast<uint8_t>(character));
     }
+    // NOLINTEND(cppcoreguidelines-pro-bounds-pointer-arithmetic)
   }
   return count;
 }

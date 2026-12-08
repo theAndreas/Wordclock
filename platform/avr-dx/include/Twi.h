@@ -22,6 +22,7 @@
 #include <stdint.h>
 
 #include "Arduino.h"
+#include "utl/span.h"
 #include "utl/status.h"
 
 // The configuration: what a build chooses, which CLAUDE.md keeps as #define.
@@ -77,18 +78,17 @@ class Twi {
    *
    * \param[in] address The address of the device in seven-bit form, as it is printed in the data
    *                    sheets; the read/write bit is added here.
-   * \param[in] data The bytes to write.
-   * \param[in] length The number of bytes.
+   * \param[in] data The bytes to write, at most 255.
    * \return Ok, or TwiError::kNotInitialised before Init(), which leaves the bus untouched. Or
    *         TwiError::kNoAcknowledge if the device does not acknowledge its address or a byte,
    *         TwiError::kBusError if the arbitration is lost or the bus reports an error, or
    *         TwiError::kTimeout if a byte is not reported as sent in time; the transfer is then
    *         stopped there, and the bytes before that one have reached the device.
    */
-  utl::Status Write(byte address, byte const* data, byte length);
+  utl::Status Write(byte address, utl::span<byte const> data);
 
   /*!
-   * \brief Reads `length` bytes from a device.
+   * \brief Reads as many bytes from a device as `data` holds.
    *
    * Every byte but the last is acknowledged, the last one is not: that is how the device is told
    * to stop driving the bus, and acknowledging it too would leave it sending into the stop
@@ -96,16 +96,15 @@ class Twi {
    *
    * \param[in] address The address of the device in seven-bit form, as it is printed in the data
    *                    sheets; the read/write bit is added here.
-   * \param[out] data Where the bytes go.
-   * \param[in] length The number of bytes, at least 1.
-   * \return Ok, or TwiError::kNotInitialised before Init() or TwiError::kNothingToRead with a
-   *         `length` of 0, which leave the bus untouched and `data` as it was. Or
-   *         TwiError::kTimeout if a byte does not arrive in time, which is also what a device that
-   *         does not acknowledge its address leads to, or TwiError::kBusError if the arbitration is
-   *         lost or the bus reports an error; the transfer is then stopped there, `data` holds the
-   *         bytes that arrived before, and the rest of it is left as it was.
+   * \param[out] data Where the bytes go, at most 255.
+   * \return Ok, or TwiError::kNotInitialised before Init() or TwiError::kNothingToRead with an
+   *         empty `data`, which leave the bus untouched and `data` as it was. Or TwiError::kTimeout
+   *         if a byte does not arrive in time, which is also what a device that does not
+   *         acknowledge its address leads to, or TwiError::kBusError if the arbitration is lost or
+   *         the bus reports an error; the transfer is then stopped there, `data` holds the bytes
+   *         that arrived before, and the rest of it is left as it was.
    */
-  utl::Status Read(byte address, byte* data, byte length);
+  utl::Status Read(byte address, utl::span<byte> data);
 
   /*!
    * \brief Writes `value` into the register `register_address` of a device.
@@ -121,8 +120,8 @@ class Twi {
   utl::Status WriteRegister(byte address, byte register_address, byte value);
 
   /*!
-   * \brief Points a device at a register and reads `length` bytes from there, which is how both
-   *        chips are read.
+   * \brief Points a device at a register and reads as many bytes from there as `data` holds, which
+   *        is how both chips are read.
    *
    * Two transfers rather than a repeated start: the pointer write is stopped before the read
    * begins. Both chips here keep their register pointer across the stop, and separating the
@@ -130,12 +129,11 @@ class Twi {
    *
    * \param[in] address The address of the device in seven-bit form.
    * \param[in] register_address The register to start at.
-   * \param[out] data Where the bytes go.
-   * \param[in] length The number of bytes, at least 1.
+   * \param[out] data Where the bytes go, at least 1 and at most 255.
    * \return Ok, or an error of Write() for the pointer write, which leaves `data` as it was, or one
    *         of Read().
    */
-  utl::Status ReadRegister(byte address, byte register_address, byte* data, byte length);
+  utl::Status ReadRegister(byte address, byte register_address, utl::span<byte> data);
 };
 
 #endif  // WORDCLOCK_PLATFORM_AVR_DX_INCLUDE_TWI_H_

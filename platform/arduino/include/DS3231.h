@@ -29,6 +29,7 @@
 #include "TemperatureError.h"
 #include "utl/bit.h"
 #include "utl/result.h"
+#include "utl/span.h"
 #include "utl/status.h"
 
 // The configuration: what a build chooses, which CLAUDE.md keeps as #define.
@@ -123,8 +124,8 @@ class DS3231 {
   utl::Status StartBus();
   void ReadTemperature();
 
-  static utl::Status ReadRegisters(byte register_address, byte* values, byte length);
-  static utl::Status WriteRegisters(byte register_address, byte const* values, byte length);
+  static utl::Status ReadRegisters(byte register_address, utl::span<byte> values);
+  static utl::Status WriteRegisters(byte register_address, utl::span<byte const> values);
   static utl::Status ClearOscillatorStopped();
   static utl::Status CheckOscillatorRunning();
 
