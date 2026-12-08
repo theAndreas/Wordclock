@@ -29,6 +29,7 @@
 #include "Temperature.h"
 #include "Uptime.h"
 #include "Version.h"
+#include "utl/array.h"
 #include "utl/result.h"
 
 /*!
@@ -121,9 +122,15 @@ class MsgCmdStatusParser
   static void SendAnswer() {
     System const& system{System::GetInstance()};
 
-    char temperature_string[Temperature::kStringLength];
-    char address_string[System::kAddressStringLength];
-    char link_quality_string[System::kLinkQualityStringLength];
+    /*
+     * Left uninitialised: each is written below before it is read, and zeroing the three cost
+     * 128 bytes of flash on the AVR.
+     */
+    // NOLINTBEGIN(cppcoreguidelines-pro-type-member-init)
+    utl::array<char, Temperature::kStringLength> temperature_string;
+    utl::array<char, System::kAddressStringLength> address_string;
+    utl::array<char, System::kLinkQualityStringLength> link_quality_string;
+    // NOLINTEND(cppcoreguidelines-pro-type-member-init)
 
     /*
      * Every value is fetched before anything is sent, rather than inside the call that
@@ -135,8 +142,8 @@ class MsgCmdStatusParser
      */
     (void)Temperature::GetInstance().GetTemperatureString(temperature_string);
     utl::Result<uint16_t> const free_memory{system.GetFreeMemoryInKibibytes()};
-    bool const has_address{system.GetNetworkAddress(address_string).IsOk()};
-    bool const has_link_quality{system.GetLinkQuality(link_quality_string).IsOk()};
+    bool const has_address{system.GetNetworkAddress(address_string.data()).IsOk()};
+    bool const has_link_quality{system.GetLinkQuality(link_quality_string.data()).IsOk()};
 
     SendAnswerParameter(kVersionShortName, WORDCLOCK_VERSION);
     // Counted in the core rather than asked of the platform, so there is no status
@@ -146,9 +153,9 @@ class MsgCmdStatusParser
     SendAnswerParameter(kUptimeHoursShortName, uptime.GetHours());
     SendAnswerParameter(kUptimeMinutesShortName, uptime.GetMinutes());
     SendAnswerParameter(kIlluminanceShortName, Illuminance::GetInstance().GetIlluminance());
-    SendAnswerParameter(kTemperatureShortName, temperature_string);
-    SendAnswerParameter(kAddressShortName, has_address ? address_string : "");
-    SendAnswerParameter(kLinkQualityShortName, has_link_quality ? link_quality_string : "");
+    SendAnswerParameter(kTemperatureShortName, temperature_string.data());
+    SendAnswerParameter(kAddressShortName, has_address ? address_string.data() : "");
+    SendAnswerParameter(kLinkQualityShortName, has_link_quality ? link_quality_string.data() : "");
     // Last field before the command parser's terminating println(), so no trailing
     // separator space.
     SendAnswerNumber(kFreeMemoryShortName, free_memory, false);

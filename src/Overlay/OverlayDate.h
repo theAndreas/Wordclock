@@ -11,6 +11,7 @@
 
 #include "Arduino.h"
 #include "Overlay.h"
+#include "utl/array.h"
 
 /*!
  * \brief The date overlay: scrolls the current date over the clock.
@@ -26,7 +27,7 @@ class OverlayDate : public Overlay<OverlayDate> {
  private:
   friend Overlay<OverlayDate>;
   static constexpr byte kDateStringLength{10u + 1u};
-  char date_string_[kDateStringLength]{0u};
+  utl::array<char, kDateStringLength> date_string_{};
 
   void SetStateToShow(ClockDate current_date, ClockTime /*current_time*/) {
     SetDateString(current_date);
@@ -47,7 +48,7 @@ class OverlayDate : public Overlay<OverlayDate> {
   // start, so there is no configuration here for a reset to undo.
   static void ResetOwnToDefaults() {}
 
-  void SetText() { Text::GetInstance().SetTextWithShift(date_string_, GetFont()); }
+  void SetText() { Text::GetInstance().SetTextWithShift(date_string_.data(), GetFont()); }
 
   void SetDateString(ClockDate current_date);
 
@@ -61,7 +62,7 @@ class OverlayDate : public Overlay<OverlayDate> {
    * \return The date, as "4.11.2026", ended by a null character; an empty string before the first
    *         start.
    */
-  [[nodiscard]] char const* GetDateString() const { return date_string_; }
+  [[nodiscard]] char const* GetDateString() const { return date_string_.data(); }
 };
 
 #endif  // WORDCLOCK_SRC_OVERLAY_OVERLAYDATE_H_

@@ -28,6 +28,7 @@
 #include "CommunicationError.h"
 #include "MsgParameterParser.h"
 #include "System.h"
+#include "utl/array.h"
 #include "utl/null_character.h"
 #include "utl/status.h"
 #include "utl/string_view.h"
@@ -74,8 +75,8 @@ class MsgCmdNetworkParser
       ParameterTableElementType(kSsidShortName, MsgParameter::ArgumentTypeType::kString),
       ParameterTableElementType(kPasswordShortName, MsgParameter::ArgumentTypeType::kString)};
 
-  char ssid_[System::kSsidStringLength]{0u};
-  char password_[System::kPasswordStringLength]{0u};
+  utl::array<char, System::kSsidStringLength> ssid_{};
+  utl::array<char, System::kPasswordStringLength> password_{};
   bool ssid_given_{false};
   bool password_given_{false};
   utl::Status status_{};
@@ -83,13 +84,13 @@ class MsgCmdNetworkParser
   static void HandleParameter(char /*parameter_short_name*/, byte /*argument*/) {}
   void HandleParameter(char parameter_short_name, char const* argument, PositionType length) {
     if (parameter_short_name == kSsidShortName) {
-      string_tools::StringCopy(ssid_, argument, Minimum(length, sizeof(ssid_)));
-      TrimTrailingBlanks(ssid_);
+      string_tools::StringCopy(ssid_.data(), argument, Minimum(length, ssid_.size()));
+      TrimTrailingBlanks(ssid_.data());
       ssid_given_ = true;
     }
     if (parameter_short_name == kPasswordShortName) {
-      string_tools::StringCopy(password_, argument, Minimum(length, sizeof(password_)));
-      TrimTrailingBlanks(password_);
+      string_tools::StringCopy(password_.data(), argument, Minimum(length, password_.size()));
+      TrimTrailingBlanks(password_.data());
       password_given_ = true;
     }
   }
@@ -131,13 +132,13 @@ class MsgCmdNetworkParser
    * MsgCmdParser ends the line.
    */
   void SendAnswer() const {
-    char stored_ssid[System::kSsidStringLength]{};
+    utl::array<char, System::kSsidStringLength> stored_ssid{};
 
     // An empty name is a clock with no network, which is the state the access point
     // stands in for - the same empty field the status command answers with.
-    System::GetInstance().GetNetworkSsid(stored_ssid);
+    System::GetInstance().GetNetworkSsid(stored_ssid.data());
 
-    SendAnswerParameter(kSsidShortName, stored_ssid);
+    SendAnswerParameter(kSsidShortName, stored_ssid.data());
     // Last field before the command parser's terminating println(), so no trailing
     // separator space.
     error_message::Send(status_, false);
@@ -164,7 +165,7 @@ class MsgCmdNetworkParser
       return;
     }
 
-    status_ = System::GetInstance().SetNetworkCredentials(ssid_, password_);
+    status_ = System::GetInstance().SetNetworkCredentials(ssid_.data(), password_.data());
   }
 };
 

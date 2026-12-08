@@ -50,6 +50,7 @@
 
 #include "Pixels.h"
 #include "WebTransport.h"
+#include "utl/array.h"
 
 /*!
  * \brief The longest command a socket frame may carry, in bytes of UTF-8 - an umlaut is two.
@@ -123,7 +124,7 @@ class WebFrontend {
    * clears it on its way to the strip, and a client that was not due on that tick would
    * never learn of the change.
    */
-  byte last_frame_[kFrameSize]{};
+  utl::array<byte, kFrameSize> last_frame_{};
   byte frame_countdown_{0u};
   /*
    * Set when a client arrives, so the next frame goes out even though nothing changed. A
