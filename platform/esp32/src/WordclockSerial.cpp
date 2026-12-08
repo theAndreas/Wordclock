@@ -20,6 +20,7 @@
 #include "utl/charconv.h"
 #include "utl/result.h"
 #include "utl/status.h"
+#include "utl/string_view.h"
 
 /*
  * Instance methods, though some of them read no member: they are the interface the
@@ -40,6 +41,8 @@ utl::Status WordclockSerial::Inject(char const* characters, size_t length) {
     return CommunicationError::kNoCharacters;
   }
 
+  // A view of the characters here, where Utl may be included: the header declares only its Status.
+  utl::string_view const text{characters, length};
   size_t head{inject_head_.load(std::memory_order_relaxed)};
 
   for (size_t index{0u}; index < length; index++) {
@@ -50,7 +53,7 @@ utl::Status WordclockSerial::Inject(char const* characters, size_t length) {
       return CommunicationError::kBufferFull;
     }
 
-    inject_buffer_[head] = characters[index];
+    inject_buffer_[head] = text[index];
     head = next;
     // Published after the character, so the reader cannot see the index move ahead of
     // the data it points at.
@@ -89,8 +92,8 @@ void WordclockSerial::print(char const* text) {
     return;
   }
 
-  for (char const* character{text}; *character != '\0'; character++) {
-    print(*character);
+  for (char const character : utl::string_view{text}) {
+    print(character);
   }
 }
 
