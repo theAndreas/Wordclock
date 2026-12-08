@@ -28,8 +28,8 @@
  */
 TEST(SchedulerTest, SpeedRoundTrip) {
   for (unsigned int speed{0u}; speed <= UINT8_MAX; speed++) {
-    byte const original_speed{static_cast<byte>(speed)};
-    byte const cycle{Scheduler::ConvertSpeedToTaskCycle(original_speed)};
+    uint8_t const original_speed{static_cast<uint8_t>(speed)};
+    uint8_t const cycle{Scheduler::ConvertSpeedToTaskCycle(original_speed)};
     EXPECT_EQ(Scheduler::ConvertTaskCycleToSpeed(cycle), original_speed)
         << "speed and task cycle conversion must round-trip";
   }
@@ -92,7 +92,9 @@ namespace {
  * run and does nothing else a case could count, which makes it the scheduler's tally here. The
  * byte wraps with the hue, so the difference stays right across 255.
  */
-byte RunsSince(byte from) { return static_cast<byte>(ColorCycle::GetInstance().GetHue() - from); }
+uint8_t RunsSince(uint8_t from) {
+  return static_cast<uint8_t>(ColorCycle::GetInstance().GetHue() - from);
+}
 
 void Tick(Scheduler& scheduler, unsigned ticks) {
   for (unsigned tick{0u}; tick < ticks; tick++) {
@@ -106,7 +108,7 @@ void Tick(Scheduler& scheduler, unsigned ticks) {
  * darken it. Every module's task runs on these ticks, the persistence's included, which writes
  * the store the way the persistence cases do.
  */
-void StartColourCycle(byte cycle) {
+void StartColourCycle(uint8_t cycle) {
   NightSwitch::GetInstance().SetIsActive(false);
   Display::GetInstance().Enable();
   SetTime(10u, 0u, 0u);
@@ -115,7 +117,7 @@ void StartColourCycle(byte cycle) {
   ColorCycle::GetInstance().SetIsActive(true);
 }
 
-void StopColourCycle(byte task_cycle_before) {
+void StopColourCycle(uint8_t task_cycle_before) {
   ColorCycle::GetInstance().SetIsActive(false);
   ColorCycle::GetInstance().SetTaskCycle(task_cycle_before);
   Display::GetInstance().Clear();
@@ -123,11 +125,11 @@ void StopColourCycle(byte task_cycle_before) {
 }  // namespace
 
 TEST(SchedulerTest, RunsATaskFirstThenEveryCycle) {
-  byte const task_cycle_before{ColorCycle::GetInstance().GetTaskCycle()};
+  uint8_t const task_cycle_before{ColorCycle::GetInstance().GetTaskCycle()};
   Scheduler scheduler;
 
   StartColourCycle(5u);
-  byte const hue{ColorCycle::GetInstance().GetHue()};
+  uint8_t const hue{ColorCycle::GetInstance().GetHue()};
 
   Tick(scheduler, 1u);
   EXPECT_EQ(RunsSince(hue), 1u) << "every task is due on the scheduler's first tick";
@@ -146,11 +148,11 @@ TEST(SchedulerTest, RunsATaskFirstThenEveryCycle) {
  * finished at the old length - what the slider of a front end changes is the next period.
  */
 TEST(SchedulerTest, TakesANewCycleOnTheNextRun) {
-  byte const task_cycle_before{ColorCycle::GetInstance().GetTaskCycle()};
+  uint8_t const task_cycle_before{ColorCycle::GetInstance().GetTaskCycle()};
   Scheduler scheduler;
 
   StartColourCycle(5u);
-  byte const hue{ColorCycle::GetInstance().GetHue()};
+  uint8_t const hue{ColorCycle::GetInstance().GetHue()};
   Tick(scheduler, 1u);
 
   ColorCycle::GetInstance().SetTaskCycle(2u);
@@ -165,11 +167,11 @@ TEST(SchedulerTest, TakesANewCycleOnTheNextRun) {
 }
 
 TEST(SchedulerTest, CycleZeroSwitchesATaskOff) {
-  byte const task_cycle_before{ColorCycle::GetInstance().GetTaskCycle()};
+  uint8_t const task_cycle_before{ColorCycle::GetInstance().GetTaskCycle()};
   Scheduler scheduler;
 
   StartColourCycle(5u);
-  byte const hue{ColorCycle::GetInstance().GetHue()};
+  uint8_t const hue{ColorCycle::GetInstance().GetHue()};
   Tick(scheduler, 1u);
 
   ColorCycle::GetInstance().SetTaskCycle(0u);
@@ -203,7 +205,7 @@ void TickAll() {
 TEST(SchedulerTest, ReadsTheSensorBeforeTheBrightness) {
   Display& display{Display::GetInstance()};
   Illuminance& illuminance{Illuminance::GetInstance()};
-  byte const brightness_before{display.GetBrightness()};
+  uint8_t const brightness_before{display.GetBrightness()};
   bool const automatic_before{display.GetBrightnessUseAutomatic()};
   auto const calibration_before{illuminance.GetCalibrationValues()};
   BH1750::IlluminanceType const illuminance_before{BH1750::GetSimulatedIlluminance()};
@@ -245,12 +247,12 @@ TEST(SchedulerTest, LetsTheNightGoBeforeTheColourCycle) {
   NightSwitch& night_switch{NightSwitch::GetInstance()};
   ColorCycle& cycle{ColorCycle::GetInstance()};
   Display& display{Display::GetInstance()};
-  byte const task_cycle_before{cycle.GetTaskCycle()};
+  uint8_t const task_cycle_before{cycle.GetTaskCycle()};
   NightSwitch::HourType const start_hour_before{night_switch.GetStartHour()};
   NightSwitch::MinuteType const start_minute_before{night_switch.GetStartMinute()};
   NightSwitch::HourType const end_hour_before{night_switch.GetEndHour()};
   NightSwitch::MinuteType const end_minute_before{night_switch.GetEndMinute()};
-  byte const night_brightness_before{night_switch.GetNightBrightness()};
+  uint8_t const night_brightness_before{night_switch.GetNightBrightness()};
 
   Animations::GetInstance().SetAnimation(Animations::AnimationIdType::kNone);
   Animations::GetInstance().SetMode(Animations::ModeType::kFixed);
@@ -268,7 +270,7 @@ TEST(SchedulerTest, LetsTheNightGoBeforeTheColourCycle) {
   night_switch.SetIsActive(true);
   TickAll();
   EXPECT_TRUE(display.IsEnabled()) << "the minute before the night must leave the display on";
-  byte const hue{cycle.GetHue()};
+  uint8_t const hue{cycle.GetHue()};
 
   SetTime(22u, 0u, 0u);
   TickAll();
@@ -284,7 +286,7 @@ TEST(SchedulerTest, LetsTheNightGoBeforeTheColourCycle) {
   night_switch.SetEndMinute(end_minute_before);
   night_switch.SetNightBrightness(night_brightness_before);
   Power::GetInstance().SwitchSupplyOn();
-  for (byte tick{0u}; tick < 4u; tick++) {
+  for (uint8_t tick{0u}; tick < 4u; tick++) {
     Pixels::GetInstance().ClearDirty();
     Power::GetInstance().Task();
   }
@@ -298,7 +300,7 @@ TEST(SchedulerTest, LetsTheNightGoBeforeTheColourCycle) {
 // line is saved on the tick it is carried out, not one cycle of the persistence later.
 TEST(SchedulerTest, SavesWhatATickChanged) {
   Display& display{Display::GetInstance()};
-  byte const brightness_before{display.GetBrightness()};
+  uint8_t const brightness_before{display.GetBrightness()};
 
   display.SetBrightness(100u);
   TickAll();

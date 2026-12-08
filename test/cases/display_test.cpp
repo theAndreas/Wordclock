@@ -27,12 +27,12 @@ namespace {
 
 // What dimming makes of a channel at a brightness: the scaled value, but never 0 for a channel
 // that is lit, so a dim word does not go dark.
-byte ExpectedDimmed(unsigned channel, unsigned brightness) {
+uint8_t ExpectedDimmed(unsigned channel, unsigned brightness) {
   if (channel == 0u) {
     return 0u;
   }
   uint32_t const scaled{(static_cast<uint32_t>(channel) * brightness) / 256u};
-  return (scaled == 0u) ? 1u : static_cast<byte>(scaled);
+  return (scaled == 0u) ? 1u : static_cast<uint8_t>(scaled);
 }
 
 }  // namespace
@@ -45,11 +45,11 @@ TEST(DisplayTest, ColourDimmingAcrossByteRange) {
   DisplayColor color;
   bool all_match{true};
   for (unsigned channel{0u}; channel <= 255u; ++channel) {
-    byte const level{static_cast<byte>(channel)};
+    uint8_t const level{static_cast<uint8_t>(channel)};
     color.SetColor(Pixel(level, level, level));
     for (unsigned brightness{0u}; brightness <= 255u; ++brightness) {
-      color.DimmColors(static_cast<byte>(brightness));
-      byte const expected{ExpectedDimmed(channel, brightness)};
+      color.DimmColors(static_cast<uint8_t>(brightness));
+      uint8_t const expected{ExpectedDimmed(channel, brightness)};
       all_match = all_match && (color.GetColorRedDimmed() == expected) &&
                   (color.GetColorGreenDimmed() == expected) &&
                   (color.GetColorBlueDimmed() == expected);
@@ -86,8 +86,8 @@ TEST(DisplayTest, GammaCorrectionCurve) {
 
   bool rising{true};
   for (unsigned value{1u}; value <= 255u; ++value) {
-    rising = rising && (gamma_correction::Correct(static_cast<byte>(value - 1u)) <=
-                        gamma_correction::Correct(static_cast<byte>(value)));
+    rising = rising && (gamma_correction::Correct(static_cast<uint8_t>(value - 1u)) <=
+                        gamma_correction::Correct(static_cast<uint8_t>(value)));
   }
   EXPECT_TRUE(rising)
       << "the curve must never fall, not even where one doubling hands over to the next";
@@ -107,7 +107,7 @@ namespace {
 uint32_t TotalIntensity(PixelBufferType const& pixels) {
   uint32_t total{0u};
 
-  for (byte index{0u}; index < PIXELS_NUMBER_OF_PIXELS; index++) {
+  for (uint8_t index{0u}; index < PIXELS_NUMBER_OF_PIXELS; index++) {
     total += pixels[index].GetRed();
     total += pixels[index].GetGreen();
     total += pixels[index].GetBlue();
@@ -182,7 +182,7 @@ TEST(DisplayTest, FadeDimsAndComesBack) {
   // The case measures what reaches the output.
   StartFromADefaultDisplay();
   PixelBufferType const target{DrawClockFace(10u, 35u)};
-  byte const brightness_before{display.GetBrightness()};
+  uint8_t const brightness_before{display.GetBrightness()};
 
   DrawClockFace(10u, 4u);
   // As the next task would: the current limit follows the letters that are lit, and until now
@@ -256,7 +256,7 @@ TEST(DisplayTest, OffAndOnAgain) {
  */
 TEST(DisplayTest, ToggleFollowsTheState) {
   Display& display{Display::GetInstance()};
-  byte const brightness_before{display.GetBrightness()};
+  uint8_t const brightness_before{display.GetBrightness()};
 
   display.Enable();
   display.SetBrightness(120u);
@@ -314,7 +314,7 @@ TEST(DisplayTest, BrightnessTogglesInvertTheSetting) {
  */
 TEST(DisplayTest, ColourChangesReachTheStrip) {
   Display& display{Display::GetInstance()};
-  byte const brightness_before{display.GetBrightness()};
+  uint8_t const brightness_before{display.GetBrightness()};
 
   display.Enable();
   display.SetBrightness(200u);
@@ -332,7 +332,7 @@ TEST(DisplayTest, ColourChangesReachTheStrip) {
   PixelBufferType const red{ReadPixels()};
   bool any_lit_pixel_is_red{false};
   bool every_lit_pixel_is_red{true};
-  for (byte index{0u}; index < PIXELS_NUMBER_OF_PIXELS; index++) {
+  for (uint8_t index{0u}; index < PIXELS_NUMBER_OF_PIXELS; index++) {
     if (red[index].GetRed() <= 1u) {
       continue;
     }
@@ -407,7 +407,7 @@ TEST(DisplayTest, CharacterLookup) {
       << "index 10 must be the last letter of the first row";
 
   /* Last row is "BSECHSFMUHR", so the very last letter is its R. */
-  constexpr byte kLastIndex{DISPLAY_CHARACTERS_NUMBER_OF_CHARACTERS - 1u};
+  constexpr uint8_t kLastIndex{DISPLAY_CHARACTERS_NUMBER_OF_CHARACTERS - 1u};
   EXPECT_EQ(display_characters::GetCharacter(kLastIndex), 'R')
       << "the last index must be the last letter";
   EXPECT_EQ(display_characters::GetCharacter(DISPLAY_CHARACTERS_NUMBER_OF_COLUMNS - 1u,
@@ -418,9 +418,9 @@ TEST(DisplayTest, CharacterLookup) {
   // Every position has to read the same whether it is asked for by index or by column
   // and row - that is what the two broken entry points disagreed on.
   bool all_agree{true};
-  for (byte index{0u}; index < DISPLAY_CHARACTERS_NUMBER_OF_CHARACTERS; index++) {
-    byte column{0u};
-    byte row{0u};
+  for (uint8_t index{0u}; index < DISPLAY_CHARACTERS_NUMBER_OF_CHARACTERS; index++) {
+    uint8_t column{0u};
+    uint8_t row{0u};
     display_characters::IndexToColumnAndRow(index, column, row);
 
     if (display_characters::GetCharacter(index) != display_characters::GetCharacter(column, row)) {
@@ -444,8 +444,8 @@ namespace {
 
 // Whether the pixel at `column` and `row` is a letter of some word, which is what ClearWords()
 // turns off and what it has to leave alone otherwise.
-bool IsPixelOfAWord(byte column, byte row) {
-  for (byte id{utl::to_underlying(display_words::WordIdType::kEs)};
+bool IsPixelOfAWord(uint8_t column, uint8_t row) {
+  for (uint8_t id{utl::to_underlying(display_words::WordIdType::kEs)};
        id < display_words::kNumberOfWords; id++) {
     DisplayWord const word{
         display_words::GetDisplayWord(static_cast<display_words::WordIdType>(id))};
@@ -459,12 +459,12 @@ bool IsPixelOfAWord(byte column, byte row) {
 
 // How many letters of the word are lit: all of them for a word that is shown, none for one
 // that is cleared, and anything in between for a clear that stopped half-way.
-byte LitLettersOf(display_words::WordIdType word_id) {
+uint8_t LitLettersOf(display_words::WordIdType word_id) {
   DisplayWord const word{display_words::GetDisplayWord(word_id)};
-  byte lit{0u};
+  uint8_t lit{0u};
 
-  for (byte letter{0u}; letter < word.GetLength(); letter++) {
-    if (Display::GetInstance().GetPixel(static_cast<byte>(word.GetColumn() + letter),
+  for (uint8_t letter{0u}; letter < word.GetLength(); letter++) {
+    if (Display::GetInstance().GetPixel(static_cast<uint8_t>(word.GetColumn() + letter),
                                         word.GetRow())) {
       lit++;
     }
@@ -482,8 +482,8 @@ TEST(DisplayTest, WordsAreClearedOneOrAll) {
   Display& display{Display::GetInstance()};
 
   // A letter that belongs to no word, the first one there is.
-  byte stray_column{0u};
-  byte stray_row{0u};
+  uint8_t stray_column{0u};
+  uint8_t stray_row{0u};
   while (IsPixelOfAWord(stray_column, stray_row)) {
     if (++stray_column == DISPLAY_NUMBER_OF_COLUMNS) {
       stray_column = 0u;
@@ -583,7 +583,7 @@ TEST(DisplayTest, PixelByIndexTogglesAndReads) {
 TEST(DisplayTest, EveryWordLiesOnTheGrid) {
   // SetWord() and ClearWord() write the letters of a word without asking whether each lies on
   // the grid; this is what lets them.
-  for (byte id{utl::to_underlying(display_words::WordIdType::kEs)};
+  for (uint8_t id{utl::to_underlying(display_words::WordIdType::kEs)};
        id < display_words::kNumberOfWords; id++) {
     DisplayWord const word{
         display_words::GetDisplayWord(static_cast<display_words::WordIdType>(id))};

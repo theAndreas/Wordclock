@@ -15,23 +15,23 @@
 
 namespace {
 
-byte GetDaysOfMonth(uint16_t year, byte month) {
-  constexpr std::array<byte, 12u> kDaysOfMonth{
+uint8_t GetDaysOfMonth(uint16_t year, uint8_t month) {
+  constexpr std::array<uint8_t, 12u> kDaysOfMonth{
       {31u, 28u, 31u, 30u, 31u, 30u, 31u, 31u, 30u, 31u, 30u, 31u}};
   bool const is_leap_february{(month == 2u) && ((year % 4u) == 0u)};
-  return static_cast<byte>(kDaysOfMonth[month - 1u] + (is_leap_february ? 1u : 0u));
+  return static_cast<uint8_t>(kDaysOfMonth[month - 1u] + (is_leap_february ? 1u : 0u));
 }
 
 // Counts the days of the month that do not fall on `weekday`, which steps on with every day.
-uint16_t CountWrongWeekdays(uint16_t year, byte month, byte& weekday) {
+uint16_t CountWrongWeekdays(uint16_t year, uint8_t month, uint8_t& weekday) {
   uint16_t wrong{0u};
 
-  for (byte day{1u}; day <= GetDaysOfMonth(year, month); day++) {
+  for (uint8_t day{1u}; day <= GetDaysOfMonth(year, month); day++) {
     ClockDate const date{year, month, day};
     if (utl::to_underlying(date.GetWeekday()) != weekday) {
       wrong++;
     }
-    weekday = static_cast<byte>((weekday + 1u) % 7u);
+    weekday = static_cast<uint8_t>((weekday + 1u) % 7u);
   }
   return wrong;
 }
@@ -48,11 +48,11 @@ uint16_t CountWrongWeekdays(uint16_t year, byte month, byte& weekday) {
  * date the DS3231 test writes, which is how it went unnoticed.
  */
 TEST(DateTest, WeekdayOfEveryDate) {
-  byte weekday{static_cast<byte>(utl::to_underlying(ClockDate::WeekdayType::kSaturday))};
+  uint8_t weekday{static_cast<uint8_t>(utl::to_underlying(ClockDate::WeekdayType::kSaturday))};
   uint16_t wrong{0u};
 
   for (uint16_t year{2000u}; year <= 2099u; year++) {
-    for (byte month{1u}; month <= 12u; month++) {
+    for (uint8_t month{1u}; month <= 12u; month++) {
       wrong = static_cast<uint16_t>(wrong + CountWrongWeekdays(year, month, weekday));
     }
   }

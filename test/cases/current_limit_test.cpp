@@ -27,11 +27,11 @@ constexpr uint16_t kRedChannelSum{display_current_limit::ToChannelSum(255u, 0u, 
 
 // The master the strip is carrying, which is where the cap lives - not the setting, which
 // GetBrightness() answers and which the cap deliberately leaves alone.
-byte GetMaster() { return Pixels::GetInstance().GetBrightness(); }
+uint8_t GetMaster() { return Pixels::GetInstance().GetBrightness(); }
 
 // What the strip would draw with a given master, in microamps. The idle current does not
 // scale: a WS2812 held dark by the master still draws it.
-uint32_t ToCurrentMicroAmps(byte lit_pixels, uint16_t channel_sum, byte master) {
+uint32_t ToCurrentMicroAmps(uint8_t lit_pixels, uint16_t channel_sum, uint8_t master) {
   uint32_t const idle{display_current_limit::GetIdleCurrentMicroAmps(PIXELS_NUMBER_OF_LEDS)};
   uint32_t const at_full{display_current_limit::GetCurrentAtFullBrightnessMicroAmps(
       PIXELS_NUMBER_OF_LEDS, lit_pixels, channel_sum)};
@@ -68,9 +68,9 @@ TEST(CurrentLimitTest, FitsTheBudgetAtEveryLitCount) {
             display_current_limit::kNoLimit)
       << "a full white display must be held back, or this budget leaves nothing to test";
 
-  byte previous{display_current_limit::kNoLimit};
-  for (byte lit{0u}; lit <= PIXELS_NUMBER_OF_LEDS; lit++) {
-    byte const limit{
+  uint8_t previous{display_current_limit::kNoLimit};
+  for (uint8_t lit{0u}; lit <= PIXELS_NUMBER_OF_LEDS; lit++) {
+    uint8_t const limit{
         display_current_limit::ToBrightnessLimit(PIXELS_NUMBER_OF_LEDS, lit, kWhiteChannelSum)};
 
     EXPECT_LE(limit, previous) << "one more lit letter must never allow more brightness";
@@ -86,9 +86,9 @@ TEST(CurrentLimitTest, FitsTheBudgetAtEveryLitCount) {
  * not. A limiter that only counted letters would hold both back equally.
  */
 TEST(CurrentLimitTest, FollowsTheColour) {
-  byte const white_limit{display_current_limit::ToBrightnessLimit(
+  uint8_t const white_limit{display_current_limit::ToBrightnessLimit(
       PIXELS_NUMBER_OF_LEDS, PIXELS_NUMBER_OF_LEDS, kWhiteChannelSum)};
-  byte const red_limit{display_current_limit::ToBrightnessLimit(
+  uint8_t const red_limit{display_current_limit::ToBrightnessLimit(
       PIXELS_NUMBER_OF_LEDS, PIXELS_NUMBER_OF_LEDS, kRedChannelSum)};
 
   EXPECT_LT(white_limit, red_limit)

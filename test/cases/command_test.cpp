@@ -106,17 +106,17 @@ void Call(unsigned procedure) { Send(CommandType::kRemoteProcedureCall, Option('
 
 void Call(RpcIdType procedure) { Call(static_cast<unsigned>(utl::to_underlying(procedure))); }
 
-bool IsTime(byte hour, byte minute, byte second) {
+bool IsTime(uint8_t hour, uint8_t minute, uint8_t second) {
   ClockTime const time{RealTimeClock::GetInstance().GetTime()};
   return (time.GetHour() == hour) && (time.GetMinute() == minute) && (time.GetSecond() == second);
 }
 
-bool IsDate(uint16_t year, byte month, byte day) {
+bool IsDate(uint16_t year, uint8_t month, uint8_t day) {
   ClockDate const date{RealTimeClock::GetInstance().GetDate()};
   return (date.GetYear() == year) && (date.GetMonth() == month) && (date.GetDay() == day);
 }
 
-bool IsColor(Pixel color, byte red, byte green, byte blue) {
+bool IsColor(Pixel color, uint8_t red, uint8_t green, uint8_t blue) {
   return (color.GetRed() == red) && (color.GetGreen() == green) && (color.GetBlue() == blue);
 }
 
@@ -226,7 +226,7 @@ TEST(CommandTest, ColorCycleCommandStartsAndStops) {
   ColorCycle& cycle{ColorCycle::GetInstance()};
   Display& display{Display::GetInstance()};
   Pixel const color_before{display.GetColor()};
-  byte const task_cycle_before{cycle.GetTaskCycle()};
+  uint8_t const task_cycle_before{cycle.GetTaskCycle()};
 
   cycle.SetIsActive(false);
   display.SetColor(10u, 20u, 30u);
@@ -243,7 +243,7 @@ TEST(CommandTest, ColorCycleCommandStartsAndStops) {
   EXPECT_TRUE(IsColor(display.GetColor(), 10u, 20u, 30u))
       << "while the colour of command 2 is kept";
 
-  byte const hue{cycle.GetHue()};
+  uint8_t const hue{cycle.GetHue()};
   Send(CommandType::kColorCycle, Option('H', (hue + 1u) % 256u));
   EXPECT_EQ(cycle.GetHue(), hue) << "the hue is answered but cannot be set";
 
@@ -265,7 +265,7 @@ TEST(CommandTest, NightSwitchCommandSetsTheWindow) {
   NightSwitch::MinuteType const start_minute_before{night_switch.GetStartMinute()};
   NightSwitch::HourType const end_hour_before{night_switch.GetEndHour()};
   NightSwitch::MinuteType const end_minute_before{night_switch.GetEndMinute()};
-  byte const brightness_before{night_switch.GetNightBrightness()};
+  uint8_t const brightness_before{night_switch.GetNightBrightness()};
 
   // Noon, well outside the window, so switching it on below has no night to start.
   SetTime(12u, 0u, 0u);
@@ -302,7 +302,7 @@ TEST(CommandTest, OverlayCommandSetsTheTemperatureOverlay) {
   auto const month_before{overlays.GetTemperatureMonth()};
   auto const day_before{overlays.GetTemperatureDay()};
   auto const valid_in_days_before{overlays.GetTemperatureValidInDays()};
-  byte const speed_before{overlays.GetTemperatureSpeed()};
+  uint8_t const speed_before{overlays.GetTemperatureSpeed()};
   Text::FontType const font_before{overlays.GetTemperatureFont()};
   bool const active_before{overlays.GetTemperatureIsActive()};
   unsigned const font{(static_cast<unsigned>(utl::to_underlying(font_before)) + 1u) %
@@ -343,7 +343,7 @@ TEST(CommandTest, OverlayCommandSetsTheTemperatureOverlay) {
 TEST(CommandTest, ProceduresChangeTheDisplay) {
   Display& display{Display::GetInstance()};
   Pixel const color_before{display.GetColor()};
-  byte const brightness_before{display.GetBrightness()};
+  uint8_t const brightness_before{display.GetBrightness()};
   bool const automatic_before{display.GetBrightnessUseAutomatic()};
   bool const gamma_before{display.GetBrightnessUseGammaCorrection()};
   bool const enabled_before{display.IsEnabled()};
@@ -436,7 +436,7 @@ TEST(CommandTest, ProcedureSelectionsWrapAround) {
 TEST(CommandTest, UnknownProcedureRunsNothing) {
   Display const& display{Display::GetInstance()};
   Pixel const color_before{display.GetColor()};
-  byte const brightness_before{display.GetBrightness()};
+  uint8_t const brightness_before{display.GetBrightness()};
   bool const enabled_before{display.IsEnabled()};
 
   // 0 is no procedure, the count is one past the last, and 300 does not fit the option's uint8.
@@ -454,7 +454,7 @@ TEST(CommandTest, UnknownProcedureRunsNothing) {
 
 TEST(CommandTest, DisplayBrightnessCommandSetsTheBrightness) {
   Display& display{Display::GetInstance()};
-  byte const brightness_before{display.GetBrightness()};
+  uint8_t const brightness_before{display.GetBrightness()};
   bool const automatic_before{display.GetBrightnessUseAutomatic()};
   bool const gamma_before{display.GetBrightnessUseGammaCorrection()};
 
@@ -506,10 +506,10 @@ TEST(CommandTest, AnimationCommandSelectsAndTunes) {
   Animations& animations{Animations::GetInstance()};
   Animations::AnimationIdType const animation_before{animations.GetAnimation()};
   Animations::ModeType const mode_before{animations.GetMode()};
-  std::array<byte, Animations::kNumberOfAnimations> cycles_before{};
+  std::array<uint8_t, Animations::kNumberOfAnimations> cycles_before{};
   std::array<bool, Animations::kNumberOfAnimations> favourites_before{};
 
-  for (byte id{0u}; id < Animations::kNumberOfAnimations; id++) {
+  for (uint8_t id{0u}; id < Animations::kNumberOfAnimations; id++) {
     cycles_before[id] = animations.GetTaskCycle(static_cast<Animations::AnimationIdType>(id));
     favourites_before[id] = animations.IsFavourite(static_cast<Animations::AnimationIdType>(id));
   }
@@ -549,7 +549,7 @@ TEST(CommandTest, AnimationCommandSelectsAndTunes) {
       << "id 0 cannot be a favourite";
 
   // Down to the one favourite, which the modes that pick among them could not do without.
-  for (byte id{0u}; id < Animations::kNumberOfAnimations; id++) {
+  for (uint8_t id{0u}; id < Animations::kNumberOfAnimations; id++) {
     auto const animation{static_cast<Animations::AnimationIdType>(id)};
     if (animation != first) {
       animations.SetFavourite(animation, false);
@@ -559,10 +559,10 @@ TEST(CommandTest, AnimationCommandSelectsAndTunes) {
   EXPECT_TRUE(animations.IsFavourite(first)) << "the last favourite cannot be taken out";
 
   // Every favourite on first, so that taking the extra ones out never meets the last.
-  for (byte id{1u}; id < Animations::kNumberOfAnimations; id++) {
+  for (uint8_t id{1u}; id < Animations::kNumberOfAnimations; id++) {
     animations.SetFavourite(static_cast<Animations::AnimationIdType>(id), true);
   }
-  for (byte id{0u}; id < Animations::kNumberOfAnimations; id++) {
+  for (uint8_t id{0u}; id < Animations::kNumberOfAnimations; id++) {
     auto const animation{static_cast<Animations::AnimationIdType>(id)};
     if (!favourites_before[id]) {
       animations.SetFavourite(animation, false);
@@ -671,7 +671,7 @@ TEST(CommandTest, ProceduresReachTheirTargets) {
 
   Call(RpcIdType::kDisplayTest);
   bool every_pixel_lit{true};
-  for (byte index{0u}; index < DISPLAY_NUMBER_OF_PIXELS; index++) {
+  for (uint8_t index{0u}; index < DISPLAY_NUMBER_OF_PIXELS; index++) {
     every_pixel_lit = every_pixel_lit && display.GetPixel(index);
   }
   EXPECT_TRUE(every_pixel_lit) << "the display test lights every pixel";
@@ -748,7 +748,7 @@ TEST(CommandTest, ProceduresReachTheirTargets) {
    * cases write it. A setting saved through the command line has to come back from the store,
    * and the reset has to put the setting back and leave nothing in the store to load.
    */
-  byte const brightness_before{display.GetBrightness()};
+  uint8_t const brightness_before{display.GetBrightness()};
   display.SetBrightness(77u);
   Call(RpcIdType::kSettingsSave);
   display.SetBrightness(10u);

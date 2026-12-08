@@ -63,7 +63,7 @@ TEST(TextTest, CharacterToGlyphMapping) {
    * than by the width: an unmapped byte falls back to the space, and in the 5x8 table the
    * space is exactly as wide as the sign, so a width test would pass on the fallback.
    */
-  for (byte font{0u}; font < Text::kNumberOfFonts; font++) {
+  for (uint8_t font{0u}; font < Text::kNumberOfFonts; font++) {
     auto const font_type{static_cast<Text::FontType>(font)};
     std::string description;
 
@@ -93,7 +93,7 @@ TEST(TextTest, CharacterToGlyphMapping) {
 
   // Every font carries the same character set, and a glyph nobody can see would be a
   // table read as the wrong packing.
-  for (byte font{0u}; font < Text::kNumberOfFonts; font++) {
+  for (uint8_t font{0u}; font < Text::kNumberOfFonts; font++) {
     auto const font_type{static_cast<Text::FontType>(font)};
     std::string description;
 
@@ -129,7 +129,7 @@ TEST(TextTest, UndrawableCharacterShiftsAsASpace) {
     display.Test();
     text.SetCharWithShift(character, Text::FontType::kFont5x8);
 
-    for (byte step{0u};
+    for (uint8_t step{0u};
          (step < DISPLAY_NUMBER_OF_COLUMNS) && (text.GetState() != Text::StateType::kIdle);
          step++) {
       text.Task();
