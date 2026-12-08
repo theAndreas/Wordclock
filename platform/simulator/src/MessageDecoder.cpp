@@ -74,7 +74,7 @@ wxString MessageDecoder::DescribeAnswer(wxString const& line) {
   }
 
   message_catalog::CommandType const* command{
-      message_catalog::FindCommandByNumber(static_cast<byte>(number))};
+      message_catalog::FindCommandByNumber(static_cast<uint8_t>(number))};
   if (command == nullptr) {
     return wxEmptyString;
   }

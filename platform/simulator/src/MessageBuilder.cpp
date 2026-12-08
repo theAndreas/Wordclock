@@ -157,7 +157,7 @@ void MessageBuilder::ShowOptionRow(message_catalog::CommandType const& command,
   option_rows_[index].value->Show(used && !named);
   option_rows_[index].choice->Show(used && named);
   /* Every row starts unticked, so every argument starts greyed out. */
-  EnableOptionValue(static_cast<byte>(index), false);
+  EnableOptionValue(static_cast<uint8_t>(index), false);
 }
 
 /*
@@ -221,7 +221,7 @@ void MessageBuilder::OnCommand(wxCommandEvent& /*event*/) { ShowOptionsOfSelecte
 // Follows a ticked or unticked option. The row is taken from the event's id, which is what the
 // contiguous ranges of the option widgets are for.
 void MessageBuilder::OnOptionUsed(wxCommandEvent& event) {
-  byte const index{static_cast<byte>(event.GetId() - kIdCheckboxOptionFirst)};
+  uint8_t const index{static_cast<uint8_t>(event.GetId() - kIdCheckboxOptionFirst)};
 
   EnableOptionValue(index, option_rows_[index].use->IsChecked());
   UpdatePreview();

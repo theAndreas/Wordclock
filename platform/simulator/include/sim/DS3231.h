@@ -52,7 +52,7 @@ class DS3231 {
   static constexpr TemperatureType kTenthsPerDegree{10};
 
  private:
-  static constexpr byte kTaskCycle{DS3231_TASK_CYCLE};
+  static constexpr uint8_t kTaskCycle{DS3231_TASK_CYCLE};
 
   TemperatureType temperature_{0};
   bool temperature_valid_{false};
@@ -62,7 +62,7 @@ class DS3231 {
   constexpr DS3231() = default;
 
   /*! \brief Returns the scheduler ticks between two calls of Task(), DS3231_TASK_CYCLE. */
-  static constexpr byte GetTaskCycle() { return kTaskCycle; }
+  static constexpr uint8_t GetTaskCycle() { return kTaskCycle; }
 
   /*!
    * \brief Gives the temperature last read.

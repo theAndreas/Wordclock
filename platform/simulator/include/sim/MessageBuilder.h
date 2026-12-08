@@ -110,7 +110,7 @@ class MessageBuilder : public wxDialog {
 
   // An option that is not ticked contributes nothing to the message, so its argument is
   // greyed out rather than left looking as though it did.
-  void EnableOptionValue(byte index, bool enabled) {
+  void EnableOptionValue(uint8_t index, bool enabled) {
     option_rows_[index].value->Enable(enabled);
     option_rows_[index].choice->Enable(enabled);
   }
@@ -120,7 +120,7 @@ class MessageBuilder : public wxDialog {
   wxBoxSizer* CreateOptionRow(wxWindow* parent, uint_fast8_t index);
 
   [[nodiscard]] message_catalog::CommandType const& GetSelectedCommand() const {
-    return message_catalog::GetCommand(static_cast<byte>(command_choice_->GetSelection()));
+    return message_catalog::GetCommand(static_cast<uint8_t>(command_choice_->GetSelection()));
   }
 
   // Labels a row with its option and fills the argument widget the option calls for, a dropdown
