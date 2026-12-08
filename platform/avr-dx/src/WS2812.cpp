@@ -15,6 +15,8 @@
 #include "PixelsError.h"
 #include "utl/bit.h"
 
+// Local to this file, so Doxygen leaves it out.
+/*! \cond */
 namespace {
 /*
  * The strip's pulses, from its data sheet, in nanoseconds. Only the short pulse is critical: a
