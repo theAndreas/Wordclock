@@ -66,6 +66,8 @@ static_assert(
  * refuses to build without it: the alternative failure is silent - everything compiles, the
  * firmware talks to the UART as before, and only the web console stays mute.
  */
+// A macro, as WordclockSerial.cpp asks for it with #if.
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
 #define WORDCLOCK_ARDUINO_SHIM 1
 
 /*! \brief The core's own serial port, reached after `Serial` has been bound to WordclockSerial. */

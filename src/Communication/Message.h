@@ -17,7 +17,10 @@
 #include "utl/status.h"
 #include "utl/string_view.h"
 
+// The configuration: what a build chooses, which CLAUDE.md keeps as #define.
+// NOLINTBEGIN(cppcoreguidelines-macro-usage)
 #define MESSAGE_LENGTH 50u /*!< The size of a line's buffer, its terminator included. */
+// NOLINTEND(cppcoreguidelines-macro-usage)
 
 /*!
  * \brief A line from the serial port: a buffer of MESSAGE_LENGTH characters that holds a terminated

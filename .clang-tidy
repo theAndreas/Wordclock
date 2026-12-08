@@ -59,7 +59,6 @@ Checks: >
   -bugprone-dynamic-static-initializers,
   -cppcoreguidelines-owning-memory,
   -modernize-macro-to-enum,
-  -cppcoreguidelines-macro-usage,
   -modernize-avoid-c-arrays,
   -modernize-use-designated-initializers,
   -cppcoreguidelines-pro-bounds-pointer-arithmetic,
@@ -148,19 +147,18 @@ Checks: >
 #   no GSL here. Every finding is on the host: the simulator's wxWidgets controls and sizers, which
 #   the window they are given to deletes, so the pointer kept to one is rightly not its owner. An
 #   owner<T> of our own, written for the check alone, would say nothing the code does not.
+# modernize-macro-to-enum: its fix is an unscoped enum, which CodingStyle T-7 never wants - a
+#   constant is static constexpr, a set of names an enum class. Every macro it reports,
+#   cppcoreguidelines-macro-usage reports as well, and that one is on: the configuration, which
+#   CLAUDE.md keeps as #define, stands in a NOLINTBEGIN block at the top of its header.
 #
-# Wordclock's own, for now: every check from modernize-macro-to-enum on found
+# Wordclock's own, for now: every check from modernize-avoid-c-arrays on found
 # something when Wordclock came onto the template, the number given below. Each is answered in a
 # pull request of its own - fixed, or kept off here with its reason - and leaves this list then.
 # The bugprone- and cert- among them were on before; their findings are clang-tidy 23's, which
 # uv.lock pins, where Wordclock was read by 21.
-# modernize-macro-to-enum and cppcoreguidelines-macro-usage are not the configuration switches
-# alone that #if reads, which CLAUDE.md keeps as #define: most of what they report are constants
-# of a module - a chip's registers and commands, a font's sizes, a table's length - which
-# CLAUDE.md wants static constexpr. modernize-avoid-c-arrays likewise wants a change rather than a
-# reason: std::array is there on every target, the AVR's from platform/avr-dx/include/stl.
-#     343 modernize-macro-to-enum
-#     281 cppcoreguidelines-macro-usage
+# modernize-avoid-c-arrays wants a change rather than a reason: std::array is there on every
+# target, the AVR's from platform/avr-dx/include/stl.
 #     161 modernize-avoid-c-arrays
 #     131 modernize-use-designated-initializers
 #     124 cppcoreguidelines-pro-bounds-pointer-arithmetic

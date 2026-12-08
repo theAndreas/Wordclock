@@ -32,6 +32,8 @@
 
 #include "utl/status.h"
 
+// The configuration: what a build chooses, which CLAUDE.md keeps as #define.
+// NOLINTBEGIN(cppcoreguidelines-macro-usage)
 /*!
  * \brief The TCP port the web host listens on, on loopback.
  *
@@ -50,6 +52,7 @@
  * unread, a request for a page included.
  */
 #define WEB_HOST_MAX_CLIENTS 4u
+// NOLINTEND(cppcoreguidelines-macro-usage)
 
 /*!
  * \brief The web host: a small HTTP and web socket server on loopback, which serves the clock's two

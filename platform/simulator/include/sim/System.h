@@ -28,6 +28,8 @@
 #include "utl/result.h"
 #include "utl/status.h"
 
+// The configuration: what a build chooses, which CLAUDE.md keeps as #define.
+// NOLINTBEGIN(cppcoreguidelines-macro-usage)
 /*! \brief The length of a buffer for the network address, its terminator included. */
 #define SYSTEM_ADDRESS_STRING_LENGTH 16u
 /*! \brief The length of a buffer for the link quality, its terminator included. */
@@ -36,6 +38,7 @@
 #define SYSTEM_SSID_STRING_LENGTH 33u
 /*! \brief The length of a buffer for a pass phrase or a password, its terminator included. */
 #define SYSTEM_PASSWORD_STRING_LENGTH 64u
+// NOLINTEND(cppcoreguidelines-macro-usage)
 
 /*!
  * \brief What the clock knows about the machine it runs on, and what it can ask of it: the free

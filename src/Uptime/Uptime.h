@@ -26,6 +26,8 @@
 
 #include "Arduino.h"
 
+// The configuration: what a build chooses, which CLAUDE.md keeps as #define.
+// NOLINTBEGIN(cppcoreguidelines-macro-usage)
 /*!
  * \brief The cycle of the uptime's task, in scheduler ticks, so 100 * 10 ms = 1 s: Task() counts
  *        one second per call.
@@ -34,6 +36,7 @@
  * that still carries a minute exactly.
  */
 #define UPTIME_TASK_CYCLE 100u
+// NOLINTEND(cppcoreguidelines-macro-usage)
 
 /*!
  * \brief How long the clock has been running: days, hours and minutes, counted from the scheduler's

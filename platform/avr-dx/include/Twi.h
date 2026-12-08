@@ -24,8 +24,11 @@
 #include "Arduino.h"
 #include "utl/status.h"
 
+// The configuration: what a build chooses, which CLAUDE.md keeps as #define.
+// NOLINTBEGIN(cppcoreguidelines-macro-usage)
 /*! \brief The clock of the bus, in hertz. */
 #define TWI_FREQUENCY_HZ 100000uL
+// NOLINTEND(cppcoreguidelines-macro-usage)
 
 /*!
  * \brief The host of the two-wire bus on TWI1, which the clock chip and the light sensor share.

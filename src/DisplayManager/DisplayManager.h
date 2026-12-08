@@ -19,8 +19,11 @@
 #include "ClockWords.h"
 #include "utl/status.h"
 
+// The configuration: what a build chooses, which CLAUDE.md keeps as #define.
+// NOLINTBEGIN(cppcoreguidelines-macro-usage)
 /*! \brief The cycle of the display manager's task, in scheduler ticks. */
 #define DISPLAY_MANAGER_TASK_CYCLE 1u
+// NOLINTEND(cppcoreguidelines-macro-usage)
 
 /*!
  * \brief Decides what the display shows: the clock, the animation that carries a word change, or an

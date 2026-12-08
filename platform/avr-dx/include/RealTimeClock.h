@@ -21,6 +21,8 @@
 #include "ClockDateTime.h"
 #include "DS3231.h"
 
+// The configuration: what a build chooses, which CLAUDE.md keeps as #define.
+// NOLINTBEGIN(cppcoreguidelines-macro-usage)
 /*!
  * \brief The calls of RealTimeClock::Task() that pass without reading the chip between two that
  *        read it.
@@ -30,6 +32,7 @@
  * asking a hundred times a second would buy nothing.
  */
 #define REAL_TIME_CLOCK_CHIP_READ_INTERVAL 100u
+// NOLINTEND(cppcoreguidelines-macro-usage)
 
 /*!
  * \brief The clock: the date and time the clock shows, kept up to date by Task().

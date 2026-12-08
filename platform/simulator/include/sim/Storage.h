@@ -26,6 +26,8 @@
 #include "Arduino.h"
 #include "utl/status.h"
 
+// The configuration: what a build chooses, which CLAUDE.md keeps as #define.
+// NOLINTBEGIN(cppcoreguidelines-macro-usage)
 /*! \brief The file the blob is kept in, in the working directory. */
 #define STORAGE_FILE_NAME "wordclock-settings.bin"
 
@@ -43,6 +45,7 @@
  * capacity is the one that stops compiling first when they grow.
  */
 #define STORAGE_CAPACITY 256u
+// NOLINTEND(cppcoreguidelines-macro-usage)
 
 /*!
  * \brief The store the settings survive a restart in: one blob of bytes, which Persistence writes

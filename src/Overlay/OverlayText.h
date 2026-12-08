@@ -13,6 +13,8 @@
 #include "Overlay.h"
 #include "utl/null_character.h"
 
+// The configuration: what a build chooses, which CLAUDE.md keeps as #define.
+// NOLINTBEGIN(cppcoreguidelines-macro-usage)
 /*!
  * \brief The size of the text overlay's buffer, its terminator included: the longest text has one
  *        character less.
@@ -21,6 +23,7 @@
  * settings.
  */
 #define OVERLAY_TEXT_TEXT_SIZE 50u
+// NOLINTEND(cppcoreguidelines-macro-usage)
 
 /*!
  * \brief The text overlay: scrolls a configured text over the clock.

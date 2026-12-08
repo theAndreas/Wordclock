@@ -25,6 +25,8 @@
 
 #include "utl/status.h"
 
+// The configuration: what a build chooses, which CLAUDE.md keeps as #define.
+// NOLINTBEGIN(cppcoreguidelines-macro-usage)
 /*!
  * \brief The PIO block the strip's state machine runs in: 0 selects `pio0`, any other value `pio1`.
  *
@@ -39,6 +41,7 @@
  * machine of the block is handed another one, and one that claims this one first stops Init().
  */
 #define WS2812_PIO_STATE_MACHINE_INDEX 0u
+// NOLINTEND(cppcoreguidelines-macro-usage)
 
 /*!
  * \brief The strip's transmitter: a PIO state machine that makes the WS2812 waveform, fed a frame

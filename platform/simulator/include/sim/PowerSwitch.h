@@ -20,6 +20,8 @@
 #ifndef WORDCLOCK_PLATFORM_SIMULATOR_INCLUDE_SIM_POWERSWITCH_H_
 #define WORDCLOCK_PLATFORM_SIMULATOR_INCLUDE_SIM_POWERSWITCH_H_
 
+// The configuration: what a build chooses, which CLAUDE.md keeps as #define.
+// NOLINTBEGIN(cppcoreguidelines-macro-usage)
 /*!
  * \brief 1 where the board has the switch, 0 where it has none.
  *
@@ -28,6 +30,7 @@
  * that has none.
  */
 #define POWER_SWITCH_IS_FITTED 1
+// NOLINTEND(cppcoreguidelines-macro-usage)
 
 /*!
  * \brief The switch in the strip's 5 V supply.

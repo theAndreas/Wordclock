@@ -22,6 +22,8 @@
 #include "utl/result.h"
 #include "utl/status.h"
 
+// The configuration: what a build chooses, which CLAUDE.md keeps as #define.
+// NOLINTBEGIN(cppcoreguidelines-macro-usage)
 /*! \brief The scheduler ticks between two calls of Text::Task() to start with: 1, every tick. */
 #define TEXT_TASK_CYCLE_INIT_VALUE 1u
 #define TEXT_SUPPORT_FONT_5X8 1   /*!< 1 builds in FontSprite5x8. */
@@ -29,6 +31,7 @@
 #define TEXT_SUPPORT_FONT_7X10 1  /*!< 1 builds in FontCourierNew7x10. */
 #define TEXT_SUPPORT_FONT_9X10 1  /*!< 1 builds in FontLucidaSans9x10. */
 #define TEXT_SUPPORT_FONT_10X10 1 /*!< 1 builds in FontTahoma10x10. */
+// NOLINTEND(cppcoreguidelines-macro-usage)
 
 /*!
  * \brief The text output: draws a character in a font at a place of the display, or shifts a

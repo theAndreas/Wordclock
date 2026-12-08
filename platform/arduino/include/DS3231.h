@@ -31,6 +31,8 @@
 #include "utl/result.h"
 #include "utl/status.h"
 
+// The configuration: what a build chooses, which CLAUDE.md keeps as #define.
+// NOLINTBEGIN(cppcoreguidelines-macro-usage)
 /*!
  * \brief The bus address of the chip.
  *
@@ -61,6 +63,7 @@
  * cycles in a byte, so this cannot be raised past 255.
  */
 #define DS3231_TASK_CYCLE 250u
+// NOLINTEND(cppcoreguidelines-macro-usage)
 
 /*!
  * \brief The DS3231 clock chip, as far as the core reaches it: the temperature it measures, in

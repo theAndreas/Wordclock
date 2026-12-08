@@ -15,6 +15,8 @@
 #include "utl/status.h"
 #include "utl/utility.h"
 
+// The configuration: what a build chooses, which CLAUDE.md keeps as #define.
+// NOLINTBEGIN(cppcoreguidelines-macro-usage)
 /*!
  * \brief Whether a new clock shows ES IST at every time, 1, or only at the full and the half hour,
  *        0.
@@ -22,6 +24,7 @@
  * It is the default of Clock::SetShowItIsPermanently(), which changes it while the clock runs.
  */
 #define CLOCK_SHOW_IT_IS_PERMANENTLY 1
+// NOLINTEND(cppcoreguidelines-macro-usage)
 #define CLOCK_INITIAL_MODE ModeType::kWessi /*!< The mode of a new clock. */
 
 /*!

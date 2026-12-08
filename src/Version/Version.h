@@ -17,6 +17,8 @@
 #ifndef WORDCLOCK_SRC_VERSION_VERSION_H_
 #define WORDCLOCK_SRC_VERSION_VERSION_H_
 
+// The configuration: what a build chooses, which CLAUDE.md keeps as #define.
+// NOLINTBEGIN(cppcoreguidelines-macro-usage)
 #ifndef WORDCLOCK_VERSION
 /*!
  * \brief The version of the firmware, as a string: major, minor, patch.
@@ -26,5 +28,6 @@
  */
 #define WORDCLOCK_VERSION "0.1.0"
 #endif
+// NOLINTEND(cppcoreguidelines-macro-usage)
 
 #endif  // WORDCLOCK_SRC_VERSION_VERSION_H_

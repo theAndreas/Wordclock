@@ -14,7 +14,10 @@
 #include "ClockWords.h"
 #include "utl/status.h"
 
+// The configuration: what a build chooses, which CLAUDE.md keeps as #define.
+// NOLINTBEGIN(cppcoreguidelines-macro-usage)
 #define ANIMATION_SNAKE_LENGTH 8u /*!< The length of the snake in pixels. */
+// NOLINTEND(cppcoreguidelines-macro-usage)
 
 /*!
  * \brief The snake animation: a short snake travels through the display and leaves the letters of

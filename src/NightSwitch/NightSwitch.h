@@ -40,6 +40,8 @@
 #include "Arduino.h"
 #include "ClockTime.h"
 
+// The configuration: what a build chooses, which CLAUDE.md keeps as #define.
+// NOLINTBEGIN(cppcoreguidelines-macro-usage)
 /*!
  * \brief Scheduler ticks between two calls of NightSwitch::Task(), so 100 * 10 ms = 1 s.
  *
@@ -47,6 +49,7 @@
  * because a tick that is not an edge costs one comparison.
  */
 #define NIGHT_SWITCH_TASK_CYCLE 100u
+// NOLINTEND(cppcoreguidelines-macro-usage)
 
 /*!
  * \brief The night switch: dims the display or takes it down inside a window of the day, and gives

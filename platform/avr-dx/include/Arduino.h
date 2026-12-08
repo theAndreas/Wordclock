@@ -45,6 +45,8 @@
 #define ARDUINO_SERIAL_USART USART1
 /*! \brief The port of the console's pins. */
 #define ARDUINO_SERIAL_PORT PORTC
+// The configuration: what a build chooses, which CLAUDE.md keeps as #define.
+// NOLINTBEGIN(cppcoreguidelines-macro-usage)
 #define ARDUINO_SERIAL_PIN_TXD 0u /*!< The pin of TXD, PC0. */
 
 /*!
@@ -63,6 +65,7 @@
  * headroom - so the receiver has to buffer or it drops what was typed.
  */
 #define ARDUINO_SERIAL_RECEIVE_BUFFER_SIZE 128u
+// NOLINTEND(cppcoreguidelines-macro-usage)
 
 /*!
  * \brief The type of a string in flash, as Arduino's.

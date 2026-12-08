@@ -24,6 +24,8 @@
 #include "utl/status.h"
 #include "utl/utility.h"
 
+// The configuration: what a build chooses, which CLAUDE.md keeps as #define.
+// NOLINTBEGIN(cppcoreguidelines-macro-usage)
 #ifndef DISPLAY_DATA_PIN
 /*!
  * \brief The pin of the strip's data line, which Display::Init() hands to Pixels::Init().
@@ -63,6 +65,7 @@
 #else
 #define DISPLAY_USE_PIXELS_DIMMING 1
 #endif
+// NOLINTEND(cppcoreguidelines-macro-usage)
 
 #if DISPLAY_USE_PIXELS_DIMMING && !PIXELS_SUPPORT_DIMMING
 #error "Display: Please activate Pixels dimming support"

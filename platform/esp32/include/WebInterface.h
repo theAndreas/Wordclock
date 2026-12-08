@@ -26,6 +26,8 @@
 #include "WebFrontend.h"
 #include "utl/status.h"
 
+// The configuration: what a build chooses, which CLAUDE.md keeps as #define.
+// NOLINTBEGIN(cppcoreguidelines-macro-usage)
 /*!
  * \brief The most web socket clients that are sent the lines and the frames at once.
  *
@@ -44,6 +46,7 @@
  * What the clock answers to on the local network, so no address has to be looked up.
  */
 #define WEB_INTERFACE_HOSTNAME "wordclock"
+// NOLINTEND(cppcoreguidelines-macro-usage)
 
 /*!
  * \brief The web server of the ESP32: the pages, the command catalog, the panel's letters, the

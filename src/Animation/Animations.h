@@ -36,6 +36,8 @@
 #include "utl/utility.h"
 #include "utl/variant.h"
 
+// The configuration: what a build chooses, which CLAUDE.md keeps as #define.
+// NOLINTBEGIN(cppcoreguidelines-macro-usage)
 #define ANIMATIONS_SUPPORT_TELETYPE 1       /*!< Whether Teletype is built in. */
 #define ANIMATIONS_SUPPORT_CURSOR 1         /*!< Whether Cursor is built in. */
 #define ANIMATIONS_SUPPORT_DROP 1           /*!< Whether Drop is built in. */
@@ -57,6 +59,7 @@
  *        animation command.
  */
 #define ANIMATIONS_TASK_CYCLE_INIT_VALUE 10u
+// NOLINTEND(cppcoreguidelines-macro-usage)
 
 /*!
  * \brief The animations facade: holds every animation, selects the one that carries a word change,

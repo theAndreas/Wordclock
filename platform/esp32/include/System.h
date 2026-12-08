@@ -25,6 +25,8 @@
 #include "utl/result.h"
 #include "utl/status.h"
 
+// The configuration: what a build chooses, which CLAUDE.md keeps as #define.
+// NOLINTBEGIN(cppcoreguidelines-macro-usage)
 /*!
  * \brief The length of a buffer for the network address, its terminator included.
  *
@@ -64,6 +66,7 @@
  * network is entered.
  */
 #define SYSTEM_ACCESS_POINT_SSID "Wordclock"
+// NOLINTEND(cppcoreguidelines-macro-usage)
 
 /*!
  * \brief What the clock knows about the machine it runs on, and what it can ask of it: the free
