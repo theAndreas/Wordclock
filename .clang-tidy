@@ -60,7 +60,6 @@ Checks: >
   -cppcoreguidelines-owning-memory,
   -modernize-macro-to-enum,
   -modernize-avoid-c-arrays,
-  -modernize-use-designated-initializers,
   -cppcoreguidelines-pro-bounds-pointer-arithmetic,
   -readability-math-missing-parentheses,
   -house-arduino-byte
@@ -160,7 +159,6 @@ Checks: >
 # modernize-avoid-c-arrays wants a change rather than a reason: std::array is there on every
 # target, the AVR's from platform/avr-dx/include/stl.
 #     161 modernize-avoid-c-arrays
-#     131 modernize-use-designated-initializers
 #     124 cppcoreguidelines-pro-bounds-pointer-arithmetic
 # This came with the update to the template's v0.23.0, which checks CodingStyle T-17: never
 # Arduino's byte. It is the move from byte to uint8_t, or to a type of a byte for raw data, that the
