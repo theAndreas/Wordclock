@@ -68,7 +68,7 @@ static void TestTemperature() {
   Check(temperature.IsTemperatureAvailable(), "an answered read gives a reading");
 
   Check(temperature.GetTemperature().ValueOr(0) == 252, "the register pair reads as 25.2 degrees");
-  Check(Wire.Written.size() >= 2u && Wire.Written[1] == DS3231_REG_TEMPERATURE_MSB,
+  Check(Wire.Written.size() >= 2u && Wire.Written[1] == DS3231::kRegTemperatureMsb,
         "the read is addressed at the temperature register");
 
   Check(overlays.ShowTemperatureNow().IsOk(), "with a reading the overlay starts");
@@ -118,8 +118,8 @@ static void TestTimeRegisters() {
   Check(date_time.GetTimeHour() == 9u && date_time.GetTimeMinute() == 41u &&
             date_time.GetTimeSecond() == 7u,
         "the time registers read as the time they hold");
-  Check(Wire.Written.size() >= 4u && Wire.Written[1] == DS3231_REG_STATUS &&
-            Wire.Written[3] == DS3231_REG_SECONDS,
+  Check(Wire.Written.size() >= 4u && Wire.Written[1] == DS3231::kRegStatus &&
+            Wire.Written[3] == DS3231::kRegSeconds,
         "the status register is asked before the time block");
 
   /*
@@ -127,7 +127,7 @@ static void TestTimeRegisters() {
    * read like a date - they are the same ones as above - so taking them would set the
    * clock to whenever the battery gave out.
    */
-  AnswerWithTime(DS3231_STATUS_OSCILLATOR_STOPPED_MASK, registers);
+  AnswerWithTime(DS3231::kStatusOscillatorStoppedMask, registers);
   Check(chip.GetDateTime(date_time) == RealTimeClockError::kOscillatorStopped,
         "a stopped oscillator makes the time unusable");
 
@@ -175,14 +175,14 @@ static void TestWritingTheTime() {
   // Address, register number, seven values - all in BCD, and the weekday counted from
   // one where ClockDate counts from zero. Friday is 5 there, 6 here.
   std::vector<uint8_t> const expected{
-      DS3231_I2C_ADDR, DS3231_REG_SECONDS, 0x07u, 0x41u, 0x09u, 0x06u, 0x14u, 0x08u, 0x26u};
+      DS3231_I2C_ADDR, DS3231::kRegSeconds, 0x07u, 0x41u, 0x09u, 0x06u, 0x14u, 0x08u, 0x26u};
   Check(Wire.Written.size() >= expected.size() &&
             std::equal(expected.begin(), expected.end(), Wire.Written.begin()),
         "the time goes out as the register block the chip expects");
 
   /* And the flag is cleared afterwards, with the bit beside it left alone. */
   Check(Wire.Written.size() == expected.size() + 5u &&
-            Wire.Written[expected.size() + 1u] == DS3231_REG_STATUS &&
+            Wire.Written[expected.size() + 1u] == DS3231::kRegStatus &&
             Wire.Written[expected.size() + 4u] == 0x08u,
         "the stopped flag is cleared and the alarm flag beside it kept");
 

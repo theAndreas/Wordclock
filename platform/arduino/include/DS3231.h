@@ -62,42 +62,6 @@
  */
 #define DS3231_TASK_CYCLE 250u
 
-// Temperature register pair: the whole degrees as a signed byte, and the quarters in the
-// top two bits of the byte behind it.
-/*! \brief The register of the whole degrees, the first of the temperature pair. */
-#define DS3231_REG_TEMPERATURE_MSB 0x11u
-/*! \brief The number of registers of the temperature pair. */
-#define DS3231_TEMPERATURE_NUMBER_OF_BYTES 2u
-/*! \brief The mask of the quarters in the second register of the pair, written down unshifted. */
-#define DS3231_TEMPERATURE_FRACTION_GM 0b11u
-/*! \brief The position of the quarters in the second register of the pair. */
-#define DS3231_TEMPERATURE_FRACTION_GP 6u
-
-/* Time and date, seven registers in one block, every field in BCD. */
-/*! \brief The register of the seconds, the first of the date and time block. */
-#define DS3231_REG_SECONDS 0x00u
-/*! \brief The number of registers of the date and time block. */
-#define DS3231_DATE_TIME_NUMBER_OF_BYTES 7u
-
-/*
- * The bits beside the value in the registers that carry one: the hours register selects
- * 12-hour mode in bit 6 and holds the AM/PM or the tens bit in bit 5, and the month
- * register carries the century in bit 7. Both are masked off on the way in and left at
- * zero on the way out - the clock runs in 24-hour mode, and ClockDate covers 2000 to 2099,
- * which is exactly the century the chip counts in with that bit clear.
- */
-/*! \brief The bits of the hours register that hold the hour. */
-#define DS3231_HOURS_VALUE_MASK 0b00111111u
-/*! \brief The bits of the month register that hold the month. */
-#define DS3231_MONTH_VALUE_MASK 0b00011111u
-
-// Status register, whose top bit says the oscillator stopped - which is how a chip that
-// ran out of battery says its time is not to be believed.
-/*! \brief The status register of the chip. */
-#define DS3231_REG_STATUS 0x0Fu
-/*! \brief The bit of the status register that says the oscillator stopped. */
-#define DS3231_STATUS_OSCILLATOR_STOPPED_MASK 0b10000000u
-
 /*!
  * \brief The DS3231 clock chip, as far as the core reaches it: the temperature it measures, in
  *        tenths of a degree Celsius.
@@ -124,12 +88,28 @@ class DS3231 {
   /*! \brief The tenths in a degree, the unit of a TemperatureType. */
   static constexpr TemperatureType kTenthsPerDegree{10};
 
+  // The registers the driver starts its transfers at, and the status register's bit that says
+  // the oscillator stopped - which is how a chip that ran out of battery says its time is not to
+  // be believed. Public, as the host tests look for them on the bus.
+  /*! \brief The register of the whole degrees, the first of the temperature pair. */
+  static constexpr byte kRegTemperatureMsb{0x11u};
+  /*! \brief The register of the seconds, the first of the date and time block. */
+  static constexpr byte kRegSeconds{0x00u};
+  /*! \brief The status register of the chip. */
+  static constexpr byte kRegStatus{0x0Fu};
+  /*! \brief The bit of the status register that says the oscillator stopped. */
+  static constexpr byte kStatusOscillatorStoppedMask{0b10000000u};
+
  private:
   static constexpr byte kTaskCycle{DS3231_TASK_CYCLE};
   static constexpr TemperatureType kQuartersPerDegree{4};
   // A BCD register holds two decimal digits in four bits each, so a digit counts in sixteens:
   // packed and unpacked by / and %, which the compiler shifts and masks.
   static constexpr byte kBcdDigitBase{16u};
+  // The quarters of a degree in the second register of the temperature pair, its top two bits:
+  // the mask written down unshifted, and its position.
+  static constexpr byte kTemperatureFractionGm{0b11u};
+  static constexpr byte kTemperatureFractionGp{6u};
 
   TemperatureType temperature_{0};
   // Until the chip has answered once there is nothing to show, and the overlay stays
@@ -159,7 +139,7 @@ class DS3231 {
    * Public because it is the one part of this driver that can be checked without a bus, and the
    * assertions below do exactly that.
    *
-   * \param[in] degrees The whole degrees, the register DS3231_REG_TEMPERATURE_MSB as a signed byte.
+   * \param[in] degrees The whole degrees, the register kRegTemperatureMsb as a signed byte.
    * \param[in] fraction_register The register behind it, which holds the quarters in its top two
    *                              bits.
    * \return The temperature, in tenths of a degree Celsius.
@@ -167,8 +147,8 @@ class DS3231 {
   static constexpr TemperatureType ToTenths(int8_t degrees, byte fraction_register) {
     TemperatureType const quarters{static_cast<TemperatureType>(
         static_cast<TemperatureType>(degrees * kQuartersPerDegree) +
-        utl::Bit<byte>::ReadBitGroup(fraction_register, DS3231_TEMPERATURE_FRACTION_GM,
-                                     DS3231_TEMPERATURE_FRACTION_GP))};
+        utl::Bit<byte>::ReadBitGroup(fraction_register, kTemperatureFractionGm,
+                                     kTemperatureFractionGp))};
     return static_cast<TemperatureType>((quarters * kTenthsPerDegree) / kQuartersPerDegree);
   }
 
