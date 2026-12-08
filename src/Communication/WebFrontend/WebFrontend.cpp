@@ -331,16 +331,16 @@ void WriteOption(ChunkWriter& writer, message_catalog::OptionType const& option)
 }
 
 // The strip as it is lit, three bytes an LED, in the order the strip reads them.
-void GatherFrame(utl::span<byte> frame) {
+void GatherFrame(utl::span<utl::byte> frame) {
   Pixels const& strip{Pixels::GetInstance()};
   size_t position{0u};
 
   for (uint_fast8_t index{0u}; index < PIXELS_NUMBER_OF_LEDS; index++) {
     Pixel const colour{strip.GetOutputPixel(static_cast<uint8_t>(index))};
 
-    frame[position] = colour.GetGreen();
-    frame[position + 1u] = colour.GetRed();
-    frame[position + 2u] = colour.GetBlue();
+    frame[position] = static_cast<utl::byte>(colour.GetGreen());
+    frame[position + 1u] = static_cast<utl::byte>(colour.GetRed());
+    frame[position + 2u] = static_cast<utl::byte>(colour.GetBlue());
     position += 3u;
   }
 }
@@ -478,7 +478,7 @@ void WebFrontend::BroadcastFrame() {
     return;
   }
 
-  utl::array<byte, kFrameSize> frame{};
+  utl::array<utl::byte, kFrameSize> frame{};
   GatherFrame(frame);
 
   if (!forced && std::equal(frame.begin(), frame.end(), last_frame_.begin())) {
@@ -486,7 +486,7 @@ void WebFrontend::BroadcastFrame() {
   }
   last_frame_ = frame;
 
-  transport.SendBinary(frame.data(), frame.size());
+  transport.SendBinary(frame);
 }
 
 #endif  // WEB_FRONTEND_SUPPORT

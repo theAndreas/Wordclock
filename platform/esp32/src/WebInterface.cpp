@@ -551,10 +551,11 @@ void WebTransport::SendText(char const* text, size_t length) {
                     reinterpret_cast<uint8_t*>(const_cast<char*>(text)), length);
 }
 
-void WebTransport::SendBinary(byte const* bytes, size_t length) {
+void WebTransport::SendBinary(utl::span<utl::byte const> frame) {
   // The const_cast for the same reason as SendText's.
-  // NOLINTNEXTLINE(cppcoreguidelines-pro-type-const-cast)
-  SendToEveryClient(HTTPD_WS_TYPE_BINARY, const_cast<uint8_t*>(bytes), length);
+  SendToEveryClient(HTTPD_WS_TYPE_BINARY,
+                    // NOLINTNEXTLINE(cppcoreguidelines-pro-type-const-cast)
+                    reinterpret_cast<uint8_t*>(const_cast<utl::byte*>(frame.data())), frame.size());
 }
 
 // A chunked response, which is what this server offers: a chunk handed over is a chunk on the
