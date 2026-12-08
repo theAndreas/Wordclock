@@ -38,7 +38,7 @@ utl::Status BH1750::Init(ModeType mode) {
    * which is where it sits after reset, and where a one-time measurement leaves it -
    * ignores a mode command.
    */
-  return SendCommand(BH1750_CMD_POWER_ON).AndThen([this, mode] { return SetMode(mode); });
+  return SendCommand(kCmdPowerOn).AndThen([this, mode] { return SetMode(mode); });
 }
 
 /*
@@ -69,17 +69,16 @@ utl::Status BH1750::ChangeMeasurementTime(byte mt_reg_value) {
     return IlluminanceError::kInvalidMeasurementTime;
   }
 
-  byte const high_bits{utl::Bit<byte>::ReadBitGroup(mt_reg_value, BH1750_MT_REG_VALUE_HIGH_BITS_GM,
-                                                    BH1750_MT_REG_VALUE_HIGH_BITS_GP)};
-  byte const low_bits{utl::Bit<byte>::ReadBitGroup(mt_reg_value, BH1750_MT_REG_VALUE_LOW_BITS_GM,
-                                                   BH1750_MT_REG_VALUE_LOW_BITS_GP)};
+  byte const high_bits{
+      utl::Bit<byte>::ReadBitGroup(mt_reg_value, kMtRegValueHighBitsGm, kMtRegValueHighBitsGp)};
+  byte const low_bits{
+      utl::Bit<byte>::ReadBitGroup(mt_reg_value, kMtRegValueLowBitsGm, kMtRegValueLowBitsGp)};
 
   /* The measurement time only takes effect with the next mode command. */
   utl::Status const status{
-      SendCommand(utl::Bit<byte>::Combine(BH1750_CMD_CHANGE_MEASUREMENT_TIME_HIGH_BITS, high_bits))
+      SendCommand(utl::Bit<byte>::Combine(kCmdChangeMeasurementTimeHighBits, high_bits))
           .AndThen([low_bits] {
-            return SendCommand(
-                utl::Bit<byte>::Combine(BH1750_CMD_CHANGE_MEASUREMENT_TIME_LOW_BITS, low_bits));
+            return SendCommand(utl::Bit<byte>::Combine(kCmdChangeMeasurementTimeLowBits, low_bits));
           })
           .AndThen([this] { return SendMode(); })};
 
@@ -142,8 +141,8 @@ utl::Status BH1750::StartBus() {
  */
 utl::Status BH1750::ReadIlluminance() {
   if (Wire.requestFrom(static_cast<uint8_t>(BH1750_I2C_ADDR),
-                       static_cast<size_t>(BH1750_ILLUMINANCE_RAW_VALUE_NUMBER_OF_BYTES)) !=
-      BH1750_ILLUMINANCE_RAW_VALUE_NUMBER_OF_BYTES) {
+                       static_cast<size_t>(kIlluminanceRawValueNumberOfBytes)) !=
+      kIlluminanceRawValueNumberOfBytes) {
     return I2cError::kShortRead;
   }
 
@@ -164,7 +163,7 @@ void BH1750::SendModeForOneTimeMode() {
     return;
   }
 
-  SendCommand(BH1750_CMD_POWER_ON);
+  SendCommand(kCmdPowerOn);
   SendMode();
 }
 

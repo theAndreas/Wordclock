@@ -80,14 +80,14 @@ void TestAutomaticDefaultsSuitARoom() {
          "at that maximum the automatic gives back the brightness that was set");
 
   /* Above the upper bound there is nothing left to give, and no wrap on the way. */
-  Expect(AutomaticAt(BH1750_ILLUMINANCE_MAX_LX_VALUE, 255u) == 255u, "and it stays there above it");
+  Expect(AutomaticAt(BH1750::kIlluminanceMaxLxValue, 255u) == 255u, "and it stays there above it");
 
   /*
    * The scale that used to stand here, kept as a bound rather than as a story: calibrating
    * to the sensor's own ceiling is what the old default was, and it puts the same living
    * room straight back on the floor.
    */
-  SetBounds(0u, BH1750_ILLUMINANCE_MAX_LX_VALUE);
+  SetBounds(0u, BH1750::kIlluminanceMaxLxValue);
   Expect(AutomaticAt(100u, 255u) == kAutomaticFloor,
          "the sensor's full range is what pinned a room to the floor");
 
