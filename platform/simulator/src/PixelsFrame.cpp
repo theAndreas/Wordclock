@@ -130,16 +130,16 @@ wxBoxSizer* PixelsFrame::CreateSizerCharacter(wxWindow* parent, int row) {
     wxString const label{ToCharacterLabel(
         display_characters::GetCharacter(static_cast<byte>(column), static_cast<byte>(row)))};
 
-    characters_[row][column] =
-        new wxStaticText(parent, wxID_ANY, label, wxDefaultPosition, wxSize(kCellSize, kCellSize),
-                         wxALIGN_CENTRE_HORIZONTAL);
-    characters_[row][column]->SetFont(wxFont(wxSize(kLetterSize, kLetterSize),
-                                             wxFONTFAMILY_TELETYPE, wxFONTSTYLE_NORMAL,
-                                             wxFONTWEIGHT_NORMAL, false));
-    characters_[row][column]->SetForegroundColour(wxColour(*wxLIGHT_GREY));
-    characters_[row][column]->SetMinSize(wxSize(kCellSize, kCellSize));
+    wxStaticText*& character{characters_[static_cast<size_t>(row)][column]};
+
+    character = new wxStaticText(parent, wxID_ANY, label, wxDefaultPosition,
+                                 wxSize(kCellSize, kCellSize), wxALIGN_CENTRE_HORIZONTAL);
+    character->SetFont(wxFont(wxSize(kLetterSize, kLetterSize), wxFONTFAMILY_TELETYPE,
+                              wxFONTSTYLE_NORMAL, wxFONTWEIGHT_NORMAL, false));
+    character->SetForegroundColour(wxColour(*wxLIGHT_GREY));
+    character->SetMinSize(wxSize(kCellSize, kCellSize));
     // Proportion 0 + centered: the cell stays square and never stretches.
-    sizer_character->Add(characters_[row][column], 0, wxALIGN_CENTER);
+    sizer_character->Add(character, 0, wxALIGN_CENTER);
   }
 
   return sizer_character;

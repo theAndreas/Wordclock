@@ -28,6 +28,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include <array>
 #include <string>
 
 #include "utl/status.h"
@@ -99,8 +100,8 @@ class WebHost {
    * read it.
    */
   SocketType listener_{kInvalidSocket};
-  SocketType clients_[WEB_HOST_MAX_CLIENTS]{};
-  std::string pending_[WEB_HOST_MAX_CLIENTS];
+  std::array<SocketType, WEB_HOST_MAX_CLIENTS> clients_{};
+  std::array<std::string, WEB_HOST_MAX_CLIENTS> pending_;
 
   WebHost();
 

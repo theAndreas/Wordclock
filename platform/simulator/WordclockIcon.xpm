@@ -1,5 +1,5 @@
 /* XPM */
-/* An XPM image, compiled in as ImageMagick writes it. NOLINTNEXTLINE(misc-use-anonymous-namespace,house-braced-var-init) */
+/* An XPM image, compiled in as ImageMagick writes it. NOLINTNEXTLINE(misc-use-anonymous-namespace,house-braced-var-init,modernize-avoid-c-arrays) */
 static const char * WordclockIcon_xpm[] = {
 /* columns rows colors chars-per-pixel */
 "48 48 170 2 ",

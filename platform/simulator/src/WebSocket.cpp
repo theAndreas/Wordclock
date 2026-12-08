@@ -16,6 +16,8 @@
 
 #include "sim/WebSocket.h"
 
+#include <array>
+
 #include "utl/bit.h"
 
 bool WebSocket::GetHandshakeAnswer(std::string const& request, std::string& answer) {
@@ -105,10 +107,10 @@ bool WebSocket::DecodeFrame(std::string& buffer, uint8_t& opcode, std::string& p
 }
 
 std::string WebSocket::ConvertKeyToAcceptKey(std::string const& key) {
-  uint8_t digest[kSha1Length];
+  std::array<uint8_t, kSha1Length> digest{};
 
-  CalculateSha1(key + kGuid, digest);
-  return ConvertToBase64(digest, sizeof(digest));
+  CalculateSha1(key + kGuid, digest.data());
+  return ConvertToBase64(digest.data(), digest.size());
 }
 
 /*
@@ -120,12 +122,14 @@ std::string WebSocket::ConvertKeyToAcceptKey(std::string const& key) {
 // NOLINTBEGIN(house-bitwise-in-bit-class)
 void WebSocket::CalculateSha1(std::string const& message, uint8_t* digest) {
   // SHA-1's initial hash value, FIPS 180-4 5.3.1.
-  // NOLINTNEXTLINE(readability-magic-numbers)
-  uint32_t state[kSha1StateLength]{0x67452301u, 0xEFCDAB89u, 0x98BADCFEu, 0x10325476u, 0xC3D2E1F0u};
+  // NOLINTBEGIN(readability-magic-numbers)
+  std::array<uint32_t, kSha1StateLength> state{
+      {0x67452301u, 0xEFCDAB89u, 0x98BADCFEu, 0x10325476u, 0xC3D2E1F0u}};
+  // NOLINTEND(readability-magic-numbers)
   std::string const padded = PadSha1Message(message);
 
   for (size_t offset{0u}; offset < padded.size(); offset += kSha1BlockLength) {
-    ProcessSha1Block(reinterpret_cast<uint8_t const*>(&padded[offset]), state);
+    ProcessSha1Block(reinterpret_cast<uint8_t const*>(&padded[offset]), state.data());
   }
   for (size_t word{0u}; word < kSha1StateLength; word++) {
     for (size_t byte{0u}; byte < 4u; byte++) {
@@ -226,7 +230,7 @@ std::string WebSocket::PadSha1Message(std::string const& message) {
 // Mixes one block into the state: expands it into the message schedule of 80 words and runs the
 // 80 rounds over it.
 void WebSocket::ProcessSha1Block(uint8_t const* block, uint32_t* state) {
-  uint32_t word[kSha1Rounds];
+  std::array<uint32_t, kSha1Rounds> word{};
   uint32_t a{state[0]};
   uint32_t b{state[1]};
   uint32_t c{state[2]};

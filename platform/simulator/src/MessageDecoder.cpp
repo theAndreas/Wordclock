@@ -10,7 +10,7 @@
 
 #include <wx/tokenzr.h>
 
-#include <iterator>
+#include <array>
 
 char const* const MessageDecoder::kCommandIndent{"   "};
 char const* const MessageDecoder::kArgumentIndent{"      "};
@@ -21,20 +21,23 @@ char const* const MessageDecoder::kApiPrefix{"Api="};
 char const* const MessageDecoder::kRemoteProcedureIdPrefix{"RpcId="};
 char const* const MessageDecoder::kOptionLabel{"Option"};
 
+namespace {
+
 /* error_message::ErrorType */
-char const* const MessageDecoder::kErrorValueNames[]{
-    "No error",          "Message too long",    "Wrong command",
-    "Parameter unknown", "Value out of bounds", "No value given",
-    "Display pending",   "Rpc id unknown",      "Unknown"};
+constexpr std::array kErrorValueNames{"No error",          "Message too long",    "Wrong command",
+                                      "Parameter unknown", "Value out of bounds", "No value given",
+                                      "Display pending",   "Rpc id unknown",      "Unknown"};
 
 /* error_message::ApiType */
-char const* const MessageDecoder::kApiValueNames[]{"None",
-                                                   "Display show",
-                                                   "Display write pixel",
-                                                   "Animation show",
-                                                   "Clock show",
-                                                   "Animation set animation",
-                                                   "Animation set clock task cycle"};
+constexpr std::array kApiValueNames{"None",
+                                    "Display show",
+                                    "Display write pixel",
+                                    "Animation show",
+                                    "Clock show",
+                                    "Animation set animation",
+                                    "Animation set clock task cycle"};
+
+}  // namespace
 
 wxString MessageDecoder::Describe(wxString const& line) {
   wxString answer{DescribeAnswer(line)};
@@ -198,17 +201,16 @@ wxString MessageDecoder::DescribeErrorPart(wxString const& part, char const* ind
     return indent +
            DescribeValue(
                kApiPrefix, rest.BeforeFirst(kErrorPartDelimiter),
-               ValueNamesType{kApiValueNames, static_cast<byte>(std::size(kApiValueNames))}) +
+               ValueNamesType{kApiValueNames.data(), static_cast<byte>(kApiValueNames.size())}) +
            _T("\n") + DescribeErrorPart(rest.AfterFirst(kErrorPartDelimiter), indent);
   }
 
   if (part.StartsWith(kErrorPrefix, &rest)) {
-    wxString described{
-        indent +
-        DescribeValue(
-            kErrorPrefix, rest.BeforeFirst(kErrorPartDelimiter),
-            ValueNamesType{kErrorValueNames, static_cast<byte>(std::size(kErrorValueNames))}) +
-        _T("\n")};
+    wxString described{indent +
+                       DescribeValue(kErrorPrefix, rest.BeforeFirst(kErrorPartDelimiter),
+                                     ValueNamesType{kErrorValueNames.data(),
+                                                    static_cast<byte>(kErrorValueNames.size())}) +
+                       _T("\n")};
 
     /* Only the shape that names an option has anything after the delimiter. */
     wxString const option{rest.AfterFirst(kErrorPartDelimiter)};

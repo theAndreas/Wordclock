@@ -166,8 +166,8 @@ void WebHost::AcceptClients() {
  * recv() that fails, or would block, leaves the client as it is.
  */
 void WebHost::ReadClient(size_t slot) {
-  char chunk[kFrameChunkLength];
-  int const read{static_cast<int>(recv(clients_[slot], chunk, sizeof(chunk), 0))};
+  std::array<char, kFrameChunkLength> chunk{};
+  int const read{static_cast<int>(recv(clients_[slot], chunk.data(), chunk.size(), 0))};
   uint8_t opcode{0u};
   std::string payload;
 
@@ -176,7 +176,7 @@ void WebHost::ReadClient(size_t slot) {
     return;
   }
   if (read > 0) {
-    pending_[slot].append(chunk, static_cast<size_t>(read));
+    pending_[slot].append(chunk.data(), static_cast<size_t>(read));
   }
 
   while (WebSocket::DecodeFrame(pending_[slot], opcode, payload)) {
@@ -377,15 +377,15 @@ WebHost::SocketType WebHost::OpenListener() {
  */
 std::string WebHost::ReadRequest(SocketType socket) {
   std::string request;
-  char chunk[kRequestChunkLength];
+  std::array<char, kRequestChunkLength> chunk{};
 
   while (request.find("\r\n\r\n") == std::string::npos) {
-    int const read{static_cast<int>(recv(socket, chunk, sizeof(chunk), 0))};
+    int const read{static_cast<int>(recv(socket, chunk.data(), chunk.size(), 0))};
 
     if (read <= 0) {
       break;
     }
-    request.append(chunk, static_cast<size_t>(read));
+    request.append(chunk.data(), static_cast<size_t>(read));
   }
   return request;
 }
@@ -461,10 +461,10 @@ size_t WebHost::GetArrivedBodyLength(std::string const& request) {
  * one that announced more than it sends must still not hold the tick for good.
  */
 size_t WebHost::DrainBody(SocketType socket, size_t received, size_t announced) {
-  char chunk[kRequestChunkLength];
+  std::array<char, kRequestChunkLength> chunk{};
 
   while (received < announced) {
-    int const read{static_cast<int>(recv(socket, chunk, sizeof(chunk), 0))};
+    int const read{static_cast<int>(recv(socket, chunk.data(), chunk.size(), 0))};
 
     if (read <= 0) {
       break;

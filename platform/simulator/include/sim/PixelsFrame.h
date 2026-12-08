@@ -55,7 +55,9 @@ class PixelsFrame : public wxFrame {
     kIdMenuMessage
   };
 
-  wxStaticText* characters_[PIXELS_DISPLAY_NUMBER_OF_ROWS][PIXELS_DISPLAY_NUMBER_OF_COLUMNS]{};
+  std::array<std::array<wxStaticText*, PIXELS_DISPLAY_NUMBER_OF_COLUMNS>,
+             PIXELS_DISPLAY_NUMBER_OF_ROWS>
+      characters_{};
 
   static constexpr byte kIntensityMaxValue{255u};
   static constexpr byte kUnlitLevel{192u}; /* wxLIGHT_GREY */
