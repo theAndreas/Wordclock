@@ -130,7 +130,7 @@ void Twi::Init() {
 // Not const, though nothing here writes a member: these drive the hardware, and a
 // const would say they change nothing.
 // NOLINTBEGIN(readability-make-member-function-const)
-utl::Status Twi::Write(byte address, byte const* data, byte length) {
+utl::Status Twi::Write(byte address, utl::span<byte const> data) {
   if (!initialised_) {
     return TwiError::kNotInitialised;
   }
@@ -138,7 +138,7 @@ utl::Status Twi::Write(byte address, byte const* data, byte length) {
   TWI_PERIPHERAL.MADDR = utl::Bit<uint8_t>::ShiftUp(address, 1u);
 
   utl::Status status{WaitForWrite()};
-  for (uint_fast8_t index{0u}; status.IsOk() && (index < length); index++) {
+  for (uint_fast8_t index{0u}; status.IsOk() && (index < data.size()); index++) {
     TWI_PERIPHERAL.MDATA = data[index];
     status = WaitForWrite();
   }
@@ -147,13 +147,15 @@ utl::Status Twi::Write(byte address, byte const* data, byte length) {
   return status;
 }
 
-utl::Status Twi::Read(byte address, byte* data, byte length) {
+utl::Status Twi::Read(byte address, utl::span<byte> data) {
   if (!initialised_) {
     return TwiError::kNotInitialised;
   }
-  if (length == 0u) {
+  if (data.empty()) {
     return TwiError::kNothingToRead;
   }
+  // A byte, as the bus's transfers are never longer: compared in eight bits rather than sixteen.
+  auto const length{static_cast<byte>(data.size())};
 
   TWI_PERIPHERAL.MADDR = utl::Bit<uint8_t>::SetBit(utl::Bit<uint8_t>::ShiftUp(address, 1u), 0u);
 
@@ -179,9 +181,11 @@ utl::Status Twi::Read(byte address, byte* data, byte length) {
 utl::Status Twi::WriteRegister(byte address, byte register_address, byte value) {
   utl::array<byte, 2u> const buffer{{register_address, value}};
 
-  return Write(address, buffer.data(), static_cast<byte>(buffer.size()));
+  return Write(address, buffer);
 }
 
-utl::Status Twi::ReadRegister(byte address, byte register_address, byte* data, byte length) {
-  return Write(address, &register_address, 1u).AndThen([&] { return Read(address, data, length); });
+utl::Status Twi::ReadRegister(byte address, byte register_address, utl::span<byte> data) {
+  return Write(address, utl::span<byte const>{&register_address, 1u}).AndThen([&] {
+    return Read(address, data);
+  });
 }

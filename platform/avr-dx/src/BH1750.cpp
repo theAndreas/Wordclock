@@ -13,6 +13,7 @@
 #include "Twi.h"
 #include "utl/array.h"
 #include "utl/bit.h"
+#include "utl/span.h"
 
 utl::Status BH1750::Init(ModeType mode) {
   StartBus();
@@ -109,7 +110,7 @@ void BH1750::StartBus() {
  * and a measurement is read straight back without addressing anything.
  */
 utl::Status BH1750::SendCommand(byte command) {
-  return Twi::GetInstance().Write(BH1750_I2C_ADDR, &command, 1u);
+  return Twi::GetInstance().Write(BH1750_I2C_ADDR, utl::span<byte const>{&command, 1u});
 }
 
 /*
@@ -121,8 +122,7 @@ utl::Status BH1750::SendCommand(byte command) {
 utl::Status BH1750::ReadIlluminance() {
   utl::array<byte, kIlluminanceRawValueNumberOfBytes> raw_value{};
 
-  utl::Status const status{Twi::GetInstance().Read(BH1750_I2C_ADDR, raw_value.data(),
-                                                   kIlluminanceRawValueNumberOfBytes)};
+  utl::Status const status{Twi::GetInstance().Read(BH1750_I2C_ADDR, raw_value)};
   if (status.IsOk()) {
     illuminance_ = ConvertRawToLux(CombineRawValueParts(raw_value[0u], raw_value[1u]));
   }

@@ -278,7 +278,8 @@ void Timer<TimerTraits>::SetRunning(bool running) {
 template <typename TimerTraits>
 void Timer<TimerTraits>::SetCompareBuffer(TimerChannelType channel) {
   // CMP0BUF..CMP2BUF are consecutive, which Timer.h asserts; the channel was range checked at
-  // compile time
+  // compile time. The peripheral's struct names them one by one and offers no array of them.
+  // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-pointer-arithmetic)
   (&GetTimer().CMP0BUF)[utl::to_underlying(channel)] =
       ToCompareValue(top_, pwm_duty_[utl::to_underlying(channel)]);
 }
@@ -297,6 +298,7 @@ void Timer<TimerTraits>::LoadPeriodAndCompare() {
     GetTimer().PER = top_;
     for (uint_fast8_t channel{0u}; channel < TimerTraits::kNumberOfChannels; channel++) {
       /* CMP0..CMP2 are consecutive like their buffers, which Timer.h asserts as well */
+      // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-pointer-arithmetic)
       (&GetTimer().CMP0)[channel] = ToCompareValue(top_, pwm_duty_[channel]);
     }
   }

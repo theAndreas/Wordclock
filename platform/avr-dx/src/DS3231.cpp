@@ -53,7 +53,8 @@ constexpr byte kWeekdayOffset{1u};
  * 0x00 everywhere, which is month zero and day zero - so all of them are checked before the first
  * is taken. The weekday register is ignored.
  */
-utl::Status ToDateTime(byte const* registers, ClockDateTime& date_time) {
+utl::Status ToDateTime(utl::array<byte, kDateTimeNumberOfBytes> const& registers,
+                       ClockDateTime& date_time) {
   ClockTime::HourType const hour{
       DS3231::FromBcd(utl::Bit<byte>::ReadBitGroup(registers[kRegisterHours], kHoursValueMask))};
   ClockTime::MinuteType const minute{DS3231::FromBcd(registers[kRegisterMinutes])};
@@ -85,8 +86,8 @@ utl::Status ToDateTime(byte const* registers, ClockDateTime& date_time) {
  */
 void DS3231::StartBus() { Twi::GetInstance().Init(); }
 
-utl::Status DS3231::ReadRegisters(byte register_address, byte* values, byte length) {
-  return Twi::GetInstance().ReadRegister(DS3231_I2C_ADDR, register_address, values, length);
+utl::Status DS3231::ReadRegisters(byte register_address, utl::span<byte> values) {
+  return Twi::GetInstance().ReadRegister(DS3231_I2C_ADDR, register_address, values);
 }
 
 /*
@@ -103,11 +104,13 @@ utl::Status DS3231::WriteRegisters(byte register_address, byte const* values, by
   }
 
   buffer[0u] = register_address;
+  // A pointer and a length rather than a span: the span cost 50 bytes of flash here.
   for (uint_fast8_t index{0u}; index < length; index++) {
-    buffer[index + 1u] = values[index];
+    buffer[index + 1u] = values[index];  // NOLINT(cppcoreguidelines-pro-bounds-pointer-arithmetic)
   }
 
-  return Twi::GetInstance().Write(DS3231_I2C_ADDR, buffer.data(), static_cast<byte>(length + 1u));
+  return Twi::GetInstance().Write(DS3231_I2C_ADDR,
+                                  utl::span<byte const>{buffer.data(), length + 1u});
 }
 
 /*
@@ -119,18 +122,19 @@ utl::Status DS3231::WriteRegisters(byte register_address, byte const* values, by
 utl::Status DS3231::CheckOscillatorRunning() {
   byte status{0u};
 
-  return ReadRegisters(kRegStatus, &status, 1u).AndThen([&status]() -> utl::Status {
-    if (utl::Bit<byte>::ReadBitGroup(status, kStatusOscillatorStoppedMask) != 0u) {
-      return RealTimeClockError::kOscillatorStopped;
-    }
-    return utl::Status::Ok();
-  });
+  return ReadRegisters(kRegStatus, utl::span<byte>{&status, 1u})
+      .AndThen([&status]() -> utl::Status {
+        if (utl::Bit<byte>::ReadBitGroup(status, kStatusOscillatorStoppedMask) != 0u) {
+          return RealTimeClockError::kOscillatorStopped;
+        }
+        return utl::Status::Ok();
+      });
 }
 
 utl::Status DS3231::ClearOscillatorStopped() {
   byte status{0u};
 
-  return ReadRegisters(kRegStatus, &status, 1u).AndThen([&status] {
+  return ReadRegisters(kRegStatus, utl::span<byte>{&status, 1u}).AndThen([&status] {
     status =
         utl::Bit<byte>::ReadBitGroup(status, utl::Bit<byte>::Invert(kStatusOscillatorStoppedMask));
     return WriteRegisters(kRegStatus, &status, 1u);
@@ -140,7 +144,7 @@ utl::Status DS3231::ClearOscillatorStopped() {
 void DS3231::ReadTemperature() {
   utl::array<byte, kTemperatureNumberOfBytes> registers{};
 
-  if (ReadRegisters(kRegTemperatureMsb, registers.data(), kTemperatureNumberOfBytes).IsOk()) {
+  if (ReadRegisters(kRegTemperatureMsb, registers).IsOk()) {
     temperature_ = ToTenths(static_cast<int8_t>(registers[0u]), registers[1u]);
     temperature_valid_ = true;
   }
@@ -163,14 +167,13 @@ utl::Status DS3231::GetDateTime(ClockDateTime& date_time) {
   StartBus();
 
   utl::array<byte, kDateTimeNumberOfBytes> registers{};
-  utl::Status const status{CheckOscillatorRunning().AndThen([&registers] {
-    return ReadRegisters(kRegSeconds, registers.data(), kDateTimeNumberOfBytes);
-  })};
+  utl::Status const status{CheckOscillatorRunning().AndThen(
+      [&registers] { return ReadRegisters(kRegSeconds, registers); })};
   if (!status.IsOk()) {
     return status;
   }
 
-  return ToDateTime(registers.data(), date_time);
+  return ToDateTime(registers, date_time);
 }
 
 utl::Status DS3231::SetDateTime(ClockDateTime const& date_time) {

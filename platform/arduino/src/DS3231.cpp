@@ -59,7 +59,8 @@ constexpr byte kWeekdayOffset{1u};
  * 0x00 everywhere, which is month zero and day zero - so all of them are checked before the first
  * is taken. The weekday register is ignored.
  */
-utl::Status ToDateTime(byte const* registers, ClockDateTime& date_time) {
+utl::Status ToDateTime(utl::array<byte, kDateTimeNumberOfBytes> const& registers,
+                       ClockDateTime& date_time) {
   ClockTime::HourType const hour{
       DS3231::FromBcd(utl::Bit<byte>::ReadBitGroup(registers[kRegisterHours], kHoursValueMask))};
   ClockTime::MinuteType const minute{DS3231::FromBcd(registers[kRegisterMinutes])};
@@ -93,13 +94,13 @@ void DS3231::Task() {
 utl::Status DS3231::GetDateTime(ClockDateTime& date_time) {
   utl::array<byte, kDateTimeNumberOfBytes> registers{};
   utl::Status const status{StartBus().AndThen(CheckOscillatorRunning).AndThen([&registers] {
-    return ReadRegisters(kRegSeconds, registers.data(), kDateTimeNumberOfBytes);
+    return ReadRegisters(kRegSeconds, registers);
   })};
   if (!status.IsOk()) {
     return status;
   }
 
-  return ToDateTime(registers.data(), date_time);
+  return ToDateTime(registers, date_time);
 }
 
 utl::Status DS3231::SetDateTime(ClockDateTime const& date_time) {
@@ -115,9 +116,7 @@ utl::Status DS3231::SetDateTime(ClockDateTime const& date_time) {
   registers[kRegisterYear] = ToBcd(static_cast<byte>(date_time.GetDateYear() - kYearOfCentury));
 
   return StartBus()
-      .AndThen([&registers] {
-        return WriteRegisters(kRegSeconds, registers.data(), kDateTimeNumberOfBytes);
-      })
+      .AndThen([&registers] { return WriteRegisters(kRegSeconds, registers); })
       .AndThen(ClearOscillatorStopped);
 }
 
@@ -143,7 +142,8 @@ utl::Status DS3231::StartBus() {
  * by a plain read lands in the same place, and this way the code does not depend on the
  * Wire implementation's repeated-start support.
  */
-utl::Status DS3231::ReadRegisters(byte register_address, byte* values, byte length) {
+utl::Status DS3231::ReadRegisters(byte register_address, utl::span<byte> values) {
+  auto const length{static_cast<byte>(values.size())};
   Wire.beginTransmission(static_cast<uint8_t>(DS3231_I2C_ADDR));
   Wire.write(static_cast<uint8_t>(register_address));
 
@@ -165,12 +165,12 @@ utl::Status DS3231::ReadRegisters(byte register_address, byte* values, byte leng
 
 // Writes a block of registers, starting at one of them; Ok if the chip acknowledged the
 // whole transfer.
-utl::Status DS3231::WriteRegisters(byte register_address, byte const* values, byte length) {
+utl::Status DS3231::WriteRegisters(byte register_address, utl::span<byte const> values) {
   Wire.beginTransmission(static_cast<uint8_t>(DS3231_I2C_ADDR));
   Wire.write(static_cast<uint8_t>(register_address));
 
-  for (uint_fast8_t index{0u}; index < length; index++) {
-    Wire.write(static_cast<uint8_t>(values[index]));
+  for (byte const value : values) {
+    Wire.write(static_cast<uint8_t>(value));
   }
 
   if (Wire.endTransmission() != kWireTransmissionSuccess) {
@@ -189,12 +189,13 @@ utl::Status DS3231::WriteRegisters(byte register_address, byte const* values, by
 utl::Status DS3231::CheckOscillatorRunning() {
   byte status{0u};
 
-  return ReadRegisters(kRegStatus, &status, 1u).AndThen([&status]() -> utl::Status {
-    if (utl::Bit<byte>::ReadBitGroup(status, kStatusOscillatorStoppedMask) != 0u) {
-      return RealTimeClockError::kOscillatorStopped;
-    }
-    return utl::Status::Ok();
-  });
+  return ReadRegisters(kRegStatus, utl::span<byte>{&status, 1u})
+      .AndThen([&status]() -> utl::Status {
+        if (utl::Bit<byte>::ReadBitGroup(status, kStatusOscillatorStoppedMask) != 0u) {
+          return RealTimeClockError::kOscillatorStopped;
+        }
+        return utl::Status::Ok();
+      });
 }
 
 /*
@@ -206,10 +207,10 @@ utl::Status DS3231::CheckOscillatorRunning() {
 utl::Status DS3231::ClearOscillatorStopped() {
   byte status{0u};
 
-  return ReadRegisters(kRegStatus, &status, 1u).AndThen([&status] {
+  return ReadRegisters(kRegStatus, utl::span<byte>{&status, 1u}).AndThen([&status] {
     status =
         utl::Bit<byte>::ReadBitGroup(status, utl::Bit<byte>::Invert(kStatusOscillatorStoppedMask));
-    return WriteRegisters(kRegStatus, &status, 1u);
+    return WriteRegisters(kRegStatus, utl::span<byte const>{&status, 1u});
   });
 }
 
@@ -223,7 +224,7 @@ utl::Status DS3231::ClearOscillatorStopped() {
 void DS3231::ReadTemperature() {
   utl::array<byte, kTemperatureNumberOfBytes> registers{};
 
-  if (ReadRegisters(kRegTemperatureMsb, registers.data(), kTemperatureNumberOfBytes).IsOk()) {
+  if (ReadRegisters(kRegTemperatureMsb, registers).IsOk()) {
     temperature_ = ToTenths(static_cast<int8_t>(registers[0u]), registers[1u]);
     temperature_valid_ = true;
   }
