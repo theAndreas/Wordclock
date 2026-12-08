@@ -80,6 +80,8 @@ class __FlashStringHelper;  // NOLINT(bugprone-reserved-identifier): the Arduino
  *
  * \param[in] String The string literal.
  */
+// A macro as Arduino's is: PSTR() has to see the literal itself, which a function never does.
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
 #define F(String) (reinterpret_cast<const __FlashStringHelper*>(PSTR(String)))
 
 /*!
