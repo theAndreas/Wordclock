@@ -16,6 +16,7 @@
 #include <limits>
 
 #include "CommunicationError.h"
+#include "utl/array.h"
 #include "utl/charconv.h"
 #include "utl/result.h"
 #include "utl/status.h"
@@ -102,12 +103,13 @@ void WordclockSerial::print(int number) {
   // The most digits an int has, its sign and the terminator, which to_chars() leaves to the
   // initialisation.
   static constexpr size_t kDigitsCapacity{std::numeric_limits<int>::digits10 + 3u};
-  char digits[kDigitsCapacity]{};
+  utl::array<char, kDigitsCapacity> digits{};
 
   // Cannot fail, as the buffer holds the longest an int is; nothing goes out if it did.
-  utl::Result<char*> const written{utl::to_chars(digits, &digits[kDigitsCapacity - 1u], number)};
+  utl::Result<char*> const written{
+      utl::to_chars(digits.data(), &digits[kDigitsCapacity - 1u], number)};
   if (written.IsOk()) {
-    print(digits);
+    print(digits.data());
   }
 }
 
@@ -184,6 +186,6 @@ void WordclockSerial::FlushLine() {
   line_used_ = 0u;
 
   if (line_sink_ != nullptr) {
-    line_sink_(line_buffer_);
+    line_sink_(line_buffer_.data());
   }
 }

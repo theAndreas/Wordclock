@@ -20,6 +20,7 @@
 #include <stdint.h>
 
 #include "Pixel.h"
+#include "utl/array.h"
 #include "utl/index_error.h"
 #include "utl/result.h"
 #include "utl/status.h"
@@ -73,7 +74,8 @@ class Pixels {
  private:
   // Zero-initialised, so the strip starts dark rather than at whatever the memory
   // held - the first render then puts a defined frame on the wire.
-  PixelType pixel_buffer_[PIXELS_DISPLAY_NUMBER_OF_ROWS][PIXELS_DISPLAY_NUMBER_OF_COLUMNS]{};
+  utl::array<utl::array<PixelType, PIXELS_DISPLAY_NUMBER_OF_COLUMNS>, PIXELS_DISPLAY_NUMBER_OF_ROWS>
+      pixel_buffer_{};
   byte pin_{0};
   byte brightness_{255};
   /*

@@ -19,6 +19,7 @@
 #include "WordclockConfiguration.h"
 
 #include "Communication/string_tools.h"
+#include "utl/array.h"
 #include "utl/charconv.h"
 #include "utl/null_character.h"
 #include "utl/string_view.h"
@@ -100,10 +101,10 @@ utl::Status ReadStoredString(char const* key, char* string, size_t capacity) {
     return SystemError::kNotStored;
   }
 
-  char path[kCredentialPathLength]{};
-  BuildCredentialPath(key, path, sizeof(path));
+  utl::array<char, kCredentialPathLength> path{};
+  BuildCredentialPath(key, path.data(), path.size());
 
-  File stored{LittleFS.open(path, "r")};
+  File stored{LittleFS.open(path.data(), "r")};
   if (!stored) {
     return SystemError::kNotFound;
   }
@@ -133,15 +134,15 @@ utl::Status WriteStoredString(char const* key, char const* string) {
     return SystemError::kNotStored;
   }
 
-  char path[kCredentialPathLength]{};
-  char staged[kStagedPathLength]{};
+  utl::array<char, kCredentialPathLength> path{};
+  utl::array<char, kStagedPathLength> staged{};
   LittleFS.mkdir(kNetworkNamespace);
-  BuildCredentialPath(key, path, sizeof(path));
+  BuildCredentialPath(key, path.data(), path.size());
   // kStagedPathLength holds a path and the suffix.
-  string_tools::StringCopy(staged, path, sizeof(staged));
-  (void)string_tools::StringAppend(staged, kStagedSuffix, sizeof(staged));
+  string_tools::StringCopy(staged.data(), path.data(), staged.size());
+  (void)string_tools::StringAppend(staged.data(), kStagedSuffix, staged.size());
 
-  File stored{LittleFS.open(staged, "w")};
+  File stored{LittleFS.open(staged.data(), "w")};
   if (!stored) {
     return SystemError::kNotStored;
   }
@@ -150,8 +151,8 @@ utl::Status WriteStoredString(char const* key, char const* string) {
   size_t const written{stored.write(reinterpret_cast<uint8_t const*>(string), length)};
   stored.close();
 
-  if ((written != length) || !LittleFS.rename(staged, path)) {
-    LittleFS.remove(staged);
+  if ((written != length) || !LittleFS.rename(staged.data(), path.data())) {
+    LittleFS.remove(staged.data());
     return SystemError::kNotStored;
   }
   return utl::Status::Ok();
@@ -253,9 +254,9 @@ utl::Status System::GetNetworkSsid(char* ssid) const {
 }
 
 bool System::IsNetworkConfigured() const {
-  char ssid[kSsidStringLength]{};
+  utl::array<char, kSsidStringLength> ssid{};
 
-  return GetNetworkSsid(ssid).IsOk();
+  return GetNetworkSsid(ssid.data()).IsOk();
 }
 
 /*
@@ -290,8 +291,8 @@ utl::Status System::SetNetworkCredentials(char const* ssid, char const* password
  * support case of its own.
  */
 void System::StartNetwork() {
-  char ssid[kSsidStringLength]{};
-  char password[kPasswordStringLength]{};
+  utl::array<char, kSsidStringLength> ssid{};
+  utl::array<char, kPasswordStringLength> password{};
 
   /*
    * The pass phrase from where the name came from: beside a stored name the stored one, which
@@ -299,10 +300,10 @@ void System::StartNetwork() {
    * name the compiled-in one. Taken for none stored, an open network's empty pass phrase used
    * to be replaced by the compiled-in one.
    */
-  if (ReadStoredString(kSsidKey, ssid, kSsidStringLength).IsOk()) {
-    (void)ReadStoredString(kPasswordKey, password, kPasswordStringLength);
-  } else if (GetNetworkSsid(ssid).IsOk()) {
-    (void)CopyIfItFits(WORDCLOCK_WIFI_PASSWORD, password, kPasswordStringLength);
+  if (ReadStoredString(kSsidKey, ssid.data(), kSsidStringLength).IsOk()) {
+    (void)ReadStoredString(kPasswordKey, password.data(), kPasswordStringLength);
+  } else if (GetNetworkSsid(ssid.data()).IsOk()) {
+    (void)CopyIfItFits(WORDCLOCK_WIFI_PASSWORD, password.data(), kPasswordStringLength);
   } else {
     access_point_open_ = true;
     WiFi.mode(WIFI_AP);
@@ -320,7 +321,7 @@ void System::StartNetwork() {
    * the whole of. A router that reboots therefore needs that command, where the ESP32
    * recovers on its own.
    */
-  WiFi.begin(ssid, password);
+  WiFi.begin(ssid.data(), password.data());
 }
 
 void System::PerformPendingRestart() {
@@ -366,9 +367,9 @@ utl::Status System::ReconnectNetwork() {
 }
 
 bool System::IsConsoleProtected() const {
-  char password[kPasswordStringLength]{};
+  utl::array<char, kPasswordStringLength> password{};
 
-  return ReadStoredString(kConsolePasswordKey, password, kPasswordStringLength).IsOk();
+  return ReadStoredString(kConsolePasswordKey, password.data(), kPasswordStringLength).IsOk();
 }
 
 utl::Status System::GetConsolePassword(char* password, size_t capacity) const {
@@ -398,11 +399,11 @@ utl::Status System::SetConsolePassword(char const* password) {
       return SystemError::kNotStored;
     }
 
-    char path[kCredentialPathLength]{};
-    BuildCredentialPath(kConsolePasswordKey, path, sizeof(path));
+    utl::array<char, kCredentialPathLength> path{};
+    BuildCredentialPath(kConsolePasswordKey, path.data(), path.size());
     // A file that was never there is the state being asked for, so its absence is not a
     // failure to report.
-    LittleFS.remove(path);
+    LittleFS.remove(path.data());
     return utl::Status::Ok();
   }
 

@@ -17,6 +17,7 @@
 #include "WordclockConfiguration.h"
 
 #include "Communication/string_tools.h"
+#include "utl/array.h"
 #include "utl/bit.h"
 #include "utl/charconv.h"
 #include "utl/null_character.h"
@@ -202,9 +203,9 @@ utl::Status System::GetNetworkSsid(char* ssid) const {
 }
 
 bool System::IsNetworkConfigured() const {
-  char ssid[kSsidStringLength]{};
+  utl::array<char, kSsidStringLength> ssid{};
 
-  return GetNetworkSsid(ssid).IsOk();
+  return GetNetworkSsid(ssid.data()).IsOk();
 }
 
 utl::Status System::SetNetworkCredentials(char const* ssid, char const* password) {
@@ -253,15 +254,15 @@ utl::Status System::SetNetworkCredentials(char const* ssid, char const* password
  * printed on the case is a support case of its own.
  */
 void System::StartNetwork() {
-  char ssid[kSsidStringLength]{};
-  char password[kPasswordStringLength]{};
+  utl::array<char, kSsidStringLength> ssid{};
+  utl::array<char, kPasswordStringLength> password{};
 
   // The pass phrase from where the name came from: a stored one, which may be empty for an
   // open network, beside a stored name; the compiled-in one beside the compiled-in name.
-  if (ReadStoredSsid(ssid)) {
-    (void)ReadStoredString(kPasswordKey, password, kPasswordStringLength);
-  } else if (GetNetworkSsid(ssid).IsOk()) {
-    (void)CopyIfItFits(WORDCLOCK_WIFI_PASSWORD, password, kPasswordStringLength);
+  if (ReadStoredSsid(ssid.data())) {
+    (void)ReadStoredString(kPasswordKey, password.data(), kPasswordStringLength);
+  } else if (GetNetworkSsid(ssid.data()).IsOk()) {
+    (void)CopyIfItFits(WORDCLOCK_WIFI_PASSWORD, password.data(), kPasswordStringLength);
   } else {
     // Arduino's WiFi object, as the core writes it; the host suite's stand-in is an object too.
     WiFi.mode(WIFI_AP);  // NOLINT(readability-static-accessed-through-instance)
@@ -274,7 +275,7 @@ void System::StartNetwork() {
   // time source with it for good.
   WiFi.setAutoReconnect(true);
   WiFi.setSleep(WORDCLOCK_WIFI_MODEM_SLEEP);
-  WiFi.begin(ssid, password);
+  WiFi.begin(ssid.data(), password.data());
 }
 
 void System::PerformPendingRestart() {
@@ -320,9 +321,9 @@ utl::Status System::ReconnectNetwork() {
 }
 
 bool System::IsConsoleProtected() const {
-  char password[kPasswordStringLength]{};
+  utl::array<char, kPasswordStringLength> password{};
 
-  return ReadStoredString(kConsolePasswordKey, password, kPasswordStringLength).IsOk();
+  return ReadStoredString(kConsolePasswordKey, password.data(), kPasswordStringLength).IsOk();
 }
 
 /*
@@ -335,25 +336,29 @@ bool System::IsConsoleCredentialValid(char const* credential) const {
     return false;
   }
 
-  char password[kPasswordStringLength]{};
-  if (!ReadStoredString(kConsolePasswordKey, password, kPasswordStringLength).IsOk()) {
+  utl::array<char, kPasswordStringLength> password{};
+  if (!ReadStoredString(kConsolePasswordKey, password.data(), kPasswordStringLength).IsOk()) {
     return true;
   }
 
-  char expected[kPasswordStringLength + sizeof(kConsoleUserName) + 1u]{};
+  // The user name, a colon and the password, and its terminator; and that in base64, and its own.
+  constexpr size_t kExpectedLength{kPasswordStringLength + sizeof(kConsoleUserName) + 1u};
+  constexpr size_t kEncodedLength{((kExpectedLength + 2u) / 3u * 4u) + 1u};
+  utl::array<char, kExpectedLength> expected{};
   // Sized for the longest password, so it cannot be cut; a cut one is refused all the same.
-  if (!(string_tools::StringAppend(expected, kConsoleUserName, sizeof(expected)) &&
-        string_tools::StringAppend(expected, ":", sizeof(expected)) &&
-        string_tools::StringAppend(expected, password, sizeof(expected)))) {
+  if (!(string_tools::StringAppend(expected.data(), kConsoleUserName, expected.size()) &&
+        string_tools::StringAppend(expected.data(), ":", expected.size()) &&
+        string_tools::StringAppend(expected.data(), password.data(), expected.size()))) {
     return false;
   }
 
-  char encoded[((sizeof(expected) + 2u) / 3u * 4u) + 1u]{};
-  ToBase64(expected, utl::string_view{expected}.size(), encoded, sizeof(encoded));
+  utl::array<char, kEncodedLength> encoded{};
+  ToBase64(expected.data(), utl::string_view{expected.data()}.size(), encoded.data(),
+           encoded.size());
 
   // The whole of both, length included: a comparison on the shorter of the two would accept a
   // prefix, which for a password is the one comparison that must not be lenient.
-  return utl::string_view{credential} == utl::string_view{encoded};
+  return utl::string_view{credential} == utl::string_view{encoded.data()};
 }
 
 utl::Status System::SetConsolePassword(char const* password) {
