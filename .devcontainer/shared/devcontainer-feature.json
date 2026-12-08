@@ -1,6 +1,6 @@
 {
     "id": "shared",
-    "version": "1.4.0",
+    "version": "1.4.1",
     "name": "Wordclock shared editor configuration",
     "description": "Extensions, CMake settings, the toolchain check, package caches, logins and shell history shared by every devcontainer.json variant.",
     "customizations": {
@@ -23,9 +23,9 @@
                     "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
                 },
                 "C_Cpp.intelliSenseEngine": "disabled",
-                "clangd.arguments": [
-                    "--compile-commands-dir=${workspaceFolder}/build"
-                ],
+                // Which compilation database clangd reads is .clangd's to say, build/host;
+                // --compile-commands-dir here would override it.
+                "clangd.arguments": ["--header-insertion=never"],
                 "doxdocgen.c.triggerSequence": "/*!",
                 "doxdocgen.c.firstLine": "/*!",
                 "doxdocgen.c.commentPrefix": " * ",
