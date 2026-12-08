@@ -30,7 +30,7 @@ void Scheduler::Task() { TriggerTasks(); }
  * switching it back on runs it right away instead of somewhere inside a period left over from
  * before.
  */
-bool Scheduler::IsDue(TaskIdType task_id, byte cycle) {
+bool Scheduler::IsDue(TaskIdType task_id, uint8_t cycle) {
   if (cycle == 0u) {
     remaining_ticks_[utl::to_underlying(task_id)] = 0u;
     return false;

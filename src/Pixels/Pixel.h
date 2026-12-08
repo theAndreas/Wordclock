@@ -23,22 +23,22 @@
 class Pixel {
  public:
   /*! \brief The value of one colour, from 0 for off to 255 for full. */
-  using ColorType = byte;
+  using ColorType = uint8_t;
 
  private:
-  static constexpr byte kNumberOfColors{3u};
-  using PixelRawType = utl::array<byte, kNumberOfColors>;
+  static constexpr uint8_t kNumberOfColors{3u};
+  using PixelRawType = utl::array<uint8_t, kNumberOfColors>;
 
   PixelRawType pixel_raw_{0u, 0u, 0u};
 
-  static constexpr byte kColorMaxValue{255u};
+  static constexpr uint8_t kColorMaxValue{255u};
   // The order the WS2812 takes its colours in: green, red, blue.
-  static constexpr byte kColorOffsetGreen{0u};
-  static constexpr byte kColorOffsetRed{1u};
-  static constexpr byte kColorOffsetBlue{2u};
+  static constexpr uint8_t kColorOffsetGreen{0u};
+  static constexpr uint8_t kColorOffsetRed{1u};
+  static constexpr uint8_t kColorOffsetBlue{2u};
 
   // The colour of the three that lies at `offset` of the raw array.
-  static constexpr ColorType ToColorAt(byte offset, ColorType red, ColorType green,
+  static constexpr ColorType ToColorAt(uint8_t offset, ColorType red, ColorType green,
                                        ColorType blue) {
     if (offset == kColorOffsetRed) {
       return red;
@@ -55,7 +55,7 @@ class Pixel {
                          ToColorAt(2u, red, green, blue)}};
   }
 
-  static constexpr ColorType DimmColor(ColorType color, byte brightness) {
+  static constexpr ColorType DimmColor(ColorType color, uint8_t brightness) {
     return static_cast<ColorType>(
         utl::Bit<unsigned>::ShiftDown(static_cast<unsigned>(color) * (brightness + 1u), 8u));
   }
@@ -86,7 +86,7 @@ class Pixel {
   }
 
   /*! \brief Returns the number of colours of a pixel, three. */
-  static constexpr byte GetNumberOfColors() { return kNumberOfColors; }
+  static constexpr uint8_t GetNumberOfColors() { return kNumberOfColors; }
 
   /*! \brief Returns the red value. */
   [[nodiscard]] ColorType GetRed() const { return pixel_raw_[kColorOffsetRed]; }
@@ -140,7 +140,7 @@ class Pixel {
    *
    * \param[in] brightness 255 keeps the pixel unchanged, 0 turns it off.
    */
-  void DimmPixel(byte brightness) {
+  void DimmPixel(uint8_t brightness) {
     SetPixel(DimmColor(GetRed(), brightness), DimmColor(GetGreen(), brightness),
              DimmColor(GetBlue(), brightness));
   }

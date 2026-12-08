@@ -31,10 +31,10 @@ Display& GetDisplay() { return Display::GetInstance(); }
  */
 Pixel ColorCycle::ToColour(HueType hue) {
   uint16_t const scaled{static_cast<uint16_t>(static_cast<uint16_t>(hue) * kNumberOfSegments)};
-  byte const segment{static_cast<byte>(utl::Bit<uint16_t>::ShiftDown(scaled, 8u))};
+  uint8_t const segment{static_cast<uint8_t>(utl::Bit<uint16_t>::ShiftDown(scaled, 8u))};
   // The low byte, which the cast keeps.
-  byte const rising{static_cast<byte>(scaled)};
-  byte const falling{static_cast<byte>(kFullChannel - rising)};
+  uint8_t const rising{static_cast<uint8_t>(scaled)};
+  uint8_t const falling{static_cast<uint8_t>(kFullChannel - rising)};
 
   switch (segment) {
     case 0u:

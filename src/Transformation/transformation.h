@@ -61,7 +61,7 @@ void ShiftDown(bool rotate = false);
  * \return Ok, or utl::IndexError::kOutOfRange if `row` lies off the display; the pixels are then
  *         left as they were.
  */
-utl::Status ShiftRowLeft(byte row, bool rotate = false);
+utl::Status ShiftRowLeft(uint8_t row, bool rotate = false);
 
 /*!
  * \brief Shifts one row one column to the right.
@@ -72,7 +72,7 @@ utl::Status ShiftRowLeft(byte row, bool rotate = false);
  * \return Ok, or utl::IndexError::kOutOfRange if `row` lies off the display; the pixels are then
  *         left as they were.
  */
-utl::Status ShiftRowRight(byte row, bool rotate = false);
+utl::Status ShiftRowRight(uint8_t row, bool rotate = false);
 
 /*!
  * \brief Shifts one column one row up.
@@ -83,7 +83,7 @@ utl::Status ShiftRowRight(byte row, bool rotate = false);
  * \return Ok, or utl::IndexError::kOutOfRange if `column` lies off the display; the pixels are then
  *         left as they were.
  */
-utl::Status ShiftColumnUp(byte column, bool rotate = false);
+utl::Status ShiftColumnUp(uint8_t column, bool rotate = false);
 
 /*!
  * \brief Shifts one column one row down.
@@ -94,7 +94,7 @@ utl::Status ShiftColumnUp(byte column, bool rotate = false);
  * \return Ok, or utl::IndexError::kOutOfRange if `column` lies off the display; the pixels are then
  *         left as they were.
  */
-utl::Status ShiftColumnDown(byte column, bool rotate = false);
+utl::Status ShiftColumnDown(uint8_t column, bool rotate = false);
 }  // namespace transformation
 
 #endif  // WORDCLOCK_SRC_TRANSFORMATION_TRANSFORMATION_H_

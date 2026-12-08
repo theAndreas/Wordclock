@@ -115,7 +115,7 @@ class Overlay {
   static constexpr MonthType kMonthInitValue{0u};
   static constexpr DayType kDayInitValue{0u};
   static constexpr DayType kValidInDaysInitValue{0u};
-  static constexpr byte kSpeedInitValue{1u};
+  static constexpr uint8_t kSpeedInitValue{1u};
   static constexpr FontType kFontInitValue{Text::FontType::kFont10x10};
 
   MinuteType period_in_minutes_{kPeriodInMinutesInitValue};
@@ -123,7 +123,7 @@ class Overlay {
   MonthType month_{kMonthInitValue};
   DayType day_{kDayInitValue};
   DayType valid_in_days_{kValidInDaysInitValue};
-  byte speed_{kSpeedInitValue};
+  uint8_t speed_{kSpeedInitValue};
   FontType font_{kFontInitValue};
 
   Derived& Underlying() { return static_cast<Derived&>(*this); }
@@ -348,7 +348,7 @@ class Overlay {
   [[nodiscard]] DayType GetValidInDays() const { return valid_in_days_; }
 
   /*! \brief Returns the speed the text scrolls at; see SetSpeed(). */
-  [[nodiscard]] byte GetSpeed() const { return speed_; }
+  [[nodiscard]] uint8_t GetSpeed() const { return speed_; }
 
   /*! \brief Returns the font the overlay's text is drawn in. */
   [[nodiscard]] FontType GetFont() const { return font_; }
@@ -453,7 +453,7 @@ class Overlay {
    *
    * \param[in] speed The speed, 0 to 255.
    */
-  void SetSpeed(byte speed) { speed_ = speed; }
+  void SetSpeed(uint8_t speed) { speed_ = speed; }
 
   /*!
    * \brief Switches the overlay on through EnableIsActive() or off through DisableIsActive().

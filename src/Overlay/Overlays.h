@@ -112,7 +112,7 @@ class Overlays {
   };
 
  private:
-  static constexpr byte kTaskCycle{OVERLAYS_TASK_CYCLE};
+  static constexpr uint8_t kTaskCycle{OVERLAYS_TASK_CYCLE};
   // The seconds the showing overlay has left. One timer for all three overlays, which is
   // why only one of them may show at a time.
   SecondType show_timer_in_seconds_{0u};
@@ -154,7 +154,7 @@ class Overlays {
   Overlays& operator=(Overlays const&) = delete;
 
   /*! \brief Returns the scheduler ticks between two calls of Task(), OVERLAYS_TASK_CYCLE. */
-  static byte GetTaskCycle() { return kTaskCycle; }
+  static uint8_t GetTaskCycle() { return kTaskCycle; }
 
   /*!
    * \brief Returns the state of the overlays as a whole.
@@ -193,7 +193,7 @@ class Overlays {
   [[nodiscard]] DayType GetDateValidInDays() const { return date_.GetValidInDays(); }
 
   /*! \brief Returns the speed the date overlay shifts its text at, 0 for none. */
-  [[nodiscard]] byte GetDateSpeed() const { return date_.GetSpeed(); }
+  [[nodiscard]] uint8_t GetDateSpeed() const { return date_.GetSpeed(); }
 
   /*! \brief Returns the font the date overlay draws in. */
   [[nodiscard]] Text::FontType GetDateFont() const { return date_.GetFont(); }
@@ -222,7 +222,7 @@ class Overlays {
   [[nodiscard]] DayType GetTemperatureValidInDays() const { return temperature_.GetValidInDays(); }
 
   /*! \brief Returns the speed the temperature overlay shifts its text at, 0 for none. */
-  [[nodiscard]] byte GetTemperatureSpeed() const { return temperature_.GetSpeed(); }
+  [[nodiscard]] uint8_t GetTemperatureSpeed() const { return temperature_.GetSpeed(); }
 
   /*! \brief Returns the font the temperature overlay draws in. */
   [[nodiscard]] Text::FontType GetTemperatureFont() const { return temperature_.GetFont(); }
@@ -260,7 +260,7 @@ class Overlays {
   [[nodiscard]] DayType GetTextValidInDays() const { return text_.GetValidInDays(); }
 
   /*! \brief Returns the speed the text overlay shifts its text at, 0 for none. */
-  [[nodiscard]] byte GetTextSpeed() const { return text_.GetSpeed(); }
+  [[nodiscard]] uint8_t GetTextSpeed() const { return text_.GetSpeed(); }
 
   /*! \brief Returns the font the text overlay draws in. */
   [[nodiscard]] Text::FontType GetTextFont() const { return text_.GetFont(); }
@@ -329,7 +329,7 @@ class Overlays {
    * \param[in] speed The speed, 255 for the fastest and 1 for the slowest; 0 stops the text, while
    *                  the overlay still holds the display for its endurance.
    */
-  void SetDateSpeed(byte speed) { date_.SetSpeed(speed); }
+  void SetDateSpeed(uint8_t speed) { date_.SetSpeed(speed); }
 
   /*!
    * \brief Sets the font the date overlay draws in.
@@ -411,7 +411,7 @@ class Overlays {
    * \param[in] speed The speed, 255 for the fastest and 1 for the slowest; 0 stops the text, while
    *                  the overlay still holds the display for its endurance.
    */
-  void SetTemperatureSpeed(byte speed) { temperature_.SetSpeed(speed); }
+  void SetTemperatureSpeed(uint8_t speed) { temperature_.SetSpeed(speed); }
 
   /*!
    * \brief Sets the font the temperature overlay draws in.
@@ -500,7 +500,7 @@ class Overlays {
    * \param[in] speed The speed, 255 for the fastest and 1 for the slowest; 0 stops the text, while
    *                  the overlay still holds the display for its endurance.
    */
-  void SetTextSpeed(byte speed) { text_.SetSpeed(speed); }
+  void SetTextSpeed(uint8_t speed) { text_.SetSpeed(speed); }
 
   /*!
    * \brief Sets the font the text overlay draws in.

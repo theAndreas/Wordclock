@@ -47,7 +47,7 @@ class Temperature {
    * simulator takes what its slider gives, and the buffer has to hold what a reading can be, not
    * what it should be.
    */
-  static constexpr byte kStringLength{8u + 1u};
+  static constexpr uint8_t kStringLength{8u + 1u};
   static_assert((static_cast<TemperatureType>(-1) < 0) &&
                     (sizeof(TemperatureType) == sizeof(uint16_t)),
                 "kStringLength counts the digits of a signed 16-bit reading");
@@ -58,7 +58,7 @@ class Temperature {
    * The shown form carries the degree sign as well, which is one byte more - it is Latin-1
    * here, the same single-byte encoding the font tables are indexed by.
    */
-  static constexpr byte kStringToShowLength{kStringLength + 1u};
+  static constexpr uint8_t kStringToShowLength{kStringLength + 1u};
 
  private:
   static constexpr char kDegreeUnit{'C'};
@@ -133,7 +133,7 @@ class Temperature {
   Temperature& operator=(Temperature const&) = delete;
 
   /*! \brief Returns the scheduler ticks between two calls of Task(). */
-  static constexpr byte GetTaskCycle() { return DS3231::GetTaskCycle(); }
+  static constexpr uint8_t GetTaskCycle() { return DS3231::GetTaskCycle(); }
 
   /*!
    * \brief Gives the temperature last read.

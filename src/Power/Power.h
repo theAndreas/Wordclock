@@ -78,7 +78,7 @@ class Power {
   };
 
  private:
-  static constexpr byte kTaskCycle{POWER_TASK_CYCLE};
+  static constexpr uint8_t kTaskCycle{POWER_TASK_CYCLE};
 
   StateType state_{StateType::kSupplyOn};
 
@@ -104,7 +104,7 @@ class Power {
   Power& operator=(Power const&) = delete;
 
   /*! \brief Returns the scheduler ticks between two calls of Task(), POWER_TASK_CYCLE. */
-  static constexpr byte GetTaskCycle() { return kTaskCycle; }
+  static constexpr uint8_t GetTaskCycle() { return kTaskCycle; }
 
   /*! \brief Returns the step the sequence of switching is on. */
   [[nodiscard]] StateType GetState() const { return state_; }

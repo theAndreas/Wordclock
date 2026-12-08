@@ -10,7 +10,7 @@
 
 ClockWords::WordsListType ClockWords::GetWordsList() const {
   WordsListType clock_words;
-  byte clock_words_index{0};
+  uint8_t clock_words_index{0};
 
   if (show_it_is_) {
     /*

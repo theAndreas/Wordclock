@@ -57,9 +57,9 @@ class ColorCycle {
  private:
   // The wheel walked in one byte, so a step is a step of this and the round closes by
   // overflowing rather than by a comparison.
-  using HueType = byte;
+  using HueType = uint8_t;
 
-  static constexpr byte kTaskCycleInitValue{COLOR_CYCLE_TASK_CYCLE_INIT_VALUE};
+  static constexpr uint8_t kTaskCycleInitValue{COLOR_CYCLE_TASK_CYCLE_INIT_VALUE};
   static constexpr bool kIsActiveInitValue{false};
   static constexpr HueType kHueInitValue{0u};
 
@@ -68,11 +68,11 @@ class ColorCycle {
    * Named because ToColour() is otherwise six lines of arithmetic that only says what it
    * is if the reader already knows the wheel.
    */
-  static constexpr byte kNumberOfSegments{6u};
-  static constexpr byte kFullChannel{255u};
+  static constexpr uint8_t kNumberOfSegments{6u};
+  static constexpr uint8_t kFullChannel{255u};
 
   bool is_active_{kIsActiveInitValue};
-  byte task_cycle_{kTaskCycleInitValue};
+  uint8_t task_cycle_{kTaskCycleInitValue};
   HueType hue_{kHueInitValue};
 
   ColorCycle() {}
@@ -101,20 +101,20 @@ class ColorCycle {
    *
    * \return The ticks per step, or 0 for a cycle standing still.
    */
-  [[nodiscard]] byte GetTaskCycle() const { return task_cycle_; }
+  [[nodiscard]] uint8_t GetTaskCycle() const { return task_cycle_; }
 
   /*! \brief Returns whether the cycle runs. */
   [[nodiscard]] bool GetIsActive() const { return is_active_; }
 
   /*! \brief Returns the hue the cycle has reached, one of 256 steps round the wheel. */
-  [[nodiscard]] byte GetHue() const { return hue_; }
+  [[nodiscard]] uint8_t GetHue() const { return hue_; }
 
   /*!
    * \brief Sets the scheduler ticks per step of hue.
    *
    * \param[in] task_cycle The ticks per step; zero stands the cycle still on the hue it reached.
    */
-  void SetTaskCycle(byte task_cycle) { task_cycle_ = task_cycle; }
+  void SetTaskCycle(uint8_t task_cycle) { task_cycle_ = task_cycle; }
 
   /*!
    * \brief Starts or stops the cycle.

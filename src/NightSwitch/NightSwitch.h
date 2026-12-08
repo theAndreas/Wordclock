@@ -76,25 +76,25 @@ class NightSwitch {
   using TimeOfDayType = uint16_t;
 
  private:
-  static constexpr byte kTaskCycle{NIGHT_SWITCH_TASK_CYCLE};
+  static constexpr uint8_t kTaskCycle{NIGHT_SWITCH_TASK_CYCLE};
   static constexpr TimeOfDayType kMinutesPerHour{60u};
-  static constexpr byte kNightBrightnessOff{0u};
+  static constexpr uint8_t kNightBrightnessOff{0u};
   // What the display's night level is when nothing is dimming it.
-  static constexpr byte kNightLevelFull{255u};
+  static constexpr uint8_t kNightLevelFull{255u};
 
   static constexpr bool kIsActiveInitValue{false};
   static constexpr HourType kStartHourInitValue{23u};
   static constexpr MinuteType kStartMinuteInitValue{0u};
   static constexpr HourType kEndHourInitValue{6u};
   static constexpr MinuteType kEndMinuteInitValue{0u};
-  static constexpr byte kNightBrightnessInitValue{kNightBrightnessOff};
+  static constexpr uint8_t kNightBrightnessInitValue{kNightBrightnessOff};
 
   bool is_active_{kIsActiveInitValue};
   HourType start_hour_{kStartHourInitValue};
   MinuteType start_minute_{kStartMinuteInitValue};
   HourType end_hour_{kEndHourInitValue};
   MinuteType end_minute_{kEndMinuteInitValue};
-  byte night_brightness_{kNightBrightnessInitValue};
+  uint8_t night_brightness_{kNightBrightnessInitValue};
 
   // What the last tick saw, so that only a change acts. Starts as day: a clock that comes
   // up inside the window gets its first tick as an edge and switches straight away.
@@ -138,7 +138,7 @@ class NightSwitch {
     return (now >= start) && (now < end);
   }
 
-  static bool IsDisplayOffAtNight(byte brightness) { return brightness == kNightBrightnessOff; }
+  static bool IsDisplayOffAtNight(uint8_t brightness) { return brightness == kNightBrightnessOff; }
 
   void CutSupplyForTheNight();
   void RestoreSupplyAfterTheNight();
@@ -159,7 +159,7 @@ class NightSwitch {
   NightSwitch& operator=(NightSwitch const&) = delete;
 
   /*! \brief Returns the scheduler ticks between two calls of Task(), NIGHT_SWITCH_TASK_CYCLE. */
-  static constexpr byte GetTaskCycle() { return kTaskCycle; }
+  static constexpr uint8_t GetTaskCycle() { return kTaskCycle; }
 
   /*! \brief Returns whether the night switch acts on its window. */
   [[nodiscard]] bool GetIsActive() const { return is_active_; }
@@ -177,7 +177,7 @@ class NightSwitch {
   [[nodiscard]] MinuteType GetEndMinute() const { return end_minute_; }
 
   /*! \brief Returns the night brightness: 0 for off, anything else the level to dim to. */
-  [[nodiscard]] byte GetNightBrightness() const { return night_brightness_; }
+  [[nodiscard]] uint8_t GetNightBrightness() const { return night_brightness_; }
 
   /*!
    * \brief Returns whether the clock considers it night now.
@@ -226,7 +226,7 @@ class NightSwitch {
    *
    * \param[in] night_brightness 0 to switch the display off, anything else to dim it to that level.
    */
-  void SetNightBrightness(byte night_brightness) { night_brightness_ = night_brightness; }
+  void SetNightBrightness(uint8_t night_brightness) { night_brightness_ = night_brightness; }
 
   /*!
    * \brief Switches the night switch on or off.
