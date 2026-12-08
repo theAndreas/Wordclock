@@ -209,7 +209,8 @@ TEST(PersistenceTest, SaveAndReset) {
       << "a second overlay must not have been read out of the first one's slot";
 
   EXPECT_TRUE(persistence::Reset().IsOk()) << "resetting must empty the store";
-  EXPECT_TRUE(overlays.GetTextText()[0] == '\0') << "the reset must empty the overlay text";
+  EXPECT_TRUE(std::string_view{overlays.GetTextText()}.empty())
+      << "the reset must empty the overlay text";
   EXPECT_TRUE((overlays.GetTextPeriodInMinutes() == 1u) && (overlays.GetTextSpeed() == 1u))
       << "the reset must put the overlay settings back";
   EXPECT_TRUE(!overlays.GetTextIsActive() && !overlays.GetDateIsActive())

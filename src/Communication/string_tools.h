@@ -19,6 +19,7 @@
 
 #include "utl/charconv.h"
 #include "utl/result.h"
+#include "utl/span.h"
 #include "utl/string_view.h"
 
 /*!
@@ -88,42 +89,42 @@ constexpr uint8_t ToDigitValue(char character) {
 constexpr bool IsDigit(char character, uint8_t base) { return ToDigitValue(character) < base; }
 
 /*!
- * \brief Returns the end of a number, a minus and the digits of `base` that follow it.
+ * \brief Returns the length of the number at the start of `string`, a minus and the digits of
+ *        `base` that follow it.
  *
- * \param[in] string The start of the number.
- * \param[in] last The end of the string.
+ * \param[in] string The string, with the number at its start.
  * \param[in] base The base, 2 to 36.
- * \return Behind the digits, or `string` when no digit follows.
+ * \return The number of characters behind the minus and the digits, or 0 when no digit follows.
  */
 char const* SkipNumber(char const* string, char const* last, uint8_t base);
 
 }  // namespace internal
 
 /*!
- * \brief Copies at most `length` - 1 characters of `source` into `destination`, and terminates it.
+ * \brief Copies as much of `source` into `destination` as fits beside a terminator, and terminates
+ *        it.
  *
- * A shorter `source` is followed by terminators up to `length` - 1, as strncpy() writes them. The
- * terminator at `length` - 1 is written whatever `source` holds.
+ * It copies up to the terminator of `source`, as strncpy() does, and follows a shorter `source`
+ * with terminators up to the end of `destination`. The terminator in its last character is written
+ * whatever `source` holds, and `source` is read no further than the character before it.
  *
- * \param[out] destination The buffer, with room for `length` characters.
+ * \param[out] destination The buffer, its terminator included. An empty one has no room even for
+ *                         the terminator, and is left as it is.
  * \param[in] source The string to copy, terminated.
- * \param[in] length The size of `destination`, its terminator included. At 0 there is no room even
- *                   for the terminator, and `destination` is left as it was.
  */
-void StringCopy(char* destination, char const* source, size_t length);
+void StringCopy(utl::span<char> destination, char const* source);
 
 /*!
  * \brief Appends `text` behind the string in `destination`, as much of it as fits, and terminates
  *        it.
  *
- * \param[in,out] destination The buffer, with room for `length` characters.
+ * \param[in,out] destination The buffer, its terminator included.
  * \param[in] text The characters to append.
- * \param[in] length The size of `destination`, its terminator included.
  * \return Whether all of `text` fit. If it did not, `destination` holds as much as did, so a chain
  *         of appends joined by && stops at the first that is cut. False, with nothing written, if
- *         `destination` holds no terminator within `length` characters, which at 0 it cannot.
+ *         `destination` holds no terminator, which an empty one cannot.
  */
-bool StringAppend(char* destination, utl::string_view text, size_t length);
+bool StringAppend(utl::span<char> destination, utl::string_view text);
 
 /*!
  * \brief Converts the number at the start of `string` into the integer `value`, in the base `base`.
@@ -148,8 +149,8 @@ bool StringAppend(char* destination, utl::string_view text, size_t length);
 template <typename Integer, std::enable_if_t<std::is_integral_v<Integer>>* = nullptr>
 ResultType StringTo(char const* string, PositionType& position, Integer& value,
                     uint8_t base = 10u) {
-  char const* const last{string + utl::string_view{string}.size()};
-  utl::Result<char const*> const end{utl::from_chars(string, last, value, base)};
+  utl::string_view const text{string};
+  utl::Result<char const*> const end{utl::from_chars(text.begin(), text.end(), value, base)};
   if (end.IsOk()) {
     position = internal::ToPosition(string, end.value());
     return ResultType::kOk;
@@ -159,7 +160,7 @@ ResultType StringTo(char const* string, PositionType& position, Integer& value,
    * range; the parser needs it to go on behind the digits rather than read them as the next
    * option. A minus for an unsigned type is refused as no number, which here is one too big.
    */
-  char const* const number_end{internal::SkipNumber(string, last, base)};
+  char const* const number_end{internal::SkipNumber(text.begin(), text.end(), base)};
   position = internal::ToPosition(string, number_end);
   return (number_end == string) ? ResultType::kNoValue : ResultType::kOverflow;
 }
