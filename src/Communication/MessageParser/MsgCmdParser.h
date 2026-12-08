@@ -81,29 +81,27 @@ class MsgCmdParser {
    * overflow and was what this did first, at 566 bytes of flash for a routine that
    * parses bases, signs and a long - where a command number is one of seventeen.
    */
-  static CommandType ToCommand(char const* message) {
+  static CommandType ToCommand(Message const& message) {
     uint16_t number{0u};
-    char const* digit{message};
+    size_t position{0u};
 
-    while (IsDecimalDigit(*digit)) {
-      number = static_cast<uint16_t>((number * 10u) + ToDigitValue(*digit));
+    while (IsDecimalDigit(message.GetCharacter(position))) {
+      number = static_cast<uint16_t>((number * 10u) + ToDigitValue(message.GetCharacter(position)));
       if (number > static_cast<uint16_t>(utl::to_underlying(CommandType::kConsole))) {
         return CommandType::kNone;
       }
-      digit++;
+      position++;
     }
     // Not one digit read: a message that is not a number at all, which is the same
     // CommandType::kNone that a zero converts to on its own.
-    if (digit == message) {
+    if (position == 0u) {
       return CommandType::kNone;
     }
 
     return static_cast<CommandType>(number);
   }
 
-  [[nodiscard]] CommandType GetCommand() const {
-    return ToCommand(incoming_message_.get().GetMessage());
-  }
+  [[nodiscard]] CommandType GetCommand() const { return ToCommand(incoming_message_.get()); }
 
   /*
    * A command without a delimiter has no parameter, and the terminator is where that
@@ -112,11 +110,10 @@ class MsgCmdParser {
    * index Length() - 1, which is a strlen of zero minus one and not a position at all.
    */
   [[nodiscard]] char const* GetParameter() const {
-    char const* message{incoming_message_.get().GetMessage()};
-    size_t const value_pos{incoming_message_.get().Find(kCommandParameterDelimiter)};
+    Message const& message{incoming_message_.get()};
+    size_t const value_pos{message.Find(kCommandParameterDelimiter)};
 
-    return (value_pos == Message::npos) ? &message[incoming_message_.get().Length()]
-                                        : &message[value_pos];
+    return message.GetMessage((value_pos == Message::npos) ? message.Length() : value_pos);
   }
 
  public:

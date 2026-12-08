@@ -168,6 +168,20 @@ class MsgParameterParser {
   utl::reference_wrapper<ParameterTableType const> parameter_table_;
 
   Derived& Underlying() { return static_cast<Derived&>(*this); }
+
+  /*
+   * The parameter string is read by position up to its terminator, through these two alone. A
+   * view of it would need its length first and a bound on every read, and views through the
+   * parser cost the AVR some 1.8 KiB of flash, as each command's parser has its own Parse().
+   */
+  // NOLINTBEGIN(cppcoreguidelines-pro-bounds-pointer-arithmetic)
+  [[nodiscard]] char GetCharacter(PositionType position) const {
+    return parameter_buffer_[position];
+  }
+  [[nodiscard]] char const* GetArgument(PositionType position) const {
+    return &parameter_buffer_[position];
+  }
+  // NOLINTEND(cppcoreguidelines-pro-bounds-pointer-arithmetic)
   [[nodiscard]] Derived const& Underlying() const { return static_cast<Derived const&>(*this); }
 
   static bool IsEndOfStringReached(char character) {
@@ -207,7 +221,7 @@ class MsgParameterParser {
     ParameterTableElementType parameter;
 
     if (GetMsgParameterByOptionShortName(option_short_name, parameter)) {
-      return ParseArgument(parameter, &parameter_buffer_[position]);
+      return ParseArgument(parameter, GetArgument(position));
     }
     error_message::Send(option_short_name, error_message::ErrorType::kParameterUnknown);
     return 0u;
@@ -319,6 +333,7 @@ class MsgParameterParser {
 
   PositionType ConvertArgumentToString(MsgParameter parameter, char const* argument) {
     PositionType position{0u};
+    // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-pointer-arithmetic): as GetCharacter() above
     while (!IsEndOfStringReached(argument[position])) {
       position++;
     }
@@ -371,7 +386,7 @@ class MsgParameterParser {
     PositionType position{0u};
 
     while (true) {
-      char const current_char{parameter_buffer_[position]};
+      char const current_char{GetCharacter(position)};
 
       /*
        * The argument starts here, at the end of the string as well, where it is empty. The
