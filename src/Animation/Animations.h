@@ -491,13 +491,13 @@ class Animations {
    * on the newer time.
    *
    * With AnimationIdType::kNone current, the words of the time are lit through
-   * Clock::SetTime(byte, byte), over what is lit already. Nothing is shown either way; Task()
+   * Clock::SetTime(uint8_t, uint8_t), over what is lit already. Nothing is shown either way; Task()
    * shows the steps.
    *
    * \param[in] hour The hour, 0 to 23.
    * \param[in] minute The minute, 0 to 59.
    * \return What the `SetTime()` of the current animation returns, or with none what
-   *         Clock::SetTime(byte, byte) returns. The pick of the mode stands either way.
+   *         Clock::SetTime(uint8_t, uint8_t) returns. The pick of the mode stands either way.
    */
   utl::Status SetTime(uint8_t hour, uint8_t minute);
 

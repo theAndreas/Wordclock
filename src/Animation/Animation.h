@@ -114,7 +114,7 @@ class Animation {
    * \brief Draws the words of `hour`:`minute` on a cleared display and ends the animation.
    *
    * For the animations that kept the time rather than the word list. It does what
-   * FinishWithClockWords() does, with the words Clock::SetTime(byte, byte) lights in the
+   * FinishWithClockWords() does, with the words Clock::SetTime(uint8_t, uint8_t) lights in the
    * clock's current mode.
    *
    * \param[in] hour The hour, 0 to 23.

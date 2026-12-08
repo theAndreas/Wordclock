@@ -53,7 +53,7 @@ namespace gamma_correction {
  * \param[in] value_linear The brightness setting, 0 to 255.
  * \return The brightness for the LEDs: 0 for a setting of 0, 1 to 255 for every other.
  */
-byte Correct(byte value_linear);
+uint8_t Correct(uint8_t value_linear);
 
 }  // namespace gamma_correction
 

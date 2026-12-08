@@ -26,7 +26,7 @@
 class OverlayDate : public Overlay<OverlayDate> {
  private:
   friend Overlay<OverlayDate>;
-  static constexpr byte kDateStringLength{10u + 1u};
+  static constexpr uint8_t kDateStringLength{10u + 1u};
   utl::array<char, kDateStringLength> date_string_{};
 
   void SetStateToShow(ClockDate current_date, ClockTime /*current_time*/) {

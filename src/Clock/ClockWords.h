@@ -21,12 +21,12 @@
  */
 class ClockWords {
  public:
-  static constexpr byte kMaxNumberOfHourWords{2u};   /*!< The places for hour words. */
-  static constexpr byte kMaxNumberOfMinuteWords{3u}; /*!< The places for minute words. */
-  static constexpr byte kItIsNumberOfWords{2u};      /*!< The words of ES IST. */
+  static constexpr uint8_t kMaxNumberOfHourWords{2u};   /*!< The places for hour words. */
+  static constexpr uint8_t kMaxNumberOfMinuteWords{3u}; /*!< The places for minute words. */
+  static constexpr uint8_t kItIsNumberOfWords{2u};      /*!< The words of ES IST. */
   /*! \brief The places for all the words of a time: ES IST, the minute words and the hour words. */
-  static constexpr byte kMaxNumberOfWords{kMaxNumberOfHourWords + kMaxNumberOfMinuteWords +
-                                          kItIsNumberOfWords};
+  static constexpr uint8_t kMaxNumberOfWords{kMaxNumberOfHourWords + kMaxNumberOfMinuteWords +
+                                             kItIsNumberOfWords};
 
   /*! \brief All the words of one time in one list, as GetWordsList() makes it. */
   using WordsListType = utl::array<display_words::WordIdType, kMaxNumberOfWords>;
@@ -92,7 +92,7 @@ class ClockWords {
    * \param[in] index The place, from 0 and below kMaxNumberOfHourWords; it is not checked.
    * \return The word, or `kNone` if the place holds none.
    */
-  [[nodiscard]] display_words::WordIdType GetHourWord(byte index) const {
+  [[nodiscard]] display_words::WordIdType GetHourWord(uint8_t index) const {
     return hour_words_[index];
   }
 
@@ -105,7 +105,7 @@ class ClockWords {
    * \param[in] index The place, from 0 and below kMaxNumberOfMinuteWords; it is not checked.
    * \return The word, or `kNone` if the place holds none.
    */
-  [[nodiscard]] display_words::WordIdType GetMinuteWord(byte index) const {
+  [[nodiscard]] display_words::WordIdType GetMinuteWord(uint8_t index) const {
     return minute_words_[index];
   }
 

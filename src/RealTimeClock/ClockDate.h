@@ -54,9 +54,9 @@ class ClockDate {
   /*! \brief A year, in full, 2000 to 2099. */
   using YearType = uint16_t;
   /*! \brief A month, 1 for January to 12 for December. */
-  using MonthType = byte;
+  using MonthType = uint8_t;
   /*! \brief A day of the month, 1 to 31. */
-  using DayType = byte;
+  using DayType = uint8_t;
   /*! \brief A day in the Rata Die count, in which 1 January of the year 1 is day 1. */
   using RataDieDayType = uint32_t;
 
@@ -73,7 +73,7 @@ class ClockDate {
   static constexpr DayType kDayMaxValue{31u};
 
   // The calendar's own numbers, which the formulas below count in.
-  static constexpr byte kDaysPerWeek{7u};
+  static constexpr uint8_t kDaysPerWeek{7u};
   static constexpr uint16_t kDaysPerYear{365u};
   static constexpr YearType kYearsPerCentury{100u};
   static constexpr YearType kYearsPerGregorianCycle{400u};
@@ -84,7 +84,7 @@ class ClockDate {
    * Here the day and the year are added in a uint16_t. Added to the day itself, a byte, the
    * sum wrapped, and from 31 January 2017 on most dates came out on the wrong weekday.
    */
-  static constexpr byte GetWeekday(YearType year, MonthType month, DayType day) {
+  static constexpr uint8_t GetWeekday(YearType year, MonthType month, DayType day) {
     bool const is_before_march{month < 3u};
     uint16_t const day_and_year{
         static_cast<uint16_t>(day + (is_before_march ? year : (year - 2u)))};
@@ -92,10 +92,10 @@ class ClockDate {
 
     // 23 / 9 is the formula's own: it spreads the lengths of the months over the year.
     // NOLINTBEGIN(readability-magic-numbers)
-    return static_cast<byte>(((23u * month / 9u) + day_and_year + 4u + (counted_year / 4u) -
-                              (counted_year / kYearsPerCentury) +
-                              (counted_year / kYearsPerGregorianCycle)) %
-                             kDaysPerWeek);
+    return static_cast<uint8_t>(((23u * month / 9u) + day_and_year + 4u + (counted_year / 4u) -
+                                 (counted_year / kYearsPerCentury) +
+                                 (counted_year / kYearsPerGregorianCycle)) %
+                                kDaysPerWeek);
     // NOLINTEND(readability-magic-numbers)
   }
 

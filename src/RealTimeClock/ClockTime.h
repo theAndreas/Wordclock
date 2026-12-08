@@ -22,11 +22,11 @@
 class ClockTime {
  public:
   /*! \brief An hour of the day, 0 to 23. */
-  using HourType = byte;
+  using HourType = uint8_t;
   /*! \brief A minute of the hour, 0 to 59. */
-  using MinuteType = byte;
+  using MinuteType = uint8_t;
   /*! \brief A second of the minute, 0 to 59. */
-  using SecondType = byte;
+  using SecondType = uint8_t;
 
  private:
   HourType hour_{0u};

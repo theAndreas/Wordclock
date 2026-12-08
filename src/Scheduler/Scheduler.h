@@ -32,7 +32,7 @@
 class Scheduler {
  public:
   /*! \brief The tasks the scheduler drives, one per module, in the order it drives them. */
-  enum class TaskIdType : byte {
+  enum class TaskIdType : uint8_t {
     kIlluminance,    /*!< The task of Illuminance. */
     kTemperature,    /*!< The task of Temperature. */
     kDisplayManager, /*!< The task of DisplayManager. */
@@ -49,15 +49,15 @@ class Scheduler {
   };
 
   /*! \brief The number of tasks the scheduler drives. */
-  static constexpr byte kNumberOfTasks{static_cast<byte>(TaskIdType::kNumberOfTasks)};
+  static constexpr uint8_t kNumberOfTasks{static_cast<uint8_t>(TaskIdType::kNumberOfTasks)};
 
  private:
-  static constexpr byte kTaskIntervalMs{SCHEDULER_TASK_INTERVAL_MS};
+  static constexpr uint8_t kTaskIntervalMs{SCHEDULER_TASK_INTERVAL_MS};
 
-  using RemainingTicksType = byte;
+  using RemainingTicksType = uint8_t;
   utl::array<RemainingTicksType, kNumberOfTasks> remaining_ticks_{};
 
-  bool IsDue(TaskIdType task_id, byte cycle);
+  bool IsDue(TaskIdType task_id, uint8_t cycle);
   void TriggerTasks();
   void TriggerSensorTasks();
   void TriggerDrawingTasks();
@@ -69,7 +69,7 @@ class Scheduler {
   constexpr Scheduler() = default;
 
   /*! \brief Returns the milliseconds between two Task() calls, SCHEDULER_TASK_INTERVAL_MS. */
-  static constexpr byte GetTaskIntervalMs() { return kTaskIntervalMs; }
+  static constexpr uint8_t GetTaskIntervalMs() { return kTaskIntervalMs; }
 
   /*!
    * \brief Runs every module's task that is due on this tick, in the order of TaskIdType.
@@ -89,11 +89,11 @@ class Scheduler {
    * \return The task cycle in ticks, 255 for a speed of 1 down to 1 for a speed of 255, or 0 for a
    *         speed of 0.
    */
-  static constexpr byte ConvertSpeedToTaskCycle(byte speed) {
+  static constexpr uint8_t ConvertSpeedToTaskCycle(uint8_t speed) {
     if (speed == 0u) {
       return 0u;
     }
-    return static_cast<byte>((UINT8_MAX - speed) + 1u);
+    return static_cast<uint8_t>((UINT8_MAX - speed) + 1u);
   }
 
   /*!
@@ -102,11 +102,11 @@ class Scheduler {
    * \param[in] task_cycle The task cycle in ticks, or 0 for a stopped task.
    * \return The speed, 255 for a cycle of 1 down to 1 for a cycle of 255, or 0 for a cycle of 0.
    */
-  static constexpr byte ConvertTaskCycleToSpeed(byte task_cycle) {
+  static constexpr uint8_t ConvertTaskCycleToSpeed(uint8_t task_cycle) {
     if (task_cycle == 0u) {
       return 0u;
     }
-    return static_cast<byte>((UINT8_MAX - task_cycle) + 1u);
+    return static_cast<uint8_t>((UINT8_MAX - task_cycle) + 1u);
   }
 };
 

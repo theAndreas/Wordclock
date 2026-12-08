@@ -30,11 +30,11 @@
 namespace gamma_correction {
 namespace {
 
-using TopDoublingElementType = byte;
+using TopDoublingElementType = uint8_t;
 
-constexpr byte kValuesPerDoubling{16u};
-constexpr byte kNumberOfDoublings{sizeof(byte) * CHAR_BIT};
-constexpr byte kNumberOfSteps{128u};
+constexpr uint8_t kValuesPerDoubling{16u};
+constexpr uint8_t kNumberOfDoublings{sizeof(uint8_t) * CHAR_BIT};
+constexpr uint8_t kNumberOfSteps{128u};
 
 static_assert((kValuesPerDoubling * kNumberOfDoublings) == kNumberOfSteps,
               "gamma_correction: the steps must be exactly the stored doubling shifted through "
@@ -48,26 +48,26 @@ constexpr utl::array<TopDoublingElementType, kValuesPerDoubling> kTopDoublingTab
     {133u, 139u, 145u, 151u, 158u, 165u, 172u, 180u, 188u, 196u, 205u, 214u, 224u, 234u, 244u,
      255u}};
 
-TopDoublingElementType GetTopDoublingElement(byte index) {
+TopDoublingElementType GetTopDoublingElement(uint8_t index) {
   return utl::flash_span<TopDoublingElementType>{kTopDoublingTable}[index];
 }
 
 // The top doubling needs no shift, each one below it one bit more.
-constexpr byte ToShift(byte step) {
-  return static_cast<byte>((kNumberOfDoublings - 1u) - (step / kValuesPerDoubling));
+constexpr uint8_t ToShift(uint8_t step) {
+  return static_cast<uint8_t>((kNumberOfDoublings - 1u) - (step / kValuesPerDoubling));
 }
 
 // About 1.0443^Step - 2^(1/16) per step - from 1 at step 0 to 255 at step 127.
-byte ToExponential(byte step) {
+uint8_t ToExponential(uint8_t step) {
   return utl::Bit<TopDoublingElementType>::ShiftDown(
       GetTopDoublingElement(step % kValuesPerDoubling), ToShift(step));
 }
 
-constexpr byte ToStep(byte value_linear) { return static_cast<byte>(value_linear / 2u); }
+constexpr uint8_t ToStep(uint8_t value_linear) { return static_cast<uint8_t>(value_linear / 2u); }
 
 }  // namespace
 
-byte Correct(byte value_linear) {
+uint8_t Correct(uint8_t value_linear) {
   /*
    * 0 to 0, everything else onto the curve: see the header for why 0 is answered apart rather
    * than by subtracting 1 from every result, which would take 255 down to 254 as well.

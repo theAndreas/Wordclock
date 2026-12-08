@@ -37,7 +37,7 @@ class DisplayManager {
   using MinuteType = ClockTime::MinuteType; /*!< The minute of a time, as ClockTime holds it. */
 
  private:
-  static constexpr byte kTaskCycle{DISPLAY_MANAGER_TASK_CYCLE};
+  static constexpr uint8_t kTaskCycle{DISPLAY_MANAGER_TASK_CYCLE};
   ClockWords last_clock_words_;
   /*
    * Rather than letting a default-constructed ClockWords stand for "nothing drawn
@@ -71,7 +71,7 @@ class DisplayManager {
   DisplayManager& operator=(DisplayManager const&) = delete;
 
   /*! \brief Returns the ticks between two calls of Task(), DISPLAY_MANAGER_TASK_CYCLE. */
-  static constexpr byte GetTaskCycle() { return kTaskCycle; }
+  static constexpr uint8_t GetTaskCycle() { return kTaskCycle; }
 
   /*!
    * \brief Decides what the display shows, and brings the brightness the LEDs are driven with up to

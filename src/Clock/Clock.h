@@ -45,7 +45,7 @@ class Clock {
    * They differ in how the quarters are said and in whether 20 and 40 minutes past are counted
    * from the hour or from the half hour; each value says 3:15 and 3:20 as an example.
    */
-  enum class ModeType : byte {
+  enum class ModeType : uint8_t {
     kWessi,     /*!< Wessi, the default: VIERTEL NACH DREI at 3:15, ZEHN VOR HALB VIER at 3:20. */
     kOssi,      /*!< Ossi: VIERTEL VIER at 3:15, ZEHN VOR HALB VIER at 3:20. */
     kRheinRuhr, /*!< Rhein-Ruhr: VIERTEL NACH DREI at 3:15, ZWANZIG NACH DREI at 3:20. */
@@ -54,10 +54,10 @@ class Clock {
   };
 
   /*! \brief The number of modes, four. */
-  static constexpr byte kNumberOfModes{static_cast<byte>(ModeType::kNumberOfModes)};
+  static constexpr uint8_t kNumberOfModes{static_cast<uint8_t>(ModeType::kNumberOfModes)};
 
   /*! \brief How the hour is said: with UHR at the full hour, without it at any other time. */
-  enum class HourModeType : byte {
+  enum class HourModeType : uint8_t {
     kFullHour,         /*!< The full hour, with UHR, as in EIN UHR. */
     kNoFullHour,       /*!< Any other time, without UHR, as in ZEHN NACH EINS. */
     kNumberOfHourModes /*!< The number of hour modes; not an hour mode. */
@@ -70,14 +70,14 @@ class Clock {
      * \brief What is added to the hour: 1 where the words count towards the next hour, as ZEHN VOR
      *        HALB VIER at 3:20 does, and 0 otherwise.
      */
-    byte hour_offset;
+    uint8_t hour_offset;
     ClockWords::MinutesWordsType words; /*!< The minute words, `kNone` in each unused place. */
   };
 
   /*! \brief A time of day in hours and minutes, as SetTime(TimeType) takes it. */
   struct TimeType {
-    byte hour;   /*!< The hour, 0 to 23. */
-    byte minute; /*!< The minute, 0 to 59. */
+    uint8_t hour;   /*!< The hour, 0 to 23. */
+    uint8_t minute; /*!< The minute, 0 to 59. */
   };
 
  private:
@@ -87,11 +87,11 @@ class Clock {
   using HourTableElementType = HourType;
   using MinuteTableElementType = MinuteType;
 
-  static constexpr byte kNumberOfHours{12u};          /*!< The hours of the clock face. */
-  static constexpr byte kNumberOfHoursPerDay{24u};    /*!< The hours of a day. */
-  static constexpr byte kNumberOfMinutesPerHour{60u}; /*!< The minutes of an hour. */
-  static constexpr byte kMinuteStepInMinutes{5u};     /*!< The minutes of one step of the words. */
-  static constexpr byte kNumberOfMinuteSteps{12u};    /*!< The steps of an hour. */
+  static constexpr uint8_t kNumberOfHours{12u};          /*!< The hours of the clock face. */
+  static constexpr uint8_t kNumberOfHoursPerDay{24u};    /*!< The hours of a day. */
+  static constexpr uint8_t kNumberOfMinutesPerHour{60u}; /*!< The minutes of an hour. */
+  static constexpr uint8_t kMinuteStepInMinutes{5u};  /*!< The minutes of one step of the words. */
+  static constexpr uint8_t kNumberOfMinuteSteps{12u}; /*!< The steps of an hour. */
 
   static constexpr bool kShowItIsPermanentlyInitValue{CLOCK_SHOW_IT_IS_PERMANENTLY != 0};
 
@@ -103,7 +103,8 @@ class Clock {
    */
   bool show_it_is_permanently_{kShowItIsPermanentlyInitValue};
 
-  static constexpr byte kNumberOfHourModes{static_cast<byte>(HourModeType::kNumberOfHourModes)};
+  static constexpr uint8_t kNumberOfHourModes{
+      static_cast<uint8_t>(HourModeType::kNumberOfHourModes)};
 
   // One row per hour mode and per mode; Clock.cpp says what each holds.
   using HoursTableType = utl::array<utl::array<HourType, kNumberOfHours>, kNumberOfHourModes>;
@@ -121,7 +122,7 @@ class Clock {
    * covers, and costs 54 bytes of flash that way; an hour, two bytes and one pgm_read_word(), saved
    * 12.
    */
-  [[nodiscard]] MinuteTableElementType GetMinutesTableElement(byte minute) const {
+  [[nodiscard]] MinuteTableElementType GetMinutesTableElement(uint8_t minute) const {
     MinuteTableElementType minutes_table_element;
     // NOLINTNEXTLINE(bugprone-unsafe-functions): flash_span costs more, as above.
     memcpy_P(&minutes_table_element,
@@ -130,13 +131,13 @@ class Clock {
     return minutes_table_element;
   }
 
-  static HourTableElementType GetHoursTableElement(HourModeType hour_mode, byte hour) {
+  static HourTableElementType GetHoursTableElement(HourModeType hour_mode, uint8_t hour) {
     return utl::flash_span<HourTableElementType>{kHoursTable[utl::to_underlying(hour_mode)]}[hour];
   }
 
-  static bool CalculateItIs(byte minute);
+  static bool CalculateItIs(uint8_t minute);
 
-  static byte Transform24hTo12hFormat(byte hour) { return hour % kNumberOfHours; }
+  static uint8_t Transform24hTo12hFormat(uint8_t hour) { return hour % kNumberOfHours; }
 
   static constexpr ModeType ToNextMode(ModeType mode) {
     return ((utl::to_underlying(mode) + 1u) >= kNumberOfModes)
@@ -178,7 +179,7 @@ class Clock {
    * \return Ok, or ClockError::kInvalidTime if `hour` is above 23 or `minute` above 59;
    *         `clock_words` is then left as it was.
    */
-  utl::Status GetClockWords(byte hour, byte minute, ClockWords& clock_words) const;
+  utl::Status GetClockWords(uint8_t hour, uint8_t minute, ClockWords& clock_words) const;
 
   /*!
    * \brief Returns in `clock_words_list` the words that say `hour`:`minute` in the current mode, as
@@ -192,7 +193,8 @@ class Clock {
    * \return Ok, or ClockError::kInvalidTime if `hour` is above 23 or `minute` above 59;
    *         `clock_words_list` is then left as it was.
    */
-  utl::Status GetClockWords(byte hour, byte minute, ClockWordsListType& clock_words_list) const;
+  utl::Status GetClockWords(uint8_t hour, uint8_t minute,
+                            ClockWordsListType& clock_words_list) const;
 
   /*!
    * \brief Sets whether ES IST stands at every time, or only at the full and the half hour.
@@ -249,7 +251,7 @@ class Clock {
    * \param[in] minute The minute.
    * \return True if `hour` lies below 24 and `minute` below 60.
    */
-  static constexpr bool IsTimeValid(byte hour, byte minute) {
+  static constexpr bool IsTimeValid(uint8_t hour, uint8_t minute) {
     return (hour < kNumberOfHoursPerDay) && (minute < kNumberOfMinutesPerHour);
   }
 
@@ -273,7 +275,7 @@ class Clock {
    * \return Ok, or ClockError::kInvalidTime if `hour` is above 23 or `minute` above 59; nothing is
    *         then lit.
    */
-  [[nodiscard]] utl::Status SetTime(byte hour, byte minute) const;
+  [[nodiscard]] utl::Status SetTime(uint8_t hour, uint8_t minute) const;
 
   /*!
    * \brief Lights the words of `clock_words_table`, each word whole.
@@ -295,7 +297,7 @@ class Clock {
    * \param[in] max_length The letters to light of each word; 0, or a length the word does not
    *                       exceed, lights it whole.
    */
-  static void SetTime(ClockWords::WordsListType clock_words_table, byte max_length);
+  static void SetTime(ClockWords::WordsListType clock_words_table, uint8_t max_length);
 
   /*!
    * \brief Asks the display to show what is lit, through Display::Show().
@@ -310,10 +312,10 @@ class Clock {
    *
    * \param[in] hour The hour, 0 to 23.
    * \param[in] minute The minute, 0 to 59.
-   * \return Ok, or the error of SetTime(byte, byte), else that of Show(); Show() is called either
-   *         way.
+   * \return Ok, or the error of SetTime(uint8_t, uint8_t), else that of Show(); Show() is called
+   *         either way.
    */
-  [[nodiscard]] utl::Status Refresh(byte hour, byte minute) const;
+  [[nodiscard]] utl::Status Refresh(uint8_t hour, uint8_t minute) const;
 };
 
 #endif  // WORDCLOCK_SRC_CLOCK_CLOCK_H_

@@ -47,11 +47,11 @@
  */
 class Uptime {
  private:
-  static constexpr byte kTaskCycle{UPTIME_TASK_CYCLE};
+  static constexpr uint8_t kTaskCycle{UPTIME_TASK_CYCLE};
 
-  static constexpr byte kSecondsPerMinute{60u};
-  static constexpr byte kMinutesPerHour{60u};
-  static constexpr byte kHoursPerDay{24u};
+  static constexpr uint8_t kSecondsPerMinute{60u};
+  static constexpr uint8_t kMinutesPerHour{60u};
+  static constexpr uint8_t kHoursPerDay{24u};
 
   /*
    * 179 years, which no clock reaches - but it holds there rather than rolling over,
@@ -60,15 +60,15 @@ class Uptime {
    */
   static constexpr uint16_t kDaysMaximum{65535u};
 
-  byte seconds_{0u};
-  byte minutes_{0u};
-  byte hours_{0u};
+  uint8_t seconds_{0u};
+  uint8_t minutes_{0u};
+  uint8_t hours_{0u};
   uint16_t days_{0u};
 
   Uptime() {}
   ~Uptime() = default;
 
-  static bool Carry(byte& value, byte limit);
+  static bool Carry(uint8_t& value, uint8_t limit);
 
  public:
   /*! \brief Returns the one uptime of the firmware. */
@@ -83,16 +83,16 @@ class Uptime {
   Uptime& operator=(Uptime const&) = delete;
 
   /*! \brief Returns the scheduler ticks between two calls of Task(), UPTIME_TASK_CYCLE. */
-  static constexpr byte GetTaskCycle() { return kTaskCycle; }
+  static constexpr uint8_t GetTaskCycle() { return kTaskCycle; }
 
   /*! \brief Returns the whole days counted so far, up to 65535. */
   [[nodiscard]] uint16_t GetDays() const { return days_; }
 
   /*! \brief Returns the whole hours counted so far beyond the days, 0 to 23. */
-  [[nodiscard]] byte GetHours() const { return hours_; }
+  [[nodiscard]] uint8_t GetHours() const { return hours_; }
 
   /*! \brief Returns the whole minutes counted so far beyond the hours, 0 to 59. */
-  [[nodiscard]] byte GetMinutes() const { return minutes_; }
+  [[nodiscard]] uint8_t GetMinutes() const { return minutes_; }
 
   /*!
    * \brief Counts one second.

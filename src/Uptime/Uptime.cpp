@@ -13,7 +13,7 @@
  * carry is the whole of the arithmetic here, so it is worth its own name - Task() then
  * reads as the three places it applies to.
  */
-bool Uptime::Carry(byte& value, byte limit) {
+bool Uptime::Carry(uint8_t& value, uint8_t limit) {
   value++;
   if (value < limit) {
     return false;
