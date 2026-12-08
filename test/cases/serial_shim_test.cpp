@@ -21,11 +21,11 @@ TEST(SerialShimTest, SpeaksLatin1) {
       "ck"};
   wxString const text{SerialShim::FromFirmware(answer)};
 
-  EXPECT_TRUE(text == wxString::FromUTF8("7 T=Gl\xC3\xBC"
-                                         "ck"))
+  EXPECT_EQ(text, wxString::FromUTF8("7 T=Gl\xC3\xBC"
+                                     "ck"))
       << "an answer with an umlaut must convert whole";
-  EXPECT_TRUE(answer == std::string_view{SerialShim::ToFirmware(text).data()})
+  EXPECT_EQ(std::string_view{SerialShim::ToFirmware(text).data()}, answer)
       << "and must reach the line sink as the same Latin-1 bytes";
-  EXPECT_TRUE(SerialShim::FromFirmware('\xFC') == wxString::FromUTF8("\xC3\xBC"))
+  EXPECT_EQ(SerialShim::FromFirmware('\xFC'), wxString::FromUTF8("\xC3\xBC"))
       << "a single umlaut must convert as well";
 }

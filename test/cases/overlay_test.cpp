@@ -45,10 +45,10 @@ TEST(OverlayTest, ShowNowProcedures) {
   PixelBufferType const clock_face{ShowClockFace(10u, 4u)};
 
   display.Test();
-  EXPECT_TRUE(!ArePixelsEqual(ReadPixels(), clock_face))
+  EXPECT_FALSE(ArePixelsEqual(ReadPixels(), clock_face))
       << "the display test must reach the letters";
   display_manager.Task();
-  EXPECT_TRUE(!ArePixelsEqual(ReadPixels(), clock_face))
+  EXPECT_FALSE(ArePixelsEqual(ReadPixels(), clock_face))
       << "a task inside the same word set must not undo the display test";
   EXPECT_TRUE(display_manager.RefreshClock().IsOk()) << "the clock must be refreshable";
   EXPECT_TRUE(ArePixelsEqual(ReadPixels(), clock_face))
@@ -57,10 +57,10 @@ TEST(OverlayTest, ShowNowProcedures) {
   animations.SetAnimation(FirstAnimation());
   EXPECT_TRUE(DisplayManager::StartAnimation().IsOk())
       << "the selected animation must start on demand";
-  EXPECT_TRUE(animations.GetState() == Animations::StateType::kPending)
+  EXPECT_EQ(animations.GetState(), Animations::StateType::kPending)
       << "the started animation must be running";
   EXPECT_TRUE(display_manager.AbortAnimation().IsOk()) << "a running animation must be abortable";
-  EXPECT_TRUE(animations.GetState() == Animations::StateType::kIdle)
+  EXPECT_EQ(animations.GetState(), Animations::StateType::kIdle)
       << "the aborted animation must be idle";
   EXPECT_TRUE(ArePixelsEqual(ReadPixels(), clock_face)) << "the abort must put the clock face back";
   animations.SetAnimation(Animations::AnimationIdType::kNone);
@@ -69,13 +69,13 @@ TEST(OverlayTest, ShowNowProcedures) {
   // instead of drawing underneath it.
   overlays.SetDateIsActive(true);
   EXPECT_TRUE(overlays.ShowDateNow().IsOk()) << "an active overlay must start on demand";
-  EXPECT_TRUE(overlays.GetState() == Overlays::OverlayType::StateType::kShow)
+  EXPECT_EQ(overlays.GetState(), Overlays::OverlayType::StateType::kShow)
       << "the started overlay must show";
-  EXPECT_TRUE(overlays.ShowDateNow() == OverlayError::kBusy)
+  EXPECT_EQ(overlays.ShowDateNow(), OverlayError::kBusy)
       << "a second overlay must not start while one shows";
-  EXPECT_TRUE(display_manager.RefreshClock() == DisplayManagerError::kOverlayShowing)
+  EXPECT_EQ(display_manager.RefreshClock(), DisplayManagerError::kOverlayShowing)
       << "the clock must not be refreshed under an overlay";
-  EXPECT_TRUE(DisplayManager::StartAnimation() == DisplayManagerError::kOverlayShowing)
+  EXPECT_EQ(DisplayManager::StartAnimation(), DisplayManagerError::kOverlayShowing)
       << "no animation must start under an overlay";
 
   // Stands in for what the overlay's text draws, which needs the scheduler this test
@@ -84,9 +84,9 @@ TEST(OverlayTest, ShowNowProcedures) {
   display.Test();
 
   EXPECT_TRUE(overlays.Abort().IsOk()) << "a showing overlay must be abortable";
-  EXPECT_TRUE(overlays.GetState() != Overlays::OverlayType::StateType::kShow)
+  EXPECT_NE(overlays.GetState(), Overlays::OverlayType::StateType::kShow)
       << "the aborted overlay must stop showing";
-  EXPECT_TRUE(overlays.Abort() == OverlayError::kNoneShowing)
+  EXPECT_EQ(overlays.Abort(), OverlayError::kNoneShowing)
       << "aborting with no overlay showing must be refused";
 
   display_manager.Task();
@@ -94,7 +94,7 @@ TEST(OverlayTest, ShowNowProcedures) {
       << "the end of an overlay must put the clock face back";
 
   overlays.SetDateIsActive(false);
-  EXPECT_TRUE(overlays.ShowDateNow() == OverlayError::kSwitchedOff)
+  EXPECT_EQ(overlays.ShowDateNow(), OverlayError::kSwitchedOff)
       << "a switched-off overlay must not be started";
 }
 
@@ -119,7 +119,7 @@ TEST(OverlayTest, TemperatureOverlayWithoutSensor) {
       << "without a reading there is no temperature, and no string of one";
 
   overlays.SetTemperatureIsActive(true);
-  EXPECT_TRUE(overlays.ShowTemperatureNow() == OverlayError::kNothingToShow)
+  EXPECT_EQ(overlays.ShowTemperatureNow(), OverlayError::kNothingToShow)
       << "an overlay with no reading must not start";
 
   DS3231::SetSimulatedTemperature(215);
@@ -127,9 +127,9 @@ TEST(OverlayTest, TemperatureOverlayWithoutSensor) {
   EXPECT_TRUE(overlays.ShowTemperatureNow().IsOk()) << "a reading must let the overlay start";
   // Split around the escape on purpose: "\xB0C" would swallow the C as a third hex digit
   // and stop compiling, which is the trap this string invites.
-  EXPECT_TRUE(
-      "21.5\xB0"
-      "C" == std::string_view{overlays.GetTemperatureString()})
+  EXPECT_EQ(std::string_view{overlays.GetTemperatureString()},
+            "21.5\xB0"
+            "C")
       << "the overlay must show the dialled-in reading";
 
   /*
@@ -170,8 +170,8 @@ TEST(OverlayTest, TemperatureOverlayWithoutSensor) {
                utl::IndexError::kOutOfRange) &&
               (short_by_one[0] == '\0'))
       << "a buffer too short for the reading must be refused and emptied";
-  EXPECT_TRUE(Temperature::GetInstance().GetTemperatureString(utl::span<char>{}) ==
-              utl::IndexError::kOutOfRange)
+  EXPECT_EQ(Temperature::GetInstance().GetTemperatureString(utl::span<char>{}),
+            utl::IndexError::kOutOfRange)
       << "a buffer with no room at all must be refused without a write";
   utl::array<char, Temperature::kStringToShowLength - 1u> shown_short_by_one{{'x'}};
   EXPECT_TRUE((Temperature::GetInstance().GetTemperatureStringToShow(shown_short_by_one) ==
@@ -201,14 +201,14 @@ TEST(OverlayTest, DateOverlayWritesTheDate) {
   // A day and a month of one digit each, with no leading zero.
   clock.SetDate(ClockDate{2026u, 3u, 1u});
   EXPECT_TRUE(overlays.ShowDateNow().IsOk()) << "the date overlay must start";
-  EXPECT_TRUE("1.3.2026" == std::string_view{overlays.GetDateString()})
+  EXPECT_EQ(std::string_view{overlays.GetDateString()}, "1.3.2026")
       << "the date must be written without leading zeros";
   EXPECT_TRUE(overlays.Abort().IsOk()) << "the overlay must end again";
 
   // The longest date there is, which fills the buffer to its terminator.
   clock.SetDate(ClockDate{2099u, 12u, 31u});
   EXPECT_TRUE(overlays.ShowDateNow().IsOk()) << "the date overlay must start";
-  EXPECT_TRUE("31.12.2099" == std::string_view{overlays.GetDateString()})
+  EXPECT_EQ(std::string_view{overlays.GetDateString()}, "31.12.2099")
       << "the longest date must be written whole";
   EXPECT_TRUE(overlays.Abort().IsOk()) << "the overlay must end again";
 
@@ -246,12 +246,12 @@ TEST(OverlayTest, PeriodAndEndurance) {
   /* A minute the raster covers, but before the second it starts on. */
   SetTime(10u, 8u, 29u);
   overlays.Task();
-  EXPECT_TRUE(overlays.GetState() != Overlays::OverlayType::StateType::kShow)
+  EXPECT_NE(overlays.GetState(), Overlays::OverlayType::StateType::kShow)
       << "an overlay must not start before its second";
 
   SetTime(10u, 8u, 30u);
   overlays.Task();
-  EXPECT_TRUE(overlays.GetState() == Overlays::OverlayType::StateType::kShow)
+  EXPECT_EQ(overlays.GetState(), Overlays::OverlayType::StateType::kShow)
       << "an overlay must start on its second";
 
   /*
@@ -266,21 +266,21 @@ TEST(OverlayTest, PeriodAndEndurance) {
     overlays.Task();
     seconds++;
   }
-  EXPECT_TRUE(overlays.GetState() != Overlays::OverlayType::StateType::kShow)
+  EXPECT_NE(overlays.GetState(), Overlays::OverlayType::StateType::kShow)
       << "an overlay must end by itself";
-  EXPECT_TRUE(seconds == 3) << "and after exactly the endurance it was given";
+  EXPECT_EQ(seconds, 3) << "and after exactly the endurance it was given";
 
   /* A minute the raster does not cover. */
   SetTime(10u, 9u, 30u);
   overlays.Task();
-  EXPECT_TRUE(overlays.GetState() != Overlays::OverlayType::StateType::kShow)
+  EXPECT_NE(overlays.GetState(), Overlays::OverlayType::StateType::kShow)
       << "an overlay must not start outside its period";
 
   /* Switched off, it does not fire at all. */
   overlays.SetDateIsActive(false);
   SetTime(10u, 12u, 30u);
   overlays.Task();
-  EXPECT_TRUE(overlays.GetState() != Overlays::OverlayType::StateType::kShow)
+  EXPECT_NE(overlays.GetState(), Overlays::OverlayType::StateType::kShow)
       << "an overlay that is switched off must stay away";
 }
 
@@ -330,11 +330,11 @@ TEST(OverlayTest, SwitchedOffWhileItShows) {
   overlays.Task();
   SetTime(10u, 20u, 32u);
   overlays.Task();
-  EXPECT_TRUE(overlays.GetState() == Overlays::OverlayType::StateType::kShow)
+  EXPECT_EQ(overlays.GetState(), Overlays::OverlayType::StateType::kShow)
       << "the date overlay must show";
 
   overlays.SetDateIsActive(false);
-  EXPECT_TRUE(Text::GetInstance().GetState() == Text::StateType::kIdle)
+  EXPECT_EQ(Text::GetInstance().GetState(), Text::StateType::kIdle)
       << "an overlay switched off while it shows must stop its text";
   overlays.SetDateIsActive(true);
   EXPECT_TRUE(DateOverlayStartsIn(21u)) << "and the next start by period must come";
@@ -344,7 +344,7 @@ TEST(OverlayTest, SwitchedOffWhileItShows) {
   SetTime(10u, 22u, 30u);
   overlays.Task();
   overlays.ResetToDefaults();
-  EXPECT_TRUE(Text::GetInstance().GetState() == Text::StateType::kIdle)
+  EXPECT_EQ(Text::GetInstance().GetState(), Text::StateType::kIdle)
       << "an overlay reset while it shows must stop its text";
   ConfigureDateOverlayEveryMinute();
   EXPECT_TRUE(DateOverlayStartsIn(23u))
@@ -370,20 +370,20 @@ TEST(OverlayTest, StartingOverlayEndsTheAnimation) {
   animations.SetTime(10u, 35u);
   SetTime(10u, 30u, 29u);
   overlays.Task();
-  EXPECT_TRUE(animations.GetState() == Animations::StateType::kPending)
+  EXPECT_EQ(animations.GetState(), Animations::StateType::kPending)
       << "the animation must be running";
   SetTime(10u, 30u, 30u);
   overlays.Task();
-  EXPECT_TRUE(overlays.GetState() == Overlays::OverlayType::StateType::kShow)
+  EXPECT_EQ(overlays.GetState(), Overlays::OverlayType::StateType::kShow)
       << "the date overlay must start";
-  EXPECT_TRUE(animations.GetState() == Animations::StateType::kIdle)
+  EXPECT_EQ(animations.GetState(), Animations::StateType::kIdle)
       << "an overlay that starts by its period must end a running animation";
   overlays.Abort();
 
   DrawClockFace(10u, 4u);
   animations.SetTime(10u, 35u);
   EXPECT_TRUE(overlays.ShowDateNow().IsOk()) << "the date overlay must start now";
-  EXPECT_TRUE(animations.GetState() == Animations::StateType::kIdle)
+  EXPECT_EQ(animations.GetState(), Animations::StateType::kIdle)
       << "an overlay shown now must end a running animation";
   overlays.Abort();
 
@@ -405,13 +405,13 @@ TEST(OverlayTest, ValidInDaysCountsFromTheDate) {
   overlays.SetDateValidInDays(3u);
 
   RealTimeClock::GetInstance().SetDate(ClockDate(2026u, 12u, 21u));
-  EXPECT_TRUE(!DateOverlayStartsIn(40u)) << "valid-in-days must not reach the days before the date";
+  EXPECT_FALSE(DateOverlayStartsIn(40u)) << "valid-in-days must not reach the days before the date";
   RealTimeClock::GetInstance().SetDate(ClockDate(2026u, 12u, 24u));
   EXPECT_TRUE(DateOverlayStartsIn(41u)) << "the date itself must be in the window";
   RealTimeClock::GetInstance().SetDate(ClockDate(2026u, 12u, 27u));
   EXPECT_TRUE(DateOverlayStartsIn(42u)) << "the last day of the window must be in it";
   RealTimeClock::GetInstance().SetDate(ClockDate(2026u, 12u, 28u));
-  EXPECT_TRUE(!DateOverlayStartsIn(43u)) << "the day after the window must not be in it";
+  EXPECT_FALSE(DateOverlayStartsIn(43u)) << "the day after the window must not be in it";
 
   overlays.SetDateMonth(12u);
   overlays.SetDateDay(30u);
@@ -422,7 +422,7 @@ TEST(OverlayTest, ValidInDaysCountsFromTheDate) {
   overlays.SetDateMonth(1u);
   overlays.SetDateDay(2u);
   RealTimeClock::GetInstance().SetDate(ClockDate(2026u, 12u, 31u));
-  EXPECT_TRUE(!DateOverlayStartsIn(45u)) << "nor the days before the date across the year";
+  EXPECT_FALSE(DateOverlayStartsIn(45u)) << "nor the days before the date across the year";
 
   overlays.SetDateMonth(0u);
   overlays.SetDateDay(0u);

@@ -40,26 +40,26 @@ TEST(AccessorTest, ReadingPastTheEndIsEmpty) {
               (unlit_output.GetBlue() == 0u))
       << "and so must the dimmed copy of it";
 
-  EXPECT_TRUE(pixels.GetPixelAt(kPastTheStrip).status() == utl::IndexError::kOutOfRange)
+  EXPECT_EQ(pixels.GetPixelAt(kPastTheStrip).status(), utl::IndexError::kOutOfRange)
       << "the checked form must still refuse it, as out of range";
 
   Display const& display{Display::GetInstance()};
-  EXPECT_TRUE(!display.GetPixel(DISPLAY_NUMBER_OF_PIXELS))
+  EXPECT_FALSE(display.GetPixel(DISPLAY_NUMBER_OF_PIXELS))
       << "a display pixel past the last one must read as dark";
-  EXPECT_TRUE(!display.GetPixel(DISPLAY_NUMBER_OF_COLUMNS, 0u))
+  EXPECT_FALSE(display.GetPixel(DISPLAY_NUMBER_OF_COLUMNS, 0u))
       << "and so must a column past the last one";
 
-  EXPECT_TRUE(display_characters::GetCharacter(DISPLAY_CHARACTERS_NUMBER_OF_CHARACTERS) ==
-              display_characters::kNoCharacter)
+  EXPECT_EQ(display_characters::GetCharacter(DISPLAY_CHARACTERS_NUMBER_OF_CHARACTERS),
+            display_characters::kNoCharacter)
       << "an index past the letter table must read as no character";
-  EXPECT_TRUE(display_characters::GetCharacter(DISPLAY_CHARACTERS_NUMBER_OF_COLUMNS, 0u) ==
-              display_characters::kNoCharacter)
+  EXPECT_EQ(display_characters::GetCharacter(DISPLAY_CHARACTERS_NUMBER_OF_COLUMNS, 0u),
+            display_characters::kNoCharacter)
       << "and so must a column past the plate";
 
-  EXPECT_TRUE(
-      display_words::GetDisplayWord(display_words::WordIdType::kNumberOfWords).GetLength() == 0u)
+  EXPECT_EQ(display_words::GetDisplayWord(display_words::WordIdType::kNumberOfWords).GetLength(),
+            0u)
       << "a word that is not in the table must have no length";
-  EXPECT_TRUE(display_words::GetDisplayWordLength(display_words::WordIdType::kNumberOfWords) == 0u)
+  EXPECT_EQ(display_words::GetDisplayWordLength(display_words::WordIdType::kNumberOfWords), 0u)
       << "which is what the length on its own answers too";
 }
 
@@ -74,19 +74,18 @@ TEST(AccessorTest, WritingPastTheEndIsRefused) {
   display.Clear();
   PixelBufferType const before{ReadPixels()};
 
-  EXPECT_TRUE(Pixels::GetInstance().SetPixel(PIXELS_NUMBER_OF_PIXELS,
-                                             Pixels::PixelType(255u, 255u, 255u)) ==
-              utl::IndexError::kOutOfRange)
+  EXPECT_EQ(
+      Pixels::GetInstance().SetPixel(PIXELS_NUMBER_OF_PIXELS, Pixels::PixelType(255u, 255u, 255u)),
+      utl::IndexError::kOutOfRange)
       << "a pixel past the strip must be refused as out of range";
-  EXPECT_TRUE(Pixels::GetInstance().ClearPixel(PIXELS_NUMBER_OF_PIXELS) ==
-              utl::IndexError::kOutOfRange)
+  EXPECT_EQ(Pixels::GetInstance().ClearPixel(PIXELS_NUMBER_OF_PIXELS), utl::IndexError::kOutOfRange)
       << "and so must clearing one";
-  EXPECT_TRUE(display.SetPixel(DISPLAY_NUMBER_OF_PIXELS) == utl::IndexError::kOutOfRange)
+  EXPECT_EQ(display.SetPixel(DISPLAY_NUMBER_OF_PIXELS), utl::IndexError::kOutOfRange)
       << "a display pixel past the last one must be refused";
-  EXPECT_TRUE(display.SetPixel(DISPLAY_NUMBER_OF_COLUMNS, 0u) == utl::IndexError::kOutOfRange)
+  EXPECT_EQ(display.SetPixel(DISPLAY_NUMBER_OF_COLUMNS, 0u), utl::IndexError::kOutOfRange)
       << "and so must a column past the last one";
-  EXPECT_TRUE(display.SetWord(display_words::WordIdType::kNumberOfWords) ==
-              utl::IndexError::kOutOfRange)
+  EXPECT_EQ(display.SetWord(display_words::WordIdType::kNumberOfWords),
+            utl::IndexError::kOutOfRange)
       << "a word that is not in the table must be refused";
 
   EXPECT_TRUE(ArePixelsEqual(before, ReadPixels()))
@@ -104,7 +103,7 @@ TEST(AccessorTest, GlyphAccessorsRefusePastTheGlyph) {
   utl::Result<uint16_t> const row{rows.GetRowAt(0u)};
 
   EXPECT_TRUE(row.IsOk() && (row.value() == 0b11u)) << "a row of the glyph must read back";
-  EXPECT_TRUE(rows.GetRowAt(3u).status() == utl::IndexError::kOutOfRange)
+  EXPECT_EQ(rows.GetRowAt(3u).status(), utl::IndexError::kOutOfRange)
       << "a row past the glyph must be refused as out of range";
   EXPECT_TRUE((Glyph::GetNumberOfRows() == 3u) && (rows.GetRow(2u) == 0b10u))
       << "the unchecked row must read the same as the checked one";
@@ -113,7 +112,7 @@ TEST(AccessorTest, GlyphAccessorsRefusePastTheGlyph) {
   utl::Result<uint16_t> const column{columns.GetColumn(2u)};
 
   EXPECT_TRUE(column.IsOk() && (column.value() == 0b10u)) << "a column of the glyph must read back";
-  EXPECT_TRUE(columns.GetColumn(3u).status() == utl::IndexError::kOutOfRange)
+  EXPECT_EQ(columns.GetColumn(3u).status(), utl::IndexError::kOutOfRange)
       << "a column past the glyph must be refused as out of range";
 }
 
@@ -153,16 +152,13 @@ TEST(AccessorTest, WordAccessorsCheckBothWays) {
       << "ES must stand at the top left, two letters long";
 
   constexpr display_words::WordIdType kNotAWord{display_words::WordIdType::kNumberOfWords};
-  EXPECT_TRUE(display_words::GetDisplayWordLengthAt(kNotAWord).status() ==
-              utl::IndexError::kOutOfRange)
+  EXPECT_EQ(display_words::GetDisplayWordLengthAt(kNotAWord).status(), utl::IndexError::kOutOfRange)
       << "a word that is not in the table must be refused as out of range, for its length";
-  EXPECT_TRUE(display_words::GetDisplayWordColumnAt(kNotAWord).status() ==
-              utl::IndexError::kOutOfRange)
+  EXPECT_EQ(display_words::GetDisplayWordColumnAt(kNotAWord).status(), utl::IndexError::kOutOfRange)
       << "and the column";
-  EXPECT_TRUE(display_words::GetDisplayWordRowAt(kNotAWord).status() ==
-              utl::IndexError::kOutOfRange)
+  EXPECT_EQ(display_words::GetDisplayWordRowAt(kNotAWord).status(), utl::IndexError::kOutOfRange)
       << "and the row";
-  EXPECT_TRUE(display_words::GetDisplayWordAt(kNotAWord).status() == utl::IndexError::kOutOfRange)
+  EXPECT_EQ(display_words::GetDisplayWordAt(kNotAWord).status(), utl::IndexError::kOutOfRange)
       << "and the word";
 }
 
@@ -202,10 +198,10 @@ TEST(AccessorTest, GridRowsAndColumnsReadTheLitPixels) {
   Display::PixelColumnType const column_3{
       LineBits::Combine(LineBits::ToMask(0u), LineBits::ToMask(kLastRow))};
 
-  EXPECT_TRUE(display.GetPixelRow(0u) == top_row) << "a row must read bit n for column n";
-  EXPECT_TRUE(display.GetPixelRow(1u) == 0u) << "and an empty row as none";
-  EXPECT_TRUE(display.GetPixelColumn(3u) == column_3) << "a column must read bit n for row n";
-  EXPECT_TRUE(display.GetPixelColumn(kLastColumn) == 1u) << "and the last column its one pixel";
+  EXPECT_EQ(display.GetPixelRow(0u), top_row) << "a row must read bit n for column n";
+  EXPECT_EQ(display.GetPixelRow(1u), 0u) << "and an empty row as none";
+  EXPECT_EQ(display.GetPixelColumn(3u), column_3) << "a column must read bit n for row n";
+  EXPECT_EQ(display.GetPixelColumn(kLastColumn), 1u) << "and the last column its one pixel";
 
   // The checked form answers what the unchecked one does, and refuses what lies off the grid.
   utl::Result<Display::PixelRowType> const row{display.GetPixelRowAt(0u)};
@@ -213,14 +209,13 @@ TEST(AccessorTest, GridRowsAndColumnsReadTheLitPixels) {
   utl::Result<Display::PixelColumnType> const column{display.GetPixelColumnAt(3u)};
   EXPECT_TRUE(column.IsOk() && (column.value() == column_3)) << "and the same column";
 
-  EXPECT_TRUE(display.GetPixelRowAt(DISPLAY_NUMBER_OF_ROWS).status() ==
-              utl::IndexError::kOutOfRange)
+  EXPECT_EQ(display.GetPixelRowAt(DISPLAY_NUMBER_OF_ROWS).status(), utl::IndexError::kOutOfRange)
       << "a row off the grid must be refused as out of range";
-  EXPECT_TRUE(display.GetPixelRow(DISPLAY_NUMBER_OF_ROWS) == 0u) << "and answered as dark";
-  EXPECT_TRUE(display.GetPixelColumnAt(DISPLAY_NUMBER_OF_COLUMNS).status() ==
-              utl::IndexError::kOutOfRange)
+  EXPECT_EQ(display.GetPixelRow(DISPLAY_NUMBER_OF_ROWS), 0u) << "and answered as dark";
+  EXPECT_EQ(display.GetPixelColumnAt(DISPLAY_NUMBER_OF_COLUMNS).status(),
+            utl::IndexError::kOutOfRange)
       << "a column off the grid must be refused as out of range";
-  EXPECT_TRUE(display.GetPixelColumn(DISPLAY_NUMBER_OF_COLUMNS) == 0u) << "and answered as dark";
+  EXPECT_EQ(display.GetPixelColumn(DISPLAY_NUMBER_OF_COLUMNS), 0u) << "and answered as dark";
 
   display.Clear();
 }
