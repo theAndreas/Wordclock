@@ -37,13 +37,11 @@
 class Settings : public wxDialog {
  private:
   /* Own range, so the ids stay clear of the pixel matrix window's. */
-  enum {
-    kIdSliderIlluminance = 2000,
-    kIdStaticBoxIlluminance,
-    kIdSliderTemperature,
-    kIdCheckboxTemperatureConnected,
-    kIdStaticBoxTemperature
-  };
+  static constexpr int kIdSliderIlluminance{2000};
+  static constexpr int kIdStaticBoxIlluminance{2001};
+  static constexpr int kIdSliderTemperature{2002};
+  static constexpr int kIdCheckboxTemperatureConnected{2003};
+  static constexpr int kIdStaticBoxTemperature{2004};
 
   wxSlider* illuminance_slider_{nullptr};
   wxSlider* temperature_slider_{nullptr};

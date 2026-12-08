@@ -58,7 +58,7 @@ class WordclockApp : public wxApp {
   wxTimer timer_;
   wxDECLARE_EVENT_TABLE();
 
-  enum { kTimerId = 1500 };
+  static constexpr int kTimerId{1500};
 };
 
 #endif  // WORDCLOCK_PLATFORM_SIMULATOR_WORDCLOCKAPP_H_

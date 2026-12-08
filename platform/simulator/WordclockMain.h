@@ -34,7 +34,7 @@ class WordclockMain {
  protected:
  private:
   Scheduler wc_scheduler_;
-  enum { kTimerId = 1500 };
+  static constexpr int kTimerId{1500};
 };
 
 #endif  // WORDCLOCK_PLATFORM_SIMULATOR_WORDCLOCKMAIN_H_

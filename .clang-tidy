@@ -45,18 +45,14 @@ Checks: >
   -bugprone-std-namespace-modification,
   -bugprone-suspicious-enum-usage,
   -cert-err58-cpp,
-  -cert-int09-c,
   -cppcoreguidelines-pro-type-union-access,
   -misc-header-include-cycle,
   -misc-include-cleaner,
   -performance-enum-size,
-  -readability-enum-initial-value,
   -bugprone-throwing-static-initialization,
-  -clang-diagnostic-enum-enum-conversion,
   -cppcoreguidelines-avoid-do-while,
   -cppcoreguidelines-pro-type-reinterpret-cast,
   -cppcoreguidelines-pro-type-vararg,
-  -cppcoreguidelines-use-enum-class,
   -google-runtime-float,
   -google-runtime-int,
   -misc-non-private-member-variables-in-classes,
@@ -124,12 +120,6 @@ Checks: >
 # cert-err58-cpp, bugprone-throwing-static-initialization: one check under two names. It reports
 #   the singletons and the PROGMEM tables, a static object whose constructor could throw. Nothing
 #   here throws, and the whole design is static objects.
-# cert-int09-c, readability-enum-initial-value: one check under two names. It reports
-#   enumerations whose first values are given and the rest counted, which is how a hardware
-#   command set is written down: BH1750::ModeType carries the chip's opcodes.
-# clang-diagnostic-enum-enum-conversion: the same as bugprone-suspicious-enum-usage, from the
-#   compiler: wxWidgets' flags, and the AVR vendor header's group configurations, which are
-#   enumerations of their own that a register takes ORed together, USART_CMODE | USART_CHSIZE.
 # cppcoreguidelines-avoid-do-while: a do-while is the loop that runs at least once, as writing
 #   the digits of a number does for 0; the while it would become needs its first pass written
 #   out before it.
@@ -141,8 +131,6 @@ Checks: >
 #   avoidable but by memcpy, which hides the same cast in a call.
 # cppcoreguidelines-pro-type-vararg: snprintf is the formatting every target has; the AVR has no
 #   <format> and no streams.
-# cppcoreguidelines-use-enum-class: the simulator's window ids are the int-valued enums wxWidgets
-#   takes them as.
 # google-runtime-int, google-runtime-float: every finding is a name that is someone else's -
 #   Arduino's millis() and Print::print(unsigned long), and the list of integer and floating
 #   point types the AVR's stand-in for <type_traits> has to spell as the standard does.
@@ -176,7 +164,7 @@ Checks: >
 #   the window they are given to deletes, so the pointer kept to one is rightly not its owner. An
 #   owner<T> of our own, written for the check alone, would say nothing the code does not.
 #
-# Wordclock's own, for now: every check after readability-enum-initial-value found
+# Wordclock's own, for now: every check from modernize-macro-to-enum on found
 # something when Wordclock came onto the template, the number given below. Each is answered in a
 # pull request of its own - fixed, or kept off here with its reason - and leaves this list then.
 # The bugprone- and cert- among them were on before; their findings are clang-tidy 23's, which

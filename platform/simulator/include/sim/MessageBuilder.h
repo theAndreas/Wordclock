@@ -44,21 +44,22 @@ class MessageBuilder : public wxDialog {
  private:
   // Own range, clear of the other windows'. The option rows get contiguous ranges of
   // their own, which is what lets one handler serve all of them.
-  enum {
-    kIdStaticBoxMessage = 3000,
-    kIdChoiceCommand,
-    kIdTextCtrlPreview,
-    kIdButtonInsert,
+  static constexpr int kIdStaticBoxMessage{3000};
+  static constexpr int kIdChoiceCommand{3001};
+  static constexpr int kIdTextCtrlPreview{3002};
+  static constexpr int kIdButtonInsert{3003};
 
-    kIdCheckboxOptionFirst = 3100,
-    kIdCheckboxOptionLast = kIdCheckboxOptionFirst + message_catalog::kMaxNumberOfOptions - 1,
+  // The last option row's id, counted from the first's.
+  static constexpr int kIdOptionLastOffset{message_catalog::kMaxNumberOfOptions - 1};
 
-    kIdTextOptionFirst = 3200,
-    kIdTextOptionLast = kIdTextOptionFirst + message_catalog::kMaxNumberOfOptions - 1,
+  static constexpr int kIdCheckboxOptionFirst{3100};
+  static constexpr int kIdCheckboxOptionLast{kIdCheckboxOptionFirst + kIdOptionLastOffset};
 
-    kIdChoiceOptionFirst = 3300,
-    kIdChoiceOptionLast = kIdChoiceOptionFirst + message_catalog::kMaxNumberOfOptions - 1
-  };
+  static constexpr int kIdTextOptionFirst{3200};
+  static constexpr int kIdTextOptionLast{kIdTextOptionFirst + kIdOptionLastOffset};
+
+  static constexpr int kIdChoiceOptionFirst{3300};
+  static constexpr int kIdChoiceOptionLast{kIdChoiceOptionFirst + kIdOptionLastOffset};
 
   /*
    * One row per option of the selected command: whether it is part of the message at

@@ -1,0 +1,7 @@
+# The platform's .clang-tidy, less one check that reads wrong here:
+#
+# clang-diagnostic-enum-enum-conversion: wxWidgets' sizer flags are enumerators of several
+#   enumerations, which a call takes ORed together, wxALL | wxEXPAND; that is how the library
+#   is written, and a cast on each would say nothing.
+InheritParentConfig: true
+Checks: '-clang-diagnostic-enum-enum-conversion'

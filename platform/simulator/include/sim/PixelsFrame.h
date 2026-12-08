@@ -41,16 +41,14 @@ class PixelsFrame : public wxFrame {
   using SizerCharactersType = std::array<wxBoxSizer*, PIXELS_DISPLAY_NUMBER_OF_ROWS>;
 
  private:
-  enum {
-    kIdButtonClear = 1000,
-    kIdButtonSend,
-    kIdTextCtrlOutput,
-    kIdTextCtrlInput,
-    kIdStaticBox,
-    kIdButtonCreate,
-    /* No stock wx id fits the message builder, unlike Settings, About and Quit. */
-    kIdMenuMessage
-  };
+  static constexpr int kIdButtonClear{1000};
+  static constexpr int kIdButtonSend{1001};
+  static constexpr int kIdTextCtrlOutput{1002};
+  static constexpr int kIdTextCtrlInput{1003};
+  static constexpr int kIdStaticBox{1004};
+  static constexpr int kIdButtonCreate{1005};
+  // No stock wx id fits the message builder, unlike Settings, About and Quit.
+  static constexpr int kIdMenuMessage{1006};
 
   wxStaticText* characters_[PIXELS_DISPLAY_NUMBER_OF_ROWS][PIXELS_DISPLAY_NUMBER_OF_COLUMNS]{};
 
