@@ -12,8 +12,8 @@
 #include "I2cBus.h"
 
 namespace {
-constexpr byte kPinSda{4u};
-constexpr byte kPinScl{5u};
+constexpr uint8_t kPinSda{4u};
+constexpr uint8_t kPinScl{5u};
 constexpr uint32_t kFastClockHz{400000u};
 
 TEST(I2cBusTest, OpenSetsThePinsAndTheClock) {

@@ -204,7 +204,7 @@ class SerialPort {
 
   // Long enough for the widest number any overload below prints, plus sign and
   // terminator.
-  static constexpr byte kNumberStringLength{12u};
+  static constexpr uint8_t kNumberStringLength{12u};
 
   SerialPort() {}
   ~SerialPort() = default;

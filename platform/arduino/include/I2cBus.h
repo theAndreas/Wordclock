@@ -39,7 +39,7 @@ class I2cBus {
    * \return Ok, or I2cError::kNotOpen if the core says the bus did not open - which the RP2350's
    *         never does.
    */
-  static utl::Status Open(byte pin_sda, byte pin_scl, uint32_t frequency_hz);
+  static utl::Status Open(uint8_t pin_sda, uint8_t pin_scl, uint32_t frequency_hz);
 };
 
 #endif  // WORDCLOCK_PLATFORM_ARDUINO_INCLUDE_I2CBUS_H_

@@ -88,13 +88,13 @@
 class System {
  public:
   /*! \brief The length of the buffer GetNetworkAddress() writes to. */
-  static constexpr byte kAddressStringLength{SYSTEM_ADDRESS_STRING_LENGTH};
+  static constexpr uint8_t kAddressStringLength{SYSTEM_ADDRESS_STRING_LENGTH};
   /*! \brief The length of the buffer GetLinkQuality() writes to. */
-  static constexpr byte kLinkQualityStringLength{SYSTEM_LINK_QUALITY_STRING_LENGTH};
+  static constexpr uint8_t kLinkQualityStringLength{SYSTEM_LINK_QUALITY_STRING_LENGTH};
   /*! \brief The length of the buffer GetNetworkSsid() writes to. */
-  static constexpr byte kSsidStringLength{SYSTEM_SSID_STRING_LENGTH};
+  static constexpr uint8_t kSsidStringLength{SYSTEM_SSID_STRING_LENGTH};
   /*! \brief The length of a buffer for a pass phrase or for the console's password. */
-  static constexpr byte kPasswordStringLength{SYSTEM_PASSWORD_STRING_LENGTH};
+  static constexpr uint8_t kPasswordStringLength{SYSTEM_PASSWORD_STRING_LENGTH};
 
  private:
   /*

@@ -86,9 +86,9 @@ void dma_channel_configure(uint, dma_channel_config const*, void volatile*, void
  * shifts the driver used, so that a change to those has to be justified against the wire
  * order and not against itself.
  */
-static byte Green(uint32_t word) { return static_cast<byte>((word >> 24u) & 0xFFu); }
-static byte Red(uint32_t word) { return static_cast<byte>((word >> 16u) & 0xFFu); }
-static byte Blue(uint32_t word) { return static_cast<byte>((word >> 8u) & 0xFFu); }
+static uint8_t Green(uint32_t word) { return static_cast<uint8_t>((word >> 24u) & 0xFFu); }
+static uint8_t Red(uint32_t word) { return static_cast<uint8_t>((word >> 16u) & 0xFFu); }
+static uint8_t Blue(uint32_t word) { return static_cast<uint8_t>((word >> 8u) & 0xFFu); }
 
 TEST(FrameTest, PutsWhatIsDrawnOnTheWire) {
   /*

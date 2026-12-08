@@ -592,7 +592,7 @@ TEST(WebTest, SendsOneFramePerIntervalAtMost) {
   DrainFrames();
 
   for (unsigned tick{0u}; tick < (4u * kInterval); tick++) {
-    Pixels::GetInstance().SetPixel(1u, static_cast<byte>(tick + 1u), 0u, 0u);
+    Pixels::GetInstance().SetPixel(1u, static_cast<uint8_t>(tick + 1u), 0u, 0u);
     web.BroadcastFrame();
   }
   EXPECT_EQ(FramesSentTo(7), 4u) << "a display changing every tick still sends one per interval";

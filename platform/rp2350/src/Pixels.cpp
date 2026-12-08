@@ -40,7 +40,7 @@ utl::array<WS2812Pio::WordType, kFrameSize> frame_buffer{};
 
 }  // namespace
 
-void Pixels::Init(byte pin) {
+void Pixels::Init(uint8_t pin) {
   pin_ = pin;
 
   WS2812Pio::GetInstance().Init(pin_);
@@ -81,14 +81,14 @@ utl::Status Pixels::Render() {
 bool Pixels::IsFrameOnTheWire() const { return WS2812Pio::GetInstance().IsBusy(); }
 // NOLINTEND(readability-convert-member-functions-to-static)
 
-utl::Result<Pixels::PixelType> Pixels::GetPixelAt(byte index) const {
+utl::Result<Pixels::PixelType> Pixels::GetPixelAt(uint8_t index) const {
   if (!IsIndexValid(index)) {
     return utl::IndexError::kOutOfRange;
   }
   return pixel_buffer_[ToRow(index)][ToColumn(index)];
 }
 
-Pixels::PixelType Pixels::GetPixel(byte index) const {
+Pixels::PixelType Pixels::GetPixel(uint8_t index) const {
   // An index that is not on the strip has no pixel, and an unlit one is the answer no
   // caller can mistake for an LED that is on.
   if (!IsIndexValid(index)) {
@@ -98,7 +98,7 @@ Pixels::PixelType Pixels::GetPixel(byte index) const {
   return pixel_buffer_[ToRow(index)][ToColumn(index)];
 }
 
-utl::Status Pixels::SetPixel(byte index, PixelType pixel) {
+utl::Status Pixels::SetPixel(uint8_t index, PixelType pixel) {
   if (!IsIndexValid(index)) {
     return utl::IndexError::kOutOfRange;
   }
@@ -108,7 +108,7 @@ utl::Status Pixels::SetPixel(byte index, PixelType pixel) {
   return utl::Status::Ok();
 }
 
-utl::Status Pixels::SetPixel(byte index, byte red, byte green, byte blue) {
+utl::Status Pixels::SetPixel(uint8_t index, uint8_t red, uint8_t green, uint8_t blue) {
   return SetPixel(index, PixelType(red, green, blue));
 }
 
@@ -121,7 +121,7 @@ void Pixels::SetPixels(PixelType pixel) {
   dirty_ = true;
 }
 
-void Pixels::SetBrightness(byte brightness, bool /*gamma_correction*/) {
+void Pixels::SetBrightness(uint8_t brightness, bool /*gamma_correction*/) {
   /*
    * Master output on and off, driven by EnablePixels() and DisablePixels(). The buffer
    * is left alone and the level is applied on the way out, so switching back on
@@ -139,7 +139,7 @@ void Pixels::SetBrightness(byte brightness, bool /*gamma_correction*/) {
  */
 void Pixels::FillFrameBuffer() const {
   for (uint_fast8_t index{0u}; index < PIXELS_NUMBER_OF_LEDS; index++) {
-    PixelType const pixel{GetOutputPixel(static_cast<byte>(index))};
+    PixelType const pixel{GetOutputPixel(static_cast<uint8_t>(index))};
 
     /*
      * Left-aligned into the word rather than packed at the bottom: the state machine
