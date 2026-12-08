@@ -26,6 +26,7 @@
 #define WORDCLOCK_SRC_COMMUNICATION_MESSAGE_CATALOG_H_
 
 #include "Arduino.h"
+#include "utl/span.h"
 
 /*!
  * \brief The message catalog: the commands the firmware parses, each with its number, label and
@@ -72,15 +73,16 @@ struct OptionType {
   uint16_t minimum{0u};
   uint16_t maximum{0u}; /*!< The largest value of a number; see `minimum`. */
   /*!
-   * \brief The names of the values, or nullptr.
+   * \brief The names of the values, or none.
    *
    * Names of the values, in ascending order beginning at `minimum`, for options that carry an
    * enumeration rather than a number. Where they are given, the message builder offers them
    * as a dropdown and an answer is read back through them. Defaulted, so an option that is a
-   * plain number simply leaves both out instead of spelling out that it has no names.
+   * plain number simply leaves them out instead of spelling out that it has no names.
    */
-  char const* const* value_names{nullptr};
-  byte number_of_value_names{0u}; /*!< The number of names in `value_names`. */
+  // Not redundant for GCC: without it, -Wmissing-field-initializers reports every option that
+  // leaves the names out.
+  utl::span<char const* const> value_names{};  // NOLINT(readability-redundant-member-init)
   /*!
    * \brief Whether the option only ever appears in an answer.
    *
@@ -96,10 +98,9 @@ struct OptionType {
 // The order of the tables again, as OptionType's.
 // NOLINTNEXTLINE(clang-analyzer-optin.performance.Padding)
 struct CommandType {
-  byte number;               /*!< The number it is sent with, a MsgCmdParser::CommandType. */
-  char const* label;         /*!< The name a front end shows for it. */
-  OptionType const* options; /*!< Its options. */
-  byte number_of_options;    /*!< The number of its options, from the start of `options`. */
+  byte number{0u};            /*!< The number it is sent with, a MsgCmdParser::CommandType. */
+  char const* label{nullptr}; /*!< The name a front end shows for it. */
+  utl::span<OptionType const> options; /*!< Its options. */
 };
 
 /*! \brief Returns the number of commands in the catalog. */

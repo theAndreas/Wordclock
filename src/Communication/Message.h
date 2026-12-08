@@ -46,8 +46,20 @@ class Message {
   /*! \brief Makes an empty line. */
   Message() { Clear(); }
 
-  /*! \brief Returns the line, a terminated string. */
-  [[nodiscard]] char const* GetMessage() const { return buffer_.data(); }
+  /*!
+   * \brief Returns the line from `position` on, a terminated string.
+   *
+   * \param[in] position Where the string starts, 0 for the whole line.
+   * \pre `position` is at most Length(); it is not checked.
+   */
+  [[nodiscard]] char const* GetMessage(size_t position = 0u) const { return &buffer_[position]; }
+  /*!
+   * \brief Returns the character at `position`, the terminator at Length().
+   *
+   * \param[in] position The position.
+   * \pre `position` is at most Length(); it is not checked.
+   */
+  [[nodiscard]] char GetCharacter(size_t position) const { return buffer_[position]; }
 
   /*! \brief Empties the line. */
   void Clear() { buffer_[0u] = kNullCharacter; }

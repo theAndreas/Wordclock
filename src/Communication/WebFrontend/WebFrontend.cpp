@@ -287,11 +287,13 @@ static_assert(kAssets.size() <= WebFrontend::kMaxAssets,
 // The names of an option's values, as the array "values" of its object.
 void WriteValueNames(ChunkWriter& writer, message_catalog::OptionType const& option) {
   writer.Put(R"(,"values":[)");
-  for (uint_fast8_t name_index{0u}; name_index < option.number_of_value_names; name_index++) {
-    if (name_index > 0u) {
+  bool first{true};
+  for (char const* const name : option.value_names) {
+    if (!first) {
       writer.Put(',');
     }
-    writer.PutString(option.value_names[name_index]);
+    first = false;
+    writer.PutString(name);
   }
   writer.Put(']');
 }
@@ -318,7 +320,7 @@ void WriteOption(ChunkWriter& writer, message_catalog::OptionType const& option)
     writer.Put(R"(,"readonly":true)");
   }
 
-  if ((option.value_names != nullptr) && (option.number_of_value_names > 0u)) {
+  if (!option.value_names.empty()) {
     WriteValueNames(writer, option);
   }
   writer.Put('}');
@@ -363,11 +365,13 @@ void WebFrontend::WriteCommands(WebResponseBody& body) {
     writer.PutString(command.label);
     writer.Put(R"(,"options":[)");
 
-    for (uint_fast8_t option_index{0u}; option_index < command.number_of_options; option_index++) {
-      if (option_index > 0u) {
+    bool first{true};
+    for (message_catalog::OptionType const& option : command.options) {
+      if (!first) {
         writer.Put(',');
       }
-      WriteOption(writer, command.options[option_index]);
+      first = false;
+      WriteOption(writer, option);
     }
     writer.Put("]}");
   }

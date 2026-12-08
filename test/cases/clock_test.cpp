@@ -50,7 +50,7 @@ TEST(ClockTest, RegionalWordings) {
   EXPECT_TRUE(WordsContain(WordsAt(4u, 15u), display_words::WordIdType::kNach))
       << "Wessi says a quarter *past* four";
   clock.SetMode(Clock::ModeType::kOssi);
-  EXPECT_TRUE(!WordsContain(WordsAt(4u, 15u), display_words::WordIdType::kNach))
+  EXPECT_FALSE(WordsContain(WordsAt(4u, 15u), display_words::WordIdType::kNach))
       << "Ossi says viertel five, with no past in it";
   EXPECT_TRUE(WordsContain(WordsAt(4u, 15u), display_words::WordIdType::kViertel))
       << "and it is still a quarter";
@@ -62,14 +62,14 @@ TEST(ClockTest, RegionalWordings) {
   clock.SetMode(Clock::ModeType::kSchwaben);
   EXPECT_TRUE(WordsContain(WordsAt(4u, 45u), display_words::WordIdType::kDreiviertel))
       << "Schwaben says three quarters five";
-  EXPECT_TRUE(!WordsContain(WordsAt(4u, 45u), display_words::WordIdType::kVor))
+  EXPECT_FALSE(WordsContain(WordsAt(4u, 45u), display_words::WordIdType::kVor))
       << "which has no to in it";
 
   /* Twenty past four: counted from the hour, or as ten before half five. */
   clock.SetMode(Clock::ModeType::kRheinRuhr);
   EXPECT_TRUE(WordsContain(WordsAt(4u, 20u), display_words::WordIdType::kNach))
       << "Rhein-Ruhr counts twenty past the hour";
-  EXPECT_TRUE(!WordsContain(WordsAt(4u, 20u), display_words::WordIdType::kHalb))
+  EXPECT_FALSE(WordsContain(WordsAt(4u, 20u), display_words::WordIdType::kHalb))
       << "and does not reach for the half hour";
   clock.SetMode(Clock::ModeType::kWessi);
   EXPECT_TRUE(WordsContain(WordsAt(4u, 20u), display_words::WordIdType::kHalb))
@@ -99,8 +99,8 @@ TEST(ClockTest, RegionalWordings) {
   clock.SetShowItIsPermanently(false);
   EXPECT_TRUE(WordsAt(4u, 0u).GetShowItIs()) << "the full hour says it is";
   EXPECT_TRUE(WordsAt(4u, 30u).GetShowItIs()) << "and so does the half hour";
-  EXPECT_TRUE(!WordsAt(4u, 5u).GetShowItIs()) << "five past does not";
-  EXPECT_TRUE(!WordsAt(4u, 45u).GetShowItIs()) << "and neither does a quarter to";
+  EXPECT_FALSE(WordsAt(4u, 5u).GetShowItIs()) << "five past does not";
+  EXPECT_FALSE(WordsAt(4u, 45u).GetShowItIs()) << "and neither does a quarter to";
 
   clock.SetShowItIsPermanently(true);
   EXPECT_TRUE(WordsAt(4u, 5u).GetShowItIs()) << "with it is set permanently, five past says it too";
@@ -132,9 +132,9 @@ TEST(ClockTest, WordsChangeOnFiveMinuteStepsOnly) {
       bool const is_step{(minute % 5u) == 0u};
 
       if (is_step) {
-        EXPECT_TRUE(words != previous_words) << "every five-minute step must change the words";
+        EXPECT_NE(words, previous_words) << "every five-minute step must change the words";
       } else {
-        EXPECT_TRUE(words == previous_words) << "minutes inside a step must leave the words alone";
+        EXPECT_EQ(words, previous_words) << "minutes inside a step must leave the words alone";
       }
       previous_words = words;
     }
@@ -145,9 +145,9 @@ TEST(ClockTest, InvalidTimeIsRejected) {
   Clock const& clock{Clock::GetInstance()};
   ClockWords invalid_words;
 
-  EXPECT_TRUE(clock.GetClockWords(24u, 0u, invalid_words) == ClockError::kInvalidTime)
+  EXPECT_EQ(clock.GetClockWords(24u, 0u, invalid_words), ClockError::kInvalidTime)
       << "hour 24 must be rejected";
-  EXPECT_TRUE(clock.GetClockWords(10u, 60u, invalid_words) == ClockError::kInvalidTime)
+  EXPECT_EQ(clock.GetClockWords(10u, 60u, invalid_words), ClockError::kInvalidTime)
       << "minute 60 must be rejected";
 }
 
@@ -157,11 +157,11 @@ TEST(ClockTest, Modes) {
   ClockWords const wessi_words{WordsAt(10u, 15u)};
 
   clock.SetMode(Clock::ModeType::kOssi);
-  EXPECT_TRUE(wessi_words != WordsAt(10u, 15u))
+  EXPECT_NE(WordsAt(10u, 15u), wessi_words)
       << "changing the clock mode must change the words where modes differ";
 
   clock.SetMode(Clock::ModeType::kWessi);
-  EXPECT_TRUE(wessi_words == WordsAt(10u, 15u))
+  EXPECT_EQ(WordsAt(10u, 15u), wessi_words)
       << "the same mode and time must produce the same words again";
 
   EXPECT_TRUE((clock.SetMode(static_cast<Clock::ModeType>(Clock::kNumberOfModes)) ==
@@ -192,13 +192,13 @@ TEST(ClockTest, ModeStepsThroughEveryWording) {
     }
   }
   EXPECT_TRUE(all_seen) << "stepping must reach every wording";
-  EXPECT_TRUE(clock.GetMode() == Clock::ModeType::kWessi)
+  EXPECT_EQ(clock.GetMode(), Clock::ModeType::kWessi)
       << "and must wrap back to the one it started on";
 
   /* The step itself, said once outright: the mode after the last is the first again. */
   clock.SetMode(Clock::ModeType::kSchwaben);
   clock.NextMode();
-  EXPECT_TRUE(clock.GetMode() == Clock::ModeType::kWessi)
+  EXPECT_EQ(clock.GetMode(), Clock::ModeType::kWessi)
       << "the wording after the last must be the first";
 
   clock.SetMode(Clock::ModeType::kWessi);
@@ -210,12 +210,12 @@ TEST(ClockTest, WordsComparison) {
   ClockWords const words{WordsAt(10u, 15u)};
 
   // Compared with itself on purpose: the operator is what is under test.
-  EXPECT_TRUE(words == words) <<  // NOLINT(misc-redundant-expression)
+  EXPECT_EQ(words, words) <<  // NOLINT(misc-redundant-expression)
       "clock words must equal themselves";
 
   ClockWords different_it_is{words};
   different_it_is.SetShowItIs(!words.GetShowItIs());
-  EXPECT_TRUE(different_it_is != words) << "a different \"it is\" must compare unequal";
+  EXPECT_NE(different_it_is, words) << "a different \"it is\" must compare unequal";
 
   ClockWords different_hour{words};
   ClockWords::HourWordsType hour_words{words.GetHourWords()};
@@ -223,7 +223,7 @@ TEST(ClockTest, WordsComparison) {
                       ? display_words::WordIdType::kEs
                       : display_words::WordIdType::kNone;
   different_hour.SetHourWords(hour_words);
-  EXPECT_TRUE(different_hour != words) << "a different hour word must compare unequal";
+  EXPECT_NE(different_hour, words) << "a different hour word must compare unequal";
 
   ClockWords different_minute{words};
   ClockWords::MinutesWordsType minute_words{words.GetMinuteWords()};
@@ -231,5 +231,5 @@ TEST(ClockTest, WordsComparison) {
                         ? display_words::WordIdType::kEs
                         : display_words::WordIdType::kNone;
   different_minute.SetMinuteWords(minute_words);
-  EXPECT_TRUE(different_minute != words) << "a different minute word must compare unequal";
+  EXPECT_NE(different_minute, words) << "a different minute word must compare unequal";
 }

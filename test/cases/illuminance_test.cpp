@@ -73,18 +73,16 @@ TEST(IlluminanceTest, AutomaticDefaultsSuitARoom) {
   byte const bright_room{AutomaticAt(500u, 255u)};
   byte const daylight_brightness{AutomaticAt(BH1750_CALIBRATION_MAX_DEFAULT_LX_VALUE, 255u)};
 
-  EXPECT_TRUE(dark == kAutomaticFloor)
-      << "an unlit room takes the display to the floor and no further";
-  EXPECT_TRUE(living_room > (kAutomaticFloor * 2u))
-      << "a living room has to be clearly off the floor";
-  EXPECT_TRUE(living_room < bright_room) << "and darker than a bright one";
-  EXPECT_TRUE(bright_room < daylight_brightness)
+  EXPECT_EQ(dark, kAutomaticFloor) << "an unlit room takes the display to the floor and no further";
+  EXPECT_GT(living_room, (kAutomaticFloor * 2u)) << "a living room has to be clearly off the floor";
+  EXPECT_LT(living_room, bright_room) << "and darker than a bright one";
+  EXPECT_LT(bright_room, daylight_brightness)
       << "which is darker again than the calibrated maximum";
-  EXPECT_TRUE(daylight_brightness == 255u)
+  EXPECT_EQ(daylight_brightness, 255u)
       << "at that maximum the automatic gives back the brightness that was set";
 
   /* Above the upper bound there is nothing left to give, and no wrap on the way. */
-  EXPECT_TRUE(AutomaticAt(BH1750::kIlluminanceMaxLxValue, 255u) == 255u)
+  EXPECT_EQ(AutomaticAt(BH1750::kIlluminanceMaxLxValue, 255u), 255u)
       << "and it stays there above it";
 
   /*
@@ -93,7 +91,7 @@ TEST(IlluminanceTest, AutomaticDefaultsSuitARoom) {
    * room straight back on the floor.
    */
   SetBounds(0u, BH1750::kIlluminanceMaxLxValue);
-  EXPECT_TRUE(AutomaticAt(100u, 255u) == kAutomaticFloor)
+  EXPECT_EQ(AutomaticAt(100u, 255u), kAutomaticFloor)
       << "the sensor's full range is what pinned a room to the floor";
 
   RestoreDefaults();
@@ -113,15 +111,15 @@ TEST(IlluminanceTest, AutomaticSpreadsBetweenBothBounds) {
   SetBounds(400u, 1000u);
   byte const over_a_high_floor{AutomaticAt(500u, 255u)};
 
-  EXPECT_TRUE(over_a_high_floor < over_a_low_floor)
+  EXPECT_LT(over_a_high_floor, over_a_low_floor)
       << "the calibrated minimum has to change what the display does";
 
   /* The ends of the span, which is where a spread differs from a division. */
   SetBounds(200u, 800u);
-  EXPECT_TRUE(AutomaticAt(200u, 255u) == kAutomaticFloor)
+  EXPECT_EQ(AutomaticAt(200u, 255u), kAutomaticFloor)
       << "at the lower bound the display sits on the floor";
-  EXPECT_TRUE(AutomaticAt(100u, 255u) == kAutomaticFloor) << "and below it as well";
-  EXPECT_TRUE(AutomaticAt(800u, 255u) == 255u) << "at the upper bound it is the full setting";
+  EXPECT_EQ(AutomaticAt(100u, 255u), kAutomaticFloor) << "and below it as well";
+  EXPECT_EQ(AutomaticAt(800u, 255u), 255u) << "at the upper bound it is the full setting";
 
   /*
    * Bounds in the wrong order are what a calibration done the wrong way round stores, and
@@ -129,14 +127,13 @@ TEST(IlluminanceTest, AutomaticSpreadsBetweenBothBounds) {
    * span of zero.
    */
   SetBounds(900u, 100u);
-  EXPECT_TRUE(AutomaticAt(500u, 200u) == 200u)
-      << "bounds in the wrong order leave the setting alone";
+  EXPECT_EQ(AutomaticAt(500u, 200u), 200u) << "bounds in the wrong order leave the setting alone";
   SetBounds(500u, 500u);
-  EXPECT_TRUE(AutomaticAt(500u, 200u) == 200u) << "and so does a span of nothing";
+  EXPECT_EQ(AutomaticAt(500u, 200u), 200u) << "and so does a span of nothing";
 
   /* A setting already below the floor is the owner's, not the automatic's to raise. */
   SetBounds(1u, 1000u);
-  EXPECT_TRUE(AutomaticAt(1000u, 4u) == 4u) << "a setting under the floor is left where it was";
+  EXPECT_EQ(AutomaticAt(1000u, 4u), 4u) << "a setting under the floor is left where it was";
 
   RestoreDefaults();
 }

@@ -35,9 +35,9 @@ TEST(TextTest, CharacterToGlyphMapping) {
     }
   }
 
-  EXPECT_TRUE(text.SetChar(0u, 0u, '\n', Text::FontType::kFont5x8) == TextError::kNoGlyph)
+  EXPECT_EQ(text.SetChar(0u, 0u, '\n', Text::FontType::kFont5x8), TextError::kNoGlyph)
       << "a control character has no glyph";
-  EXPECT_TRUE(text.SetChar(0u, 0u, '\x1F', Text::FontType::kFont5x8) == TextError::kNoGlyph)
+  EXPECT_EQ(text.SetChar(0u, 0u, '\x1F', Text::FontType::kFont5x8), TextError::kNoGlyph)
       << "and neither has the last one below the space";
 
   /* The umlauts, which sit behind the ASCII range in every table. */
@@ -49,12 +49,12 @@ TEST(TextTest, CharacterToGlyphMapping) {
     }
   }
 
-  EXPECT_TRUE(text.SetChar(0u, 0u, '\xE0', Text::FontType::kFont5x8) == TextError::kNoGlyph)
+  EXPECT_EQ(text.SetChar(0u, 0u, '\xE0', Text::FontType::kFont5x8), TextError::kNoGlyph)
       << "a Latin-1 byte that is none of the seven must be refused";
 
   // Every font is built in here, so a font past the last is the one that is not.
-  EXPECT_TRUE(text.SetChar(0u, 0u, 'A', static_cast<Text::FontType>(Text::kNumberOfFonts)) ==
-              TextError::kFontNotBuiltIn)
+  EXPECT_EQ(text.SetChar(0u, 0u, 'A', static_cast<Text::FontType>(Text::kNumberOfFonts)),
+            TextError::kFontNotBuiltIn)
       << "and a glyph that has one, in a font that is not built in";
 
   /*
@@ -88,7 +88,7 @@ TEST(TextTest, CharacterToGlyphMapping) {
   text.SetChar(0u, 0u, ' ', Text::FontType::kFont5x8);
   PixelBufferType const space{ReadPixels()};
 
-  EXPECT_TRUE(!ArePixelsEqual(sign, space))
+  EXPECT_FALSE(ArePixelsEqual(sign, space))
       << "the substituting conversion must not fall back to the space";
 
   // Every font carries the same character set, and a glyph nobody can see would be a
@@ -98,7 +98,7 @@ TEST(TextTest, CharacterToGlyphMapping) {
     std::string description;
 
     description = "font " + std::to_string(font) + " must have a width for a letter";
-    EXPECT_TRUE(Text::GetFontCharWidth(font_type, 'A') > 0u) << description.c_str();
+    EXPECT_GT(Text::GetFontCharWidth(font_type, 'A'), 0u) << description.c_str();
 
     description = "font " + std::to_string(font) + " must be able to draw a letter";
     EXPECT_TRUE(text.SetChar(0u, 0u, 'A', font_type).IsOk()) << description.c_str();
@@ -145,7 +145,7 @@ TEST(TextTest, UndrawableCharacterShiftsAsASpace) {
       << "a character with no glyph must shift through as the space";
   // Otherwise the case above would also pass on a display the shift left dark, which is
   // the one picture that says nothing about what was drawn into it.
-  EXPECT_TRUE(!ArePixelsEqual(letter, space))
+  EXPECT_FALSE(ArePixelsEqual(letter, space))
       << "while a letter must not leave the same picture as the space";
   EXPECT_TRUE(IsAnyPixelLit(space))
       << "and the shift must leave something lit to have cleared around";

@@ -56,7 +56,7 @@ TEST(DateTest, WeekdayOfEveryDate) {
       wrong = static_cast<uint16_t>(wrong + CountWrongWeekdays(year, month, weekday));
     }
   }
-  EXPECT_TRUE(wrong == 0u) << "every date from 2000 to 2099 falls on its weekday";
+  EXPECT_EQ(wrong, 0u) << "every date from 2000 to 2099 falls on its weekday";
 }
 
 /*

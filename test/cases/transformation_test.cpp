@@ -180,19 +180,19 @@ TEST(TransformationTest, ShiftsMoveEveryPixelByOne) {
   for (bool const rotate : {false, true}) {
     WriteGrid(pattern);
     transformation::ShiftRight(rotate);
-    EXPECT_TRUE(ReadGrid() == Shifted(pattern, 0, 1, rotate))
+    EXPECT_EQ(ReadGrid(), Shifted(pattern, 0, 1, rotate))
         << "a shift to the right must move every pixel one column";
     WriteGrid(pattern);
     transformation::ShiftLeft(rotate);
-    EXPECT_TRUE(ReadGrid() == Shifted(pattern, 0, -1, rotate))
+    EXPECT_EQ(ReadGrid(), Shifted(pattern, 0, -1, rotate))
         << "a shift to the left must move every pixel one column";
     WriteGrid(pattern);
     transformation::ShiftDown(rotate);
-    EXPECT_TRUE(ReadGrid() == Shifted(pattern, 1, 0, rotate))
+    EXPECT_EQ(ReadGrid(), Shifted(pattern, 1, 0, rotate))
         << "a shift down must move every pixel one row";
     WriteGrid(pattern);
     transformation::ShiftUp(rotate);
-    EXPECT_TRUE(ReadGrid() == Shifted(pattern, -1, 0, rotate))
+    EXPECT_EQ(ReadGrid(), Shifted(pattern, -1, 0, rotate))
         << "a shift up must move every pixel one row";
 
     // The first and the last line, where the edge is, and one in between.
@@ -225,7 +225,7 @@ TEST(TransformationTest, ShiftsMoveEveryPixelByOne) {
   EXPECT_TRUE((transformation::ShiftColumnDown(kColumns) == utl::IndexError::kOutOfRange) &&
               (transformation::ShiftColumnUp(kColumns) == utl::IndexError::kOutOfRange))
       << "and so must a column";
-  EXPECT_TRUE(ReadGrid() == pattern) << "with nothing moved";
+  EXPECT_EQ(ReadGrid(), pattern) << "with nothing moved";
 
   Display::GetInstance().Clear();
 }
@@ -288,7 +288,7 @@ void CheckRollOfWordChange(Animations& animations, byte hour, byte minute,
   }
   EXPECT_TRUE(any)
       << "every frame of a roll must be the previous time rolled on and the new one rolled in";
-  EXPECT_TRUE(ReadGrid() == next) << "and the roll must end on the new time";
+  EXPECT_EQ(ReadGrid(), next) << "and the roll must end on the new time";
 }
 
 }  // namespace

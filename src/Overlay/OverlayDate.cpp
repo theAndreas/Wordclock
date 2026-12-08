@@ -26,10 +26,16 @@ char* AppendNumber(Number value, char* position, char const* end) {
   return utl::to_chars(position, end, value).ValueOr(position);
 }
 
+/*
+ * A pointer that walks the buffer, as to_chars() takes and gives one: positions into a span cost
+ * 156 bytes of AVR flash.
+ */
+// NOLINTBEGIN(cppcoreguidelines-pro-bounds-pointer-arithmetic)
 char* AppendDot(char* position) {
   position[0u] = kDot;
   return &position[1u];
 }
+// NOLINTEND(cppcoreguidelines-pro-bounds-pointer-arithmetic)
 
 }  // namespace
 

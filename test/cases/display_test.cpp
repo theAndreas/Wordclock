@@ -57,12 +57,12 @@ TEST(DisplayTest, ColourDimmingAcrossByteRange) {
   }
   EXPECT_TRUE(all_match)
       << "dimming must scale every byte pair without overflow and retain the minimum level";
-  EXPECT_TRUE(color.GetColorRed() == 255u) << "dimming must preserve the configured colour";
+  EXPECT_EQ(color.GetColorRed(), 255u) << "dimming must preserve the configured colour";
 
   /* The case the loop above walks only on the diagonal: a colour with a channel at 0. */
   color.SetColor(Pixel(255u, 0u, 0u));
   color.DimmColors(0u);
-  EXPECT_TRUE(color.GetColorRedDimmed() == 1u)
+  EXPECT_EQ(color.GetColorRedDimmed(), 1u)
       << "a pure red at the lowest brightness must keep its red at the minimum";
   EXPECT_TRUE((color.GetColorGreenDimmed() == 0u) && (color.GetColorBlueDimmed() == 0u))
       << "and must not gain the green and blue it does not have";
@@ -78,11 +78,11 @@ TEST(DisplayTest, ColourDimmingAcrossByteRange) {
  * doubling below the top.
  */
 TEST(DisplayTest, GammaCorrectionCurve) {
-  EXPECT_TRUE(gamma_correction::Correct(0u) == 0u)
+  EXPECT_EQ(gamma_correction::Correct(0u), 0u)
       << "a setting of 0 must stay 0, not the faintest light";
-  EXPECT_TRUE(gamma_correction::Correct(1u) == 1u)
+  EXPECT_EQ(gamma_correction::Correct(1u), 1u)
       << "the first step above 0 must be the faintest light there is";
-  EXPECT_TRUE(gamma_correction::Correct(255u) == 255u) << "the full setting must stay full";
+  EXPECT_EQ(gamma_correction::Correct(255u), 255u) << "the full setting must stay full";
 
   bool rising{true};
   for (unsigned value{1u}; value <= 255u; ++value) {
@@ -94,9 +94,9 @@ TEST(DisplayTest, GammaCorrectionCurve) {
 
   EXPECT_TRUE((gamma_correction::Correct(31u) == 1u) && (gamma_correction::Correct(32u) == 2u))
       << "the first doubling must end at setting 31 and the second begin at 32";
-  EXPECT_TRUE(gamma_correction::Correct(128u) == 16u)
+  EXPECT_EQ(gamma_correction::Correct(128u), 16u)
       << "half the setting must be 133 shifted down three doublings";
-  EXPECT_TRUE(gamma_correction::Correct(254u) == 255u)
+  EXPECT_EQ(gamma_correction::Correct(254u), 255u)
       << "the last step must be the top of the stored doubling, unshifted";
 }
 
@@ -121,8 +121,7 @@ uint32_t TotalIntensity(PixelBufferType const& pixels) {
  * The latch itself: the display is redrawn when the word set changes and left alone
  * when it does not. Pixels::IsDirty() is what makes "left alone" observable at all - the
  * buffer staying equal would not tell a skipped redraw from one that rewrote the same
- * words. Its first task is the DisplayManager's first, as every case runs in a process of its
- * own.
+ * words.
  */
 TEST(DisplayTest, DisplayManagerRedrawsOnAWordChangeOnly) {
   Clock::GetInstance().SetMode(Clock::ModeType::kWessi);
@@ -134,19 +133,20 @@ TEST(DisplayTest, DisplayManagerRedrawsOnAWordChangeOnly) {
   Pixels& pixels{Pixels::GetInstance()};
   DisplayManager& display_manager{DisplayManager::GetInstance()};
 
+  ShowClockFace(9u, 0u);
   SetTime(10u, 4u, 0u);
   pixels.ClearDirty();
   display_manager.Task();
-  EXPECT_TRUE(pixels.IsDirty()) << "the first task must draw the time it finds";
+  EXPECT_TRUE(pixels.IsDirty()) << "a task on a new word set must draw it";
 
   PixelBufferType const after_first_task{ReadPixels()};
-  EXPECT_TRUE(IsAnyPixelLit(after_first_task)) << "the first task must light some letters";
+  EXPECT_TRUE(IsAnyPixelLit(after_first_task)) << "the new word set must light some letters";
 
   /* Same five-minute step, one task later. */
   SetTime(10u, 4u, 30u);
   pixels.ClearDirty();
   display_manager.Task();
-  EXPECT_TRUE(!pixels.IsDirty()) << "an unchanged word set must not redraw";
+  EXPECT_FALSE(pixels.IsDirty()) << "an unchanged word set must not redraw";
   EXPECT_TRUE(ArePixelsEqual(ReadPixels(), after_first_task))
       << "an unchanged word set must leave the letters as they were";
 
@@ -154,7 +154,7 @@ TEST(DisplayTest, DisplayManagerRedrawsOnAWordChangeOnly) {
   pixels.ClearDirty();
   display_manager.Task();
   EXPECT_TRUE(pixels.IsDirty()) << "a word change must redraw";
-  EXPECT_TRUE(!ArePixelsEqual(ReadPixels(), after_first_task))
+  EXPECT_FALSE(ArePixelsEqual(ReadPixels(), after_first_task))
       << "a word change must reach the letters";
 
   /* And back to standing still on the new step. */
@@ -162,7 +162,7 @@ TEST(DisplayTest, DisplayManagerRedrawsOnAWordChangeOnly) {
   SetTime(10u, 9u, 59u);
   pixels.ClearDirty();
   display_manager.Task();
-  EXPECT_TRUE(!pixels.IsDirty()) << "the rest of the step must not redraw either";
+  EXPECT_FALSE(pixels.IsDirty()) << "the rest of the step must not redraw either";
   EXPECT_TRUE(ArePixelsEqual(ReadPixels(), after_change))
       << "the rest of the step must leave the letters as they were";
 }
@@ -177,12 +177,17 @@ TEST(DisplayTest, DisplayManagerRedrawsOnAWordChangeOnly) {
  */
 TEST(DisplayTest, FadeDimsAndComesBack) {
   Animations& animations{Animations::GetInstance()};
-  Display const& display{Display::GetInstance()};
+  Display& display{Display::GetInstance()};
 
+  // The case measures what reaches the output.
+  StartFromADefaultDisplay();
   PixelBufferType const target{DrawClockFace(10u, 35u)};
   byte const brightness_before{display.GetBrightness()};
 
   DrawClockFace(10u, 4u);
+  // As the next task would: the current limit follows the letters that are lit, and until now
+  // those were what the case before left on the display.
+  display.ApplyBrightness();
   uint32_t const intensity_before{TotalIntensity(ReadOutputPixels())};
 
   animations.SetAnimation(Animations::AnimationIdType::kFade);
@@ -198,7 +203,7 @@ TEST(DisplayTest, FadeDimsAndComesBack) {
    * colour's dimmed copy, or in the strip's master where the strip does the dimming and the
    * buffer keeps every colour at full strength.
    */
-  EXPECT_TRUE(TotalIntensity(ReadOutputPixels()) < intensity_before)
+  EXPECT_LT(TotalIntensity(ReadOutputPixels()), intensity_before)
       << "the fade must dim what is on the display";
 
   int ticks{0};
@@ -208,7 +213,7 @@ TEST(DisplayTest, FadeDimsAndComesBack) {
   }
 
   EXPECT_TRUE(ArePixelsEqual(ReadPixels(), target)) << "the fade must come back to full brightness";
-  EXPECT_TRUE(display.GetBrightness() == brightness_before)
+  EXPECT_EQ(display.GetBrightness(), brightness_before)
       << "the fade must leave the brightness setting alone";
 
   animations.SetAnimation(Animations::AnimationIdType::kNone);
@@ -224,7 +229,7 @@ TEST(DisplayTest, OffAndOnAgain) {
 
   // Switched on first rather than assumed on: the flicker animation leaves it off, and
   // until this test there was nothing that could notice.
-  display.Enable();
+  StartFromADefaultDisplay();
   display.SetBrightness(120u);
   EXPECT_TRUE(Clock::GetInstance().SetTime(10u, 5u).IsOk()) << "test clock time must be accepted";
   EXPECT_TRUE(display.Show().IsOk()) << "the clock face must reach the strip";
@@ -233,13 +238,13 @@ TEST(DisplayTest, OffAndOnAgain) {
   PixelBufferType const lit{ReadPixels()};
 
   display.Disable();
-  EXPECT_TRUE(!IsAnyOutputPixelLit()) << "a display that is off must put nothing out";
+  EXPECT_FALSE(IsAnyOutputPixelLit()) << "a display that is off must put nothing out";
   EXPECT_TRUE(ArePixelsEqual(ReadPixels(), lit))
       << "and must leave the buffer alone, so switching back on needs no redraw";
 
   display.Enable();
   EXPECT_TRUE(IsAnyOutputPixelLit()) << "switching back on must put something out again";
-  EXPECT_TRUE(display.GetBrightness() == 120u)
+  EXPECT_EQ(display.GetBrightness(), 120u)
       << "and must come back on the brightness that was set, not on full";
 }
 
@@ -260,8 +265,8 @@ TEST(DisplayTest, ToggleFollowsTheState) {
   EXPECT_TRUE(display.IsEnabled()) << "a display that was enabled must say so";
 
   display.Toggle();
-  EXPECT_TRUE(!display.IsEnabled()) << "a toggle must switch an enabled display off";
-  EXPECT_TRUE(!IsAnyOutputPixelLit()) << "and must reach the strip, not only the flag";
+  EXPECT_FALSE(display.IsEnabled()) << "a toggle must switch an enabled display off";
+  EXPECT_FALSE(IsAnyOutputPixelLit()) << "and must reach the strip, not only the flag";
 
   display.Toggle();
   EXPECT_TRUE(display.IsEnabled()) << "a second toggle must switch it back on";
@@ -269,7 +274,7 @@ TEST(DisplayTest, ToggleFollowsTheState) {
 
   /* The other direction: a phone switching it off, a knob switching it back on. */
   display.Disable();
-  EXPECT_TRUE(!display.IsEnabled()) << "disable must be visible to the toggle too";
+  EXPECT_FALSE(display.IsEnabled()) << "disable must be visible to the toggle too";
   display.Toggle();
   EXPECT_TRUE(display.IsEnabled() && IsAnyOutputPixelLit())
       << "a toggle after a disable must switch the display on";
@@ -289,14 +294,14 @@ TEST(DisplayTest, BrightnessTogglesInvertTheSetting) {
   display.ToggleBrightnessAutomatic();
   EXPECT_TRUE(display.GetBrightnessUseAutomatic()) << "a toggle must switch the automatic on";
   display.ToggleBrightnessAutomatic();
-  EXPECT_TRUE(!display.GetBrightnessUseAutomatic()) << "and the next one must switch it off again";
+  EXPECT_FALSE(display.GetBrightnessUseAutomatic()) << "and the next one must switch it off again";
 
   display.SetBrightnessUseGammaCorrection(false);
   display.ToggleBrightnessGammaCorrection();
   EXPECT_TRUE(display.GetBrightnessUseGammaCorrection())
       << "a toggle must switch the gamma correction on";
   display.ToggleBrightnessGammaCorrection();
-  EXPECT_TRUE(!display.GetBrightnessUseGammaCorrection())
+  EXPECT_FALSE(display.GetBrightnessUseGammaCorrection())
       << "and the next one must switch it off again";
 }
 
@@ -319,7 +324,7 @@ TEST(DisplayTest, ColourChangesReachTheStrip) {
 
   /* No brightness change anywhere between here and the check, which is the whole point. */
   display.SetColor(255u, 0u, 0u);
-  EXPECT_TRUE(!ArePixelsEqual(ReadPixels(), white))
+  EXPECT_FALSE(ArePixelsEqual(ReadPixels(), white))
       << "a colour change must reach the letters that are already lit";
 
   // Red, and the other two channels as far down as they go: DisplayColor's dimming
@@ -360,9 +365,9 @@ TEST(DisplayTest, ColourChangesReachTheStrip) {
 TEST(DisplayTest, PixelColorChannels) {
   Pixel const color{10u, 20u, 30u};
 
-  EXPECT_TRUE(color.GetRed() == 10u) << "the first constructor argument must be red";
-  EXPECT_TRUE(color.GetGreen() == 20u) << "the second constructor argument must be green";
-  EXPECT_TRUE(color.GetBlue() == 30u) << "the third constructor argument must be blue";
+  EXPECT_EQ(color.GetRed(), 10u) << "the first constructor argument must be red";
+  EXPECT_EQ(color.GetGreen(), 20u) << "the second constructor argument must be green";
+  EXPECT_EQ(color.GetBlue(), 30u) << "the third constructor argument must be blue";
 
   Pixel assigned;
   assigned.SetPixel(10u, 20u, 30u);
@@ -388,25 +393,26 @@ TEST(DisplayTest, PixelColorChannels) {
  */
 TEST(DisplayTest, CharacterLookup) {
   /* First row is "ESKISTLF" then U with an umlaut, "NF". */
-  EXPECT_TRUE(display_characters::GetCharacter(0u) == 'E')
+  EXPECT_EQ(display_characters::GetCharacter(0u), 'E')
       << "index 0 must be the first letter of the first row";
-  EXPECT_TRUE(display_characters::GetCharacter(2u) == 'K')
+  EXPECT_EQ(display_characters::GetCharacter(2u), 'K')
       << "index 2 must be the third letter of the first row";
-  EXPECT_TRUE(display_characters::GetCharacter(0u, 0u) == 'E')
+  EXPECT_EQ(display_characters::GetCharacter(0u, 0u), 'E')
       << "column 0, row 0 must be the first letter";
 
   /* Column 10 is the one a transposed lookup read past the end of the table for. */
-  EXPECT_TRUE(display_characters::GetCharacter(10u, 0u) == 'F')
+  EXPECT_EQ(display_characters::GetCharacter(10u, 0u), 'F')
       << "the last column of the first row must be reachable";
-  EXPECT_TRUE(display_characters::GetCharacter(10u) == 'F')
+  EXPECT_EQ(display_characters::GetCharacter(10u), 'F')
       << "index 10 must be the last letter of the first row";
 
   /* Last row is "BSECHSFMUHR", so the very last letter is its R. */
   constexpr byte kLastIndex{DISPLAY_CHARACTERS_NUMBER_OF_CHARACTERS - 1u};
-  EXPECT_TRUE(display_characters::GetCharacter(kLastIndex) == 'R')
+  EXPECT_EQ(display_characters::GetCharacter(kLastIndex), 'R')
       << "the last index must be the last letter";
-  EXPECT_TRUE(display_characters::GetCharacter(DISPLAY_CHARACTERS_NUMBER_OF_COLUMNS - 1u,
-                                               DISPLAY_CHARACTERS_NUMBER_OF_ROWS - 1u) == 'R')
+  EXPECT_EQ(display_characters::GetCharacter(DISPLAY_CHARACTERS_NUMBER_OF_COLUMNS - 1u,
+                                             DISPLAY_CHARACTERS_NUMBER_OF_ROWS - 1u),
+            'R')
       << "the last column of the last row must be the last letter";
 
   // Every position has to read the same whether it is asked for by index or by column
@@ -426,13 +432,11 @@ TEST(DisplayTest, CharacterLookup) {
   }
   EXPECT_TRUE(all_agree) << "index and column/row lookups must agree on every position";
 
-  EXPECT_TRUE(
-      display_characters::GetCharacterAt(DISPLAY_CHARACTERS_NUMBER_OF_COLUMNS, 0u).status() ==
-      utl::IndexError::kOutOfRange)
+  EXPECT_EQ(display_characters::GetCharacterAt(DISPLAY_CHARACTERS_NUMBER_OF_COLUMNS, 0u).status(),
+            utl::IndexError::kOutOfRange)
       << "a column past the last one must be rejected as out of range";
-  EXPECT_TRUE(
-      display_characters::GetCharacterAt(DISPLAY_CHARACTERS_NUMBER_OF_CHARACTERS).status() ==
-      utl::IndexError::kOutOfRange)
+  EXPECT_EQ(display_characters::GetCharacterAt(DISPLAY_CHARACTERS_NUMBER_OF_CHARACTERS).status(),
+            utl::IndexError::kOutOfRange)
       << "an index past the last one must be rejected as out of range";
 }
 
@@ -486,8 +490,7 @@ TEST(DisplayTest, WordsAreClearedOneOrAll) {
       stray_row++;
     }
   }
-  EXPECT_TRUE(stray_row < DISPLAY_NUMBER_OF_ROWS)
-      << "the plate must have a letter that is in no word";
+  EXPECT_LT(stray_row, DISPLAY_NUMBER_OF_ROWS) << "the plate must have a letter that is in no word";
 
   display.Clear();
   display.SetWord(display_words::WordIdType::kEs);
@@ -495,21 +498,21 @@ TEST(DisplayTest, WordsAreClearedOneOrAll) {
   display.SetPixel(stray_column, stray_row);
 
   EXPECT_TRUE(display.ClearWord(display_words::WordIdType::kEs).IsOk()) << "a word must be cleared";
-  EXPECT_TRUE(LitLettersOf(display_words::WordIdType::kEs) == 0u) << "every letter of it";
-  EXPECT_TRUE(LitLettersOf(display_words::WordIdType::kIst) ==
-              display_words::GetDisplayWordLength(display_words::WordIdType::kIst))
+  EXPECT_EQ(LitLettersOf(display_words::WordIdType::kEs), 0u) << "every letter of it";
+  EXPECT_EQ(LitLettersOf(display_words::WordIdType::kIst),
+            display_words::GetDisplayWordLength(display_words::WordIdType::kIst))
       << "and nothing of the word beside it";
 
   PixelBufferType const before{ReadPixels()};
-  EXPECT_TRUE(display.ClearWord(display_words::WordIdType::kNumberOfWords) ==
-              utl::IndexError::kOutOfRange)
+  EXPECT_EQ(display.ClearWord(display_words::WordIdType::kNumberOfWords),
+            utl::IndexError::kOutOfRange)
       << "a word not in the table must be refused";
   EXPECT_TRUE(display.ClearWord(display_words::WordIdType::kNone).IsOk())
       << "and no word cleared as nothing";
   EXPECT_TRUE(ArePixelsEqual(before, ReadPixels())) << "neither of them turning anything off";
 
   display.ClearWords();
-  EXPECT_TRUE(LitLettersOf(display_words::WordIdType::kIst) == 0u) << "the one left among them";
+  EXPECT_EQ(LitLettersOf(display_words::WordIdType::kIst), 0u) << "the one left among them";
   EXPECT_TRUE(display.GetPixel(stray_column, stray_row)) << "while a letter of no word stays lit";
 
   display.Clear();
@@ -532,7 +535,7 @@ TEST(DisplayTest, PixelRowsAndColumnsAreWritten) {
 
   EXPECT_TRUE(display.SetPixelRow(3u, LineBits::Combine(row_bits, 0xF800u)).IsOk())
       << "a row must be written";
-  EXPECT_TRUE(display.GetPixelRow(3u) == row_bits)
+  EXPECT_EQ(display.GetPixelRow(3u), row_bits)
       << "lit where its bits are set and dark elsewhere, the bits above the grid unread";
   EXPECT_TRUE(display.GetPixel(2u, 2u)) << "and the row above must be as it was";
 
@@ -540,16 +543,16 @@ TEST(DisplayTest, PixelRowsAndColumnsAreWritten) {
   display.SetPixel(4u, 0u);
   EXPECT_TRUE(display.SetPixelColumn(4u, LineBits::Combine(column_bits, 0xFC00u)).IsOk())
       << "a column must be written";
-  EXPECT_TRUE(display.GetPixelColumn(4u) == column_bits)
+  EXPECT_EQ(display.GetPixelColumn(4u), column_bits)
       << "lit where its bits are set and dark elsewhere";
   EXPECT_TRUE((display.GetPixelColumn(3u) == 0u) && (display.GetPixelColumn(5u) == 0u))
       << "and nothing beside it";
 
   PixelBufferType const before{ReadPixels()};
-  EXPECT_TRUE(display.SetPixelRow(DISPLAY_NUMBER_OF_ROWS, 0xFFFFu) == utl::IndexError::kOutOfRange)
+  EXPECT_EQ(display.SetPixelRow(DISPLAY_NUMBER_OF_ROWS, 0xFFFFu), utl::IndexError::kOutOfRange)
       << "a row off the grid must be refused";
-  EXPECT_TRUE(display.SetPixelColumn(DISPLAY_NUMBER_OF_COLUMNS, 0xFFFFu) ==
-              utl::IndexError::kOutOfRange)
+  EXPECT_EQ(display.SetPixelColumn(DISPLAY_NUMBER_OF_COLUMNS, 0xFFFFu),
+            utl::IndexError::kOutOfRange)
       << "and so must a column";
   EXPECT_TRUE(ArePixelsEqual(before, ReadPixels())) << "with nothing written";
 
@@ -573,7 +576,7 @@ TEST(DisplayTest, PixelByIndexTogglesAndReads) {
   EXPECT_TRUE((display.TogglePixel(DISPLAY_NUMBER_OF_PIXELS) == utl::IndexError::kOutOfRange) &&
               display.IsCleared())
       << "a pixel past the last one must be refused as out of range, nothing toggled";
-  EXPECT_TRUE(display.GetPixelAt(DISPLAY_NUMBER_OF_PIXELS).status() == utl::IndexError::kOutOfRange)
+  EXPECT_EQ(display.GetPixelAt(DISPLAY_NUMBER_OF_PIXELS).status(), utl::IndexError::kOutOfRange)
       << "and refused as out of range when read";
 }
 
@@ -596,5 +599,5 @@ TEST(DisplayTest, InitTurnsEveryPixelOff) {
   display.SetWord(display_words::WordIdType::kEs);
   display.Init();
   EXPECT_TRUE(display.IsCleared()) << "the display must be dark after Init()";
-  EXPECT_TRUE(display.GetState() == Display::StateType::kInit) << "and initialised";
+  EXPECT_EQ(display.GetState(), Display::StateType::kInit) << "and initialised";
 }

@@ -43,6 +43,7 @@ TEST(AnimationTest, FlickerLeavesTheDisplayOn) {
   animations.SetMode(Animations::ModeType::kFixed);
   animations.SetAnimation(Animations::AnimationIdType::kFlicker);
 
+  ShowClockFace(10u, 0u);
   SetTime(10u, 5u, 0u);
   DisplayManager::GetInstance().Task();
   /* Well past the flicker's own count, so the animation has certainly finished. */
@@ -84,7 +85,7 @@ TEST(AnimationTest, EveryAnimationEndsOnTheNewTime) {
     }
 
     description = "animation " + std::to_string(id) + " must come to an end";
-    EXPECT_TRUE(ticks < kTickLimit) << description.c_str();
+    EXPECT_LT(ticks, kTickLimit) << description.c_str();
 
     description = "animation " + std::to_string(id) + " must leave the new time behind";
     EXPECT_TRUE(ArePixelsEqual(ReadPixels(), target)) << description.c_str();
@@ -119,16 +120,15 @@ TEST(AnimationTest, StepsThroughEveryOne) {
     }
   }
   EXPECT_TRUE(all_seen) << "stepping must reach every animation, and \"none\" among them";
-  EXPECT_TRUE(animations.GetAnimation() == Animations::AnimationIdType::kNone)
+  EXPECT_EQ(animations.GetAnimation(), Animations::AnimationIdType::kNone)
       << "and must wrap back to the one it started on";
 
   /* One back is one forward undone, at the end where the wrapping happens. */
   animations.PreviousAnimation();
-  EXPECT_TRUE(utl::to_underlying(animations.GetAnimation()) ==
-              (Animations::kNumberOfAnimations - 1u))
+  EXPECT_EQ(utl::to_underlying(animations.GetAnimation()), (Animations::kNumberOfAnimations - 1u))
       << "one back from \"none\" must be the last animation";
   animations.NextAnimation();
-  EXPECT_TRUE(animations.GetAnimation() == Animations::AnimationIdType::kNone)
+  EXPECT_EQ(animations.GetAnimation(), Animations::AnimationIdType::kNone)
       << "and one forward again must undo it";
 
   /* An animation that no mode would pick has to be reachable by hand. */
@@ -138,7 +138,7 @@ TEST(AnimationTest, StepsThroughEveryOne) {
 
   animations.SetAnimation(Animations::AnimationIdType::kNone);
   animations.NextAnimation();
-  EXPECT_TRUE(animations.GetAnimation() == not_a_favourite)
+  EXPECT_EQ(animations.GetAnimation(), not_a_favourite)
       << "stepping must reach an animation that is not a favourite";
 
   EXPECT_TRUE(animations.SetFavourite(not_a_favourite, true).IsOk())
@@ -151,7 +151,7 @@ TEST(AnimationTest, SnakeLifetime) {
   // does not call during a normal firmware run.
   AnimationSnake snake;
   snake.Init();
-  EXPECT_TRUE(snake.GetState() == Animation::StateType::kIdle)
+  EXPECT_EQ(snake.GetState(), Animation::StateType::kIdle)
       << "a fresh snake animation must be idle";
 }
 
@@ -216,7 +216,7 @@ TEST(AnimationTest, EveryAnimationReportsItsStart) {
     animations.SetAnimation(static_cast<Animations::AnimationIdType>(id));
     EXPECT_TRUE(animations.SetTime(10u, 35u).IsOk()) << "an animation that starts must say so";
     RunAnimationToItsEnd();
-    EXPECT_TRUE(animations.Show() == AnimationError::kNoneRunning)
+    EXPECT_EQ(animations.Show(), AnimationError::kNoneRunning)
         << "and once it has ended, it has nothing left to show";
   }
   animations.SetAnimation(Animations::AnimationIdType::kNone);
@@ -237,7 +237,7 @@ TEST(AnimationTest, SettersSayWhyTheyRefuse) {
   EXPECT_TRUE((animations.SetAnimation(past_the_last) == AnimationError::kInvalidAnimation) &&
               (animations.GetAnimation() == first))
       << "an id past the last is no animation to select";
-  EXPECT_TRUE(animations.SetTaskCycle(past_the_last, 1u) == AnimationError::kInvalidAnimation)
+  EXPECT_EQ(animations.SetTaskCycle(past_the_last, 1u), AnimationError::kInvalidAnimation)
       << "nor one to give a speed";
   EXPECT_TRUE((animations.SetMode(static_cast<Animations::ModeType>(Animations::kNumberOfModes)) ==
                AnimationError::kInvalidMode) &&
@@ -291,7 +291,7 @@ TEST(AnimationTest, FlickerLeavesADarkDisplayDark) {
   display.Disable();
   animations.SetMode(Animations::ModeType::kFixed);
   animations.SetAnimation(Animations::AnimationIdType::kFlicker);
-  EXPECT_TRUE(!display.IsEnabled()) << "selecting the flicker must leave a dark display dark";
+  EXPECT_FALSE(display.IsEnabled()) << "selecting the flicker must leave a dark display dark";
 
   animations.SetTime(10u, 35u);
   bool ever_enabled{false};
@@ -317,7 +317,7 @@ TEST(AnimationTest, SelectingModesAnimateWithNothingSelected) {
   animations.SetMode(Animations::ModeType::kRandom);
   SetTime(7u, 50u, 0u);
   DisplayManager::GetInstance().Task();
-  EXPECT_TRUE(animations.GetState() == Animations::StateType::kPending)
+  EXPECT_EQ(animations.GetState(), Animations::StateType::kPending)
       << "a word change in mode 1 must start an animation with animation 0 selected";
 
   RunAnimationToItsEnd();
@@ -332,6 +332,8 @@ TEST(AnimationTest, LeavingAFadeUndimsTheDisplay) {
   Animations& animations{Animations::GetInstance()};
   Pixels const& pixels{Pixels::GetInstance()};
 
+  // White at the default brightness: the case reads a lit pixel's red.
+  StartFromADefaultDisplay();
   DrawClockFace(10u, 4u);
   byte lit{0u};
   while ((lit < PIXELS_NUMBER_OF_PIXELS) && (pixels.GetPixel(lit).GetRed() == 0u)) {
@@ -363,6 +365,7 @@ TEST(AnimationTest, LeavingAFlickerSwitchesTheDisplayBackOn) {
   display.Enable();
   animations.SetMode(Animations::ModeType::kFixed);
   animations.SetAnimation(Animations::AnimationIdType::kFlicker);
+  ShowClockFace(10u, 0u);
   SetTime(10u, 5u, 0u);
   DisplayManager::GetInstance().Task();
   byte tick{0u};
