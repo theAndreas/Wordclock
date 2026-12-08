@@ -124,7 +124,8 @@ class MsgCmdStatusParser
 
     /*
      * Left uninitialised: each is written below before it is read, and zeroing the three cost
-     * 128 bytes of flash on the AVR.
+     * 128 bytes of flash on the AVR. cppcheck takes the span made of the first for a read of it;
+     * zeroing that one alone would cost 10.
      */
     // NOLINTBEGIN(cppcoreguidelines-pro-type-member-init)
     utl::array<char, Temperature::kStringLength> temperature_string;
@@ -140,6 +141,7 @@ class MsgCmdStatusParser
      * right beside it. A string that is not written is empty, so only the status of
      * the temperature is not kept.
      */
+    // cppcheck-suppress uninitvar
     (void)Temperature::GetInstance().GetTemperatureString(temperature_string);
     utl::Result<uint16_t> const free_memory{system.GetFreeMemoryInKibibytes()};
     bool const has_address{system.GetNetworkAddress(address_string.data()).IsOk()};
