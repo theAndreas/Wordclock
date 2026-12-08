@@ -22,6 +22,7 @@
 #include "sim/DS3231.h"
 #include "test/cases.h"
 #include "test/check.h"
+#include "utl/array.h"
 #include "utl/index_error.h"
 #include "utl/span.h"
 
@@ -110,7 +111,7 @@ void TestTemperatureOverlayWithoutSensor() {
   Temperature::GetInstance().Task();
 
   Temperature const& temperature{Temperature::GetInstance()};
-  char none[Temperature::kStringLength]{'x'};
+  utl::array<char, Temperature::kStringLength> none{{'x'}};
   Expect((temperature.GetTemperature().status() == TemperatureError::kNoReading) &&
              (temperature.GetTemperatureString(none) == TemperatureError::kNoReading) &&
              (none[0] == '\0'),
@@ -135,9 +136,9 @@ void TestTemperatureOverlayWithoutSensor() {
    * a text frame carrying a raw Latin-1 byte is closed by the browser as invalid UTF-8
    * rather than drawn. This is the one assertion standing between that and a regression.
    */
-  char reported[Temperature::kStringLength]{0};
+  utl::array<char, Temperature::kStringLength> reported{};
   Expect(Temperature::GetInstance().GetTemperatureString(reported).IsOk() &&
-             ("21.5C" == std::string_view{reported}),
+             ("21.5C" == std::string_view{reported.data()}),
          "the reported reading must carry no degree sign");
 
   // Below zero and below one degree: the sign and each part of the number are written apart,
@@ -145,7 +146,7 @@ void TestTemperatureOverlayWithoutSensor() {
   DS3231::SetSimulatedTemperature(-5);
   Temperature::GetInstance().Task();
   Expect(Temperature::GetInstance().GetTemperatureString(reported).IsOk() &&
-             ("-0.5C" == std::string_view{reported}),
+             ("-0.5C" == std::string_view{reported.data()}),
          "a reading below zero must keep its sign and its leading zero");
 
   // The lowest reading the type holds, which the buffers are sized for, and whose magnitude
@@ -153,17 +154,17 @@ void TestTemperatureOverlayWithoutSensor() {
   DS3231::SetSimulatedTemperature(INT16_MIN);
   Temperature::GetInstance().Task();
   Expect(Temperature::GetInstance().GetTemperatureString(reported).IsOk() &&
-             ("-3276.8C" == std::string_view{reported}),
+             ("-3276.8C" == std::string_view{reported.data()}),
          "the lowest reading must be written whole");
-  char shown[Temperature::kStringToShowLength]{0};
+  utl::array<char, Temperature::kStringToShowLength> shown{};
   // \260 is the degree sign, 0xB0: an octal escape ends after three digits, a hex one would take
   // the C as a digit too.
   Expect(Temperature::GetInstance().GetTemperatureStringToShow(shown).IsOk() &&
-             ("-3276.8\260C" == std::string_view{shown}),
+             ("-3276.8\260C" == std::string_view{shown.data()}),
          "and so must its shown form");
 
   // One char short of what each form needs: refused, and left an empty string.
-  char short_by_one[Temperature::kStringLength - 1u]{'x'};
+  utl::array<char, Temperature::kStringLength - 1u> short_by_one{{'x'}};
   Expect((Temperature::GetInstance().GetTemperatureString(short_by_one) ==
           utl::IndexError::kOutOfRange) &&
              (short_by_one[0] == '\0'),
@@ -171,7 +172,7 @@ void TestTemperatureOverlayWithoutSensor() {
   Expect(Temperature::GetInstance().GetTemperatureString(utl::span<char>{}) ==
              utl::IndexError::kOutOfRange,
          "a buffer with no room at all must be refused without a write");
-  char shown_short_by_one[Temperature::kStringToShowLength - 1u]{'x'};
+  utl::array<char, Temperature::kStringToShowLength - 1u> shown_short_by_one{{'x'}};
   Expect((Temperature::GetInstance().GetTemperatureStringToShow(shown_short_by_one) ==
           utl::IndexError::kOutOfRange) &&
              (shown_short_by_one[0] == '\0'),

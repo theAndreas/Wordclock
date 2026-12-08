@@ -3,6 +3,8 @@
 
 // The weekday of every date the clock can hold, and what a time or a date refuses to hold.
 
+#include <array>
+
 #include "ClockDate.h"
 #include "ClockTime.h"
 #include "RealTimeClockError.h"
@@ -13,7 +15,8 @@
 namespace {
 
 byte GetDaysOfMonth(uint16_t year, byte month) {
-  constexpr byte kDaysOfMonth[]{31u, 28u, 31u, 30u, 31u, 30u, 31u, 31u, 30u, 31u, 30u, 31u};
+  constexpr std::array<byte, 12u> kDaysOfMonth{
+      {31u, 28u, 31u, 30u, 31u, 30u, 31u, 31u, 30u, 31u, 30u, 31u}};
   bool const is_leap_february{(month == 2u) && ((year % 4u) == 0u)};
   return static_cast<byte>(kDaysOfMonth[month - 1u] + (is_leap_february ? 1u : 0u));
 }

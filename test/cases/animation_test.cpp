@@ -105,7 +105,7 @@ void TestAnimationStepsThroughEveryOne() {
 
   // The round closes, and "no animation" is part of it - a knob is the only way back to
   // it for somebody without a phone.
-  bool seen[Animations::kNumberOfAnimations]{};
+  std::array<bool, Animations::kNumberOfAnimations> seen{};
   for (byte step{0u}; step < Animations::kNumberOfAnimations; step++) {
     seen[utl::to_underlying(animations.GetAnimation())] = true;
     animations.NextAnimation();
@@ -379,8 +379,7 @@ void TestLeavingAFlickerSwitchesTheDisplayBackOn() {
 void TestAWordChangeRunsAFadeOrFlickerOn() {
   Animations& animations{Animations::GetInstance()};
   animations.SetMode(Animations::ModeType::kFixed);
-  Animations::AnimationIdType const ids[]{Animations::AnimationIdType::kFade,
-                                          Animations::AnimationIdType::kFlicker};
+  std::array const ids{Animations::AnimationIdType::kFade, Animations::AnimationIdType::kFlicker};
 
   for (Animations::AnimationIdType const id : ids) {
     PixelBufferType const target{DrawClockFace(10u, 40u)};

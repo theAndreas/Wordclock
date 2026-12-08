@@ -5,6 +5,7 @@
 
 #include "sim/WebSocket.h"
 
+#include <array>    // NOLINT(build/include_order)
 #include <iomanip>  // NOLINT(build/include_order)
 #include <ios>      // NOLINT(build/include_order)
 #include <sstream>  // NOLINT(build/include_order)
@@ -16,10 +17,10 @@
 
 namespace {
 std::string ToSha1Hex(std::string const& message) {
-  uint8_t digest[WebSocket::kSha1Length];
+  std::array<uint8_t, WebSocket::kSha1Length> digest{};
   std::ostringstream text;
 
-  WebSocket::CalculateSha1(message, digest);
+  WebSocket::CalculateSha1(message, digest.data());
   text << std::hex << std::setfill('0');
   for (uint8_t const byte : digest) {
     // Widened, as a uint8_t would go out as a character rather than as a number.
@@ -38,7 +39,7 @@ std::string ToClientFrame(std::string const& payload) {
   using ByteBits = utl::Bit<uint8_t>;
   // The flag of a masked frame, which a client's always is, in its second byte.
   static constexpr uint8_t kMasked{0x80u};
-  uint8_t const mask[4]{0x12u, 0x34u, 0x56u, 0x78u};
+  std::array<uint8_t, 4u> const mask{{0x12u, 0x34u, 0x56u, 0x78u}};
   std::string frame;
 
   frame.push_back(static_cast<char>(0x81));
@@ -51,7 +52,7 @@ std::string ToClientFrame(std::string const& payload) {
     frame.push_back(static_cast<char>(utl::Bit<size_t>::ShiftDown(payload.size(), 8u)));
     frame.push_back(static_cast<char>(payload.size()));
   }
-  frame.append(reinterpret_cast<char const*>(mask), sizeof(mask));
+  frame.append(reinterpret_cast<char const*>(mask.data()), mask.size());
   for (size_t index{0u}; index < payload.size(); index++) {
     frame.push_back(static_cast<char>(
         ByteBits::ToggleBitGroup(static_cast<uint8_t>(payload[index]), mask[index % 4u])));
@@ -124,8 +125,8 @@ void TestWebSocketEncodesBothLengths() {
          "and carries its length big-endian in the next two");
   Expect(long_frame.substr(4u) == std::string(330u, 'x'), "the payload follows unmasked");
 
-  char const bytes[]{'\x01', '\x02'};
-  std::string const binary = WebSocket::EncodeFrame(true, bytes, sizeof(bytes));
+  std::array const bytes{'\x01', '\x02'};
+  std::string const binary = WebSocket::EncodeFrame(true, bytes.data(), bytes.size());
   Expect(static_cast<uint8_t>(binary[0]) == 0x82u, "a binary frame has the binary opcode");
 }
 
