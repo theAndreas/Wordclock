@@ -117,9 +117,7 @@ wxString MessageDecoder::DescribeArgument(message_catalog::CommandType const& co
     return token;
   }
 
-  return DescribeValue(
-      option->label, value,
-      ValueNamesType{option->value_names, option->number_of_value_names, option->minimum});
+  return DescribeValue(option->label, value, ValueNamesType{option->value_names, option->minimum});
 }
 
 /*
@@ -151,17 +149,16 @@ wxString MessageDecoder::DescribeRemoteProcedureCall(wxString const& line) {
   }
 
   message_catalog::CommandType const* command{message_catalog::FindRemoteProcedureCallCommand()};
-  if ((command == nullptr) || (command->number_of_options == 0u)) {
+  if ((command == nullptr) || command->options.empty()) {
     return wxEmptyString;
   }
 
   /* The procedure is the command's only option. */
   message_catalog::OptionType const& option{command->options[0]};
-  wxString described{kCommandIndent + wxString(command->label) + _T("\n") + kArgumentIndent +
-                     DescribeValue(option.label, number,
-                                   ValueNamesType{option.value_names, option.number_of_value_names,
-                                                  option.minimum}) +
-                     _T("\n")};
+  wxString described{
+      kCommandIndent + wxString(command->label) + _T("\n") + kArgumentIndent +
+      DescribeValue(option.label, number, ValueNamesType{option.value_names, option.minimum}) +
+      _T("\n")};
 
   while (tokenizer.HasMoreTokens()) {
     described += DescribeErrorPart(tokenizer.GetNextToken(), kArgumentIndent);
@@ -199,18 +196,17 @@ wxString MessageDecoder::DescribeErrorPart(wxString const& part, char const* ind
 
   if (part.StartsWith(kApiPrefix, &rest)) {
     return indent +
-           DescribeValue(
-               kApiPrefix, rest.BeforeFirst(kErrorPartDelimiter),
-               ValueNamesType{kApiValueNames.data(), static_cast<byte>(kApiValueNames.size())}) +
+           DescribeValue(kApiPrefix, rest.BeforeFirst(kErrorPartDelimiter),
+                         ValueNamesType{{kApiValueNames.data(), kApiValueNames.size()}}) +
            _T("\n") + DescribeErrorPart(rest.AfterFirst(kErrorPartDelimiter), indent);
   }
 
   if (part.StartsWith(kErrorPrefix, &rest)) {
-    wxString described{indent +
-                       DescribeValue(kErrorPrefix, rest.BeforeFirst(kErrorPartDelimiter),
-                                     ValueNamesType{kErrorValueNames.data(),
-                                                    static_cast<byte>(kErrorValueNames.size())}) +
-                       _T("\n")};
+    wxString described{
+        indent +
+        DescribeValue(kErrorPrefix, rest.BeforeFirst(kErrorPartDelimiter),
+                      ValueNamesType{{kErrorValueNames.data(), kErrorValueNames.size()}}) +
+        _T("\n")};
 
     /* Only the shape that names an option has anything after the delimiter. */
     wxString const option{rest.AfterFirst(kErrorPartDelimiter)};
@@ -239,9 +235,10 @@ wxString MessageDecoder::DescribeValue(char const* label, wxString const& value,
 
   uint16_t number{0u};
   uint16_t const minimum{value_names.minimum};
-  if ((value_names.names != nullptr) && ToValue(value, number) && (number >= minimum) &&
-      ((number - minimum) < value_names.number_of_names)) {
-    described += wxString::Format(wxT("%s (%s)"), value_names.names[number - minimum], value);
+  if (ToValue(value, number) && (number >= minimum) &&
+      (static_cast<size_t>(number - minimum) < value_names.names.size())) {
+    described += wxString::Format(wxT("%s (%s)"),
+                                  value_names.names[static_cast<size_t>(number - minimum)], value);
   } else {
     described += value;
   }

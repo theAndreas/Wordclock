@@ -26,6 +26,7 @@
 #include <wx/wx.h>
 
 #include "Communication/message_catalog.h"
+#include "utl/span.h"
 
 /*!
  * \brief Reads a line the firmware printed back into the names behind it, through message_catalog
@@ -77,9 +78,9 @@ class MessageDecoder {
    * differ only in where their names come from.
    */
   struct ValueNamesType {
-    char const* const* names{nullptr};
-    byte number_of_names{0u};
-    uint16_t minimum{0u};  // the value the first name is of
+    // Not redundant for GCC, as at message_catalog::OptionType::value_names.
+    utl::span<char const* const> names{};  // NOLINT(readability-redundant-member-init)
+    uint16_t minimum{0u};                  // the value the first name is of
   };
   static wxString DescribeValue(char const* label, wxString const& value,
                                 ValueNamesType const& value_names);

@@ -196,11 +196,10 @@ static_assert(NumberOf(kFontValueNames) == Text::kNumberOfFonts,
 
 // Where the values are named, the names are the range: the first one sits at the minimum
 // and there are as many values as names.
-// Four initializers of the option, as MEASURED gives two.
+// Three initializers of the option, as MEASURED gives two.
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
-#define NAMED(Minimum, Names)                                                         \
-  (Minimum), static_cast<uint16_t>((Minimum) + NumberOf(Names) - 1u), (Names).data(), \
-      NumberOf(Names)
+#define NAMED(Minimum, Names) \
+  (Minimum), static_cast<uint16_t>((Minimum) + NumberOf(Names) - 1u), (Names)
 
 // The options of MsgCmdRemoteProcedureCallParser. Starts at one, RpcIdType::kNone being left out.
 constexpr auto kRemoteProcedureCallOptions{utl::make_array(
@@ -263,7 +262,7 @@ static_assert(
  * therefore left at zero - nothing offers these to be typed, so nothing has a range to
  * check against.
  */
-#define READ_ONLY 0u, 0u, nullptr, 0u, true
+#define READ_ONLY 0u, 0u, {}, true
 
 constexpr auto kStatusOptions{
     utl::make_array(OptionType{'V', "Firmware version", ArgumentType::kString, READ_ONLY},
@@ -357,45 +356,42 @@ constexpr auto kDateOptions{
  */
 constexpr auto kCommands{utl::make_array(
     CommandType{utl::to_underlying(MsgCmdParser::CommandType::kRemoteProcedureCall),
-                "Remote procedure call", kRemoteProcedureCallOptions.data(),
-                NumberOf(kRemoteProcedureCallOptions)},
+                "Remote procedure call", kRemoteProcedureCallOptions},
     CommandType{utl::to_underlying(MsgCmdParser::CommandType::kDisplayColor), "Display colour",
-                kDisplayColorOptions.data(), NumberOf(kDisplayColorOptions)},
+                kDisplayColorOptions},
     CommandType{utl::to_underlying(MsgCmdParser::CommandType::kDisplayBrightness),
-                "Display brightness", kDisplayBrightnessOptions.data(),
-                NumberOf(kDisplayBrightnessOptions)},
+                "Display brightness", kDisplayBrightnessOptions},
     CommandType{utl::to_underlying(MsgCmdParser::CommandType::kDisplayPixel), "Display pixel",
-                kDisplayPixelOptions.data(), NumberOf(kDisplayPixelOptions)},
+                kDisplayPixelOptions},
 #if OVERLAYS_SUPPORT_DATE
-    CommandType{utl::to_underlying(MsgCmdParser::CommandType::kOverlayDate), "Overlay date",
-                kOverlayOptions.data(), kNumberOfOverlayOptionsWithoutText},
+    CommandType{
+        utl::to_underlying(MsgCmdParser::CommandType::kOverlayDate), "Overlay date",
+        utl::span<OptionType const>{kOverlayOptions.data(), kNumberOfOverlayOptionsWithoutText}},
 #endif
 #if OVERLAYS_SUPPORT_TEMPERATURE
-    CommandType{utl::to_underlying(MsgCmdParser::CommandType::kOverlayTemperature),
-                "Overlay temperature", kOverlayOptions.data(), kNumberOfOverlayOptionsWithoutText},
+    CommandType{
+        utl::to_underlying(MsgCmdParser::CommandType::kOverlayTemperature), "Overlay temperature",
+        utl::span<OptionType const>{kOverlayOptions.data(), kNumberOfOverlayOptionsWithoutText}},
 #endif
 #if OVERLAYS_SUPPORT_TEXT
     CommandType{utl::to_underlying(MsgCmdParser::CommandType::kOverlayText), "Overlay text",
-                kOverlayOptions.data(), NumberOf(kOverlayOptions)},
+                kOverlayOptions},
 #endif
     CommandType{utl::to_underlying(MsgCmdParser::CommandType::kClockMode), "Clock mode",
-                kClockModeOptions.data(), NumberOf(kClockModeOptions)},
+                kClockModeOptions},
     CommandType{utl::to_underlying(MsgCmdParser::CommandType::kAnimation), "Animation",
-                kAnimationOptions.data(), NumberOf(kAnimationOptions)},
-    CommandType{utl::to_underlying(MsgCmdParser::CommandType::kTime), "Time", kTimeOptions.data(),
-                NumberOf(kTimeOptions)},
-    CommandType{utl::to_underlying(MsgCmdParser::CommandType::kDate), "Date", kDateOptions.data(),
-                NumberOf(kDateOptions)},
-    CommandType{utl::to_underlying(MsgCmdParser::CommandType::kStatus), "Status",
-                kStatusOptions.data(), NumberOf(kStatusOptions)},
+                kAnimationOptions},
+    CommandType{utl::to_underlying(MsgCmdParser::CommandType::kTime), "Time", kTimeOptions},
+    CommandType{utl::to_underlying(MsgCmdParser::CommandType::kDate), "Date", kDateOptions},
+    CommandType{utl::to_underlying(MsgCmdParser::CommandType::kStatus), "Status", kStatusOptions},
     CommandType{utl::to_underlying(MsgCmdParser::CommandType::kNetwork), "Network",
-                kNetworkOptions.data(), NumberOf(kNetworkOptions)},
+                kNetworkOptions},
     CommandType{utl::to_underlying(MsgCmdParser::CommandType::kNightSwitch), "Night switch",
-                kNightSwitchOptions.data(), NumberOf(kNightSwitchOptions)},
+                kNightSwitchOptions},
     CommandType{utl::to_underlying(MsgCmdParser::CommandType::kColorCycle), "Colour cycle",
-                kColorCycleOptions.data(), NumberOf(kColorCycleOptions)},
+                kColorCycleOptions},
     CommandType{utl::to_underlying(MsgCmdParser::CommandType::kConsole), "Console access",
-                kConsoleOptions.data(), NumberOf(kConsoleOptions)})};
+                kConsoleOptions})};
 
 constexpr byte kNumberOfCommands{NumberOf(kCommands)};
 
@@ -406,7 +402,7 @@ constexpr byte kNumberOfCommands{NumberOf(kCommands)};
  */
 constexpr bool AreOptionCountsWithinBounds() {
   for (CommandType const& command : kCommands) {
-    if (command.number_of_options > kMaxNumberOfOptions) {
+    if (command.options.size() > kMaxNumberOfOptions) {
       return false;
     }
   }
@@ -426,13 +422,11 @@ static_assert(AreOptionCountsWithinBounds(),
  */
 constexpr bool AreNamedRangesConsistent() {
   for (CommandType const& command : kCommands) {
-    for (uint_fast8_t index{0u}; index < command.number_of_options; index++) {
-      OptionType const& option{command.options[index]};
-
-      if (option.value_names == nullptr) {
+    for (OptionType const& option : command.options) {
+      if (option.value_names.empty()) {
         continue;
       }
-      if ((option.maximum - option.minimum + 1u) != option.number_of_value_names) {
+      if ((option.maximum - option.minimum + 1u) != option.value_names.size()) {
         return false;
       }
     }
@@ -468,9 +462,9 @@ CommandType const* FindRemoteProcedureCallCommand() {
 }
 
 OptionType const* FindOption(CommandType const& command, char short_name) {
-  for (uint_fast8_t index{0u}; index < command.number_of_options; index++) {
-    if (command.options[index].short_name == short_name) {
-      return &command.options[index];
+  for (OptionType const& option : command.options) {
+    if (option.short_name == short_name) {
+      return &option;
     }
   }
 

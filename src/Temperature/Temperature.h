@@ -101,10 +101,14 @@ class Temperature {
                        : static_cast<uint16_t>(value);
   }
 
+  // A pointer that walks the buffer, as to_chars() takes and gives one, as the date overlay's
+  // AppendDot() does: positions into a span cost that one 156 bytes of AVR flash.
+  // NOLINTBEGIN(cppcoreguidelines-pro-bounds-pointer-arithmetic)
   static char* AppendChar(char character, char* string) {
     string[0u] = character;
     return &string[1u];
   }
+  // NOLINTEND(cppcoreguidelines-pro-bounds-pointer-arithmetic)
   static char* AppendDegreeSign(bool wanted, char* string) {
     if (!wanted) {
       return string;

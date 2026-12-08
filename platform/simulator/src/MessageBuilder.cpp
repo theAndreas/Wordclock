@@ -111,9 +111,9 @@ void MessageBuilder::FillOptionRow(OptionRowType const& row,
                                    message_catalog::OptionType const& option) {
   row.use->SetLabel(wxString::Format(wxT("-%c  %s"), option.short_name, option.label));
 
-  if (option.value_names != nullptr) {
+  if (!option.value_names.empty()) {
     row.choice->Clear();
-    for (uint_fast8_t name{0u}; name < option.number_of_value_names; name++) {
+    for (size_t name{0u}; name < option.value_names.size(); name++) {
       row.choice->Append(
           wxString::Format(wxT("%u  %s"), option.minimum + name, option.value_names[name]));
     }
@@ -131,14 +131,14 @@ void MessageBuilder::FillOptionRow(OptionRowType const& row,
 
 void MessageBuilder::ShowOptionRow(message_catalog::CommandType const& command,
                                    uint_fast8_t index) {
-  bool const exists{index < command.number_of_options};
+  bool const exists{index < command.options.size()};
   /*
    * A read-only field is answered, never sent, so it gets no row of its own. Its
    * name is still in the catalog, which is what lets the decoder put a label on it
    * when the answer comes back.
    */
   bool const used{exists && !command.options[index].read_only};
-  bool const named{used && (command.options[index].value_names != nullptr)};
+  bool const named{used && !command.options[index].value_names.empty()};
 
   /*
    * Cleared for every option this command has, not only for the ones that get a row:
@@ -193,7 +193,7 @@ wxString MessageBuilder::BuildMessage() const {
   message_catalog::CommandType const& command{GetSelectedCommand()};
   wxString message{wxString::Format(wxT("%u"), command.number)};
 
-  for (uint_fast8_t index{0u}; index < command.number_of_options; index++) {
+  for (size_t index{0u}; index < command.options.size(); index++) {
     if (!option_rows_[index].use->IsChecked()) {
       continue;
     }
@@ -201,7 +201,7 @@ wxString MessageBuilder::BuildMessage() const {
     message_catalog::OptionType const& option{command.options[index]};
     wxString argument;
 
-    if (option.value_names != nullptr) {
+    if (!option.value_names.empty()) {
       // The names run upwards from Minimum, so the position in the dropdown is the
       // offset from it - what goes on the wire stays the number.
       argument =
