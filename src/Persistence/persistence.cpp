@@ -77,7 +77,7 @@ struct SettingsType {
   uint8_t colour_green;
   uint8_t colour_blue;
   uint8_t brightness;
-  // byte rather than bool: what a bool occupies in a stored blob is not worth relying
+  // uint8_t rather than bool: what a bool occupies in a stored blob is not worth relying
   // on, and the conversion is one comparison.
   uint8_t brightness_use_automatic;
   uint8_t brightness_use_gamma_correction;

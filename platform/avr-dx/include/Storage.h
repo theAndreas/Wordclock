@@ -19,8 +19,8 @@
 #define WORDCLOCK_PLATFORM_AVR_DX_INCLUDE_STORAGE_H_
 
 #include <stddef.h>
+#include <stdint.h>
 
-#include "Arduino.h"
 #include "utl/byte.h"
 #include "utl/span.h"
 #include "utl/status.h"

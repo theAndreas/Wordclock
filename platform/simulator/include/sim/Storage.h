@@ -23,7 +23,6 @@
 
 #include <stddef.h>
 
-#include "Arduino.h"
 #include "utl/byte.h"
 #include "utl/span.h"
 #include "utl/status.h"
