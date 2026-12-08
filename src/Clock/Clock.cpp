@@ -17,37 +17,37 @@
  * 0 for twelve to 11. The full hour is said with UHR, as EIN UHR; any other time without it,
  * as ZEHN NACH EINS.
  */
-Clock::HourType const Clock::kHoursTable[][kNumberOfHours] PROGMEM{
-    {
-        // HourModeType::kFullHour: hh:00
-        {display_words::WordIdType::kHourZwoelf, display_words::WordIdType::kUhr},  // 00:00
-        {display_words::WordIdType::kHourEin, display_words::WordIdType::kUhr},     // 01:00
-        {display_words::WordIdType::kHourZwei, display_words::WordIdType::kUhr},    // 02:00
-        {display_words::WordIdType::kHourDrei, display_words::WordIdType::kUhr},    // 03:00
-        {display_words::WordIdType::kHourVier, display_words::WordIdType::kUhr},    // 04:00
-        {display_words::WordIdType::kHourFuenf, display_words::WordIdType::kUhr},   // 05:00
-        {display_words::WordIdType::kHourSechs, display_words::WordIdType::kUhr},   // 06:00
-        {display_words::WordIdType::kHourSieben, display_words::WordIdType::kUhr},  // 07:00
-        {display_words::WordIdType::kHourAcht, display_words::WordIdType::kUhr},    // 08:00
-        {display_words::WordIdType::kHourNeun, display_words::WordIdType::kUhr},    // 09:00
-        {display_words::WordIdType::kHourZehn, display_words::WordIdType::kUhr},    // 10:00
-        {display_words::WordIdType::kHourElf, display_words::WordIdType::kUhr}      // 11:00
-    },
-    {
-        // HourModeType::kNoFullHour: hh:mm
-        {display_words::WordIdType::kHourZwoelf, display_words::WordIdType::kNone},  // 00:mm
-        {display_words::WordIdType::kHourEins, display_words::WordIdType::kNone},    // 01:mm
-        {display_words::WordIdType::kHourZwei, display_words::WordIdType::kNone},    // 02:mm
-        {display_words::WordIdType::kHourDrei, display_words::WordIdType::kNone},    // 03:mm
-        {display_words::WordIdType::kHourVier, display_words::WordIdType::kNone},    // 04:mm
-        {display_words::WordIdType::kHourFuenf, display_words::WordIdType::kNone},   // 05:mm
-        {display_words::WordIdType::kHourSechs, display_words::WordIdType::kNone},   // 06:mm
-        {display_words::WordIdType::kHourSieben, display_words::WordIdType::kNone},  // 07:mm
-        {display_words::WordIdType::kHourAcht, display_words::WordIdType::kNone},    // 08:mm
-        {display_words::WordIdType::kHourNeun, display_words::WordIdType::kNone},    // 09:mm
-        {display_words::WordIdType::kHourZehn, display_words::WordIdType::kNone},    // 10:mm
-        {display_words::WordIdType::kHourElf, display_words::WordIdType::kNone}      // 11:mm
-    }};
+Clock::HoursTableType const Clock::kHoursTable PROGMEM{
+    {{{
+         // HourModeType::kFullHour: hh:00
+         {display_words::WordIdType::kHourZwoelf, display_words::WordIdType::kUhr},  // 00:00
+         {display_words::WordIdType::kHourEin, display_words::WordIdType::kUhr},     // 01:00
+         {display_words::WordIdType::kHourZwei, display_words::WordIdType::kUhr},    // 02:00
+         {display_words::WordIdType::kHourDrei, display_words::WordIdType::kUhr},    // 03:00
+         {display_words::WordIdType::kHourVier, display_words::WordIdType::kUhr},    // 04:00
+         {display_words::WordIdType::kHourFuenf, display_words::WordIdType::kUhr},   // 05:00
+         {display_words::WordIdType::kHourSechs, display_words::WordIdType::kUhr},   // 06:00
+         {display_words::WordIdType::kHourSieben, display_words::WordIdType::kUhr},  // 07:00
+         {display_words::WordIdType::kHourAcht, display_words::WordIdType::kUhr},    // 08:00
+         {display_words::WordIdType::kHourNeun, display_words::WordIdType::kUhr},    // 09:00
+         {display_words::WordIdType::kHourZehn, display_words::WordIdType::kUhr},    // 10:00
+         {display_words::WordIdType::kHourElf, display_words::WordIdType::kUhr}      // 11:00
+     }},
+     {{
+         // HourModeType::kNoFullHour: hh:mm
+         {display_words::WordIdType::kHourZwoelf, display_words::WordIdType::kNone},  // 00:mm
+         {display_words::WordIdType::kHourEins, display_words::WordIdType::kNone},    // 01:mm
+         {display_words::WordIdType::kHourZwei, display_words::WordIdType::kNone},    // 02:mm
+         {display_words::WordIdType::kHourDrei, display_words::WordIdType::kNone},    // 03:mm
+         {display_words::WordIdType::kHourVier, display_words::WordIdType::kNone},    // 04:mm
+         {display_words::WordIdType::kHourFuenf, display_words::WordIdType::kNone},   // 05:mm
+         {display_words::WordIdType::kHourSechs, display_words::WordIdType::kNone},   // 06:mm
+         {display_words::WordIdType::kHourSieben, display_words::WordIdType::kNone},  // 07:mm
+         {display_words::WordIdType::kHourAcht, display_words::WordIdType::kNone},    // 08:mm
+         {display_words::WordIdType::kHourNeun, display_words::WordIdType::kNone},    // 09:mm
+         {display_words::WordIdType::kHourZehn, display_words::WordIdType::kNone},    // 10:mm
+         {display_words::WordIdType::kHourElf, display_words::WordIdType::kNone}      // 11:mm
+     }}}};
 
 /*
  * The minute words: one row per ModeType, and in it one element per step of five minutes,
@@ -55,211 +55,211 @@ Clock::HourType const Clock::kHoursTable[][kNumberOfHours] PROGMEM{
  * is said as a full hour, and what is added to it: 1 where the words count towards the next
  * hour, as ZEHN VOR HALB VIER at 3:20 does.
  */
-Clock::MinuteType const Clock::kMinutesTable[][kNumberOfMinuteSteps] PROGMEM{
-    {
-        // ModeType::kWessi
-        {HourModeType::kFullHour,
-         0u,
-         {display_words::WordIdType::kNone, display_words::WordIdType::kNone,
-          display_words::WordIdType::kNone}},  // 00
-        {HourModeType::kNoFullHour,
-         0u,
-         {display_words::WordIdType::kFuenf, display_words::WordIdType::kNach,
-          display_words::WordIdType::kNone}},  // 05
-        {HourModeType::kNoFullHour,
-         0u,
-         {display_words::WordIdType::kZehn, display_words::WordIdType::kNach,
-          display_words::WordIdType::kNone}},  // 10
-        {HourModeType::kNoFullHour,
-         0u,
-         {display_words::WordIdType::kViertel, display_words::WordIdType::kNach,
-          display_words::WordIdType::kNone}},  // 15
-        {HourModeType::kNoFullHour,
-         1u,
-         {display_words::WordIdType::kZehn, display_words::WordIdType::kVor,
-          display_words::WordIdType::kHalb}},  // 20
-        {HourModeType::kNoFullHour,
-         1u,
-         {display_words::WordIdType::kFuenf, display_words::WordIdType::kVor,
-          display_words::WordIdType::kHalb}},  // 25
-        {HourModeType::kNoFullHour,
-         1u,
-         {display_words::WordIdType::kHalb, display_words::WordIdType::kNone,
-          display_words::WordIdType::kNone}},  // 30
-        {HourModeType::kNoFullHour,
-         1u,
-         {display_words::WordIdType::kFuenf, display_words::WordIdType::kNach,
-          display_words::WordIdType::kHalb}},  // 35
-        {HourModeType::kNoFullHour,
-         1u,
-         {display_words::WordIdType::kZehn, display_words::WordIdType::kNach,
-          display_words::WordIdType::kHalb}},  // 40
-        {HourModeType::kNoFullHour,
-         1u,
-         {display_words::WordIdType::kViertel, display_words::WordIdType::kVor,
-          display_words::WordIdType::kNone}},  // 45
-        {HourModeType::kNoFullHour,
-         1u,
-         {display_words::WordIdType::kZehn, display_words::WordIdType::kVor,
-          display_words::WordIdType::kNone}},  // 50
-        {HourModeType::kNoFullHour,
-         1u,
-         {display_words::WordIdType::kFuenf, display_words::WordIdType::kVor,
-          display_words::WordIdType::kNone}},  // 55
-    },
-    {
-        // ModeType::kOssi
-        {HourModeType::kFullHour,
-         0u,
-         {display_words::WordIdType::kNone, display_words::WordIdType::kNone,
-          display_words::WordIdType::kNone}},  // 00
-        {HourModeType::kNoFullHour,
-         0u,
-         {display_words::WordIdType::kFuenf, display_words::WordIdType::kNach,
-          display_words::WordIdType::kNone}},  // 05
-        {HourModeType::kNoFullHour,
-         0u,
-         {display_words::WordIdType::kZehn, display_words::WordIdType::kNach,
-          display_words::WordIdType::kNone}},  // 10
-        {HourModeType::kNoFullHour,
-         1u,
-         {display_words::WordIdType::kViertel, display_words::WordIdType::kNone,
-          display_words::WordIdType::kNone}},  // 15
-        {HourModeType::kNoFullHour,
-         1u,
-         {display_words::WordIdType::kZehn, display_words::WordIdType::kVor,
-          display_words::WordIdType::kHalb}},  // 20
-        {HourModeType::kNoFullHour,
-         1u,
-         {display_words::WordIdType::kFuenf, display_words::WordIdType::kVor,
-          display_words::WordIdType::kHalb}},  // 25
-        {HourModeType::kNoFullHour,
-         1u,
-         {display_words::WordIdType::kHalb, display_words::WordIdType::kNone,
-          display_words::WordIdType::kNone}},  // 30
-        {HourModeType::kNoFullHour,
-         1u,
-         {display_words::WordIdType::kFuenf, display_words::WordIdType::kNach,
-          display_words::WordIdType::kHalb}},  // 35
-        {HourModeType::kNoFullHour,
-         1u,
-         {display_words::WordIdType::kZehn, display_words::WordIdType::kNach,
-          display_words::WordIdType::kHalb}},  // 40
-        {HourModeType::kNoFullHour,
-         1u,
-         {display_words::WordIdType::kDreiviertel, display_words::WordIdType::kNone,
-          display_words::WordIdType::kNone}},  // 45
-        {HourModeType::kNoFullHour,
-         1u,
-         {display_words::WordIdType::kZehn, display_words::WordIdType::kVor,
-          display_words::WordIdType::kNone}},  // 50
-        {HourModeType::kNoFullHour,
-         1u,
-         {display_words::WordIdType::kFuenf, display_words::WordIdType::kVor,
-          display_words::WordIdType::kNone}},  // 55
-    },
-    {
-        // ModeType::kRheinRuhr
-        {HourModeType::kFullHour,
-         0u,
-         {display_words::WordIdType::kNone, display_words::WordIdType::kNone,
-          display_words::WordIdType::kNone}},  // 00
-        {HourModeType::kNoFullHour,
-         0u,
-         {display_words::WordIdType::kFuenf, display_words::WordIdType::kNach,
-          display_words::WordIdType::kNone}},  // 05
-        {HourModeType::kNoFullHour,
-         0u,
-         {display_words::WordIdType::kZehn, display_words::WordIdType::kNach,
-          display_words::WordIdType::kNone}},  // 10
-        {HourModeType::kNoFullHour,
-         0u,
-         {display_words::WordIdType::kViertel, display_words::WordIdType::kNach,
-          display_words::WordIdType::kNone}},  // 15
-        {HourModeType::kNoFullHour,
-         0u,
-         {display_words::WordIdType::kZwanzig, display_words::WordIdType::kNach,
-          display_words::WordIdType::kNone}},  // 20
-        {HourModeType::kNoFullHour,
-         1u,
-         {display_words::WordIdType::kFuenf, display_words::WordIdType::kVor,
-          display_words::WordIdType::kHalb}},  // 25
-        {HourModeType::kNoFullHour,
-         1u,
-         {display_words::WordIdType::kHalb, display_words::WordIdType::kNone,
-          display_words::WordIdType::kNone}},  // 30
-        {HourModeType::kNoFullHour,
-         1u,
-         {display_words::WordIdType::kFuenf, display_words::WordIdType::kNach,
-          display_words::WordIdType::kHalb}},  // 35
-        {HourModeType::kNoFullHour,
-         1u,
-         {display_words::WordIdType::kZwanzig, display_words::WordIdType::kVor,
-          display_words::WordIdType::kNone}},  // 40
-        {HourModeType::kNoFullHour,
-         1u,
-         {display_words::WordIdType::kViertel, display_words::WordIdType::kVor,
-          display_words::WordIdType::kNone}},  // 45
-        {HourModeType::kNoFullHour,
-         1u,
-         {display_words::WordIdType::kZehn, display_words::WordIdType::kVor,
-          display_words::WordIdType::kNone}},  // 50
-        {HourModeType::kNoFullHour,
-         1u,
-         {display_words::WordIdType::kFuenf, display_words::WordIdType::kVor,
-          display_words::WordIdType::kNone}},  // 55
-    },
-    {
-        // ModeType::kSchwaben
-        {HourModeType::kFullHour,
-         0u,
-         {display_words::WordIdType::kNone, display_words::WordIdType::kNone,
-          display_words::WordIdType::kNone}},  // 00
-        {HourModeType::kNoFullHour,
-         0u,
-         {display_words::WordIdType::kFuenf, display_words::WordIdType::kNach,
-          display_words::WordIdType::kNone}},  // 05
-        {HourModeType::kNoFullHour,
-         0u,
-         {display_words::WordIdType::kZehn, display_words::WordIdType::kNach,
-          display_words::WordIdType::kNone}},  // 10
-        {HourModeType::kNoFullHour,
-         1u,
-         {display_words::WordIdType::kViertel, display_words::WordIdType::kNone,
-          display_words::WordIdType::kNone}},  // 15
-        {HourModeType::kNoFullHour,
-         0u,
-         {display_words::WordIdType::kZwanzig, display_words::WordIdType::kNach,
-          display_words::WordIdType::kNone}},  // 20
-        {HourModeType::kNoFullHour,
-         1u,
-         {display_words::WordIdType::kFuenf, display_words::WordIdType::kVor,
-          display_words::WordIdType::kHalb}},  // 25
-        {HourModeType::kNoFullHour,
-         1u,
-         {display_words::WordIdType::kHalb, display_words::WordIdType::kNone,
-          display_words::WordIdType::kNone}},  // 30
-        {HourModeType::kNoFullHour,
-         1u,
-         {display_words::WordIdType::kFuenf, display_words::WordIdType::kNach,
-          display_words::WordIdType::kHalb}},  // 35
-        {HourModeType::kNoFullHour,
-         1u,
-         {display_words::WordIdType::kZwanzig, display_words::WordIdType::kVor,
-          display_words::WordIdType::kNone}},  // 40
-        {HourModeType::kNoFullHour,
-         1u,
-         {display_words::WordIdType::kDreiviertel, display_words::WordIdType::kNone,
-          display_words::WordIdType::kNone}},  // 45
-        {HourModeType::kNoFullHour,
-         1u,
-         {display_words::WordIdType::kZehn, display_words::WordIdType::kVor,
-          display_words::WordIdType::kNone}},  // 50
-        {HourModeType::kNoFullHour,
-         1u,
-         {display_words::WordIdType::kFuenf, display_words::WordIdType::kVor,
-          display_words::WordIdType::kNone}},  // 55
-    }};
+Clock::MinutesTableType const Clock::kMinutesTable PROGMEM{
+    {{{
+         // ModeType::kWessi
+         {HourModeType::kFullHour,
+          0u,
+          {display_words::WordIdType::kNone, display_words::WordIdType::kNone,
+           display_words::WordIdType::kNone}},  // 00
+         {HourModeType::kNoFullHour,
+          0u,
+          {display_words::WordIdType::kFuenf, display_words::WordIdType::kNach,
+           display_words::WordIdType::kNone}},  // 05
+         {HourModeType::kNoFullHour,
+          0u,
+          {display_words::WordIdType::kZehn, display_words::WordIdType::kNach,
+           display_words::WordIdType::kNone}},  // 10
+         {HourModeType::kNoFullHour,
+          0u,
+          {display_words::WordIdType::kViertel, display_words::WordIdType::kNach,
+           display_words::WordIdType::kNone}},  // 15
+         {HourModeType::kNoFullHour,
+          1u,
+          {display_words::WordIdType::kZehn, display_words::WordIdType::kVor,
+           display_words::WordIdType::kHalb}},  // 20
+         {HourModeType::kNoFullHour,
+          1u,
+          {display_words::WordIdType::kFuenf, display_words::WordIdType::kVor,
+           display_words::WordIdType::kHalb}},  // 25
+         {HourModeType::kNoFullHour,
+          1u,
+          {display_words::WordIdType::kHalb, display_words::WordIdType::kNone,
+           display_words::WordIdType::kNone}},  // 30
+         {HourModeType::kNoFullHour,
+          1u,
+          {display_words::WordIdType::kFuenf, display_words::WordIdType::kNach,
+           display_words::WordIdType::kHalb}},  // 35
+         {HourModeType::kNoFullHour,
+          1u,
+          {display_words::WordIdType::kZehn, display_words::WordIdType::kNach,
+           display_words::WordIdType::kHalb}},  // 40
+         {HourModeType::kNoFullHour,
+          1u,
+          {display_words::WordIdType::kViertel, display_words::WordIdType::kVor,
+           display_words::WordIdType::kNone}},  // 45
+         {HourModeType::kNoFullHour,
+          1u,
+          {display_words::WordIdType::kZehn, display_words::WordIdType::kVor,
+           display_words::WordIdType::kNone}},  // 50
+         {HourModeType::kNoFullHour,
+          1u,
+          {display_words::WordIdType::kFuenf, display_words::WordIdType::kVor,
+           display_words::WordIdType::kNone}},  // 55
+     }},
+     {{
+         // ModeType::kOssi
+         {HourModeType::kFullHour,
+          0u,
+          {display_words::WordIdType::kNone, display_words::WordIdType::kNone,
+           display_words::WordIdType::kNone}},  // 00
+         {HourModeType::kNoFullHour,
+          0u,
+          {display_words::WordIdType::kFuenf, display_words::WordIdType::kNach,
+           display_words::WordIdType::kNone}},  // 05
+         {HourModeType::kNoFullHour,
+          0u,
+          {display_words::WordIdType::kZehn, display_words::WordIdType::kNach,
+           display_words::WordIdType::kNone}},  // 10
+         {HourModeType::kNoFullHour,
+          1u,
+          {display_words::WordIdType::kViertel, display_words::WordIdType::kNone,
+           display_words::WordIdType::kNone}},  // 15
+         {HourModeType::kNoFullHour,
+          1u,
+          {display_words::WordIdType::kZehn, display_words::WordIdType::kVor,
+           display_words::WordIdType::kHalb}},  // 20
+         {HourModeType::kNoFullHour,
+          1u,
+          {display_words::WordIdType::kFuenf, display_words::WordIdType::kVor,
+           display_words::WordIdType::kHalb}},  // 25
+         {HourModeType::kNoFullHour,
+          1u,
+          {display_words::WordIdType::kHalb, display_words::WordIdType::kNone,
+           display_words::WordIdType::kNone}},  // 30
+         {HourModeType::kNoFullHour,
+          1u,
+          {display_words::WordIdType::kFuenf, display_words::WordIdType::kNach,
+           display_words::WordIdType::kHalb}},  // 35
+         {HourModeType::kNoFullHour,
+          1u,
+          {display_words::WordIdType::kZehn, display_words::WordIdType::kNach,
+           display_words::WordIdType::kHalb}},  // 40
+         {HourModeType::kNoFullHour,
+          1u,
+          {display_words::WordIdType::kDreiviertel, display_words::WordIdType::kNone,
+           display_words::WordIdType::kNone}},  // 45
+         {HourModeType::kNoFullHour,
+          1u,
+          {display_words::WordIdType::kZehn, display_words::WordIdType::kVor,
+           display_words::WordIdType::kNone}},  // 50
+         {HourModeType::kNoFullHour,
+          1u,
+          {display_words::WordIdType::kFuenf, display_words::WordIdType::kVor,
+           display_words::WordIdType::kNone}},  // 55
+     }},
+     {{
+         // ModeType::kRheinRuhr
+         {HourModeType::kFullHour,
+          0u,
+          {display_words::WordIdType::kNone, display_words::WordIdType::kNone,
+           display_words::WordIdType::kNone}},  // 00
+         {HourModeType::kNoFullHour,
+          0u,
+          {display_words::WordIdType::kFuenf, display_words::WordIdType::kNach,
+           display_words::WordIdType::kNone}},  // 05
+         {HourModeType::kNoFullHour,
+          0u,
+          {display_words::WordIdType::kZehn, display_words::WordIdType::kNach,
+           display_words::WordIdType::kNone}},  // 10
+         {HourModeType::kNoFullHour,
+          0u,
+          {display_words::WordIdType::kViertel, display_words::WordIdType::kNach,
+           display_words::WordIdType::kNone}},  // 15
+         {HourModeType::kNoFullHour,
+          0u,
+          {display_words::WordIdType::kZwanzig, display_words::WordIdType::kNach,
+           display_words::WordIdType::kNone}},  // 20
+         {HourModeType::kNoFullHour,
+          1u,
+          {display_words::WordIdType::kFuenf, display_words::WordIdType::kVor,
+           display_words::WordIdType::kHalb}},  // 25
+         {HourModeType::kNoFullHour,
+          1u,
+          {display_words::WordIdType::kHalb, display_words::WordIdType::kNone,
+           display_words::WordIdType::kNone}},  // 30
+         {HourModeType::kNoFullHour,
+          1u,
+          {display_words::WordIdType::kFuenf, display_words::WordIdType::kNach,
+           display_words::WordIdType::kHalb}},  // 35
+         {HourModeType::kNoFullHour,
+          1u,
+          {display_words::WordIdType::kZwanzig, display_words::WordIdType::kVor,
+           display_words::WordIdType::kNone}},  // 40
+         {HourModeType::kNoFullHour,
+          1u,
+          {display_words::WordIdType::kViertel, display_words::WordIdType::kVor,
+           display_words::WordIdType::kNone}},  // 45
+         {HourModeType::kNoFullHour,
+          1u,
+          {display_words::WordIdType::kZehn, display_words::WordIdType::kVor,
+           display_words::WordIdType::kNone}},  // 50
+         {HourModeType::kNoFullHour,
+          1u,
+          {display_words::WordIdType::kFuenf, display_words::WordIdType::kVor,
+           display_words::WordIdType::kNone}},  // 55
+     }},
+     {{
+         // ModeType::kSchwaben
+         {HourModeType::kFullHour,
+          0u,
+          {display_words::WordIdType::kNone, display_words::WordIdType::kNone,
+           display_words::WordIdType::kNone}},  // 00
+         {HourModeType::kNoFullHour,
+          0u,
+          {display_words::WordIdType::kFuenf, display_words::WordIdType::kNach,
+           display_words::WordIdType::kNone}},  // 05
+         {HourModeType::kNoFullHour,
+          0u,
+          {display_words::WordIdType::kZehn, display_words::WordIdType::kNach,
+           display_words::WordIdType::kNone}},  // 10
+         {HourModeType::kNoFullHour,
+          1u,
+          {display_words::WordIdType::kViertel, display_words::WordIdType::kNone,
+           display_words::WordIdType::kNone}},  // 15
+         {HourModeType::kNoFullHour,
+          0u,
+          {display_words::WordIdType::kZwanzig, display_words::WordIdType::kNach,
+           display_words::WordIdType::kNone}},  // 20
+         {HourModeType::kNoFullHour,
+          1u,
+          {display_words::WordIdType::kFuenf, display_words::WordIdType::kVor,
+           display_words::WordIdType::kHalb}},  // 25
+         {HourModeType::kNoFullHour,
+          1u,
+          {display_words::WordIdType::kHalb, display_words::WordIdType::kNone,
+           display_words::WordIdType::kNone}},  // 30
+         {HourModeType::kNoFullHour,
+          1u,
+          {display_words::WordIdType::kFuenf, display_words::WordIdType::kNach,
+           display_words::WordIdType::kHalb}},  // 35
+         {HourModeType::kNoFullHour,
+          1u,
+          {display_words::WordIdType::kZwanzig, display_words::WordIdType::kVor,
+           display_words::WordIdType::kNone}},  // 40
+         {HourModeType::kNoFullHour,
+          1u,
+          {display_words::WordIdType::kDreiviertel, display_words::WordIdType::kNone,
+           display_words::WordIdType::kNone}},  // 45
+         {HourModeType::kNoFullHour,
+          1u,
+          {display_words::WordIdType::kZehn, display_words::WordIdType::kVor,
+           display_words::WordIdType::kNone}},  // 50
+         {HourModeType::kNoFullHour,
+          1u,
+          {display_words::WordIdType::kFuenf, display_words::WordIdType::kVor,
+           display_words::WordIdType::kNone}},  // 55
+     }}}};
 
 utl::Status Clock::GetClockWords(byte hour, byte minute, ClockWords& clock_words) const {
   if (!IsTimeValid(hour, minute)) {

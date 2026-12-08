@@ -16,6 +16,7 @@
 
 #include "Display/display_characters.h"
 
+#include "utl/array.h"
 #include "utl/flash_span.h"
 #include "utl/index_error.h"
 #include "utl/utility.h"
@@ -25,10 +26,19 @@ namespace {
 
 // The table the file block describes: one string per row, row 0 first, each with the null that
 // ends it - hence the + 1.
-DisplayCharactersTableElementType const
-    kDisplayCharactersTable[][DISPLAY_CHARACTERS_NUMBER_OF_COLUMNS + 1] PROGMEM{
-        "ESKISTLF\xDCNF", "ZEHNZWANZIG",    "DREIVIERTEL", "TGNACHVORJM", "HALBQZW\xD6LFP",
-        "ZWEINSIEBEN",    "KDREIRHF\xDCNF", "ELFNEUNVIER", "WACHTZEHNRS", "BSECHSFMUHR"};
+constexpr utl::array<
+    utl::array<DisplayCharactersTableElementType, DISPLAY_CHARACTERS_NUMBER_OF_COLUMNS + 1>,
+    DISPLAY_CHARACTERS_NUMBER_OF_ROWS>
+    kDisplayCharactersTable PROGMEM{{{"ESKISTLF\xDCNF"},
+                                     {"ZEHNZWANZIG"},
+                                     {"DREIVIERTEL"},
+                                     {"TGNACHVORJM"},
+                                     {"HALBQZW\xD6LFP"},
+                                     {"ZWEINSIEBEN"},
+                                     {"KDREIRHF\xDCNF"},
+                                     {"ELFNEUNVIER"},
+                                     {"WACHTZEHNRS"},
+                                     {"BSECHSFMUHR"}}};
 
 /*
  * The unchecked reads: the public readers check their arguments and then call these.

@@ -10,6 +10,7 @@
 
 #include <limits.h>
 
+#include "utl/array.h"
 #include "utl/bit.h"
 #include "utl/flash_span.h"
 
@@ -43,8 +44,9 @@ static_assert((kValuesPerDoubling * kNumberOfDoublings) == kNumberOfSteps,
  * 2^(7 + n/16) for n = 1..16, as published. The values lie up to 1 below the formula - 151
  * where it gives 152.2 - and are kept so: one 256th of a doubling is not something anybody sees.
  */
-constexpr TopDoublingElementType kTopDoublingTable[kValuesPerDoubling] PROGMEM{
-    133u, 139u, 145u, 151u, 158u, 165u, 172u, 180u, 188u, 196u, 205u, 214u, 224u, 234u, 244u, 255u};
+constexpr utl::array<TopDoublingElementType, kValuesPerDoubling> kTopDoublingTable PROGMEM{
+    {133u, 139u, 145u, 151u, 158u, 165u, 172u, 180u, 188u, 196u, 205u, 214u, 224u, 234u, 244u,
+     255u}};
 
 TopDoublingElementType GetTopDoublingElement(byte index) {
   return utl::flash_span<TopDoublingElementType>{kTopDoublingTable}[index];
