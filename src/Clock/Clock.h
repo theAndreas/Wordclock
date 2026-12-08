@@ -56,7 +56,7 @@ class Clock {
   static constexpr byte kNumberOfModes{static_cast<byte>(ModeType::kNumberOfModes)};
 
   /*! \brief How the hour is said: with UHR at the full hour, without it at any other time. */
-  enum class HourModeType {
+  enum class HourModeType : byte {
     kFullHour,  /*!< The full hour, with UHR, as in EIN UHR. */
     kNoFullHour /*!< Any other time, without UHR, as in ZEHN NACH EINS. */
   };
@@ -109,8 +109,8 @@ class Clock {
 
   /*
    * memcpy_P() rather than utl::flash_span, which hands an element out by value through a union of
-   * its bytes and so copies it once more. A step is six bytes on the AVR, which no single read
-   * covers, and cost 54 bytes of flash that way; an hour, two bytes and one pgm_read_word(), saved
+   * its bytes and so copies it once more. A step is five bytes on the AVR, which no single read
+   * covers, and costs 54 bytes of flash that way; an hour, two bytes and one pgm_read_word(), saved
    * 12.
    */
   [[nodiscard]] MinuteTableElementType GetMinutesTableElement(byte minute) const {
