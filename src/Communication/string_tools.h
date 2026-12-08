@@ -29,7 +29,7 @@
 namespace string_tools {
 
 /*! \brief What a conversion by StringTo() found. */
-enum class ResultType {
+enum class ResultType : uint8_t {
   kOverflow, /*!< A number out of range; what the value is then depends on its type. */
   kNoValue,  /*!< No number at the start of the string; the value is left as it was. */
   kOk        /*!< A number, stored in the value. */

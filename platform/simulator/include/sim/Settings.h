@@ -39,7 +39,7 @@ class Settings : public wxDialog {
   /* Own range, so the ids stay clear of the pixel matrix window's. */
   // Ids for wxWidgets, which takes them and is handed them as int; an enum class would want a
   // cast at every use.
-  // NOLINTNEXTLINE(cppcoreguidelines-use-enum-class)
+  // NOLINTNEXTLINE(cppcoreguidelines-use-enum-class,performance-enum-size)
   enum {
     kIdSliderIlluminance = 2000,
     kIdStaticBoxIlluminance,

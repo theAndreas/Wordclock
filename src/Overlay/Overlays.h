@@ -99,7 +99,7 @@ class Overlays {
    * An overlay whose `OVERLAYS_SUPPORT_*` switch is 0 has no value here, and the values
    * behind it move down by one.
    */
-  enum class OverlayIdType {
+  enum class OverlayIdType : uint8_t {
 #if OVERLAYS_SUPPORT_DATE
     kDate, /*!< The date overlay. */
 #endif

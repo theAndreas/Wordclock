@@ -9,6 +9,8 @@
 #ifndef WORDCLOCK_SRC_COMMUNICATION_MESSAGEPARSER_MSGPARAMETER_H_
 #define WORDCLOCK_SRC_COMMUNICATION_MESSAGEPARSER_MSGPARAMETER_H_
 
+#include <stdint.h>
+
 /*!
  * \brief One option of a command: its short name, the character behind the `-`, and the type of its
  *        argument.
@@ -26,7 +28,7 @@ class MsgParameter {
    * MSG_PARAMETER_PARSER_ARGUMENT_TYPE_UINT8; it skips an option of another type without an
    * answer, as it skips one of kNone.
    */
-  enum class ArgumentTypeType {
+  enum class ArgumentTypeType : uint8_t {
     kNone,   /*!< No argument: the parser skips the option without an answer. */
     kString, /*!< A string, up to the next `-` or the end of the parameter string. */
     kChar,   /*!< A `char`, read as a number in base 10, as the integer types are. */

@@ -50,7 +50,7 @@ constexpr uint8_t kMaxNumberOfOptions{9u};
  *
  * Only the argument types the commands actually use, not the full set MsgParameter knows.
  */
-enum class ArgumentType {
+enum class ArgumentType : uint8_t {
   kUint8,  /*!< A number of type `uint8_t`. */
   kUint16, /*!< A number of type `uint16_t`. */
   kString  /*!< A text. */

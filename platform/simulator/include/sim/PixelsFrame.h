@@ -43,7 +43,7 @@ class PixelsFrame : public wxFrame {
  private:
   // Ids for wxWidgets, which takes them and is handed them as int; an enum class would want a
   // cast at every use.
-  // NOLINTNEXTLINE(cppcoreguidelines-use-enum-class)
+  // NOLINTNEXTLINE(cppcoreguidelines-use-enum-class,performance-enum-size)
   enum {
     kIdButtonClear = 1000,
     kIdButtonSend,

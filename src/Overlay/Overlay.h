@@ -58,7 +58,7 @@ class Overlay {
   Overlay& operator=(Overlay const&) = delete;
 
   /*! \brief The state of an overlay. */
-  enum class StateType {
+  enum class StateType : uint8_t {
     kDisabled, /*!< Switched off: Task() does nothing. */
     kIdle,     /*!< Switched on, and waiting for its period to start. */
     kShow      /*!< Showing: its text scrolls until the show timer has run out. */

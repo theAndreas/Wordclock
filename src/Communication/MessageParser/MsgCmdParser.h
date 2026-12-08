@@ -36,7 +36,7 @@ class MsgCmdParser {
    * OVERLAYS_SUPPORT_TEXT, and the commands behind one that is not move down by one.
    * message_catalog takes its command numbers from here.
    */
-  enum class CommandType {
+  enum class CommandType : uint8_t {
     kNone,                /*!< No command: what a message becomes that names none. */
     kRemoteProcedureCall, /*!< A remote procedure call, MsgCmdRemoteProcedureCallParser. */
     kDisplayColor,        /*!< The colour of the display, MsgCmdDisplayColorParser. */

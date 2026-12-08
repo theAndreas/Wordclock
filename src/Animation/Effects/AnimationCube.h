@@ -52,7 +52,7 @@ class AnimationCube : public Animation {
   };
 
   /*! \brief Where the frame stands in its half. */
-  enum class BorderStateType {
+  enum class BorderStateType : uint8_t {
     kMin,    /*!< At the smallest frame, not lit yet. */
     kMax,    /*!< Along the edge of the display, not lit yet. */
     kBetween /*!< Lit, on its way. */

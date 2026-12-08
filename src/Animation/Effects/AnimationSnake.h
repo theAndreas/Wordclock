@@ -41,7 +41,7 @@ class AnimationSnake : public Animation {
    * The animation keeps one in a member, but its steps do not read it: they wind the snake
    * through the rows by the index of its head and tail.
    */
-  enum class SnakeStateType {
+  enum class SnakeStateType : uint8_t {
     kToRight, /*!< To the right. */
     kToLeft   /*!< To the left. */
   };

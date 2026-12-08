@@ -159,7 +159,7 @@ class MsgParameterParser {
   ~MsgParameterParser() = default;
 
  private:
-  enum class StateType { kParse, kOptionStart, kOptionChar, kOptionArgument };
+  enum class StateType : uint8_t { kParse, kOptionStart, kOptionChar, kOptionArgument };
 
   static constexpr char kOptionStartChar{'-'};
   static constexpr uint8_t kArgumentNumberBase{10u};

@@ -48,7 +48,7 @@
 class Text {
  public:
   /*! \brief What the text output is doing. */
-  enum class StateType {
+  enum class StateType : uint8_t {
     kIdle,      /*!< Nothing: Task() does nothing. */
     kTextShift, /*!< Shifting a text in, started by SetTextWithShift(). */
     kCharShift  /*!< Shifting one character in, started by SetCharWithShift(). */
@@ -61,7 +61,7 @@ class Text {
   };
 
   /*! \brief The fonts the text output draws in. */
-  enum class FontType {
+  enum class FontType : uint8_t {
     kFont5x8,      /*!< FontSprite5x8, 5 columns by 8 rows. */
     kFont7x9,      /*!< FontCourierNew7x9, 7 columns by 9 rows. */
     kFont7x10,     /*!< FontCourierNew7x10, 7 columns by 10 rows. */

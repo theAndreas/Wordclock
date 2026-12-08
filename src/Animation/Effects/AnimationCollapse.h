@@ -38,7 +38,7 @@
 class AnimationCollapse : public Animation {
  public:
   /*! \brief The edge the letters collapse against, selected for each word change. */
-  enum class DirectionType {
+  enum class DirectionType : uint8_t {
     kToLeft,            /*!< The left edge. */
     kToRight,           /*!< The right edge. */
     kNumberOfDirections /*!< The number of directions, not a direction. */

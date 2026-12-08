@@ -77,7 +77,7 @@
 class Animations {
  public:
   /*! \brief Whether an animation runs, as GetState() returns it. */
-  enum class StateType {
+  enum class StateType : uint8_t {
     kNone,   /*!< Not used: GetState() never returns it. */
     kIdle,   /*!< No animation runs. */
     kPending /*!< An animation runs. */
@@ -150,7 +150,7 @@ class Animations {
    * why selecting an animation and selecting a strategy are two separate settings. They pick
    * among the favourites only, and only while no animation runs.
    */
-  enum class ModeType {
+  enum class ModeType : uint8_t {
     kFixed,        /*!< The selected animation, SetAnimation(), on every word change. */
     kRandom,       /*!< A favourite drawn anew on each word change. */
     kSequence,     /*!< The favourites in turn, in the order of their ids, one per word change. */
