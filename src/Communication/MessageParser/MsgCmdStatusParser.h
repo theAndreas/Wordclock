@@ -123,7 +123,7 @@ class MsgCmdStatusParser
     System const& system{System::GetInstance()};
 
     // Uninitialised, as each is written before it is read: zeroing the three cost 128 bytes of AVR
-    // flash, the first alone 10. cppcheck takes the span made of the first for a read of it.
+    // flash, the first alone 10. cppcheck takes the span made of each for a read of it.
     // NOLINTBEGIN(cppcoreguidelines-pro-type-member-init)
     utl::array<char, Temperature::kStringLength> temperature_string;
     utl::array<char, System::kAddressStringLength> address_string;
@@ -138,11 +138,12 @@ class MsgCmdStatusParser
      * right beside it. A string that is not written is empty, so only the status of
      * the temperature is not kept.
      */
-    // cppcheck-suppress uninitvar
+    // cppcheck-suppress-begin uninitvar
     (void)Temperature::GetInstance().GetTemperatureString(temperature_string);
     utl::Result<uint16_t> const free_memory{system.GetFreeMemoryInKibibytes()};
-    bool const has_address{system.GetNetworkAddress(address_string.data()).IsOk()};
-    bool const has_link_quality{system.GetLinkQuality(link_quality_string.data()).IsOk()};
+    bool const has_address{system.GetNetworkAddress(address_string).IsOk()};
+    bool const has_link_quality{system.GetLinkQuality(link_quality_string).IsOk()};
+    // cppcheck-suppress-end uninitvar
 
     SendAnswerParameter(kVersionShortName, WORDCLOCK_VERSION);
     // Counted in the core rather than asked of the platform, so there is no status

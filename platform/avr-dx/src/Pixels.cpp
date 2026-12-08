@@ -37,6 +37,11 @@ void Pixels::FillFrameBuffer() const {
   // NOLINTNEXTLINE(misc-const-correctness)
   byte* target{frame_buffer.data()};
 
+  /*
+   * A pointer that walks the buffer: the same by position into it cost 98 bytes of flash, the
+   * arithmetic of the position, through a span as through the array.
+   */
+  // NOLINTBEGIN(cppcoreguidelines-pro-bounds-pointer-arithmetic)
   for (uint_fast8_t index{0u}; index < PIXELS_NUMBER_OF_LEDS; index++) {
     PixelType const pixel{GetOutputPixel(index)};
 
@@ -44,6 +49,7 @@ void Pixels::FillFrameBuffer() const {
     *target++ = pixel.GetRed();
     *target++ = pixel.GetBlue();
   }
+  // NOLINTEND(cppcoreguidelines-pro-bounds-pointer-arithmetic)
 }
 
 utl::Status Pixels::TransmitFrame() {

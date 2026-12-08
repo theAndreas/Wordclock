@@ -118,7 +118,7 @@ bool IsCredentialAccepted(AsyncWebServerRequest const* request) {
   }
 
   utl::array<char, SYSTEM_PASSWORD_STRING_LENGTH> password{};
-  if (!system.GetConsolePassword(password.data(), password.size()).IsOk()) {
+  if (!system.GetConsolePassword(password).IsOk()) {
     return true;
   }
 

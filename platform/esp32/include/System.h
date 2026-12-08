@@ -23,6 +23,7 @@
 
 #include "Arduino.h"
 #include "utl/result.h"
+#include "utl/span.h"
 #include "utl/status.h"
 
 // The configuration: what a build chooses, which CLAUDE.md keeps as #define.
@@ -138,12 +139,12 @@ class System {
    * after it lost the network, and while the access point is open, this is refused. It is also
    * refused if the address does not fit `string`.
    *
-   * \param[out] string A buffer of kAddressStringLength.
+   * \param[out] string A buffer of kAddressStringLength characters or more.
    * \return Ok, or SystemError::kNotJoined while the clock is on no network or
    *         SystemError::kInvalidString if the address does not fit; `string` is then an empty
    *         string.
    */
-  utl::Status GetNetworkAddress(char* string) const;
+  [[nodiscard]] utl::Status GetNetworkAddress(utl::span<char> string) const;
 
   /*!
    * \brief Writes the received signal strength, in dBm.
@@ -152,12 +153,12 @@ class System {
    * joined. A string rather than a number because it is negative, and the answer format carries
    * unsigned values.
    *
-   * \param[out] string A buffer of kLinkQualityStringLength.
+   * \param[out] string A buffer of kLinkQualityStringLength characters or more.
    * \return Ok, or SystemError::kNotJoined while the clock is on no network, or
    *         utl::CharconvError::kValueTooLarge if the strength has more digits than the buffer
    *         holds; `string` is then an empty string.
    */
-  utl::Status GetLinkQuality(char* string) const;
+  [[nodiscard]] utl::Status GetLinkQuality(utl::span<char> string) const;
 
   /*!
    * \brief Writes the name of the network the clock is configured for.
@@ -168,12 +169,12 @@ class System {
    *
    * The pass phrase is deliberately not readable: it goes in and is never handed back out.
    *
-   * \param[out] ssid A buffer of kSsidStringLength.
+   * \param[out] ssid A buffer of kSsidStringLength characters or more.
    * \return Ok, or SystemError::kNotConfigured if no network is configured or
    *         SystemError::kInvalidString if the compiled-in name does not fit; `ssid` is then an
    *         empty string.
    */
-  utl::Status GetNetworkSsid(char* ssid) const;
+  [[nodiscard]] utl::Status GetNetworkSsid(utl::span<char> ssid) const;
 
   /*!
    * \brief Returns whether a network is configured for the clock to join.

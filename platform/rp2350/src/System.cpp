@@ -89,9 +89,9 @@ void BuildCredentialPath(char const* key, utl::span<char> path) {
 
 // Reads one stored string into a buffer that has room for it, terminator included. An
 // empty answer and a missing key are the same thing here: a network nobody entered.
-utl::Status ReadStoredString(char const* key, char* string, size_t capacity) {
-  // No room even for the terminator, and capacity - 1 below would wrap.
-  if (capacity == 0u) {
+utl::Status ReadStoredString(char const* key, utl::span<char> string) {
+  // No room even for the terminator, and size() - 1 below would wrap.
+  if (string.empty()) {
     return SystemError::kInvalidString;
   }
 
@@ -111,8 +111,8 @@ utl::Status ReadStoredString(char const* key, char* string, size_t capacity) {
 
   // One short of the capacity, so the terminator this writes is always inside the
   // buffer however long the file turned out to be.
-  size_t const length{
-      static_cast<size_t>(stored.read(reinterpret_cast<uint8_t*>(string), capacity - 1u))};
+  size_t const length{static_cast<size_t>(
+      stored.read(reinterpret_cast<uint8_t*>(string.data()), string.size() - 1u))};
   stored.close();
 
   string[length] = utl::kNullCharacter;
@@ -164,14 +164,14 @@ constexpr bool IsSsidCompiledIn() { return sizeof(WORDCLOCK_WIFI_SSID) > 1u; }
 
 // Copies into the caller's buffer only if the whole string fits, so a value that grew
 // past what the field was sized for is reported as no value rather than as half of one.
-utl::Status CopyIfItFits(char const* value, char* string, size_t capacity) {
+utl::Status CopyIfItFits(char const* value, utl::span<char> string) {
   string[0u] = utl::kNullCharacter;
 
-  if (utl::string_view{value}.size() >= capacity) {
+  if (utl::string_view{value}.size() >= string.size()) {
     return SystemError::kInvalidString;
   }
 
-  string_tools::StringCopy(utl::span<char>{string, capacity}, value);
+  string_tools::StringCopy(string, value);
   return utl::Status::Ok();
 }
 
@@ -204,17 +204,17 @@ utl::Result<uint16_t> System::GetFreeMemoryInKibibytes() const {
   return static_cast<uint16_t>(rp2040.getFreeHeap() / kBytesPerKibibyte);
 }
 
-utl::Status System::GetNetworkAddress(char* string) const {
+utl::Status System::GetNetworkAddress(utl::span<char> string) const {
   string[0u] = utl::kNullCharacter;
 
   if (!IsNetworkJoined()) {
     return SystemError::kNotJoined;
   }
 
-  return CopyIfItFits(WiFi.localIP().toString().c_str(), string, kAddressStringLength);
+  return CopyIfItFits(WiFi.localIP().toString().c_str(), string);
 }
 
-utl::Status System::GetLinkQuality(char* string) const {
+utl::Status System::GetLinkQuality(utl::span<char> string) const {
   string[0u] = utl::kNullCharacter;
 
   if (!IsNetworkJoined()) {
@@ -227,7 +227,7 @@ utl::Status System::GetLinkQuality(char* string) const {
    * out that the rest does not.
    */
   utl::Result<char*> const number_end{
-      utl::to_chars(string, &string[kLinkQualityStringLength - 1u], static_cast<int>(WiFi.RSSI()))};
+      utl::to_chars(string.data(), &string[string.size() - 1u], static_cast<int>(WiFi.RSSI()))};
   if (!number_end.IsOk()) {
     string[0u] = utl::kNullCharacter;
     return number_end.status();
@@ -240,13 +240,13 @@ bool System::IsNetworkJoined() const {
   return !access_point_open_ && (WiFi.status() == WL_CONNECTED);
 }
 
-utl::Status System::GetNetworkSsid(char* ssid) const {
-  if (ReadStoredString(kSsidKey, ssid, kSsidStringLength).IsOk()) {
+utl::Status System::GetNetworkSsid(utl::span<char> ssid) const {
+  if (ReadStoredString(kSsidKey, ssid).IsOk()) {
     return utl::Status::Ok();
   }
 
   if (IsSsidCompiledIn()) {
-    return CopyIfItFits(WORDCLOCK_WIFI_SSID, ssid, kSsidStringLength);
+    return CopyIfItFits(WORDCLOCK_WIFI_SSID, ssid);
   }
 
   ssid[0u] = utl::kNullCharacter;
@@ -256,7 +256,7 @@ utl::Status System::GetNetworkSsid(char* ssid) const {
 bool System::IsNetworkConfigured() const {
   utl::array<char, kSsidStringLength> ssid{};
 
-  return GetNetworkSsid(ssid.data()).IsOk();
+  return GetNetworkSsid(ssid).IsOk();
 }
 
 /*
@@ -300,10 +300,10 @@ void System::StartNetwork() {
    * name the compiled-in one. Taken for none stored, an open network's empty pass phrase used
    * to be replaced by the compiled-in one.
    */
-  if (ReadStoredString(kSsidKey, ssid.data(), kSsidStringLength).IsOk()) {
-    (void)ReadStoredString(kPasswordKey, password.data(), kPasswordStringLength);
-  } else if (GetNetworkSsid(ssid.data()).IsOk()) {
-    (void)CopyIfItFits(WORDCLOCK_WIFI_PASSWORD, password.data(), kPasswordStringLength);
+  if (ReadStoredString(kSsidKey, ssid).IsOk()) {
+    (void)ReadStoredString(kPasswordKey, password);
+  } else if (GetNetworkSsid(ssid).IsOk()) {
+    (void)CopyIfItFits(WORDCLOCK_WIFI_PASSWORD, password);
   } else {
     access_point_open_ = true;
     WiFi.mode(WIFI_AP);
@@ -369,15 +369,11 @@ utl::Status System::ReconnectNetwork() {
 bool System::IsConsoleProtected() const {
   utl::array<char, kPasswordStringLength> password{};
 
-  return ReadStoredString(kConsolePasswordKey, password.data(), kPasswordStringLength).IsOk();
+  return ReadStoredString(kConsolePasswordKey, password).IsOk();
 }
 
-utl::Status System::GetConsolePassword(char* password, size_t capacity) const {
-  if (password == nullptr) {
-    return SystemError::kInvalidString;
-  }
-
-  return ReadStoredString(kConsolePasswordKey, password, capacity);
+utl::Status System::GetConsolePassword(utl::span<char> password) const {
+  return ReadStoredString(kConsolePasswordKey, password);
 }
 
 utl::Status System::SetConsolePassword(char const* password) {
@@ -394,7 +390,7 @@ utl::Status System::SetConsolePassword(char const* password) {
    * answers SystemError::kNotFound for an empty file as well as for a missing one, which would
    * otherwise make the two indistinguishable by accident rather than on purpose.
    */
-  if (password[0u] == utl::kNullCharacter) {
+  if (utl::string_view{password}.empty()) {
     if (!IsCredentialStoreReady()) {
       return SystemError::kNotStored;
     }
