@@ -19,8 +19,10 @@
 #define WORDCLOCK_PLATFORM_AVR_DX_INCLUDE_STORAGE_H_
 
 #include <stddef.h>
+#include <stdint.h>
 
-#include "Arduino.h"
+#include "utl/byte.h"
+#include "utl/span.h"
 #include "utl/status.h"
 
 // The configuration: what a build chooses, which CLAUDE.md keeps as #define.
@@ -56,7 +58,7 @@ class Storage {
  private:
   // A length no blob can have, so an EEPROM that was never written - which reads 0xFF
   // throughout on a fresh part - says so by itself and needs no separate magic.
-  static constexpr byte kLengthEmpty{0xFFu};
+  static constexpr uint8_t kLengthEmpty{0xFFu};
 
   Storage() {}
   ~Storage() = default;
@@ -74,42 +76,40 @@ class Storage {
   Storage& operator=(Storage const&) = delete;
 
   /*!
-   * \brief Reads the stored blob into `data`, if it is `size` bytes long.
+   * \brief Reads the stored blob into `blob`, if the two are of one length.
    *
    * A stored length that differs from the one asked for is a blob from an older layout. Refused
    * rather than handed over short: what is inside is the core's structure, and giving it fewer
    * bytes than it reads would let it interpret whatever follows in memory. An EEPROM that was
    * never written or was cleared holds a length no blob can have.
    *
-   * The AVR leaves `data` untouched on every refusal.
+   * The AVR leaves `blob` untouched on every refusal.
    *
-   * \param[out] data A buffer of `size` bytes.
-   * \param[in] size The length of the blob, from 1 to kCapacity.
-   * \return Ok, or StorageError::kInvalidBlob if `data` is null or `size` is 0 or above kCapacity,
+   * \param[out] blob Where the blob goes, from 1 to kCapacity bytes.
+   * \return Ok, or StorageError::kInvalidBlob if `blob` is empty or longer than kCapacity,
    *         StorageError::kUnavailable if the store could not be opened, or StorageError::kNotFound
-   *         if no blob of `size` bytes could be read; `data` may then have been written in part.
+   *         if no blob of its length could be read; `blob` may then have been written in part.
    */
-  utl::Status Read(byte* data, size_t size) const;
+  [[nodiscard]] utl::Status Read(utl::span<utl::byte> blob) const;
 
   /*!
-   * \brief Replaces the stored blob with the `size` bytes at `data`.
+   * \brief Replaces the stored blob with `blob`.
    *
    * The blob goes in first and the length last. Until the length is in, a restart part way
    * through finds the previous length in front of a half-written blob - which the core's
    * checksum rejects. Writing the length first would instead leave a blob that announces itself
    * as complete while it is not.
    *
-   * The AVR has no refusal beyond a null `data` and such a `size`: it does not check what the
+   * The AVR has no refusal beyond an empty `blob` and one too long: it does not check what the
    * EEPROM took.
    *
-   * \param[in] data The blob.
-   * \param[in] size The length of the blob, from 1 to kCapacity.
-   * \return Ok, or StorageError::kInvalidBlob if `data` is null or `size` is 0 or above kCapacity,
-   *         and the store is then left as it was, StorageError::kUnavailable if the store could not
-   *         be opened, or StorageError::kNotStored if the blob did not reach the store whole, which
+   * \param[in] blob The blob, from 1 to kCapacity bytes.
+   * \return Ok, or StorageError::kInvalidBlob if `blob` is empty or longer than kCapacity, and the
+   *         store is then left as it was, StorageError::kUnavailable if the store could not be
+   *         opened, or StorageError::kNotStored if the blob did not reach the store whole, which
    *         may then hold part of it.
    */
-  utl::Status Write(byte const* data, size_t size);
+  utl::Status Write(utl::span<utl::byte const> blob);
 
   /*!
    * \brief Forgets the stored blob.

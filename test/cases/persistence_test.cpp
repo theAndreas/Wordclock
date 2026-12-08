@@ -24,6 +24,8 @@
 #include "StorageError.h"
 #include "sim/Storage.h"
 #include "test/check.h"
+#include "utl/byte.h"
+#include "utl/span.h"
 
 namespace {
 
@@ -33,7 +35,7 @@ namespace {
  * what has to be shown.
  */
 bool DamageStoredChecksum() {
-  std::array<byte, Storage::kCapacity> blob{};
+  std::array<utl::byte, Storage::kCapacity> blob{};
   size_t size{0u};
 
   {
@@ -54,7 +56,7 @@ bool DamageStoredChecksum() {
    * magic and version intact and is caught only if the checksum really covers the whole
    * blob rather than the fields it happens to know about.
    */
-  blob[size - 1u] = static_cast<byte>(blob[size - 1u] + 1u);
+  blob[size - 1u] = static_cast<utl::byte>(utl::to_integer<uint8_t>(blob[size - 1u]) + 1u);
 
   std::ofstream file{STORAGE_FILE_NAME, std::ios::binary | std::ios::trunc};
   file.write(reinterpret_cast<char const*>(blob.data()), static_cast<std::streamsize>(size));
@@ -78,20 +80,22 @@ TEST(PersistenceTest, SavesAndRestoresOnTheRealStore) {
       << "an empty store must report that nothing was restored";
 
   /* What the store refuses before it opens anything. */
-  std::array<byte, Storage::kCapacity + 1u> blob{};
-  EXPECT_TRUE((storage.Write(nullptr, 1u) == StorageError::kInvalidBlob) &&
-              (storage.Write(blob.data(), 0u) == StorageError::kInvalidBlob) &&
-              (storage.Write(blob.data(), blob.size()) == StorageError::kInvalidBlob))
+  std::array<utl::byte, Storage::kCapacity + 1u> blob{};
+  EXPECT_TRUE((storage.Write(utl::span<utl::byte const>{}) == StorageError::kInvalidBlob) &&
+              (storage.Write(utl::span<utl::byte const>{blob.data(), blob.size()}) ==
+               StorageError::kInvalidBlob))
       << "a blob of no bytes, or of more than the store holds, must not be written";
-  EXPECT_TRUE((storage.Read(nullptr, 1u) == StorageError::kInvalidBlob) &&
-              (storage.Read(blob.data(), blob.size()) == StorageError::kInvalidBlob))
+  EXPECT_TRUE(
+      (storage.Read(utl::span<utl::byte>{}) == StorageError::kInvalidBlob) &&
+      (storage.Read(utl::span<utl::byte>{blob.data(), blob.size()}) == StorageError::kInvalidBlob))
       << "nor be read";
   EXPECT_EQ(persistence::Load(), StorageError::kNotFound)
       << "and none of it may have reached the store";
 
   // A directory where the file goes is a store that will not open for writing, on every host.
-  EXPECT_TRUE(std::filesystem::create_directory(STORAGE_FILE_NAME) &&
-              (storage.Write(blob.data(), 1u) == StorageError::kUnavailable))
+  EXPECT_TRUE(
+      std::filesystem::create_directory(STORAGE_FILE_NAME) &&
+      (storage.Write(utl::span<utl::byte const>{blob.data(), 1u}) == StorageError::kUnavailable))
       << "a store that cannot be opened must say so";
   EXPECT_TRUE(std::filesystem::remove(STORAGE_FILE_NAME))
       << "the test must take its directory away";

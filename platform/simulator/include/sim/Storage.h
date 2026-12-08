@@ -23,7 +23,8 @@
 
 #include <stddef.h>
 
-#include "Arduino.h"
+#include "utl/byte.h"
+#include "utl/span.h"
 #include "utl/status.h"
 
 // The configuration: what a build chooses, which CLAUDE.md keeps as #define.
@@ -80,34 +81,31 @@ class Storage {
   Storage& operator=(Storage const&) = delete;
 
   /*!
-   * \brief Reads the stored blob into `buffer`, if it is `size` bytes long.
+   * \brief Reads the stored blob into `blob`, if the two are of one length.
    *
    * A file of a different length is refused rather than read as far as it goes: it belongs to
    * another build of the settings, and half of one is worse than none. In the simulator, a file
    * that cannot be opened is no blob either, so the answer is kNotFound and never kUnavailable.
    *
-   * \param[out] buffer A buffer of `size` bytes.
-   * \param[in] size The length of the blob, from 1 to kCapacity.
-   * \return Ok, or StorageError::kInvalidBlob if `buffer` is null or `size` is 0 or above
-   *         kCapacity, StorageError::kUnavailable if the store could not be opened, or
-   *         StorageError::kNotFound if no blob of `size` bytes could be read; `buffer` may then
-   *         have been written in part.
+   * \param[out] blob Where the blob goes, from 1 to kCapacity bytes.
+   * \return Ok, or StorageError::kInvalidBlob if `blob` is empty or longer than kCapacity,
+   *         StorageError::kUnavailable if the store could not be opened, or StorageError::kNotFound
+   *         if no blob of its length could be read; `blob` may then have been written in part.
    */
-  utl::Status Read(byte* buffer, size_t size) const;
+  [[nodiscard]] utl::Status Read(utl::span<utl::byte> blob) const;
 
   /*!
-   * \brief Replaces the stored blob with the `size` bytes at `buffer`.
+   * \brief Replaces the stored blob with `blob`.
    *
    * In the simulator, the file is written anew.
    *
-   * \param[in] buffer The blob.
-   * \param[in] size The length of the blob, from 1 to kCapacity.
-   * \return Ok, or StorageError::kInvalidBlob if `buffer` is null or `size` is 0 or above
-   *         kCapacity, and the store is then left as it was, StorageError::kUnavailable if the
-   *         store could not be opened, or StorageError::kNotStored if the blob did not reach the
-   *         store whole, which may then hold part of it.
+   * \param[in] blob The blob, from 1 to kCapacity bytes.
+   * \return Ok, or StorageError::kInvalidBlob if `blob` is empty or longer than kCapacity, and the
+   *         store is then left as it was, StorageError::kUnavailable if the store could not be
+   *         opened, or StorageError::kNotStored if the blob did not reach the store whole, which
+   *         may then hold part of it.
    */
-  utl::Status Write(byte const* buffer, size_t size);
+  utl::Status Write(utl::span<utl::byte const> blob);
 
   /*!
    * \brief Forgets the stored blob.

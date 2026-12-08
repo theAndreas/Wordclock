@@ -27,7 +27,7 @@ static_assert((STORAGE_EEPROM_ADDRESS + 1u + STORAGE_CAPACITY) <= EEPROM_SIZE,
 // avr-libc's EEPROM functions take the offset into the EEPROM in a pointer's clothes; it
 // never points at RAM and is never dereferenced as such, so the cast is the interface.
 // NOLINTNEXTLINE(performance-no-int-to-ptr)
-byte* ToEepromAddress(uint16_t offset) { return reinterpret_cast<byte*>(offset); }
+uint8_t* ToEepromAddress(uint16_t offset) { return reinterpret_cast<uint8_t*>(offset); }
 
 }  // namespace
 
@@ -39,37 +39,31 @@ byte* ToEepromAddress(uint16_t offset) { return reinterpret_cast<byte*>(offset);
  * that detail into the interface.
  */
 // NOLINTBEGIN(readability-convert-member-functions-to-static)
-utl::Status Storage::Read(byte* data, size_t size) const {
-  if (data == nullptr) {
-    return StorageError::kInvalidBlob;
-  }
-  if ((size == 0u) || (size > kCapacity)) {
+utl::Status Storage::Read(utl::span<utl::byte> blob) const {
+  if (blob.empty() || (blob.size() > kCapacity)) {
     return StorageError::kInvalidBlob;
   }
 
-  byte const stored_length{eeprom_read_byte(ToEepromAddress(kLengthAddress))};
+  uint8_t const stored_length{eeprom_read_byte(ToEepromAddress(kLengthAddress))};
 
-  if (stored_length != static_cast<byte>(size)) {
+  if (stored_length != static_cast<uint8_t>(blob.size())) {
     return StorageError::kNotFound;
   }
 
-  eeprom_read_block(data, ToEepromAddress(kDataAddress), size);
+  eeprom_read_block(blob.data(), ToEepromAddress(kDataAddress), blob.size());
 
   return utl::Status::Ok();
 }
 
-utl::Status Storage::Write(byte const* data, size_t size) {
-  if (data == nullptr) {
-    return StorageError::kInvalidBlob;
-  }
-  if ((size == 0u) || (size > kCapacity)) {
+utl::Status Storage::Write(utl::span<utl::byte const> blob) {
+  if (blob.empty() || (blob.size() > kCapacity)) {
     return StorageError::kInvalidBlob;
   }
 
   // update rather than write: it leaves bytes that already match untouched, and the
   // settings are saved on every change.
-  eeprom_update_block(data, ToEepromAddress(kDataAddress), size);
-  eeprom_update_byte(ToEepromAddress(kLengthAddress), static_cast<byte>(size));
+  eeprom_update_block(blob.data(), ToEepromAddress(kDataAddress), blob.size());
+  eeprom_update_byte(ToEepromAddress(kLengthAddress), static_cast<uint8_t>(blob.size()));
 
   return utl::Status::Ok();
 }
