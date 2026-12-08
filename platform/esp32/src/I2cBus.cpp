@@ -13,7 +13,7 @@
 
 #include "I2cError.h"
 
-utl::Status I2cBus::Open(byte pin_sda, byte pin_scl, uint32_t frequency_hz) {
+utl::Status I2cBus::Open(uint8_t pin_sda, uint8_t pin_scl, uint32_t frequency_hz) {
   if (!Wire.begin(pin_sda, pin_scl, frequency_hz)) {
     return I2cError::kNotOpen;
   }

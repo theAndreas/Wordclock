@@ -488,7 +488,7 @@ void RegisterRoutes() {
    * the table has static storage duration.
    */
   for (uint_fast8_t index{0u}; index < WebFrontend::GetNumberOfAssets(); index++) {
-    WebFrontend::AssetType const& asset{WebFrontend::GetAsset(static_cast<byte>(index))};
+    WebFrontend::AssetType const& asset{WebFrontend::GetAsset(static_cast<uint8_t>(index))};
 
     http_server.on(asset.path, HTTP_GET,
                    [&asset](AsyncWebServerRequest* request) { HandleAsset(request, asset); });

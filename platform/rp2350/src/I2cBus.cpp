@@ -23,7 +23,7 @@
  * setSDA()'s "already this pin" case, and begin() returns early on a bus that is running. Giving
  * one driver another pin without the other therefore does not fail here, it halts the chip.
  */
-utl::Status I2cBus::Open(byte pin_sda, byte pin_scl, uint32_t frequency_hz) {
+utl::Status I2cBus::Open(uint8_t pin_sda, uint8_t pin_scl, uint32_t frequency_hz) {
   Wire.setSDA(pin_sda);
   Wire.setSCL(pin_scl);
 

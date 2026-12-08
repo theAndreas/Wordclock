@@ -442,7 +442,7 @@ void RegisterRoutes() {
   static utl::array<httpd_uri_t, WebFrontend::kMaxAssets> asset_uris{};
 
   for (uint_fast8_t index{0u}; index < WebFrontend::GetNumberOfAssets(); index++) {
-    WebFrontend::AssetType const& asset{WebFrontend::GetAsset(static_cast<byte>(index))};
+    WebFrontend::AssetType const& asset{WebFrontend::GetAsset(static_cast<uint8_t>(index))};
 
     // httpd's user_ctx is a plain void*, and HandleAsset reads it back as the const it is.
     asset_uris[index] =

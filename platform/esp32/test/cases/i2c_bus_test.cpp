@@ -12,8 +12,8 @@
 #include "I2cError.h"
 
 namespace {
-constexpr byte kPinSda{8u};
-constexpr byte kPinScl{9u};
+constexpr uint8_t kPinSda{8u};
+constexpr uint8_t kPinScl{9u};
 constexpr uint32_t kFastClockHz{400000u};
 
 TEST(I2cBusTest, OpenHandsOverThePinsAndTheClock) {

@@ -66,7 +66,7 @@ class RealTimeClock {
   using WeekdayType = ClockDateTime::WeekdayType;
 
  private:
-  static constexpr byte kChipReadInterval{REAL_TIME_CLOCK_CHIP_READ_INTERVAL};
+  static constexpr uint8_t kChipReadInterval{REAL_TIME_CLOCK_CHIP_READ_INTERVAL};
 
   ClockDateTime date_time_;
   /*
@@ -77,7 +77,7 @@ class RealTimeClock {
   DS3231 chip_;
   // Zero, so the first tick asks the chip straight away rather than showing the default
   // date for a second.
-  byte chip_read_countdown_{0u};
+  uint8_t chip_read_countdown_{0u};
 
   RealTimeClock() {}
   ~RealTimeClock() = default;

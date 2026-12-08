@@ -58,7 +58,7 @@ utl::Status Pixels::TransmitFrame() {
   return WS2812::GetInstance().Send(frame_buffer.data(), kFrameSize);
 }
 
-void Pixels::Init(byte pin) {
+void Pixels::Init(uint8_t pin) {
   pin_ = pin;
 
   WS2812::GetInstance().Init();
@@ -110,14 +110,14 @@ utl::Status Pixels::Render() {
 bool Pixels::IsFrameOnTheWire() const { return WS2812::GetInstance().IsBusy(); }
 // NOLINTEND(readability-convert-member-functions-to-static)
 
-utl::Result<Pixels::PixelType> Pixels::GetPixelAt(byte index) const {
+utl::Result<Pixels::PixelType> Pixels::GetPixelAt(uint8_t index) const {
   if (!IsIndexValid(index)) {
     return utl::IndexError::kOutOfRange;
   }
   return GetPixel(index);
 }
 
-Pixels::PixelType Pixels::GetPixel(byte index) const {
+Pixels::PixelType Pixels::GetPixel(uint8_t index) const {
   // An index that is not on the strip has no pixel, and an unlit one is the answer no
   // caller can mistake for an LED that is on.
   if (!IsIndexValid(index)) {
@@ -127,7 +127,7 @@ Pixels::PixelType Pixels::GetPixel(byte index) const {
   return pixel_buffer_[ToRow(index)][ToColumn(index)];
 }
 
-utl::Status Pixels::SetPixel(byte index, PixelType pixel) {
+utl::Status Pixels::SetPixel(uint8_t index, PixelType pixel) {
   if (!IsIndexValid(index)) {
     return utl::IndexError::kOutOfRange;
   }
@@ -137,7 +137,7 @@ utl::Status Pixels::SetPixel(byte index, PixelType pixel) {
   return utl::Status::Ok();
 }
 
-utl::Status Pixels::SetPixel(byte index, byte red, byte green, byte blue) {
+utl::Status Pixels::SetPixel(uint8_t index, uint8_t red, uint8_t green, uint8_t blue) {
   return SetPixel(index, PixelType(red, green, blue));
 }
 
@@ -147,7 +147,7 @@ void Pixels::SetPixels(PixelType pixel) {
   }
 }
 
-void Pixels::SetBrightness(byte brightness, bool) {
+void Pixels::SetBrightness(uint8_t brightness, bool) {
   brightness_ = brightness;
   dirty_ = true;
 }

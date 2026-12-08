@@ -66,7 +66,7 @@ class Pixels {
   using PixelType = Pixel;
   /*! \brief The index of a pixel on the strip: a byte, or a uint16_t for 255 pixels and more. */
 #if (PIXELS_NUMBER_OF_PIXELS < 255u)
-  using IndexType = byte;
+  using IndexType = uint8_t;
 #else
   using IndexType = uint16_t;
 #endif
@@ -76,8 +76,8 @@ class Pixels {
   // held - the first render then puts a defined frame on the wire.
   utl::array<utl::array<PixelType, PIXELS_DISPLAY_NUMBER_OF_COLUMNS>, PIXELS_DISPLAY_NUMBER_OF_ROWS>
       pixel_buffer_{};
-  byte pin_{0};
-  byte brightness_{255};
+  uint8_t pin_{0};
+  uint8_t brightness_{255};
   /*
    * Whether the firmware touched buffer or brightness since the last render. Same
    * flag as the simulator's, and it earns its keep twice here: it saves the pass over
@@ -94,8 +94,10 @@ class Pixels {
    */
   bool output_suspended_{false};
 
-  static constexpr byte ToRow(byte index) { return index / PIXELS_DISPLAY_NUMBER_OF_COLUMNS; }
-  static constexpr byte ToColumn(byte index) { return index % PIXELS_DISPLAY_NUMBER_OF_COLUMNS; }
+  static constexpr uint8_t ToRow(uint8_t index) { return index / PIXELS_DISPLAY_NUMBER_OF_COLUMNS; }
+  static constexpr uint8_t ToColumn(uint8_t index) {
+    return index % PIXELS_DISPLAY_NUMBER_OF_COLUMNS;
+  }
 
   utl::Status TransmitFrame();
   void FillFrameBuffer() const;
@@ -116,7 +118,7 @@ class Pixels {
   Pixels& operator=(Pixels const&) = delete;
 
   /*! \brief Returns the master brightness, which dims the pixels on the way out; 255 at first. */
-  [[nodiscard]] byte GetBrightness() const { return brightness_; }
+  [[nodiscard]] uint8_t GetBrightness() const { return brightness_; }
 
   /*!
    * \brief Returns the pixel at `index`, as it was written, or why not.
@@ -124,7 +126,7 @@ class Pixels {
    * \param[in] index The index of the pixel, counted from 0.
    * \return The pixel, or utl::IndexError::kOutOfRange if `index` is not on the strip.
    */
-  utl::Result<PixelType> GetPixelAt(byte index) const;
+  utl::Result<PixelType> GetPixelAt(uint8_t index) const;
 
   /*!
    * \brief Returns the pixel at `index`, as it was written.
@@ -132,7 +134,7 @@ class Pixels {
    * \param[in] index The index of the pixel, counted from 0.
    * \return The pixel, or an unlit one if `index` is not on the strip.
    */
-  [[nodiscard]] PixelType GetPixel(byte index) const;
+  [[nodiscard]] PixelType GetPixel(uint8_t index) const;
 
   /*!
    * \brief Returns the pixel at `index` as it goes out, dimmed by the master brightness, or why
@@ -141,7 +143,7 @@ class Pixels {
    * \param[in] index The index of the pixel, counted from 0.
    * \return The pixel, dimmed, or utl::IndexError::kOutOfRange if `index` is not on the strip.
    */
-  utl::Result<PixelType> GetOutputPixelAt(byte index) const {
+  utl::Result<PixelType> GetOutputPixelAt(uint8_t index) const {
     if (!IsIndexValid(index)) {
       return utl::IndexError::kOutOfRange;
     }
@@ -154,7 +156,7 @@ class Pixels {
    * \param[in] index The index of the pixel, counted from 0.
    * \return The pixel, dimmed, or an unlit one if `index` is not on the strip.
    */
-  [[nodiscard]] PixelType GetOutputPixel(byte index) const {
+  [[nodiscard]] PixelType GetOutputPixel(uint8_t index) const {
     PixelType pixel{GetPixel(index)};
     pixel.DimmPixel(brightness_);
     return pixel;
@@ -176,7 +178,7 @@ class Pixels {
    * \param[in] brightness The master brightness: 255 keeps a pixel as it is, 0 turns it off.
    * \param[in] gamma_correction Not used.
    */
-  void SetBrightness(byte brightness, bool gamma_correction = false);
+  void SetBrightness(uint8_t brightness, bool gamma_correction = false);
 
   /*!
    * \brief Writes `pixel` at `index`, and marks the buffer to be sent.
@@ -186,7 +188,7 @@ class Pixels {
    * \return Ok, or utl::IndexError::kOutOfRange if `index` is not on the strip; the buffer is then
    *         left as it was.
    */
-  utl::Status SetPixel(byte index, PixelType pixel);
+  utl::Status SetPixel(uint8_t index, PixelType pixel);
 
   /*!
    * \brief Writes the pixel of `red`, `green` and `blue` at `index`, and marks the buffer to be
@@ -199,7 +201,7 @@ class Pixels {
    * \return Ok, or utl::IndexError::kOutOfRange if `index` is not on the strip; the buffer is then
    *         left as it was.
    */
-  utl::Status SetPixel(byte index, byte red, byte green, byte blue);
+  utl::Status SetPixel(uint8_t index, uint8_t red, uint8_t green, uint8_t blue);
 
   /*!
    * \brief Turns the pixel at `index` off, and marks the buffer to be sent.
@@ -208,7 +210,7 @@ class Pixels {
    * \return Ok, or utl::IndexError::kOutOfRange if `index` is not on the strip; the buffer is then
    *         left as it was.
    */
-  utl::Status ClearPixel(byte index) { return SetPixel(index, 0, 0, 0); }
+  utl::Status ClearPixel(uint8_t index) { return SetPixel(index, 0, 0, 0); }
 
   /*!
    * \brief Returns whether `index` is on the strip.
@@ -231,7 +233,7 @@ class Pixels {
    *
    * \param[in] pin The pin of the strip's data line.
    */
-  void Init(byte pin);
+  void Init(uint8_t pin);
 
   /*! \brief Sets the master brightness to 255, and marks the buffer to be sent. */
   void EnablePixels() { SetBrightness(255); }

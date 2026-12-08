@@ -58,7 +58,7 @@ class RealTimeClock {
  private:
   // No hour, so the first pass with a system time writes the chip. A byte the hours
   // cannot reach, rather than a second flag beside it.
-  static constexpr byte kNoHourWritten{0xFFu};
+  static constexpr uint8_t kNoHourWritten{0xFFu};
 
   /*
    * Ticks between two attempts to read the chip, so once a second. This runs from the
@@ -66,7 +66,7 @@ class RealTimeClock {
    * trying on every tick would put a hundred of them a second on a bus the light sensor
    * shares, for a value that only has to arrive before the display is worth looking at.
    */
-  static constexpr byte kChipReadInterval{100u};
+  static constexpr uint8_t kChipReadInterval{100u};
 
   ClockDateTime date_time_;
 
@@ -78,9 +78,9 @@ class RealTimeClock {
    * which knows nothing about time.
    */
   DS3231 chip_;
-  byte hour_written_to_chip_{kNoHourWritten};
+  uint8_t hour_written_to_chip_{kNoHourWritten};
   /* Zero, so the first tick without a system time asks the chip straight away. */
-  byte chip_read_countdown_{0u};
+  uint8_t chip_read_countdown_{0u};
 
   RealTimeClock() {}
   ~RealTimeClock() = default;
