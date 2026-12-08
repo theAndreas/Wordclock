@@ -13,11 +13,14 @@
 #include "Arduino.h"
 #include "utl/status.h"
 
+// The configuration: what a build chooses, which CLAUDE.md keeps as #define.
+// NOLINTBEGIN(cppcoreguidelines-macro-usage)
 /*!
  * \brief One less than the switches of the flicker; the display is switched off and on this many
  *        times and once more, starting with off.
  */
 #define ANIMATION_FLICKER_COUNTER_INIT_VALUE 4u
+// NOLINTEND(cppcoreguidelines-macro-usage)
 
 /*!
  * \brief The flicker animation: the display flickers a few times, then the new time is there.

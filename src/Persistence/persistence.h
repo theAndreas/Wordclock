@@ -31,6 +31,8 @@
 #include "Arduino.h"
 #include "utl/status.h"
 
+// The configuration: what a build chooses, which CLAUDE.md keeps as #define.
+// NOLINTBEGIN(cppcoreguidelines-macro-usage)
 /*!
  * \brief The cycle of the persistence's task, in scheduler ticks, so 200 * 10 ms = 2 s between
  *        checks.
@@ -40,6 +42,7 @@
  * The scheduler counts cycles in a byte, so this cannot be raised past 255.
  */
 #define PERSISTENCE_TASK_CYCLE 200u
+// NOLINTEND(cppcoreguidelines-macro-usage)
 
 /*!
  * \brief Keeps the configuration across a restart: restores it at the start and writes it to the

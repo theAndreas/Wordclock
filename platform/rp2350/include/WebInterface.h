@@ -27,6 +27,8 @@
 #include "WebFrontend.h"
 #include "utl/status.h"
 
+// The configuration: what a build chooses, which CLAUDE.md keeps as #define.
+// NOLINTBEGIN(cppcoreguidelines-macro-usage)
 /*
  * There is no client limit here, and the one that used to stand in this place was never one:
  * it sized a constant nothing read, because AsyncWebSocket owns the list and enforces its own
@@ -42,6 +44,7 @@
  * What the clock answers to on the local network, so no address has to be looked up.
  */
 #define WEB_INTERFACE_HOSTNAME "wordclock"
+// NOLINTEND(cppcoreguidelines-macro-usage)
 
 /*!
  * \brief The web server of the RP2350: the pages, the command catalog, the panel's letters, the

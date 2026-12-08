@@ -20,6 +20,8 @@
 #include "utl/status.h"
 #include "utl/utility.h"
 
+// The configuration: what a build chooses, which CLAUDE.md keeps as #define.
+// NOLINTBEGIN(cppcoreguidelines-macro-usage)
 /*! \brief The bus address of the sensor; not used, as the simulator opens no bus. */
 #define BH1750_I2C_ADDR 0x76u
 /*! \brief The scheduler ticks between two calls of BH1750::Task(). */
@@ -41,6 +43,7 @@
  *        BH1750_CALIBRATION_MAX_DEFAULT_LX_VALUE.
  */
 #define BH1750_CALIBRATION_MIN_DEFAULT_LX_VALUE 1u
+// NOLINTEND(cppcoreguidelines-macro-usage)
 
 /*!
  * \brief The ambient-light sensor: the illuminance it last read, and the bounds of the calibration

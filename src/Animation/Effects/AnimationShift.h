@@ -14,10 +14,13 @@
 #include "ClockWords.h"
 #include "utl/status.h"
 
+// The configuration: what a build chooses, which CLAUDE.md keeps as #define.
+// NOLINTBEGIN(cppcoreguidelines-macro-usage)
 /*! \brief 1 to shift by columns, to the right; exactly one of the two switches is 1. */
 #define ANIMATION_SHIFT_HORIZONTAL 1
 /*! \brief 1 to shift by rows, downwards; exactly one of the two switches is 1. */
 #define ANIMATION_SHIFT_VERTICAL 0
+// NOLINTEND(cppcoreguidelines-macro-usage)
 
 #if !ANIMATION_SHIFT_HORIZONTAL && !ANIMATION_SHIFT_VERTICAL
 #error "AnimationShift: Exactly one switch must be set to 1"

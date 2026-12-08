@@ -24,6 +24,8 @@
 #include "utl/null_character.h"
 #include "utl/reference_wrapper.h"
 
+// The configuration: what a build chooses, which CLAUDE.md keeps as #define.
+// NOLINTBEGIN(cppcoreguidelines-macro-usage)
 /*! \brief 1 reads the arguments of type MsgParameter::ArgumentTypeType::kChar. */
 #define MSG_PARAMETER_PARSER_ARGUMENT_TYPE_CHAR 0
 /*! \brief 1 reads the arguments of type MsgParameter::ArgumentTypeType::kUint8. */
@@ -48,6 +50,7 @@
 #define MSG_PARAMETER_PARSER_ARGUMENT_TYPE_DOUBLE 0
 /*! \brief 1 reads the arguments of type MsgParameter::ArgumentTypeType::kString. */
 #define MSG_PARAMETER_PARSER_ARGUMENT_TYPE_STRING 1
+// NOLINTEND(cppcoreguidelines-macro-usage)
 
 /*!
  * \brief The base of the command parsers: reads the options of a command by its parameter table and

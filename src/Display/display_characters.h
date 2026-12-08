@@ -14,10 +14,13 @@
 #include "utl/result.h"
 #include "utl/utility.h"
 
+// The configuration: what a build chooses, which CLAUDE.md keeps as #define.
+// NOLINTBEGIN(cppcoreguidelines-macro-usage)
 /*! \brief The number of columns of the letter grid. */
 #define DISPLAY_CHARACTERS_NUMBER_OF_COLUMNS 11u
 /*! \brief The number of rows of the letter grid. */
 #define DISPLAY_CHARACTERS_NUMBER_OF_ROWS 10u
+// NOLINTEND(cppcoreguidelines-macro-usage)
 /*! \brief The number of letters of the grid, its columns times its rows. */
 #define DISPLAY_CHARACTERS_NUMBER_OF_CHARACTERS \
   (DISPLAY_CHARACTERS_NUMBER_OF_COLUMNS * DISPLAY_CHARACTERS_NUMBER_OF_ROWS)

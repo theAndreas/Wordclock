@@ -28,6 +28,8 @@
 #ifndef WORDCLOCK_PLATFORM_AVR_DX_INCLUDE_POWERSWITCH_H_
 #define WORDCLOCK_PLATFORM_AVR_DX_INCLUDE_POWERSWITCH_H_
 
+// The configuration: what a build chooses, which CLAUDE.md keeps as #define.
+// NOLINTBEGIN(cppcoreguidelines-macro-usage)
 /*!
  * \brief 1 where the board has the switch, 0 where it has none.
  *
@@ -40,6 +42,7 @@
 #define POWER_SWITCH_PORT PORTD
 /*! \brief The pin of POWER_SWITCH_PORT the switch is on; a placeholder, see the file's note. */
 #define POWER_SWITCH_PIN 0u
+// NOLINTEND(cppcoreguidelines-macro-usage)
 
 /*!
  * \brief The switch in the strip's 5 V supply.

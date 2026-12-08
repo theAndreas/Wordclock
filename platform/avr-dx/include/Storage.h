@@ -23,6 +23,8 @@
 #include "Arduino.h"
 #include "utl/status.h"
 
+// The configuration: what a build chooses, which CLAUDE.md keeps as #define.
+// NOLINTBEGIN(cppcoreguidelines-macro-usage)
 /*!
  * \brief The most bytes one Storage::Write() may hold, and one Storage::Read() may ask for.
  *
@@ -33,6 +35,7 @@
 
 /*! \brief Where the stored data starts in the EEPROM: the length byte, and the blob behind it. */
 #define STORAGE_EEPROM_ADDRESS 0u
+// NOLINTEND(cppcoreguidelines-macro-usage)
 
 /*!
  * \brief The store the settings survive a restart in: one blob of bytes, which Persistence writes

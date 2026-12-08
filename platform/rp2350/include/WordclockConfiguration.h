@@ -23,6 +23,8 @@
 #endif
 #endif
 
+// The configuration: what a build chooses, which CLAUDE.md keeps as #define.
+// NOLINTBEGIN(cppcoreguidelines-macro-usage)
 /*!
  * \brief The name of the network the clock joins while none is stored; empty for none.
  *
@@ -75,6 +77,7 @@
 #ifndef WORDCLOCK_SERIAL_BAUDRATE
 #define WORDCLOCK_SERIAL_BAUDRATE 115200
 #endif
+// NOLINTEND(cppcoreguidelines-macro-usage)
 
 /*!
  * \brief True has WiFi join a network in its default low-power mode, false in none;

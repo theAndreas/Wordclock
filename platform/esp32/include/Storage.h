@@ -24,6 +24,8 @@
 #include "Arduino.h"
 #include "utl/status.h"
 
+// The configuration: what a build chooses, which CLAUDE.md keeps as #define.
+// NOLINTBEGIN(cppcoreguidelines-macro-usage)
 /* Both are limited to 15 characters by NVS. */
 /*! \brief The NVS namespace the blob is kept in. */
 #define STORAGE_NAMESPACE "wordclock"
@@ -44,6 +46,7 @@
  * capacity is the one that stops compiling first when they grow.
  */
 #define STORAGE_CAPACITY 256u
+// NOLINTEND(cppcoreguidelines-macro-usage)
 
 /*!
  * \brief The store the settings survive a restart in: one blob of bytes, which Persistence writes

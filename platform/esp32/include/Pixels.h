@@ -24,6 +24,8 @@
 #include "utl/result.h"
 #include "utl/status.h"
 
+// The configuration: what a build chooses, which CLAUDE.md keeps as #define.
+// NOLINTBEGIN(cppcoreguidelines-macro-usage)
 /*! \brief The number of LEDs of the strip. */
 #define PIXELS_NUMBER_OF_LEDS 110
 /*! \brief 1: the strip has a master brightness, which Display can dim the display with. */
@@ -33,6 +35,7 @@
 #define PIXELS_DISPLAY_NUMBER_OF_ROWS 10u
 /*! \brief The number of columns of the buffer. */
 #define PIXELS_DISPLAY_NUMBER_OF_COLUMNS 11u
+// NOLINTEND(cppcoreguidelines-macro-usage)
 /*! \brief The number of pixels of the buffer, rows times columns. */
 #define PIXELS_NUMBER_OF_PIXELS (PIXELS_DISPLAY_NUMBER_OF_ROWS * PIXELS_DISPLAY_NUMBER_OF_COLUMNS)
 

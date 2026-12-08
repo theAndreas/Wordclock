@@ -14,6 +14,8 @@
 #include "ClockWords.h"
 #include "utl/status.h"
 
+// The configuration: what a build chooses, which CLAUDE.md keeps as #define.
+// NOLINTBEGIN(cppcoreguidelines-macro-usage)
 /*! \brief The left column of the smallest frame. */
 #define ANIMATION_CUBE_COLUMN_START_MAX_VALUE 4u
 /*! \brief The right column of the smallest frame. */
@@ -23,6 +25,7 @@
 #define ANIMATION_CUBE_ROW_START_MAX_VALUE 4u
 /*! \brief The bottom row of the smallest frame. */
 #define ANIMATION_CUBE_ROW_END_MIN_VALUE 5u
+// NOLINTEND(cppcoreguidelines-macro-usage)
 
 /*!
  * \brief The cube animation: a rectangle shrinks towards the centre and grows back out, leaving the

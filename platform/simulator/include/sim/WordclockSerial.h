@@ -19,6 +19,8 @@
 
 #include "sim/SerialShim.h"
 
+// The configuration: what a build chooses, which CLAUDE.md keeps as #define.
+// NOLINTBEGIN(cppcoreguidelines-macro-usage)
 /*!
  * \brief The room for one answer line.
  *
@@ -26,6 +28,7 @@
  * front end, which sizes the buffer it widens a line into by it.
  */
 #define WORDCLOCK_SERIAL_LINE_LENGTH 160u
+// NOLINTEND(cppcoreguidelines-macro-usage)
 
 /*!
  * \brief The port the web front end reaches by this name: here SerialShim, the port Serial is bound

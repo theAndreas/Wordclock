@@ -24,6 +24,8 @@
 #include "utl/status.h"
 #include "utl/utility.h"
 
+// The configuration: what a build chooses, which CLAUDE.md keeps as #define.
+// NOLINTBEGIN(cppcoreguidelines-macro-usage)
 /* The datasheet's two addresses, selected by the ADDR pin: low is 0x23, high is 0x5C. */
 /*! \brief The bus address of the sensor with its ADDR pin low, the one the driver talks to. */
 #define BH1750_I2C_ADDR 0x23u
@@ -54,6 +56,7 @@
  *        BH1750_CALIBRATION_MAX_DEFAULT_LX_VALUE.
  */
 #define BH1750_CALIBRATION_MIN_DEFAULT_LX_VALUE 1u
+// NOLINTEND(cppcoreguidelines-macro-usage)
 
 /*!
  * \brief The ambient-light sensor: the illuminance it last read, and the bounds of the calibration

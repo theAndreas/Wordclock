@@ -13,6 +13,8 @@
 #include "Overlay.h"
 #include "utl/status.h"
 
+// The configuration: what a build chooses, which CLAUDE.md keeps as #define.
+// NOLINTBEGIN(cppcoreguidelines-macro-usage)
 #define OVERLAYS_SUPPORT_DATE 1 /*!< Whether the date overlay is built in. */
 /*! \brief Whether the temperature overlay is built in. */
 #define OVERLAYS_SUPPORT_TEMPERATURE 1
@@ -25,6 +27,7 @@
  * soon after that change it acts, not how often.
  */
 #define OVERLAYS_TASK_CYCLE 1u
+// NOLINTEND(cppcoreguidelines-macro-usage)
 
 #if OVERLAYS_SUPPORT_DATE
 #include "OverlayDate.h"

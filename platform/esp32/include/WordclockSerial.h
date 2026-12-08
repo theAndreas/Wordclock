@@ -52,6 +52,8 @@ namespace utl {
 class Status;
 }  // namespace utl
 
+// The configuration: what a build chooses, which CLAUDE.md keeps as #define.
+// NOLINTBEGIN(cppcoreguidelines-macro-usage)
 /*!
  * \brief The room for one answer line.
  *
@@ -70,6 +72,7 @@ class Status;
  * indices wrap by masking.
  */
 #define WORDCLOCK_SERIAL_INJECT_BUFFER_SIZE 256u
+// NOLINTEND(cppcoreguidelines-macro-usage)
 
 /*!
  * \brief The port the web front end reaches by this name.

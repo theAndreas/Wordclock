@@ -26,6 +26,8 @@
 
 #include <stdint.h>
 
+// The configuration: what a build chooses, which CLAUDE.md keeps as #define.
+// NOLINTBEGIN(cppcoreguidelines-macro-usage)
 /*!
  * \brief 1 builds in the web front end, WebFrontend.
  *
@@ -299,5 +301,6 @@ class WebFrontend {
 };
 
 #endif  // WEB_FRONTEND_SUPPORT
+// NOLINTEND(cppcoreguidelines-macro-usage)
 
 #endif  // WORDCLOCK_SRC_COMMUNICATION_WEBFRONTEND_WEBFRONTEND_H_

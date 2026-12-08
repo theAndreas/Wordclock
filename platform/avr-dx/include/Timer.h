@@ -31,6 +31,8 @@
 #include "utl/status.h"
 #include "utl/utility.h"
 
+// The configuration: what a build chooses, which CLAUDE.md keeps as #define.
+// NOLINTBEGIN(cppcoreguidelines-macro-usage)
 /*!
  * \brief 1 gives TCA0 an instance, `Timer<TimerA0>`, and an overflow ISR.
  *
@@ -41,6 +43,7 @@
 #define TIMER_USE_TCA0 1
 /*! \brief 1 gives TCA1 an instance and an overflow ISR, as TIMER_USE_TCA0 does for TCA0. */
 #define TIMER_USE_TCA1 0
+// NOLINTEND(cppcoreguidelines-macro-usage)
 
 #if TIMER_USE_TCA0 && !defined(TIMER_TCA0_ROUTE_PORT)
 #ifdef PORTB

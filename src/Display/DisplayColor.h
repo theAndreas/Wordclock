@@ -15,6 +15,8 @@
 #include "Pixel.h"
 #include "utl/bit.h"
 
+// The configuration: what a build chooses, which CLAUDE.md keeps as #define.
+// NOLINTBEGIN(cppcoreguidelines-macro-usage)
 /*!
  * \brief Whether DisplayColor keeps a dimmed copy of the colour, 1, or not, 0.
  *
@@ -22,6 +24,7 @@
  * master brightness dims them instead, as DISPLAY_USE_PIXELS_DIMMING in Display.h then selects.
  */
 #define DISPLAY_COLOR_SUPPORT_DIMMING 1
+// NOLINTEND(cppcoreguidelines-macro-usage)
 
 /*!
  * \brief The colour of the display: the colour set, the colour cycle's colour above it, and, with

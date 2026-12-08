@@ -23,10 +23,13 @@
 #include "TemperatureError.h"
 #include "utl/result.h"
 
+// The configuration: what a build chooses, which CLAUDE.md keeps as #define.
+// NOLINTBEGIN(cppcoreguidelines-macro-usage)
 /*! \brief The bus address of the chip; not used, as the simulator opens no bus. */
 #define DS3231_I2C_ADDR 0x68u
 /*! \brief The scheduler ticks between two calls of DS3231::Task(). */
 #define DS3231_TASK_CYCLE 250u
+// NOLINTEND(cppcoreguidelines-macro-usage)
 
 /*!
  * \brief The DS3231 clock chip, as far as the core reaches it: the temperature it measures, in

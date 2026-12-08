@@ -13,11 +13,14 @@
 #ifndef WORDCLOCK_PLATFORM_AVR_DX_INCLUDE_WORDCLOCKCONFIGURATION_H_
 #define WORDCLOCK_PLATFORM_AVR_DX_INCLUDE_WORDCLOCKCONFIGURATION_H_
 
+// The configuration: what a build chooses, which CLAUDE.md keeps as #define.
+// NOLINTBEGIN(cppcoreguidelines-macro-usage)
 /*!
  * \brief The baud rate of the console on USART1.
  *
  * The same rate the other backends' consoles run at, so one terminal setting fits all three.
  */
 #define WORDCLOCK_SERIAL_BAUDRATE 115200uL
+// NOLINTEND(cppcoreguidelines-macro-usage)
 
 #endif  // WORDCLOCK_PLATFORM_AVR_DX_INCLUDE_WORDCLOCKCONFIGURATION_H_

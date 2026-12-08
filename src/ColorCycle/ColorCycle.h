@@ -33,6 +33,8 @@
 #include "Arduino.h"
 #include "Pixel.h"
 
+// The configuration: what a build chooses, which CLAUDE.md keeps as #define.
+// NOLINTBEGIN(cppcoreguidelines-macro-usage)
 /*!
  * \brief Scheduler ticks per step of hue, so 100 * 10 ms is a step a second and 256 of those are a
  *        round in a little over four minutes.
@@ -42,6 +44,7 @@
  * rather than a fixed cycle, so a clock that wants faster says so with command 15.
  */
 #define COLOR_CYCLE_TASK_CYCLE_INIT_VALUE 100u
+// NOLINTEND(cppcoreguidelines-macro-usage)
 
 /*!
  * \brief The colour cycle: walks the display's colour round the hue wheel while the words stand

@@ -28,6 +28,8 @@
 #ifndef WORDCLOCK_PLATFORM_RP2350_INCLUDE_POWERSWITCH_H_
 #define WORDCLOCK_PLATFORM_RP2350_INCLUDE_POWERSWITCH_H_
 
+// The configuration: what a build chooses, which CLAUDE.md keeps as #define.
+// NOLINTBEGIN(cppcoreguidelines-macro-usage)
 /*!
  * \brief 1 where the board has the switch, 0 where it has none.
  *
@@ -43,6 +45,7 @@
  * the flash chip to route around - so this is next to the one it belongs with.
  */
 #define POWER_SWITCH_PIN 11u
+// NOLINTEND(cppcoreguidelines-macro-usage)
 
 /*!
  * \brief The switch in the strip's 5 V supply.

@@ -18,6 +18,8 @@
 
 #include "Arduino.h"
 
+// The configuration: what a build chooses, which CLAUDE.md keeps as #define.
+// NOLINTBEGIN(cppcoreguidelines-macro-usage)
 /*!
  * \brief What the supply behind the strip can deliver, in milliamps, minus the margin it should
  *        keep.
@@ -34,6 +36,7 @@
 #ifndef DISPLAY_CURRENT_LIMIT_BUDGET_MILLI_AMPS
 #define DISPLAY_CURRENT_LIMIT_BUDGET_MILLI_AMPS 2500u
 #endif
+// NOLINTEND(cppcoreguidelines-macro-usage)
 
 /*!
  * \brief The current limit: the largest brightness at which the strip's estimated current still

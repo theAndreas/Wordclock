@@ -142,7 +142,12 @@ static constexpr byte kUnlitLevel{192u};
 ```
 
 `#define` is reserved for the configuration macros at the top of a header, which
-are named after the module (`PIXELS_NUMBER_OF_LEDS`, `PIXELS_SUPPORT_DIMMING`).
+are named after the module (`PIXELS_NUMBER_OF_LEDS`, `PIXELS_SUPPORT_DIMMING`). They stand
+between a `NOLINTBEGIN(cppcoreguidelines-macro-usage)` and its `NOLINTEND`, with the line that
+says why above them; the check reports every other macro that declares a constant, so a constant
+of the code written as one does not get in. A macro that has to be one for another reason - it
+pastes tokens, gives several initializers, or an `#if` asks for it - says so in a `NOLINT` of its
+own.
 
 ### Comments
 
