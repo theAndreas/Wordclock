@@ -155,11 +155,11 @@ bool WS2812Pio::IsBusy() const {
 // Not const, though nothing here writes a member: it drives the hardware, and a const
 // would say it changes nothing.
 // NOLINTBEGIN(readability-make-member-function-const)
-utl::Status WS2812Pio::Transmit(WordType const* frame, size_t count) {
+utl::Status WS2812Pio::Transmit(utl::span<WordType const> frame) {
   if (!is_ready_) {
     return PixelsError::kNotInitialised;
   }
-  if ((frame == nullptr) || (count == 0u)) {
+  if (frame.empty()) {
     return PixelsError::kNotSent;
   }
   if (IsBusy()) {
@@ -175,7 +175,8 @@ utl::Status WS2812Pio::Transmit(WordType const* frame, size_t count) {
   channel_config_set_dreq(&configuration, pio_get_dreq(Block(), kStateMachine, true));
 
   dma_channel_configure(static_cast<uint>(dma_channel_), &configuration,
-                        &Block()->txf[kStateMachine], frame, static_cast<uint>(count), true);
+                        &Block()->txf[kStateMachine], frame.data(), static_cast<uint>(frame.size()),
+                        true);
 
   return utl::Status::Ok();
 }

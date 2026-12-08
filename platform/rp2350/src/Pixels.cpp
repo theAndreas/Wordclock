@@ -169,5 +169,5 @@ utl::Status Pixels::TransmitFrame() {
 
   FillFrameBuffer();
 
-  return driver.Transmit(frame_buffer.data(), kFrameSize);
+  return driver.Transmit(frame_buffer);
 }

@@ -111,7 +111,7 @@ TEST(FrameTest, PutsWhatIsDrawnOnTheWire) {
 
   WS2812Pio::WordType const word{0u};
   Pixels& p = Pixels::GetInstance();
-  EXPECT_EQ(transmitter.Transmit(&word, 1u), PixelsError::kNotInitialised)
+  EXPECT_EQ(transmitter.Transmit({&word, 1u}), PixelsError::kNotInitialised)
       << "a transmitter that is not set up sends nothing";
   EXPECT_TRUE(p.Render() == PixelsError::kNotInitialised && p.IsDirty())
       << "and the frame stays owed until it is";
@@ -150,12 +150,11 @@ TEST(FrameTest, PutsWhatIsDrawnOnTheWire) {
   EXPECT_TRUE(Green(captured[0]) == 20u && Red(captured[0]) == 10u && Blue(captured[0]) == 30u)
       << "enablePixels restores it without a redraw";
 
-  EXPECT_TRUE(transmitter.Transmit(nullptr, 1u) == PixelsError::kNotSent &&
-              transmitter.Transmit(&word, 0u) == PixelsError::kNotSent)
+  EXPECT_EQ(transmitter.Transmit({&word, 0u}), PixelsError::kNotSent)
       << "a frame of no words is not sent";
 
   dma_busy = true;
-  EXPECT_EQ(transmitter.Transmit(&word, 1u), PixelsError::kBusy)
+  EXPECT_EQ(transmitter.Transmit({&word, 1u}), PixelsError::kBusy)
       << "nor one while DMA still feeds the previous";
   p.SetPixel(0u, 1u, 1u, 1u);
   EXPECT_TRUE(p.Render() == PixelsError::kBusy && !p.IsDirty())

@@ -12,6 +12,7 @@
 #include "PixelsError.h"
 #include "WS2812.h"
 #include "utl/array.h"
+#include "utl/byte.h"
 
 namespace {
 constexpr uint16_t kFrameSize{PIXELS_NUMBER_OF_LEDS * Pixel::GetNumberOfColors()};
@@ -22,7 +23,7 @@ constexpr uint16_t kFrameSize{PIXELS_NUMBER_OF_LEDS * Pixel::GetNumberOfColors()
  * pixels while the previous frame is still going out, and sharing one buffer would put
  * half of each on the strip.
  */
-utl::array<byte, kFrameSize> frame_buffer{};
+utl::array<utl::byte, kFrameSize> frame_buffer{};
 
 }  // namespace
 
@@ -35,7 +36,7 @@ utl::array<byte, kFrameSize> frame_buffer{};
 void Pixels::FillFrameBuffer() const {
   // The check takes the writes through *target++ below for reads (clang-tidy 23).
   // NOLINTNEXTLINE(misc-const-correctness)
-  byte* target{frame_buffer.data()};
+  utl::byte* target{frame_buffer.data()};
 
   /*
    * A pointer that walks the buffer: the same by position into it cost 98 bytes of flash, the
@@ -45,9 +46,9 @@ void Pixels::FillFrameBuffer() const {
   for (uint_fast8_t index{0u}; index < PIXELS_NUMBER_OF_LEDS; index++) {
     PixelType const pixel{GetOutputPixel(index)};
 
-    *target++ = pixel.GetGreen();
-    *target++ = pixel.GetRed();
-    *target++ = pixel.GetBlue();
+    *target++ = static_cast<utl::byte>(pixel.GetGreen());
+    *target++ = static_cast<utl::byte>(pixel.GetRed());
+    *target++ = static_cast<utl::byte>(pixel.GetBlue());
   }
   // NOLINTEND(cppcoreguidelines-pro-bounds-pointer-arithmetic)
 }
@@ -55,7 +56,7 @@ void Pixels::FillFrameBuffer() const {
 utl::Status Pixels::TransmitFrame() {
   FillFrameBuffer();
 
-  return WS2812::GetInstance().Send(frame_buffer.data(), kFrameSize);
+  return WS2812::GetInstance().Send(frame_buffer);
 }
 
 void Pixels::Init(uint8_t pin) {

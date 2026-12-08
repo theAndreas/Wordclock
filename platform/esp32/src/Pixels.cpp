@@ -23,6 +23,7 @@
 #include "PixelsError.h"
 
 #include "utl/array.h"
+#include "utl/byte.h"
 // clang-format on
 
 namespace {
@@ -71,7 +72,7 @@ constexpr size_t kFrameSize{PIXELS_NUMBER_OF_LEDS * Pixel::GetNumberOfColors()};
  * writing new pixels while the driver's interrupt is still reading the old frame, and
  * sharing one buffer would put half of each on the strip.
  */
-utl::array<byte, kFrameSize> frame_buffer{};
+utl::array<utl::byte, kFrameSize> frame_buffer{};
 
 rmt_channel_handle_t rmt_channel{nullptr};
 rmt_encoder_handle_t rmt_encoder{nullptr};
@@ -242,9 +243,9 @@ void Pixels::FillFrameBuffer() const {
   for (uint_fast8_t index{0u}; index < PIXELS_NUMBER_OF_LEDS; index++) {
     PixelType const pixel{GetOutputPixel(static_cast<uint8_t>(index))};
 
-    frame_buffer[position] = pixel.GetGreen();
-    frame_buffer[position + 1u] = pixel.GetRed();
-    frame_buffer[position + 2u] = pixel.GetBlue();
+    frame_buffer[position] = static_cast<utl::byte>(pixel.GetGreen());
+    frame_buffer[position + 1u] = static_cast<utl::byte>(pixel.GetRed());
+    frame_buffer[position + 2u] = static_cast<utl::byte>(pixel.GetBlue());
     position += 3u;
   }
 }
