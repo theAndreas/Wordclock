@@ -205,7 +205,9 @@ link() {   # name, then the sources that belong to it
 
     for source in "$@" "${SHARED[@]}"; do objects+=("$(objectOf "$source")"); done
 
-    "$COMPILER" "${FLAGS[@]}" -o "$WORK/$name" "${objects[@]}"
+    # GoogleTest's main, the same as the core's suite takes through CMake: a binary runs every
+    # case of its file, and --gtest_shuffle runs them in another order.
+    "$COMPILER" "${FLAGS[@]}" -o "$WORK/$name" "${objects[@]}" -lgtest_main -lgtest -pthread
 }
 
 # What every source is compiled with, written down as a compile database: no other build

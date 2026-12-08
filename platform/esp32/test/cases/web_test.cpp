@@ -6,6 +6,7 @@
 #include <ESPmDNS.h>
 #include <WiFi.h>
 #include <esp_http_server.h>
+#include <gtest/gtest.h>
 
 #include <algorithm>
 #include <cstdio>
@@ -24,7 +25,6 @@
 #include "Update.h"
 #include "WebInterface.h"
 #include "WordclockSerial.h"
-#include "platform/test/check.h"
 #include "utl/charconv_error.h"
 
 /*
@@ -246,517 +246,628 @@ static bool IsBalancedJson(std::string const& text) {
   return (depth == 0) && !in_string;
 }
 
-int main() {
-  server_refused = true;
-  Check(WebInterface::GetInstance().Begin() == SystemError::kRefused && socket_handler == nullptr,
-        "a server the framework will not start is refused, with nothing registered");
+namespace {
+
+// A request of the given method, as the server hands one to a handler.
+httpd_req_t Request(httpd_method_t method) {
+  httpd_req_t request{};
+  request.method = method;
+  return request;
+}
+
+/*
+ * The server as a clock starts it: every route registered, no console password, and nothing
+ * answered yet. Begin() registers its routes again on every call, so each case starts it.
+ */
+void StartServer() {
   server_refused = false;
-  Check(WebInterface::GetInstance().Begin().IsOk(), "the server starts and registers its handlers");
-  Check((socket_handler != nullptr) && (root_handler != nullptr) && (commands_handler != nullptr) &&
-            (display_handler != nullptr),
-        "all four handlers were registered");
+  authorization.clear();
+  sent_status.clear();
+  root_body.clear();
+  root_encoding.clear();
+  chunked.clear();
+  sent_type.clear();
+  sent_headers.clear();
+  EXPECT_TRUE(WebInterface::GetInstance().Begin().IsOk())
+      << "the server starts and registers its handlers";
+  // Only a password that is there is cleared, so that a case on a clock that never had one reads
+  // the store as it ships - and the ESP32 refuses to clear none, as not stored.
+  if (System::GetInstance().IsConsoleProtected()) {
+    EXPECT_TRUE(System::GetInstance().SetConsolePassword("").IsOk())
+        << "and the console has no password";
+  }
+}
+
+// A client, by the handshake that registers it, so that answers have somewhere to go.
+void Connect() {
+  httpd_req_t request{Request(HTTP_GET)};
+  socket_handler(&request);
+}
+
+// The answer to a command frame from the client, read off what went out over the socket.
+bool IsAnswered(char const* frame, char const* answer) {
+  sent.clear();
+  pending_frame = frame;
+  httpd_req_t request{Request(HTTP_POST)};
+  EXPECT_EQ(socket_handler(&request), ESP_OK) << "the command frame is accepted";
+
+  Communication& communication{Communication::GetInstance()};
+  communication.Task();
+  communication.Task();
+  return std::any_of(sent.begin(), sent.end(), [answer](std::string const& line) {
+    return line.find(answer) != std::string::npos;
+  });
+}
+
+constexpr unsigned kInterval{WEB_FRONTEND_FRAME_INTERVAL_TICKS};
+
+void RunIntervals(unsigned count) {
+  for (unsigned tick{0u}; tick < (count * kInterval); tick++) {
+    WebInterface::GetInstance().BroadcastFrame();
+  }
+}
+
+// What a client watching is owed: whatever is owed now is sent and forgotten, so a case counts
+// from nothing.
+void DrainFrames() {
+  RunIntervals(1u);
+  sent_binary.clear();
+  sent_binary_to.clear();
+}
+
+/*
+ * An upload of `image`, of which the connection delivers `deliver` bytes. Short of the image
+ * is a connection that went away mid-upload.
+ */
+void Upload(std::string const& image, size_t deliver) {
+  Update.forget();
+  body = image;
+  body_offset = 0u;
+  body_limit = deliver;
+  sent_status.clear();
+
+  httpd_req_t post{Request(HTTP_POST)};
+  post.content_len = image.size();
+  update_handler(&post);
+}
+
+// A GET of a route, carrying `header` as its Authorization, or none for a null one.
+void Fetch(RouteType const& route, char const* header) {
+  authorization = (header == nullptr) ? "" : header;
+  sent_status.clear();
+  root_body.clear();
+  httpd_req_t get{Request(HTTP_GET)};
+  route(&get);
+}
+
+}  // namespace
+
+TEST(WebTest, RegistersNothingOnAServerTheFrameworkRefuses) {
+  socket_handler = RouteType{};
+  server_refused = true;
+  EXPECT_TRUE((WebInterface::GetInstance().Begin() == SystemError::kRefused) &&
+              (socket_handler == nullptr))
+      << "a server the framework will not start is refused, with nothing registered";
+  server_refused = false;
+}
+
+TEST(WebTest, RegistersEveryRoute) {
+  StartServer();
+
+  EXPECT_TRUE((socket_handler != nullptr) && (root_handler != nullptr) &&
+              (commands_handler != nullptr) && (display_handler != nullptr))
+      << "all four handlers were registered";
   // Separately, because the server's own handler limit is what would drop these: it is a
   // number in the configuration, and one route past it is refused rather than reported.
-  Check((manifest_handler != nullptr) && (icon192_handler != nullptr) &&
-            (icon512_handler != nullptr) && (update_handler != nullptr),
-        "and the four added since fit under the handler limit as well");
+  EXPECT_TRUE((manifest_handler != nullptr) && (icon192_handler != nullptr) &&
+              (icon512_handler != nullptr) && (update_handler != nullptr))
+      << "and the four added since fit under the handler limit as well";
   /*
    * The ninth, which is the one that pushed the limit past its default: "/" is the panel and
    * the console moved here, so a missing registration would answer 404 on the page that
    * everything the panel does not cover goes through.
    */
-  Check(console_handler != nullptr, "and the console's own route fits too");
+  EXPECT_NE(console_handler, nullptr) << "and the console's own route fits too";
+}
 
-  httpd_req_t request{};
-  request.method = HTTP_GET;
+/*
+ * The two pages: both gzipped, both announced as such, and not the same bytes - "/" is the
+ * panel and "/console" the generated console. Told apart by their titles, because that is what
+ * a browser would show and what a swapped pair of pointers would get wrong while every other
+ * check here still passed.
+ */
+TEST(WebTest, ServesTwoGzippedPages) {
+  StartServer();
+  httpd_req_t request{Request(HTTP_GET)};
 
-  /*
-   * the two pages: both gzipped, both announced as such, and not the same bytes - "/" is
-   * the panel and "/console" the generated console. Told apart by their titles, because
-   * that is what a browser would show and what a swapped pair of pointers would get
-   * wrong while every other check here still passed.
-   */
   console_handler(&request);
-  std::string const console = root_body;
-  Check(root_encoding == "gzip", "the console is announced as gzip");
-  Check(console.size() > 100u, "and is a page");
+  std::string const console{root_body};
+  EXPECT_EQ(root_encoding, "gzip") << "the console is announced as gzip";
+  EXPECT_GT(console.size(), 100u) << "and is a page";
 
   root_handler(&request);
-  Check(root_encoding == "gzip", "the page is announced as gzip");
-  Check((root_body.size() > 100u) && (static_cast<unsigned char>(root_body[0]) == 0x1fu) &&
-            (static_cast<unsigned char>(root_body[1]) == 0x8bu),
-        "the page really is a gzip stream");
-  Check(root_body != console, "and the two routes are two different pages");
+  EXPECT_EQ(root_encoding, "gzip") << "the page is announced as gzip";
+  EXPECT_TRUE((root_body.size() > 100u) && (static_cast<unsigned char>(root_body[0]) == 0x1fu) &&
+              (static_cast<unsigned char>(root_body[1]) == 0x8bu))
+      << "the page really is a gzip stream";
+  EXPECT_NE(root_body, console) << "and the two routes are two different pages";
+}
 
-  /* the manifest: a browser reads it, so the type is part of the answer and not decoration */
-  root_encoding.clear();
+// A browser reads the manifest, so the type is part of the answer and not decoration.
+TEST(WebTest, ServesTheManifest) {
+  StartServer();
+  httpd_req_t request{Request(HTTP_GET)};
+
   manifest_handler(&request);
-  Check(sent_type == "application/manifest+json", "the manifest is announced as a manifest");
-  Check(root_encoding.empty(), "and sent as it is, not gzipped");
-  std::string const manifest = root_body;
-  Check(IsBalancedJson(manifest), "the manifest is well formed JSON");
-  Check(manifest.find("\"display\"") != std::string::npos &&
-            manifest.find("standalone") != std::string::npos,
-        "it asks to start without an address bar");
-  Check(manifest.find("icon-192.png") != std::string::npos &&
-            manifest.find("icon-512.png") != std::string::npos,
-        "it names both icons");
+  EXPECT_EQ(sent_type, "application/manifest+json") << "the manifest is announced as a manifest";
+  EXPECT_TRUE(root_encoding.empty()) << "and sent as it is, not gzipped";
+  std::string const manifest{root_body};
+  EXPECT_TRUE(IsBalancedJson(manifest)) << "the manifest is well formed JSON";
+  EXPECT_TRUE((manifest.find("\"display\"") != std::string::npos) &&
+              (manifest.find("standalone") != std::string::npos))
+      << "it asks to start without an address bar";
+  EXPECT_TRUE((manifest.find("icon-192.png") != std::string::npos) &&
+              (manifest.find("icon-512.png") != std::string::npos))
+      << "it names both icons";
   // Relative, because the clock answers on whatever address it was given: an absolute
   // start_url baked in here would send an installed console to a different clock.
-  Check(manifest.find("\"start_url\": \".\"") != std::string::npos, "and starts at a relative URL");
+  EXPECT_NE(manifest.find("\"start_url\": \".\""), std::string::npos)
+      << "and starts at a relative URL";
+}
 
-  /* the icons: sent as they are, which is what a PNG wants */
-  root_encoding.clear();
+// Sent as they are, which is what a PNG wants.
+TEST(WebTest, ServesTheIcons) {
+  StartServer();
+  httpd_req_t request{Request(HTTP_GET)};
+
   icon192_handler(&request);
-  Check(sent_type == "image/png", "the small icon is announced as a PNG");
-  Check(root_encoding.empty(), "and not as gzip, a PNG being deflated already");
-  Check(root_body.size() > 500u && root_body.compare(1u, 3u, "PNG") == 0, "and really is one");
+  EXPECT_EQ(sent_type, "image/png") << "the small icon is announced as a PNG";
+  EXPECT_TRUE(root_encoding.empty()) << "and not as gzip, a PNG being deflated already";
+  EXPECT_TRUE((root_body.size() > 500u) && (root_body.compare(1u, 3u, "PNG") == 0))
+      << "and really is one";
 
   icon512_handler(&request);
-  Check(root_body.size() > 5000u && root_body.compare(1u, 3u, "PNG") == 0,
-        "the large icon is a PNG too, and the larger of the two");
+  EXPECT_TRUE((root_body.size() > 5000u) && (root_body.compare(1u, 3u, "PNG") == 0))
+      << "the large icon is a PNG too, and the larger of the two";
+}
 
-  /* the catalog, generated from the real table */
+// The catalog, generated from the real table.
+TEST(WebTest, ServesTheCatalog) {
+  StartServer();
+  httpd_req_t request{Request(HTTP_GET)};
+
   commands_handler(&request);
-  Check(!chunked.empty() && (chunked.front() == '[') && (chunked.back() == ']'),
-        "the catalog is a JSON array");
-  Check(IsBalancedJson(chunked), "its brackets and strings are balanced");
-  Check(chunked.find("\"number\":3") != std::string::npos,
-        "it carries the display brightness command");
-  Check(chunked.find("\"short\":\"B\"") != std::string::npos, "it carries an option short name");
-  Check(chunked.find("\"max\":255") != std::string::npos, "it carries the ranges");
-  Check(chunked.find("\"values\":[") != std::string::npos,
-        "it carries named values for the enumerations");
+  EXPECT_TRUE(!chunked.empty() && (chunked.front() == '[') && (chunked.back() == ']'))
+      << "the catalog is a JSON array";
+  EXPECT_TRUE(IsBalancedJson(chunked)) << "its brackets and strings are balanced";
+  EXPECT_NE(chunked.find("\"number\":3"), std::string::npos)
+      << "it carries the display brightness command";
+  EXPECT_NE(chunked.find("\"short\":\"B\""), std::string::npos)
+      << "it carries an option short name";
+  EXPECT_NE(chunked.find("\"max\":255"), std::string::npos) << "it carries the ranges";
+  EXPECT_NE(chunked.find("\"values\":["), std::string::npos)
+      << "it carries named values for the enumerations";
   // Without this the page would offer the status fields as inputs, and a value typed
   // into one of them would come back as "parameter unknown".
-  Check(chunked.find("\"readonly\":true") != std::string::npos,
-        "it marks the fields that only appear in answers");
-  size_t commands = 0u;
-  for (size_t at = chunked.find("\"number\":"); at != std::string::npos;
-       at = chunked.find("\"number\":", at + 1u)) {
-    commands++;
-  }
-  printf("   catalog: %zu bytes, %zu commands\n", chunked.size(), commands);
+  EXPECT_NE(chunked.find("\"readonly\":true"), std::string::npos)
+      << "it marks the fields that only appear in answers";
+}
 
-  /* the panel description: shape and letters, the letters as UTF-8 */
-  chunked.clear();
+// The panel description: shape and letters, the letters as UTF-8.
+TEST(WebTest, DescribesThePanel) {
+  StartServer();
+  httpd_req_t request{Request(HTTP_GET)};
+
   display_handler(&request);
-  Check(IsBalancedJson(chunked), "the display description is well formed");
-  Check(chunked.find("\"columns\":11") != std::string::npos, "it carries the column count");
-  Check(chunked.find("\"rows\":10") != std::string::npos, "it carries the row count");
-  Check(chunked.find("ESKISTLF") != std::string::npos, "it carries the letters");
+  EXPECT_TRUE(IsBalancedJson(chunked)) << "the display description is well formed";
+  EXPECT_NE(chunked.find("\"columns\":11"), std::string::npos) << "it carries the column count";
+  EXPECT_NE(chunked.find("\"rows\":10"), std::string::npos) << "it carries the row count";
+  EXPECT_NE(chunked.find("ESKISTLF"), std::string::npos) << "it carries the letters";
   // U with an umlaut is 0xDC in the firmware's table and has to arrive as two UTF-8 bytes;
   // the raw byte would make the whole document invalid.
-  Check(chunked.find("\xc3\x9c") != std::string::npos, "the umlauts arrive as UTF-8");
-  Check(chunked.find("\xdc") == std::string::npos, "no raw Latin-1 byte escapes into the JSON");
+  EXPECT_NE(chunked.find("\xc3\x9c"), std::string::npos) << "the umlauts arrive as UTF-8";
+  EXPECT_EQ(chunked.find("\xdc"), std::string::npos) << "no raw Latin-1 byte escapes into the JSON";
+}
 
-  /* the handshake registers the client, so answers have somewhere to go */
-  socket_handler(&request);
+// A frame without a terminator - the bridge has to add it.
+TEST(WebTest, AnswersACommandOverTheSocket) {
+  StartServer();
+  Connect();
 
-  /* a frame without a terminator - the bridge has to add it */
-  sent.clear();
-  pending_frame = "3 -B200";
-  request.method = HTTP_POST;
-  Check(socket_handler(&request) == ESP_OK, "a command frame is accepted");
+  EXPECT_TRUE(IsAnswered("3 -B200", "B=200")) << "the answer came back over the socket";
+}
 
-  Communication& communication = Communication::GetInstance();
-  communication.Task();
-  communication.Task();
+/*
+ * An answer carrying a Latin-1 byte, which is what the overlay text command answers with once
+ * somebody sets a text with an umlaut in it - the thing the font tables carry umlauts for. A
+ * web socket text frame has to be valid UTF-8, so a raw 0xFC here does not draw one character
+ * wrong, it makes the browser close the connection.
+ *
+ * The strings are split around the escapes on purpose: "\xFCck" would swallow the c as a
+ * further hex digit and stop compiling.
+ */
+TEST(WebTest, SendsALatin1AnswerAsUtf8) {
+  StartServer();
+  Connect();
 
-  bool found = false;
-  for (auto const& line : sent) {
-    if (line.find("B=200") != std::string::npos) {
-      found = true;
-    }
-  }
-  Check(found, "the answer came back over the socket");
-  for (auto const& line : sent) {
-    printf("   sent: \"%s\"\n", line.c_str());
-  }
-
-  /*
-   * An answer carrying a Latin-1 byte, which is what the overlay text command answers with
-   * once somebody sets a text with an umlaut in it - the thing the font tables carry
-   * umlauts for. A web socket text frame has to be valid UTF-8, so a raw 0xFC here does
-   * not draw one character wrong, it makes the browser close the connection.
-   *
-   * The strings are split around the escapes on purpose: "\xFCck" would swallow the c as a
-   * further hex digit and stop compiling.
-   */
   sent.clear();
   WebInterface::GetInstance().BroadcastLine(
       "T=Gl\xFC"
       "ck");
-  Check(!sent.empty(), "an answer with an umlaut is sent at all");
-  Check(!sent.empty() && sent.back() ==
-                             "T=Gl\xC3\xBC"
-                             "ck",
-        "a Latin-1 byte in an answer leaves as UTF-8");
-  Check(!sent.empty() && sent.back().find('\xFC') == std::string::npos,
-        "and no raw Latin-1 byte survives into the frame");
+  EXPECT_FALSE(sent.empty()) << "an answer with an umlaut is sent at all";
+  EXPECT_TRUE(!sent.empty() && (sent.back() == "T=Gl\xC3\xBC"
+                                               "ck"))
+      << "a Latin-1 byte in an answer leaves as UTF-8";
+  EXPECT_TRUE(!sent.empty() && (sent.back().find('\xFC') == std::string::npos))
+      << "and no raw Latin-1 byte survives into the frame";
+}
 
-  /*
-   * The way in, the other half of the same round trip. A browser's text frame is UTF-8 and the
-   * firmware's text is Latin-1; taken as it arrived, the u with an umlaut was stored as the two
-   * bytes 0xC3 0xBC, which the font has no glyph for, and came back out widened a second time.
-   */
-  sent.clear();
-  pending_frame = "7 -TGr\xC3\xBCn";
-  Check(socket_handler(&request) == ESP_OK, "a frame with an umlaut is accepted");
-  communication.Task();
-  communication.Task();
+/*
+ * The way in, the other half of the same round trip. A browser's text frame is UTF-8 and the
+ * firmware's text is Latin-1; taken as it arrived, the u with an umlaut was stored as the two
+ * bytes 0xC3 0xBC, which the font has no glyph for, and came back out widened a second time.
+ */
+TEST(WebTest, TakesAUtf8CommandAsLatin1) {
+  StartServer();
+  Connect();
 
-  found = false;
-  for (auto const& line : sent) {
-    if (line.find("T=Gr\xC3\xBCn S=") != std::string::npos) {
-      found = true;
-    }
-  }
-  Check(found, "an umlaut sent as UTF-8 comes back as the same UTF-8, encoded once");
+  EXPECT_TRUE(IsAnswered("7 -TGr\xC3\xBCn", "T=Gr\xC3\xBCn S="))
+      << "an umlaut sent as UTF-8 comes back as the same UTF-8, encoded once";
+}
 
-  /* the display frame */
-  WebInterface& web = WebInterface::GetInstance();
-  constexpr unsigned kInterval{WEB_FRONTEND_FRAME_INTERVAL_TICKS};
-  auto run_interval = [&web](unsigned count) {
-    for (unsigned tick = 0u; tick < (count * kInterval); tick++) {
-      web.BroadcastFrame();
-    }
-  };
+TEST(WebTest, SendsTheDisplayFrameOnAChangeOnly) {
+  Pixels& pixels{Pixels::GetInstance()};
 
-  // The handshake above counted as a client arriving, so one frame is already owed. Drain
-  // it before measuring anything, or every count below is one too high.
-  run_interval(1u);
-  sent_binary.clear();
-  sent_binary_to.clear();
+  StartServer();
+  pixels.EnablePixels();
+  pixels.SetPixel(0u, 0u, 0u, 0u);
+  Connect();
+  DrainFrames();
 
-  run_interval(3u);
-  Check(sent_binary.empty(), "a display that never changed sends no frame");
+  RunIntervals(3u);
+  EXPECT_TRUE(sent_binary.empty()) << "a display that never changed sends no frame";
 
-  Pixels::GetInstance().SetPixel(0u, 10u, 20u, 30u);
-  run_interval(3u);
-  Check(sent_binary.size() == 1u, "a change is sent once and not repeated");
+  pixels.SetPixel(0u, 10u, 20u, 30u);
+  RunIntervals(3u);
+  ASSERT_EQ(sent_binary.size(), 1u) << "a change is sent once and not repeated";
 
-  if (!sent_binary.empty()) {
-    unsigned char const* frame = reinterpret_cast<unsigned char const*>(sent_binary[0].data());
-
-    Check(sent_binary[0].size() == 110u * 3u, "the frame is 110 * 3 bytes");
-    Check((frame[0] == 20u) && (frame[1] == 10u) && (frame[2] == 30u),
-          "the frame carries green, red, blue like the strip");
-    printf("   frame: %zu bytes, one per %u ticks\n", sent_binary[0].size(), kInterval);
-  }
+  auto const* frame{reinterpret_cast<unsigned char const*>(sent_binary[0].data())};
+  EXPECT_EQ(sent_binary[0].size(), 110u * 3u) << "the frame is 110 * 3 bytes";
+  EXPECT_TRUE((frame[0] == 20u) && (frame[1] == 10u) && (frame[2] == 30u))
+      << "the frame carries green, red, blue like the strip";
 
   sent_binary.clear();
-  Pixels::GetInstance().DisablePixels();
-  run_interval(1u);
-  bool const browser_dark =
-      !sent_binary.empty() && std::all_of(sent_binary[0].begin(), sent_binary[0].end(),
-                                          [](char value) { return value == 0; });
-  Check(browser_dark, "disabling the display also blanks the browser frame");
+  pixels.DisablePixels();
+  RunIntervals(1u);
+  bool const browser_dark{!sent_binary.empty() &&
+                          std::all_of(sent_binary[0].begin(), sent_binary[0].end(),
+                                      [](char value) { return value == 0; })};
+  EXPECT_TRUE(browser_dark) << "disabling the display also blanks the browser frame";
 
   sent_binary.clear();
-  Pixels::GetInstance().EnablePixels();
-  run_interval(1u);
-  Check(!sent_binary.empty() && static_cast<unsigned char>(sent_binary[0][0]) == 20u &&
-            static_cast<unsigned char>(sent_binary[0][1]) == 10u &&
-            static_cast<unsigned char>(sent_binary[0][2]) == 30u,
-        "enabling the display restores the browser frame");
+  pixels.EnablePixels();
+  RunIntervals(1u);
+  EXPECT_TRUE(!sent_binary.empty() && (static_cast<unsigned char>(sent_binary[0][0]) == 20u) &&
+              (static_cast<unsigned char>(sent_binary[0][1]) == 10u) &&
+              (static_cast<unsigned char>(sent_binary[0][2]) == 30u))
+      << "enabling the display restores the browser frame";
+}
 
-  /*
-   * A client arriving between two changes still has to be shown the panel - and every
-   * client that is already watching gets the same frame, which is why this counts by
-   * descriptor rather than by frames.
-   */
-  sent_binary.clear();
-  sent_binary_to.clear();
+/*
+ * A client arriving between two changes still has to be shown the panel - and every client
+ * that is already watching gets the same frame, which is why this counts by descriptor rather
+ * than by frames.
+ */
+TEST(WebTest, ShowsAClientThatArrivesTheStandingDisplay) {
+  WebInterface& web{WebInterface::GetInstance()};
+
+  StartServer();
+  Connect();
+  DrainFrames();
+
   web.OnClientOpened(9);
-  run_interval(1u);
-  Check(FramesSentTo(9) == 1u, "a client that arrives is shown the standing display");
-  Check(FramesSentTo(7) == 1u, "and the one already watching gets it too");
+  RunIntervals(1u);
+  EXPECT_EQ(FramesSentTo(9), 1u) << "a client that arrives is shown the standing display";
+  EXPECT_EQ(FramesSentTo(7), 1u) << "and the one already watching gets it too";
 
   // A descriptor the system handed out again is a new client, not the old one, so it also
   // has to be shown the panel - the early return on the duplicate used to skip that.
   sent_binary.clear();
   sent_binary_to.clear();
   web.OnClientOpened(9);
-  run_interval(1u);
-  Check(FramesSentTo(9) == 1u, "a reused descriptor counts as a client arriving");
+  RunIntervals(1u);
+  EXPECT_EQ(FramesSentTo(9), 1u) << "a reused descriptor counts as a client arriving";
 
-  /* Changed on every tick, and still one frame per interval rather than one per tick. */
-  sent_binary.clear();
-  sent_binary_to.clear();
-  for (unsigned tick = 0u; tick < (4u * kInterval); tick++) {
+  // And leaves again, or every frame of the cases after this one would go out twice.
+  web.OnClientClosed(9);
+}
+
+// Changed on every tick, and still one frame per interval rather than one per tick.
+TEST(WebTest, SendsOneFramePerIntervalAtMost) {
+  WebInterface& web{WebInterface::GetInstance()};
+
+  StartServer();
+  Connect();
+  DrainFrames();
+
+  for (unsigned tick{0u}; tick < (4u * kInterval); tick++) {
     Pixels::GetInstance().SetPixel(1u, static_cast<byte>(tick + 1u), 0u, 0u);
     web.BroadcastFrame();
   }
-  Check(FramesSentTo(9) == 4u, "a display changing every tick still sends one per interval");
+  EXPECT_EQ(FramesSentTo(7), 4u) << "a display changing every tick still sends one per interval";
+}
 
-  /* an oversized frame must be refused whole rather than truncated into the parser */
+// An oversized frame must be refused whole rather than truncated into the parser.
+TEST(WebTest, RefusesAnOversizedFrame) {
+  StartServer();
+  Connect();
+
   pending_frame.assign(WEB_FRONTEND_MAX_FRAME_LENGTH + 10u, 'x');
-  Check(socket_handler(&request) != ESP_OK, "an oversized frame is refused");
+  httpd_req_t request{Request(HTTP_POST)};
+  EXPECT_NE(socket_handler(&request), ESP_OK) << "an oversized frame is refused";
+}
 
-  /*
-   * ---- the firmware update ----------------------------------------------------------
-   * What a host can say about this is the sequence: begun with the size the request
-   * announced, written what arrived, ended only when all of it did, and the reboot asked
-   * for afterwards rather than taken inside the handler. Whether the bytes land in the
-   * other partition is the framework's business and no test here can speak to it.
-   */
-  auto upload = [](std::string const& image, size_t deliver) {
-    Update.forget();
-    body = image;
-    body_offset = 0u;
-    body_limit = deliver;
-    sent_status.clear();
-
-    httpd_req_t post{};
-    post.method = HTTP_POST;
-    post.content_len = image.size();
-    update_handler(&post);
-  };
-
-  // An image of no particular content: what is being checked is the byte count, and the
-  // header the real Update would insist on is the framework's check rather than this.
+/*
+ * The firmware update. What a host can say about this is the sequence: begun with the size the
+ * request announced, written what arrived, ended only when all of it did, and the reboot asked
+ * for afterwards rather than taken inside the handler. Whether the bytes land in the other
+ * partition is the framework's business and no test here can speak to it.
+ *
+ * An image of no particular content: what is being checked is the byte count, and the header
+ * the real Update would insist on is the framework's check rather than this.
+ */
+TEST(WebTest, InstallsACompleteImage) {
   std::string const image(4096u, '\xe9');
 
-  upload(image, image.size());
-  Check(sent_status == "200 OK", "a complete image is accepted");
-  Check(root_body == "{\"ok\":true}", "and answered so the page can say it landed");
-  Check(Update.Announced == image.size(),
-        "the partition is claimed for the size the request announced");
-  Check(Update.Written == image.size(), "every byte that arrived was written");
-  Check(Update.Ended && !Update.Aborted, "and the image was finished rather than abandoned");
+  StartServer();
+  ESP.Restarted = false;
+  Upload(image, image.size());
+  EXPECT_EQ(sent_status, "200 OK") << "a complete image is accepted";
+  EXPECT_EQ(root_body, "{\"ok\":true}") << "and answered so the page can say it landed";
+  EXPECT_EQ(Update.Announced, image.size())
+      << "the partition is claimed for the size the request announced";
+  EXPECT_EQ(Update.Written, image.size()) << "every byte that arrived was written";
+  EXPECT_TRUE(Update.Ended && !Update.Aborted)
+      << "and the image was finished rather than abandoned";
 
   // The reboot is the point of the deferral: asked for here, carried out by the tick after
   // the answer has gone out. A handler that restarted on the spot would send nothing.
-  Check(!ESP.Restarted, "the handler does not restart the controller itself");
+  EXPECT_FALSE(ESP.Restarted) << "the handler does not restart the controller itself";
   System::GetInstance().PerformPendingRestart();
-  Check(ESP.Restarted, "the tick after the answer does");
+  EXPECT_TRUE(ESP.Restarted) << "the tick after the answer does";
+}
 
-  /*
-   * Half an image, which is what a connection that goes away mid-upload leaves. The clock
-   * has to keep running what it was running, so nothing may be finished and the partition
-   * has to be given back.
-   */
-  upload(image, image.size() / 2u);
-  Check(sent_status == "400 Bad Request", "an upload that stops halfway is refused");
-  Check(!Update.Ended, "nothing is finished on a partial image");
-  Check(Update.Aborted, "and the partition is released rather than left claimed");
-  Check(root_body.find("stopped before") != std::string::npos,
-        "with a reason that says what happened rather than that something did");
+/*
+ * Half an image, which is what a connection that goes away mid-upload leaves. The clock has to
+ * keep running what it was running, so nothing may be finished and the partition has to be
+ * given back.
+ */
+TEST(WebTest, AbandonsAnImageCutShort) {
+  std::string const image(4096u, '\xe9');
 
-  /*
-   * Refused before a byte is written, which is what an image too large for the partition
-   * does - the factory file instead of the OTA one, most likely. The reason is the
-   * framework's own text, because it is the one that names which limit was hit.
-   */
+  StartServer();
+  Upload(image, image.size() / 2u);
+  EXPECT_EQ(sent_status, "400 Bad Request") << "an upload that stops halfway is refused";
+  EXPECT_FALSE(Update.Ended) << "nothing is finished on a partial image";
+  EXPECT_TRUE(Update.Aborted) << "and the partition is released rather than left claimed";
+  EXPECT_NE(root_body.find("stopped before"), std::string::npos)
+      << "with a reason that says what happened rather than that something did";
+}
+
+/*
+ * Refused before a byte is written, which is what an image too large for the partition does -
+ * the factory file instead of the OTA one, most likely. The reason is the framework's own
+ * text, because it is the one that names which limit was hit.
+ */
+TEST(WebTest, RefusesAnImageThePartitionCannotHold) {
+  std::string const image(4096u, '\xe9');
+
+  StartServer();
   Update.forget();
   Update.RefuseBegin = true;
   Update.Error = "Not Enough Space";
   body = image;
   body_offset = 0u;
   body_limit = image.size();
-  sent_status.clear();
-  {
-    httpd_req_t post{};
-    post.method = HTTP_POST;
-    post.content_len = image.size();
-    update_handler(&post);
-  }
-  Check(sent_status == "400 Bad Request", "an image the partition cannot hold is refused");
-  Check(Update.Written == 0u, "before anything is written");
-  Check(root_body.find("Not Enough Space") != std::string::npos,
-        "and the framework's reason is passed on");
+  httpd_req_t post{Request(HTTP_POST)};
+  post.content_len = image.size();
+  update_handler(&post);
+  Update.RefuseBegin = false;
 
-  // No body at all, which is what an empty file picker sends. Refused without claiming the
-  // partition, or a mis-click would take the running firmware's spare with it.
+  EXPECT_EQ(sent_status, "400 Bad Request") << "an image the partition cannot hold is refused";
+  EXPECT_EQ(Update.Written, 0u) << "before anything is written";
+  EXPECT_NE(root_body.find("Not Enough Space"), std::string::npos)
+      << "and the framework's reason is passed on";
+}
+
+// No body at all, which is what an empty file picker sends. Refused without claiming the
+// partition, or a mis-click would take the running firmware's spare with it.
+TEST(WebTest, RefusesARequestWithNoImage) {
+  StartServer();
   Update.forget();
-  sent_status.clear();
-  {
-    httpd_req_t post{};
-    post.method = HTTP_POST;
-    post.content_len = 0u;
-    update_handler(&post);
-  }
-  Check(sent_status == "400 Bad Request", "a request with no image is refused");
-  Check(!Update.Begun, "and does not claim the partition to find that out");
+  httpd_req_t post{Request(HTTP_POST)};
+  post.content_len = 0u;
+  update_handler(&post);
 
-  /*
-   * The signal strength, read only on a joined network. -128 dBm fills its buffer; a number
-   * longer than that is refused, and the digits that fitted are not left behind.
-   */
-  {
-    System const& system = System::GetInstance();
-    char quality[System::kLinkQualityStringLength]{'x'};
-    Check(system.GetLinkQuality(quality) == SystemError::kNotJoined && quality[0] == '\0',
-          "no signal strength off a network");
-    WiFi.Status = WL_CONNECTED;
-    WiFi.Rssi = -128;
-    Check(system.GetLinkQuality(quality).IsOk() && strcmp(quality, "-128") == 0,
-          "the signal strength is written whole");
-    WiFi.Rssi = -10000;
-    Check(
-        system.GetLinkQuality(quality) == utl::CharconvError::kValueTooLarge && quality[0] == '\0',
-        "and one too long for the buffer is refused, leaving it empty");
-    WiFi.Rssi = 0;
-    WiFi.Status = WL_IDLE_STATUS;
-  }
+  EXPECT_EQ(sent_status, "400 Bad Request") << "a request with no image is refused";
+  EXPECT_FALSE(Update.Begun) << "and does not claim the partition to find that out";
+}
 
-  /*
-   * ---- the console password --------------------------------------------------------
-   * What this can say on a host is the gate: who is refused, who is let through, and that
-   * every route goes through the same door. What it cannot say is whether base64 over plain
-   * http is worth anything - it is not encryption, and the backend's notes say so.
-   */
-  auto fetch_root = [](char const* header) {
-    authorization = (header == nullptr) ? "" : header;
-    sent_status.clear();
-    root_body.clear();
-    httpd_req_t get{};
-    get.method = HTTP_GET;
-    root_handler(&get);
-  };
+/*
+ * The signal strength, read only on a joined network. -128 dBm fills its buffer; a number
+ * longer than that is refused, and the digits that fitted are not left behind.
+ */
+TEST(WebTest, WritesTheSignalStrengthWholeOrNotAtAll) {
+  System const& system{System::GetInstance()};
+  char quality[System::kLinkQualityStringLength]{'x'};
+
+  WiFi.Status = WL_IDLE_STATUS;
+  EXPECT_TRUE((system.GetLinkQuality(quality) == SystemError::kNotJoined) && (quality[0] == '\0'))
+      << "no signal strength off a network";
+  WiFi.Status = WL_CONNECTED;
+  WiFi.Rssi = -128;
+  EXPECT_TRUE(system.GetLinkQuality(quality).IsOk() && (strcmp(quality, "-128") == 0))
+      << "the signal strength is written whole";
+  WiFi.Rssi = -10000;
+  EXPECT_TRUE((system.GetLinkQuality(quality) == utl::CharconvError::kValueTooLarge) &&
+              (quality[0] == '\0'))
+      << "and one too long for the buffer is refused, leaving it empty";
+  WiFi.Rssi = 0;
+  WiFi.Status = WL_IDLE_STATUS;
+}
+
+/*
+ * The console password. What this can say on a host is the gate: who is refused, who is let
+ * through, and that every route goes through the same door. What it cannot say is whether
+ * base64 over plain http is worth anything - it is not encryption, and the backend's notes say
+ * so.
+ */
+TEST(WebTest, AnswersEverybodyWithNoPassword) {
+  StartServer();
+
+  // The state a clock ships in, and the one an update must not change.
+  EXPECT_FALSE(System::GetInstance().IsConsoleProtected())
+      << "a clock with no password is not protected";
+  Fetch(root_handler, nullptr);
+  EXPECT_TRUE(sent_status.empty()) << "and answers a request that carries no credential";
+
   /*
    * The console goes through the same door, and it is worth asking separately: both pages
-   * come out of one sendPage(), and a gate that had stayed in the old handler would now be
-   * in one of the two callers and not in the other.
+   * come out of one sendPage(), and a gate that had stayed in the old handler would now be in
+   * one of the two callers and not in the other.
    */
-  auto fetch_console = [](char const* header) {
-    authorization = (header == nullptr) ? "" : header;
-    sent_status.clear();
-    root_body.clear();
-    httpd_req_t get{};
-    get.method = HTTP_GET;
-    console_handler(&get);
-  };
+  Fetch(console_handler, nullptr);
+  EXPECT_TRUE(sent_status.empty()) << "and so does the console";
+}
 
-  /* Nothing stored: the state a clock ships in, and the one an update must not change. */
-  Check(!System::GetInstance().IsConsoleProtected(), "a clock with no password is not protected");
-  fetch_root(nullptr);
-  Check(sent_status.empty(), "and answers a request that carries no credential");
+TEST(WebTest, LetsOnlyTheRightCredentialThrough) {
+  StartServer();
 
-  fetch_console(nullptr);
-  Check(sent_status.empty(), "and so does the console");
+  EXPECT_TRUE(System::GetInstance().SetConsolePassword("hunter2").IsOk())
+      << "a password can be stored";
+  EXPECT_TRUE(System::GetInstance().IsConsoleProtected()) << "which is what protected means";
 
-  Check(System::GetInstance().SetConsolePassword("hunter2").IsOk(), "a password can be stored");
-  Check(System::GetInstance().IsConsoleProtected(), "which is what protected means");
-
-  fetch_root(nullptr);
-  Check(sent_status == "401 Unauthorized", "a request without a credential is refused");
-  Check(sent_headers["WWW-Authenticate"].find("Basic") != std::string::npos,
-        "with the scheme a browser needs to prompt");
-  Check(sent_headers["WWW-Authenticate"].find("wordclock") != std::string::npos,
-        "and the user name, which is the one field a browser cannot guess");
+  Fetch(root_handler, nullptr);
+  EXPECT_EQ(sent_status, "401 Unauthorized") << "a request without a credential is refused";
+  EXPECT_NE(sent_headers["WWW-Authenticate"].find("Basic"), std::string::npos)
+      << "with the scheme a browser needs to prompt";
+  EXPECT_NE(sent_headers["WWW-Authenticate"].find("wordclock"), std::string::npos)
+      << "and the user name, which is the one field a browser cannot guess";
 
   /* base64("wordclock:hunter2"), which is what a browser sends. */
-  fetch_root("Basic d29yZGNsb2NrOmh1bnRlcjI=");
-  Check(sent_status.empty(), "the right credential is let through");
-  Check(root_body.size() > 100u, "and gets the page");
+  Fetch(root_handler, "Basic d29yZGNsb2NrOmh1bnRlcjI=");
+  EXPECT_TRUE(sent_status.empty()) << "the right credential is let through";
+  EXPECT_GT(root_body.size(), 100u) << "and gets the page";
 
-  fetch_root("Basic d29yZGNsb2NrOmh1bnRlcjM=");
-  Check(sent_status == "401 Unauthorized", "a wrong password is refused");
+  Fetch(root_handler, "Basic d29yZGNsb2NrOmh1bnRlcjM=");
+  EXPECT_EQ(sent_status, "401 Unauthorized") << "a wrong password is refused";
 
   // A prefix of the right credential, which is the one comparison that must not be lenient:
   // a length-blind strncmp would accept this.
-  fetch_root("Basic d29yZGNsb2NrOmh1bnRlcj");
-  Check(sent_status == "401 Unauthorized", "and so is a prefix of the right one");
+  Fetch(root_handler, "Basic d29yZGNsb2NrOmh1bnRlcj");
+  EXPECT_EQ(sent_status, "401 Unauthorized") << "and so is a prefix of the right one";
 
-  fetch_root("d29yZGNsb2NrOmh1bnRlcjI=");
-  Check(sent_status == "401 Unauthorized", "a credential without the scheme is refused");
+  Fetch(root_handler, "d29yZGNsb2NrOmh1bnRlcjI=");
+  EXPECT_EQ(sent_status, "401 Unauthorized") << "a credential without the scheme is refused";
 
-  // Every route, not just the page: a console that asked for a password and then took
-  // commands on an unchecked socket would be a lock on the wrong door.
-  authorization.clear();
+  // And the way back for a clock nobody can log into any more.
+  EXPECT_TRUE(System::GetInstance().SetConsolePassword("").IsOk()) << "the password can be cleared";
+  EXPECT_FALSE(System::GetInstance().IsConsoleProtected()) << "which unprotects the console";
+  Fetch(root_handler, nullptr);
+  EXPECT_TRUE(sent_status.empty()) << "and answers everybody again";
+}
+
+// Every route, not just the page: a console that asked for a password and then took commands
+// on an unchecked socket would be a lock on the wrong door.
+TEST(WebTest, GatesEveryRoute) {
+  StartServer();
+  EXPECT_TRUE(System::GetInstance().SetConsolePassword("hunter2").IsOk())
+      << "a password can be stored";
+
   for (auto const& route :
        {std::make_pair("commands", commands_handler), std::make_pair("display", display_handler),
         std::make_pair("manifest", manifest_handler), std::make_pair("icon", icon192_handler),
         std::make_pair("socket handshake", socket_handler)}) {
-    sent_status.clear();
-    httpd_req_t get{};
-    get.method = HTTP_GET;
-    route.second(&get);
-    Check(sent_status == "401 Unauthorized", route.first);
-  }
-  {
-    sent_status.clear();
-    httpd_req_t post{};
-    post.method = HTTP_POST;
-    post.content_len = 4096u;
-    update_handler(&post);
-    Check(sent_status == "401 Unauthorized", "update");
-    Check(!Update.Begun, "and an unauthorised update never claims the partition");
+    Fetch(route.second, nullptr);
+    EXPECT_EQ(sent_status, "401 Unauthorized") << route.first;
   }
 
-  /* And the way back for a clock nobody can log into any more. */
-  Check(System::GetInstance().SetConsolePassword("").IsOk(), "the password can be cleared");
-  Check(!System::GetInstance().IsConsoleProtected(), "which unprotects the console");
-  fetch_root(nullptr);
-  Check(sent_status.empty(), "and answers everybody again");
+  Update.forget();
+  sent_status.clear();
+  httpd_req_t post{Request(HTTP_POST)};
+  post.content_len = 4096u;
+  update_handler(&post);
+  EXPECT_EQ(sent_status, "401 Unauthorized") << "update";
+  EXPECT_FALSE(Update.Begun) << "and an unauthorised update never claims the partition";
 
-  /*
-   * The network, against a store that answers as the framework's: getString() counts the
-   * terminator, so an empty value reads as stored. An empty name stored as such made 13 -S -P
-   * join a network with no name; RPC 33 asked for a compiled-in network only.
-   */
-  {
-    System& system = System::GetInstance();
-    int const reconnects = WiFi.Reconnects;
+  EXPECT_TRUE(System::GetInstance().SetConsolePassword("").IsOk()) << "the password can be cleared";
+}
 
-    Check(system.SetNetworkCredentials("Home", "homepass").IsOk() && WiFi.Mode == WIFI_STA &&
-              WiFi.Joined == "Home" && WiFi.JoinedWith == "homepass",
-          "a stored network is joined");
-    Check(system.ReconnectNetwork().IsOk() && WiFi.Reconnects == reconnects + 1,
-          "and RPC 33 reconnects to a network entered with command 13");
-    WiFi.ReconnectAnswer = false;
-    Check(system.ReconnectNetwork() == SystemError::kRefused,
-          "unless WiFi does not start the attempt");
-    WiFi.ReconnectAnswer = true;
-    Check(system.SetNetworkCredentials("OpenNet", "").IsOk() && WiFi.Joined == "OpenNet" &&
-              WiFi.JoinedWith.empty(),
-          "an empty pass phrase joins an open network");
+/*
+ * The network, against a store that answers as the framework's: getString() counts the
+ * terminator, so an empty value reads as stored. An empty name stored as such made 13 -S -P
+ * join a network with no name; RPC 33 asked for a compiled-in network only.
+ */
+TEST(WebTest, JoinsForgetsAndReconnectsTheStoredNetwork) {
+  System& system{System::GetInstance()};
+  int const reconnects{WiFi.Reconnects};
 
-    WiFi.AccessPoint.clear();
-    Check(system.SetNetworkCredentials("", "").IsOk() && !system.IsNetworkConfigured() &&
-              WiFi.Mode == WIFI_AP && WiFi.AccessPoint == SYSTEM_ACCESS_POINT_SSID,
-          "an empty name forgets the network and opens the access point");
-    Check(system.ReconnectNetwork() == SystemError::kNotConfigured,
-          "after which RPC 33 has nothing to join");
-  }
+  WiFi.ReconnectAnswer = true;
+  EXPECT_TRUE(system.SetNetworkCredentials("Home", "homepass").IsOk() && (WiFi.Mode == WIFI_STA) &&
+              (WiFi.Joined == "Home") && (WiFi.JoinedWith == "homepass"))
+      << "a stored network is joined";
+  EXPECT_TRUE(system.ReconnectNetwork().IsOk() && (WiFi.Reconnects == reconnects + 1))
+      << "and RPC 33 reconnects to a network entered with command 13";
+  WiFi.ReconnectAnswer = false;
+  EXPECT_EQ(system.ReconnectNetwork(), SystemError::kRefused)
+      << "unless WiFi does not start the attempt";
+  WiFi.ReconnectAnswer = true;
+  EXPECT_TRUE(system.SetNetworkCredentials("OpenNet", "").IsOk() && (WiFi.Joined == "OpenNet") &&
+              WiFi.JoinedWith.empty())
+      << "an empty pass phrase joins an open network";
 
-  /*
-   * Two tasks printing at once, as the firmware's and the web server's do. Every line that
-   * reaches the sink is one task's line, whole: without the lock the two ran together.
-   */
-  {
-    static std::vector<std::string> sunk;
-    static std::mutex sunk_mutex;
-    WordclockSerial& port = WordclockSerial::GetInstance();
-    constexpr int kLines{200};
+  WiFi.AccessPoint.clear();
+  EXPECT_TRUE(system.SetNetworkCredentials("", "").IsOk() && !system.IsNetworkConfigured() &&
+              (WiFi.Mode == WIFI_AP) && (WiFi.AccessPoint == SYSTEM_ACCESS_POINT_SSID))
+      << "an empty name forgets the network and opens the access point";
+  EXPECT_EQ(system.ReconnectNetwork(), SystemError::kNotConfigured)
+      << "after which RPC 33 has nothing to join";
+}
 
-    port.SetLineSink([](char const* line) {
-      std::scoped_lock const lock(sunk_mutex);
-      sunk.emplace_back(line);
-    });
-    std::string const as(40u, 'a');
-    std::string const bs(40u, 'b');
-    std::thread first([&] {
-      for (int line = 0; line < kLines; line++) {
-        port.println(as.c_str());
-      }
-    });
-    std::thread second([&] {
-      for (int line = 0; line < kLines; line++) {
-        port.println(bs.c_str());
-      }
-    });
-    first.join();
-    second.join();
-    port.SetLineSink(nullptr);
+/*
+ * Two tasks printing at once, as the firmware's and the web server's do. Every line that
+ * reaches the sink is one task's line, whole: without the lock the two ran together.
+ */
+TEST(WebTest, KeepsLinesFromTwoTasksWhole) {
+  static std::vector<std::string> sunk;
+  static std::mutex sunk_mutex;
+  WordclockSerial& port{WordclockSerial::GetInstance()};
+  constexpr int kLines{200};
 
-    bool const whole = std::all_of(sunk.begin(), sunk.end(), [&](std::string const& line) {
-      return (line == as) || (line == bs);
-    });
-    Check((sunk.size() == 2u * kLines) && whole, "lines printed from two tasks at once stay whole");
-  }
+  sunk.clear();
+  port.SetLineSink([](char const* line) {
+    std::scoped_lock const lock(sunk_mutex);
+    sunk.emplace_back(line);
+  });
+  std::string const as(40u, 'a');
+  std::string const bs(40u, 'b');
+  std::thread first([&] {
+    for (int line{0}; line < kLines; line++) {
+      port.println(as.c_str());
+    }
+  });
+  std::thread second([&] {
+    for (int line{0}; line < kLines; line++) {
+      port.println(bs.c_str());
+    }
+  });
+  first.join();
+  second.join();
+  port.SetLineSink(nullptr);
 
-  return Report();
+  bool const whole{std::all_of(sunk.begin(), sunk.end(), [&](std::string const& line) {
+    return (line == as) || (line == bs);
+  })};
+  EXPECT_TRUE((sunk.size() == 2u * kLines) && whole)
+      << "lines printed from two tasks at once stay whole";
 }

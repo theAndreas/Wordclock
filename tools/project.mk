@@ -72,7 +72,8 @@ host-sanitize: ## Both backends' host tests under ASan and UBSan
 
 # The backends' host tests are compiled by their own run.sh and by nothing CMake or PlatformIO
 # sees - TIDY_SKIP in tools/project.sh - so their names are read through the compile database
-# run.sh writes. That takes python3 and nothing else: the stubs stand in for the frameworks.
+# run.sh writes. That takes python3 and GoogleTest's headers and nothing else: the stubs stand
+# in for the frameworks.
 # The names alone, so -Wno-error: run.sh compiles with -Werror, and the warnings .clang-tidy adds
 # with ExtraArgs would otherwise each stop the run as an error no check list switches off.
 tidy-host-suites: ## The names in both backends' host tests, by clang-tidy

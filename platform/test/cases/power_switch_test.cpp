@@ -7,19 +7,18 @@
  * Both asks are refused under the code that says there is no switch, and the supply stays on,
  * as a bridged MOSFET has it.
  */
+#include <gtest/gtest.h>
+
 #include "Power.h"
 #include "PowerError.h"
-#include "platform/test/check.h"
 
-int main() {
-  Power& power = Power::GetInstance();
-
+TEST(PowerSwitchTest, ABoardWithoutTheSwitchRefusesBothAsks) {
   if constexpr (Power::IsSwitchFitted()) {
-    Check(true, "this board has the switch; the core's power cases cover it");
+    GTEST_SKIP() << "this board has the switch; the core's power cases cover it";
   } else {
-    Check(power.SwitchSupplyOff() == PowerError::kNoSwitch && Power::IsSupplyOn(),
-          "without a switch the supply is not asked off, and stays on");
-    Check(power.SwitchSupplyOn() == PowerError::kNoSwitch, "nor asked on");
+    Power& power{Power::GetInstance()};
+    EXPECT_TRUE((power.SwitchSupplyOff() == PowerError::kNoSwitch) && Power::IsSupplyOn())
+        << "without a switch the supply is not asked off, and stays on";
+    EXPECT_EQ(power.SwitchSupplyOn(), PowerError::kNoSwitch) << "nor asked on";
   }
-  return Report();
 }

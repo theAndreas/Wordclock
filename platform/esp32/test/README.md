@@ -4,8 +4,8 @@
 platform/esp32/test/run.sh              # build and run the tests
 ```
 
-Needs `g++` and `python3`, and the submodule `extern/Utl`, whose sources it compiles with the
-firmware's. No ESP32 toolchain: the backend is compiled against the stand-ins in
+Needs `g++`, `python3` and GoogleTest (`libgtest-dev`), and the submodule `extern/Utl`, whose
+sources it compiles with the firmware's. No ESP32 toolchain: the backend is compiled against the stand-ins in
 [`stubs/`](stubs/) instead of the real framework.
 
 ```

@@ -10,10 +10,10 @@
 #include "BH1750.h"
 
 #include <Wire.h>
+#include <gtest/gtest.h>
 
 #include "I2cError.h"
 #include "IlluminanceError.h"
-#include "platform/test/check.h"
 
 namespace {
 /* What Wire's endTransmission() answers when no device acknowledged the address. */
@@ -23,63 +23,58 @@ constexpr uint8_t kAddressNotAcknowledged{2u};
  * A calibration taken before the sensor is set up would be a bound it never measured, and a
  * stored zero maximum switches the automatic off for good.
  */
-void TestASensorNotSetUpIsNotCalibrated() {
+TEST(Bh1750Test, ASensorNotSetUpIsNotCalibrated) {
   Wire = TwoWire{};
   BH1750 sensor;
 
-  Check(sensor.StartCalibrationMaxValue() == IlluminanceError::kNotReady &&
-            sensor.StartCalibrationMinValue() == IlluminanceError::kNotReady,
-        "a sensor that is not set up is not calibrated");
-  Check(sensor.GetCalibrationValuesMaxValue() == BH1750_CALIBRATION_MAX_DEFAULT_LX_VALUE &&
-            sensor.GetCalibrationValuesMinValue() == BH1750_CALIBRATION_MIN_DEFAULT_LX_VALUE,
-        "and keeps the bounds it had");
+  EXPECT_TRUE(sensor.StartCalibrationMaxValue() == IlluminanceError::kNotReady &&
+              sensor.StartCalibrationMinValue() == IlluminanceError::kNotReady)
+      << "a sensor that is not set up is not calibrated";
+  EXPECT_TRUE(sensor.GetCalibrationValuesMaxValue() == BH1750_CALIBRATION_MAX_DEFAULT_LX_VALUE &&
+              sensor.GetCalibrationValuesMinValue() == BH1750_CALIBRATION_MIN_DEFAULT_LX_VALUE)
+      << "and keeps the bounds it had";
 }
 
-void TestASilentSensorIsNotSetUp() {
+TEST(Bh1750Test, ASilentSensorIsNotSetUp) {
   Wire = TwoWire{};
   Wire.TransmissionAnswer = kAddressNotAcknowledged;
   BH1750 sensor;
 
-  Check(sensor.Init(BH1750::ModeType::kContinuousHighResMode) == I2cError::kNoAcknowledge &&
-            sensor.GetMode() == BH1750::ModeType::kNone,
-        "a sensor that does not answer its address is not set up");
+  EXPECT_TRUE(sensor.Init(BH1750::ModeType::kContinuousHighResMode) == I2cError::kNoAcknowledge &&
+              sensor.GetMode() == BH1750::ModeType::kNone)
+      << "a sensor that does not answer its address is not set up";
   Wire.TransmissionAnswer = 0u;
 }
 
-void TestWhatTheSensorRefuses() {
+TEST(Bh1750Test, WhatTheSensorRefuses) {
   Wire = TwoWire{};
   BH1750 sensor;
 
-  Check(sensor.Init(BH1750::ModeType::kNone) == IlluminanceError::kInvalidMode &&
-            sensor.GetMode() == BH1750::ModeType::kNone,
-        "a sensor is not set up in no mode");
-  Check(sensor.Init(BH1750::ModeType::kContinuousHighResMode).IsOk(), "but in a mode it is");
-  Check(sensor.SetMode(BH1750::ModeType::kNone) == IlluminanceError::kInvalidMode &&
-            sensor.GetMode() == BH1750::ModeType::kContinuousHighResMode,
-        "nor switched to it once it is set up");
+  EXPECT_TRUE(sensor.Init(BH1750::ModeType::kNone) == IlluminanceError::kInvalidMode &&
+              sensor.GetMode() == BH1750::ModeType::kNone)
+      << "a sensor is not set up in no mode";
+  EXPECT_TRUE(sensor.Init(BH1750::ModeType::kContinuousHighResMode).IsOk())
+      << "but in a mode it is";
+  EXPECT_TRUE(sensor.SetMode(BH1750::ModeType::kNone) == IlluminanceError::kInvalidMode &&
+              sensor.GetMode() == BH1750::ModeType::kContinuousHighResMode)
+      << "nor switched to it once it is set up";
 
-  Check(sensor.ChangeMeasurementTime(BH1750::kRegMtMinValue - 1u) ==
-                IlluminanceError::kInvalidMeasurementTime &&
-            sensor.ChangeMeasurementTime(BH1750::kRegMtMaxValue + 1u) ==
-                IlluminanceError::kInvalidMeasurementTime,
-        "a measurement time outside the register's range is refused");
+  EXPECT_TRUE(sensor.ChangeMeasurementTime(BH1750::kRegMtMinValue - 1u) ==
+                  IlluminanceError::kInvalidMeasurementTime &&
+              sensor.ChangeMeasurementTime(BH1750::kRegMtMaxValue + 1u) ==
+                  IlluminanceError::kInvalidMeasurementTime)
+      << "a measurement time outside the register's range is refused";
 
   Wire.TransmissionAnswer = kAddressNotAcknowledged;
-  Check(sensor.SetMode(BH1750::ModeType::kOneTimeHighResMode) == I2cError::kNoAcknowledge &&
-            sensor.GetMode() == BH1750::ModeType::kContinuousHighResMode,
-        "a mode the sensor does not acknowledge is not taken");
+  EXPECT_TRUE(sensor.SetMode(BH1750::ModeType::kOneTimeHighResMode) == I2cError::kNoAcknowledge &&
+              sensor.GetMode() == BH1750::ModeType::kContinuousHighResMode)
+      << "a mode the sensor does not acknowledge is not taken";
   Wire.TransmissionAnswer = 0u;
 
   // 121 counts at 1.2 counts per lux: 100 lux and a fraction, clear of a rounding edge.
   Wire.respondWith({0x00u, 0x79u});
-  Check(sensor.StartCalibrationMaxValue().IsOk() && sensor.GetCalibrationValuesMaxValue() == 100u,
-        "and a sensor that is set up is calibrated with what it reads");
+  EXPECT_TRUE(sensor.StartCalibrationMaxValue().IsOk() &&
+              sensor.GetCalibrationValuesMaxValue() == 100u)
+      << "and a sensor that is set up is calibrated with what it reads";
 }
 }  // namespace
-
-int main() {
-  TestASensorNotSetUpIsNotCalibrated();
-  TestASilentSensorIsNotSetUp();
-  TestWhatTheSensorRefuses();
-  return Report();
-}

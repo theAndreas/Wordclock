@@ -80,11 +80,11 @@ jobs:
           submodules: recursive
 
       # g++ is the runner's; clang for the second compiler; python3 for embed_web.py, which
-      # run.sh calls for the pages the web interface serves.
+      # run.sh calls for the pages the web interface serves; GoogleTest, which the cases are.
       - name: Install the toolchain
         uses: ./.github/actions/apt-install
         with:
-          packages: clang python3
+          packages: clang python3 libgtest-dev
 
       # clang-tidy, for the names.
       - uses: ./.github/actions/uv-sync

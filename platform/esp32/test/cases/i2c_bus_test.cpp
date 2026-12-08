@@ -6,33 +6,27 @@
  * and the clock, whose answer is the answer - a refused bus is not open, so the drivers try again.
  */
 #include <Wire.h>
+#include <gtest/gtest.h>
 
 #include "I2cBus.h"
 #include "I2cError.h"
-#include "platform/test/check.h"
 
 namespace {
 constexpr byte kPinSda{8u};
 constexpr byte kPinScl{9u};
 constexpr uint32_t kFastClockHz{400000u};
 
-void TestOpenHandsOverThePinsAndTheClock() {
+TEST(I2cBusTest, OpenHandsOverThePinsAndTheClock) {
   Wire = TwoWire{};
-  Check(I2cBus::Open(kPinSda, kPinScl, kFastClockHz).IsOk(), "the bus opens");
-  Check((Wire.Sda == kPinSda) && (Wire.Scl == kPinScl) && (Wire.Clock == kFastClockHz),
-        "with the pins and the clock asked for");
+  EXPECT_TRUE(I2cBus::Open(kPinSda, kPinScl, kFastClockHz).IsOk()) << "the bus opens";
+  EXPECT_TRUE((Wire.Sda == kPinSda) && (Wire.Scl == kPinScl) && (Wire.Clock == kFastClockHz))
+      << "with the pins and the clock asked for";
 }
 
-void TestARefusedBusIsNotOpen() {
+TEST(I2cBusTest, ARefusedBusIsNotOpen) {
   Wire = TwoWire{};
   Wire.BeginAnswer = false;
-  Check(I2cBus::Open(kPinSda, kPinScl, kFastClockHz) == I2cError::kNotOpen,
-        "a bus Wire.begin() refused is not open");
+  EXPECT_EQ(I2cBus::Open(kPinSda, kPinScl, kFastClockHz), I2cError::kNotOpen)
+      << "a bus Wire.begin() refused is not open";
 }
 }  // namespace
-
-int main() {
-  TestOpenHandsOverThePinsAndTheClock();
-  TestARefusedBusIsNotOpen();
-  return Report();
-}
