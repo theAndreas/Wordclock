@@ -22,9 +22,9 @@
 // one list here that is written beside the firmware rather than derived from it.
 #include "MsgCmdRemoteProcedureCallParser.h"
 /*
- * Not for any type, only for the ANIMATIONS_SUPPORT_* and TEXT_SUPPORT_FONT_* switches:
- * the value lists below are guarded by exactly the same ones as the enums they name, so
- * they cannot end up naming the wrong value when one is switched off.
+ * For the ANIMATIONS_SUPPORT_* switches, under which the animations' names stand as their ids
+ * do, and for Text::kNumberOfFonts, which the fonts' names are held to: those stand under no
+ * switch, as FontType keeps every font, built in or not.
  */
 #include "Animations.h"
 #include "Text.h"
@@ -209,24 +209,11 @@ constexpr char const* const kAnimationValueNames[]{"None",
 // The names of Animations::ModeType.
 constexpr char const* const kAnimationModeValueNames[]{"Fixed", "Random", "Sequence"};
 
-// The names of Text::FontType, under the same switches as the enum.
-constexpr char const* const kFontValueNames[]{
-#if TEXT_SUPPORT_FONT_5X8
-    "5x8",
-#endif
-#if TEXT_SUPPORT_FONT_7X9
-    "7x9",
-#endif
-#if TEXT_SUPPORT_FONT_7X10
-    "7x10",
-#endif
-#if TEXT_SUPPORT_FONT_9X10
-    "9x10",
-#endif
-#if TEXT_SUPPORT_FONT_10X10
-    "10x10"
-#endif
-};
+// The names of Text::FontType, every one of them: the enumeration keeps a font the build leaves
+// out, which then draws nothing (see Text), so a name left out would shift those behind it.
+constexpr char const* const kFontValueNames[]{"5x8", "7x9", "7x10", "9x10", "10x10"};
+static_assert(NumberOf(kFontValueNames) == Text::kNumberOfFonts,
+              "a font without a name, or a name without a font");
 
 // Where the values are named, the names are the range: the first one sits at the minimum
 // and there are as many values as names.
