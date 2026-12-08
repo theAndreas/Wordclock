@@ -50,8 +50,6 @@ class MessageDecoder {
   /* What the remote procedure call answers with in place of an option short name. */
   static char const* const kRemoteProcedureIdPrefix;
   static char const* const kOptionLabel;
-  static char const* const kErrorValueNames[];
-  static char const* const kApiValueNames[];
 
   /*
    * One option per line, each indented under the command and that under the raw answer.

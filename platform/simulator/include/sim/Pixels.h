@@ -21,6 +21,8 @@
 
 #include <stdint.h>
 
+#include <array>
+
 #include "Pixel.h"
 #include "utl/index_error.h"
 #include "utl/result.h"
@@ -73,7 +75,8 @@ class Pixels {
  private:
   // Zero-initialised, so the strip starts dark rather than at whatever the memory
   // held - the hardware driver starts from a defined state too.
-  PixelType pixel_buffer_[PIXELS_DISPLAY_NUMBER_OF_ROWS][PIXELS_DISPLAY_NUMBER_OF_COLUMNS]{};
+  std::array<std::array<PixelType, PIXELS_DISPLAY_NUMBER_OF_COLUMNS>, PIXELS_DISPLAY_NUMBER_OF_ROWS>
+      pixel_buffer_{};
   byte pin_{0};
   byte brightness_{255};
   /*
