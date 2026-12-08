@@ -41,6 +41,9 @@ class PixelsFrame : public wxFrame {
   using SizerCharactersType = std::array<wxBoxSizer*, PIXELS_DISPLAY_NUMBER_OF_ROWS>;
 
  private:
+  // Ids for wxWidgets, which takes them and is handed them as int; an enum class would want a
+  // cast at every use.
+  // NOLINTNEXTLINE(cppcoreguidelines-use-enum-class)
   enum {
     kIdButtonClear = 1000,
     kIdButtonSend,

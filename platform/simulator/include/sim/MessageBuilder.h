@@ -43,7 +43,10 @@
 class MessageBuilder : public wxDialog {
  private:
   // Own range, clear of the other windows'. The option rows get contiguous ranges of
-  // their own, which is what lets one handler serve all of them.
+  // their own, which is what lets one handler serve all of them, and are computed with as int,
+  // as wxWidgets takes every id: an enum class would want a cast at every use. Each range starts
+  // at a value of its own and counts on from there, hence the mixed initial values.
+  // NOLINTNEXTLINE(cppcoreguidelines-use-enum-class,readability-enum-initial-value,cert-int09-c)
   enum {
     kIdStaticBoxMessage = 3000,
     kIdChoiceCommand,

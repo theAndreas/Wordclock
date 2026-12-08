@@ -97,11 +97,8 @@ tests and the fuzzers:
 
 - **Little or nothing left: on, with the rest fixed or reasoned at its place.**
   cppcoreguidelines-pro-type-vararg (2, the simulator's `snprintf`),
-  cppcoreguidelines-use-enum-class (5, the simulator's window ids, which a
-  `static constexpr int` serves as well as an enumerator), cert-int09-c with
-  readability-enum-initial-value (4), misc-non-private-member-variables-in-classes (2),
-  cppcoreguidelines-avoid-do-while (4), modernize-raw-string-literal (7) and
-  clang-diagnostic-enum-enum-conversion (8, wxWidgets' flags in the simulator).
+  misc-non-private-member-variables-in-classes (2), cppcoreguidelines-avoid-do-while (4) and
+  modernize-raw-string-literal (7).
 - **On, and off in the one folder its reason lives in**, by a `.clang-tidy` there:
   bugprone-std-namespace-modification (65) and google-runtime-float (5) in the AVR's
   `include/stl/`, cppcoreguidelines-pro-type-union-access (11) in `platform/avr-dx/`, whose

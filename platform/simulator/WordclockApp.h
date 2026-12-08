@@ -58,6 +58,8 @@ class WordclockApp : public wxApp {
   wxTimer timer_;
   wxDECLARE_EVENT_TABLE();
 
+  // The timer's id for wxWidgets, which takes it as int.
+  // NOLINTNEXTLINE(cppcoreguidelines-use-enum-class)
   enum { kTimerId = 1500 };
 };
 

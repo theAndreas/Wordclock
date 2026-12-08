@@ -162,7 +162,7 @@ class BH1750 {
 
   /*! \brief A measurement mode of the sensor; its value is the command that selects it. */
   enum class ModeType : byte {
-    kNone, /*!< No mode: the sensor is not set up. */
+    kNone = 0u, /*!< No mode: the sensor is not set up. */
     /*! \brief Measures again and again, at low resolution. */
     kContinuousLowResMode = kCmdContinuousLowResMode,
     /*! \brief Measures again and again, at high resolution. */
