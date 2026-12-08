@@ -5,11 +5,12 @@
 
 #include "ColorCycle.h"
 
+#include <gtest/gtest.h>
+
 #include "Clock.h"
 #include "Display.h"
 #include "Display/display_current_limit.h"
 #include "Pixels.h"
-#include "test/cases.h"
 #include "test/check.h"
 
 namespace {
@@ -53,8 +54,7 @@ byte GetMaster() { return Pixels::GetInstance().GetBrightness(); }
 /*
  * A lit clock face at full brightness, the cycle off, and a colour that is nobody's hue on
  * the wheel - so a pixel carrying the wheel's colour cannot be mistaken for one carrying the
- * setting. Also what every case here has to leave behind, white included, because the cases
- * after this file start from a white display.
+ * setting.
  */
 void StartFromWhiteClockFace() {
   Display& display{Display::GetInstance()};
@@ -63,15 +63,15 @@ void StartFromWhiteClockFace() {
   display.Enable();
   display.SetBrightness(255u);
   display.SetColor(255u, 255u, 255u);
-  Expect(Clock::GetInstance().SetTime(10u, 5u).IsOk(), "test clock time must be accepted");
-  Expect(display.Show().IsOk(), "the clock face must reach the strip");
+  EXPECT_TRUE(Clock::GetInstance().SetTime(10u, 5u).IsOk()) << "test clock time must be accepted";
+  EXPECT_TRUE(display.Show().IsOk()) << "the clock face must reach the strip";
 }
 
 }  // namespace
 
 // The whole point of the cycle being a level of its own: what it paints is on the strip, and
 // what somebody chose is still what the clock answers and what Persistence would store.
-void TestColourCycleLeavesTheChosenColourAlone() {
+TEST(ColorCycleTest, LeavesTheChosenColourAlone) {
   Display& display{Display::GetInstance()};
   ColorCycle& color_cycle{ColorCycle::GetInstance()};
 
@@ -83,32 +83,32 @@ void TestColourCycleLeavesTheChosenColourAlone() {
 
   color_cycle.SetIsActive(true);
   Pixel const first_of_the_wheel{FirstLitPixel()};
-  Expect(!ArePixelsSame(chosen, first_of_the_wheel),
-         "switching the cycle on must change what the strip carries");
-  Expect((display.GetColorRed() == 200u) && (display.GetColorGreen() == 120u) &&
-             (display.GetColorBlue() == 60u),
-         "and must not touch the colour that was chosen");
+  EXPECT_TRUE(!ArePixelsSame(chosen, first_of_the_wheel))
+      << "switching the cycle on must change what the strip carries";
+  EXPECT_TRUE((display.GetColorRed() == 200u) && (display.GetColorGreen() == 120u) &&
+              (display.GetColorBlue() == 60u))
+      << "and must not touch the colour that was chosen";
 
   // A step of the wheel, which is one task run - and a visible one, since what is being
   // checked is that the strip follows it.
   color_cycle.Task();
-  Expect(!ArePixelsSame(first_of_the_wheel, FirstLitPixel()),
-         "a step of the wheel must reach the strip");
-  Expect(display.GetColorRed() == 200u, "and still must not touch the setting");
+  EXPECT_TRUE(!ArePixelsSame(first_of_the_wheel, FirstLitPixel()))
+      << "a step of the wheel must reach the strip";
+  EXPECT_TRUE(display.GetColorRed() == 200u) << "and still must not touch the setting";
 
   color_cycle.SetIsActive(false);
-  Expect(ArePixelsSame(chosen, FirstLitPixel()),
-         "switching it off must put the chosen colour back");
+  EXPECT_TRUE(ArePixelsSame(chosen, FirstLitPixel()))
+      << "switching it off must put the chosen colour back";
   // Nothing was remembered to put back: the setting was never overwritten, which is what
   // makes this work rather than a saved copy somewhere.
-  Expect(!display.IsColorCycleActive(), "with no cycle level left over the top");
+  EXPECT_TRUE(!display.IsColorCycleActive()) << "with no cycle level left over the top";
 
   StartFromWhiteClockFace();
 }
 
 // What the wheel is: a full round of saturated colours. Checked through the module rather
 // than against the conversion, because the property is what reaches the strip.
-void TestColourCycleWalksTheWholeWheel() {
+TEST(ColorCycleTest, WalksTheWholeWheel) {
   Display const& display{Display::GetInstance()};
   ColorCycle& color_cycle{ColorCycle::GetInstance()};
 
@@ -138,10 +138,11 @@ void TestColourCycleWalksTheWholeWheel() {
     color_cycle.Task();
   }
 
-  Expect(every_one_saturated, "every colour of the round must have a channel at full");
-  Expect(none_washed_out, "and one at zero, or it is a pale white rather than a hue");
-  Expect(red_led && green_led && blue_led, "the round must pass through all three primaries");
-  Expect(ArePixelsSame(start, display.GetColorCycle()), "and 256 steps must close it");
+  EXPECT_TRUE(every_one_saturated) << "every colour of the round must have a channel at full";
+  EXPECT_TRUE(none_washed_out) << "and one at zero, or it is a pale white rather than a hue";
+  EXPECT_TRUE(red_led && green_led && blue_led)
+      << "the round must pass through all three primaries";
+  EXPECT_TRUE(ArePixelsSame(start, display.GetColorCycle())) << "and 256 steps must close it";
 
   color_cycle.SetIsActive(false);
   StartFromWhiteClockFace();
@@ -152,7 +153,7 @@ void TestColourCycleWalksTheWholeWheel() {
  * supply switch: it waits for a pixel buffer that has settled, and a wheel stepping through
  * the night would hold that wait open for as long as the night lasts.
  */
-void TestColourCycleStandsStillOnADarkDisplay() {
+TEST(ColorCycleTest, StandsStillOnADarkDisplay) {
   Display& display{Display::GetInstance()};
   ColorCycle& color_cycle{ColorCycle::GetInstance()};
 
@@ -165,12 +166,13 @@ void TestColourCycleStandsStillOnADarkDisplay() {
   display.Disable();
   color_cycle.Task();
   color_cycle.Task();
-  Expect(color_cycle.GetHue() == hue_when_lit, "a display that is off must not step the wheel");
+  EXPECT_TRUE(color_cycle.GetHue() == hue_when_lit)
+      << "a display that is off must not step the wheel";
 
   display.Enable();
   color_cycle.Task();
-  Expect(color_cycle.GetHue() != hue_when_lit,
-         "and it must carry on where it left off once it is back");
+  EXPECT_TRUE(color_cycle.GetHue() != hue_when_lit)
+      << "and it must carry on where it left off once it is back";
 
   color_cycle.SetIsActive(false);
   StartFromWhiteClockFace();
@@ -182,7 +184,7 @@ void TestColourCycleStandsStillOnADarkDisplay() {
  * setting - so a cap taken from the setting would let a saturated hue draw against the
  * budget of whatever pale value happens to be stored underneath it.
  */
-void TestColourCycleBudgetsTheColourItShows() {
+TEST(ColorCycleTest, BudgetsTheColourItShows) {
   Display& display{Display::GetInstance()};
   ColorCycle& color_cycle{ColorCycle::GetInstance()};
 
@@ -195,8 +197,8 @@ void TestColourCycleBudgetsTheColourItShows() {
    */
   display.SetColor(25u, 0u, 0u);
   display.Test();
-  Expect(GetMaster() == display_current_limit::kNoLimit,
-         "a tenth of one channel must run uncapped");
+  EXPECT_TRUE(GetMaster() == display_current_limit::kNoLimit)
+      << "a tenth of one channel must run uncapped";
 
   /*
    * Stepped to a corner of the wheel rather than to a chosen hue: two channels near full is
@@ -220,17 +222,19 @@ void TestColourCycleBudgetsTheColourItShows() {
   byte const shown_limit{display_current_limit::ToBrightnessLimit(
       PIXELS_NUMBER_OF_LEDS, PIXELS_NUMBER_OF_LEDS, shown_sum)};
 
-  Expect(shown_sum >= 500u, "the wheel must reach a colour with two channels near full");
-  Expect(shown_limit < display_current_limit::kNoLimit,
-         "which on a full display is more than the budget allows");
-  Expect(GetMaster() == shown_limit, "so the cap must follow the colour the cycle is showing");
+  EXPECT_TRUE(shown_sum >= 500u) << "the wheel must reach a colour with two channels near full";
+  EXPECT_TRUE(shown_limit < display_current_limit::kNoLimit)
+      << "which on a full display is more than the budget allows";
+  EXPECT_TRUE(GetMaster() == shown_limit)
+      << "so the cap must follow the colour the cycle is showing";
   // The failure this guards: budgeting the stored colour would leave the strip uncapped
   // while it draws twenty times what that colour would.
-  Expect(GetMaster() != display_current_limit::kNoLimit,
-         "rather than the tenth of a channel that is merely set");
+  EXPECT_TRUE(GetMaster() != display_current_limit::kNoLimit)
+      << "rather than the tenth of a channel that is merely set";
 
   color_cycle.SetIsActive(false);
-  Expect(GetMaster() == display_current_limit::kNoLimit, "and lift again when the cycle stops");
+  EXPECT_TRUE(GetMaster() == display_current_limit::kNoLimit)
+      << "and lift again when the cycle stops";
 
   StartFromWhiteClockFace();
 }

@@ -11,5 +11,8 @@
 # wxWidgets, which the simulator is built with: the tests, clang-tidy, the header check and the
 # fuzzers all build or read its CMake build, and the core is reached through it.
 libwxgtk3.2-dev
+# GoogleTest, which the core's tests are written on. The simulator's configure finds it
+# whenever WORDCLOCK_BUILD_TESTS is on, as it is by default, so the web pages' job needs it too.
+libgtest-dev
 # avr-gcc and avr-libc, which platform/avr-dx/toolchain-avr.cmake builds the AVR's image with.
 gcc-avr avr-libc

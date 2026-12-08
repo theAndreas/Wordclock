@@ -3,12 +3,13 @@
 
 // The weekday of every date the clock can hold, and what a time or a date refuses to hold.
 
+#include <gtest/gtest.h>
+
 #include <array>
 
 #include "ClockDate.h"
 #include "ClockTime.h"
 #include "RealTimeClockError.h"
-#include "test/cases.h"
 #include "test/check.h"
 #include "utl/utility.h"
 
@@ -46,7 +47,7 @@ uint16_t CountWrongWeekdays(uint16_t year, byte month, byte& weekday) {
  * the sum wrapped, and two dates out of three came out wrong - but not 14 August 2026, the one
  * date the DS3231 test writes, which is how it went unnoticed.
  */
-void TestWeekdayOfEveryDate() {
+TEST(DateTest, WeekdayOfEveryDate) {
   byte weekday{static_cast<byte>(utl::to_underlying(ClockDate::WeekdayType::kSaturday))};
   uint16_t wrong{0u};
 
@@ -55,7 +56,7 @@ void TestWeekdayOfEveryDate() {
       wrong = static_cast<uint16_t>(wrong + CountWrongWeekdays(year, month, weekday));
     }
   }
-  Expect(wrong == 0u, "every date from 2000 to 2099 falls on its weekday");
+  EXPECT_TRUE(wrong == 0u) << "every date from 2000 to 2099 falls on its weekday";
 }
 
 /*
@@ -63,20 +64,22 @@ void TestWeekdayOfEveryDate() {
  * time command and the DS3231 driver report either, and a caller acting on the answer has only
  * the code to go by.
  */
-void TestTimeAndDateRefuseWhatTheyCannotHold() {
+TEST(DateTest, TimeAndDateRefuseWhatTheyCannotHold) {
   ClockTime time{9u, 41u, 7u};
-  Expect((time.SetHour(24u) == RealTimeClockError::kInvalidTime) && (time.GetHour() == 9u),
-         "an hour of 24 is no time, and the hour is kept");
-  Expect((time.SetMinute(60u) == RealTimeClockError::kInvalidTime) && (time.GetMinute() == 41u),
-         "nor is a minute of 60");
-  Expect((time.SetSecond(60u) == RealTimeClockError::kInvalidTime) && (time.GetSecond() == 7u),
-         "nor a second of 60");
+  EXPECT_TRUE((time.SetHour(24u) == RealTimeClockError::kInvalidTime) && (time.GetHour() == 9u))
+      << "an hour of 24 is no time, and the hour is kept";
+  EXPECT_TRUE((time.SetMinute(60u) == RealTimeClockError::kInvalidTime) &&
+              (time.GetMinute() == 41u))
+      << "nor is a minute of 60";
+  EXPECT_TRUE((time.SetSecond(60u) == RealTimeClockError::kInvalidTime) && (time.GetSecond() == 7u))
+      << "nor a second of 60";
 
   ClockDate date{2026u, 8u, 14u};
-  Expect((date.SetYear(2100u) == RealTimeClockError::kInvalidDate) && (date.GetYear() == 2026u),
-         "a year past 2099 is no date, and the year is kept");
-  Expect((date.SetMonth(13u) == RealTimeClockError::kInvalidDate) && (date.GetMonth() == 8u),
-         "nor is a month of 13");
-  Expect((date.SetDay(32u) == RealTimeClockError::kInvalidDate) && (date.GetDay() == 14u),
-         "nor a day of 32");
+  EXPECT_TRUE((date.SetYear(2100u) == RealTimeClockError::kInvalidDate) &&
+              (date.GetYear() == 2026u))
+      << "a year past 2099 is no date, and the year is kept";
+  EXPECT_TRUE((date.SetMonth(13u) == RealTimeClockError::kInvalidDate) && (date.GetMonth() == 8u))
+      << "nor is a month of 13";
+  EXPECT_TRUE((date.SetDay(32u) == RealTimeClockError::kInvalidDate) && (date.GetDay() == 14u))
+      << "nor a day of 32";
 }

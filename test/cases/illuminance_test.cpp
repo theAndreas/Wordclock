@@ -15,8 +15,9 @@
 
 #include "Illuminance.h"
 
+#include <gtest/gtest.h>
+
 #include "DisplayBrightness.h"
-#include "test/cases.h"
 #include "test/check.h"
 
 namespace {
@@ -50,7 +51,7 @@ byte AutomaticAt(Illuminance::IlluminanceType lux, byte setting) {
   return brightness.CalcConfiguredBrightness();
 }
 
-/* The sensor is a singleton and the cases after this file's expect their own state. */
+/* The sensor is a singleton: put back, for a run of every case in one process. */
 void RestoreDefaults() {
   Illuminance::GetInstance().ResetToDefaults();
   BH1750::SetSimulatedIlluminance(BH1750_CALIBRATION_MAX_DEFAULT_LX_VALUE);
@@ -64,7 +65,7 @@ void RestoreDefaults() {
  * - that floor is what the previous scale gave for anything short of direct sunlight, and
  * a display stuck at 8 of 255 reads as a broken sensor, not as a default.
  */
-void TestAutomaticDefaultsSuitARoom() {
+TEST(IlluminanceTest, AutomaticDefaultsSuitARoom) {
   RestoreDefaults();
 
   byte const dark{AutomaticAt(0u, 255u)};
@@ -72,15 +73,19 @@ void TestAutomaticDefaultsSuitARoom() {
   byte const bright_room{AutomaticAt(500u, 255u)};
   byte const daylight_brightness{AutomaticAt(BH1750_CALIBRATION_MAX_DEFAULT_LX_VALUE, 255u)};
 
-  Expect(dark == kAutomaticFloor, "an unlit room takes the display to the floor and no further");
-  Expect(living_room > (kAutomaticFloor * 2u), "a living room has to be clearly off the floor");
-  Expect(living_room < bright_room, "and darker than a bright one");
-  Expect(bright_room < daylight_brightness, "which is darker again than the calibrated maximum");
-  Expect(daylight_brightness == 255u,
-         "at that maximum the automatic gives back the brightness that was set");
+  EXPECT_TRUE(dark == kAutomaticFloor)
+      << "an unlit room takes the display to the floor and no further";
+  EXPECT_TRUE(living_room > (kAutomaticFloor * 2u))
+      << "a living room has to be clearly off the floor";
+  EXPECT_TRUE(living_room < bright_room) << "and darker than a bright one";
+  EXPECT_TRUE(bright_room < daylight_brightness)
+      << "which is darker again than the calibrated maximum";
+  EXPECT_TRUE(daylight_brightness == 255u)
+      << "at that maximum the automatic gives back the brightness that was set";
 
   /* Above the upper bound there is nothing left to give, and no wrap on the way. */
-  Expect(AutomaticAt(BH1750::kIlluminanceMaxLxValue, 255u) == 255u, "and it stays there above it");
+  EXPECT_TRUE(AutomaticAt(BH1750::kIlluminanceMaxLxValue, 255u) == 255u)
+      << "and it stays there above it";
 
   /*
    * The scale that used to stand here, kept as a bound rather than as a story: calibrating
@@ -88,8 +93,8 @@ void TestAutomaticDefaultsSuitARoom() {
    * room straight back on the floor.
    */
   SetBounds(0u, BH1750::kIlluminanceMaxLxValue);
-  Expect(AutomaticAt(100u, 255u) == kAutomaticFloor,
-         "the sensor's full range is what pinned a room to the floor");
+  EXPECT_TRUE(AutomaticAt(100u, 255u) == kAutomaticFloor)
+      << "the sensor's full range is what pinned a room to the floor";
 
   RestoreDefaults();
 }
@@ -99,7 +104,7 @@ void TestAutomaticDefaultsSuitARoom() {
  * it answered, Persistence saved it across a restart, and the brightness never moved by a
  * single step. Raising the floor under an unchanged room has to darken the display.
  */
-void TestAutomaticSpreadsBetweenBothBounds() {
+TEST(IlluminanceTest, AutomaticSpreadsBetweenBothBounds) {
   RestoreDefaults();
 
   SetBounds(0u, 1000u);
@@ -108,15 +113,15 @@ void TestAutomaticSpreadsBetweenBothBounds() {
   SetBounds(400u, 1000u);
   byte const over_a_high_floor{AutomaticAt(500u, 255u)};
 
-  Expect(over_a_high_floor < over_a_low_floor,
-         "the calibrated minimum has to change what the display does");
+  EXPECT_TRUE(over_a_high_floor < over_a_low_floor)
+      << "the calibrated minimum has to change what the display does";
 
   /* The ends of the span, which is where a spread differs from a division. */
   SetBounds(200u, 800u);
-  Expect(AutomaticAt(200u, 255u) == kAutomaticFloor,
-         "at the lower bound the display sits on the floor");
-  Expect(AutomaticAt(100u, 255u) == kAutomaticFloor, "and below it as well");
-  Expect(AutomaticAt(800u, 255u) == 255u, "at the upper bound it is the full setting");
+  EXPECT_TRUE(AutomaticAt(200u, 255u) == kAutomaticFloor)
+      << "at the lower bound the display sits on the floor";
+  EXPECT_TRUE(AutomaticAt(100u, 255u) == kAutomaticFloor) << "and below it as well";
+  EXPECT_TRUE(AutomaticAt(800u, 255u) == 255u) << "at the upper bound it is the full setting";
 
   /*
    * Bounds in the wrong order are what a calibration done the wrong way round stores, and
@@ -124,13 +129,14 @@ void TestAutomaticSpreadsBetweenBothBounds() {
    * span of zero.
    */
   SetBounds(900u, 100u);
-  Expect(AutomaticAt(500u, 200u) == 200u, "bounds in the wrong order leave the setting alone");
+  EXPECT_TRUE(AutomaticAt(500u, 200u) == 200u)
+      << "bounds in the wrong order leave the setting alone";
   SetBounds(500u, 500u);
-  Expect(AutomaticAt(500u, 200u) == 200u, "and so does a span of nothing");
+  EXPECT_TRUE(AutomaticAt(500u, 200u) == 200u) << "and so does a span of nothing";
 
   /* A setting already below the floor is the owner's, not the automatic's to raise. */
   SetBounds(1u, 1000u);
-  Expect(AutomaticAt(1000u, 4u) == 4u, "a setting under the floor is left where it was");
+  EXPECT_TRUE(AutomaticAt(1000u, 4u) == 4u) << "a setting under the floor is left where it was";
 
   RestoreDefaults();
 }

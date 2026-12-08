@@ -2,21 +2,17 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 /*
- * The assertion these tests share, its tally, and the fixtures more than one case needs.
+ * The fixtures more than one case needs.
  *
- * Deliberately quiet on a pass, which is the opposite of the ESP32 tests' Check() - and
- * for the reason given there: ctest wraps these and counts them, so a passing run has
- * nothing to say, while nothing wraps the ESP32 binaries and a silent one would leave no
- * evidence that anything ran.
- *
- * inline throughout, so every case file can include this and still link: one variable and
- * one function, however many translation units.
+ * inline throughout, so every case file can include this and still link, however many
+ * translation units.
  */
 #ifndef WORDCLOCK_TEST_CHECK_H_
 #define WORDCLOCK_TEST_CHECK_H_
 
+#include <gtest/gtest.h>
+
 #include <array>
-#include <iostream>
 
 #include "Animations.h"
 #include "Clock.h"
@@ -25,21 +21,10 @@
 #include "RealTimeClock.h"
 #include "utl/utility.h"
 
-inline int failures{0};
-
-inline void Expect(bool condition, char const* description) {
-  if (condition) {
-    return;
-  }
-
-  std::cerr << "FAILED: " << description << '\n';
-  failures++;
-}
-
 inline ClockWords WordsAt(byte hour, byte minute) {
   ClockWords words;
-  Expect(Clock::GetInstance().GetClockWords(hour, minute, words).IsOk(),
-         "valid time must produce clock words");
+  EXPECT_TRUE(Clock::GetInstance().GetClockWords(hour, minute, words).IsOk())
+      << "valid time must produce clock words";
   return words;
 }
 
@@ -123,7 +108,8 @@ inline PixelBufferType DrawClockFace(byte hour, byte minute) {
   Display& display{Display::GetInstance()};
 
   display.Clear();
-  Expect(Clock::GetInstance().SetTime(hour, minute).IsOk(), "clock face time must be accepted");
+  EXPECT_TRUE(Clock::GetInstance().SetTime(hour, minute).IsOk())
+      << "clock face time must be accepted";
   display.Show();
   return ReadPixels();
 }
