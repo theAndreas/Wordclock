@@ -581,8 +581,8 @@ bool WebTransport::HasClients() const {
 
 void WebTransport::SendText(char const* text, size_t length) { socket.textAll(text, length); }
 
-void WebTransport::SendBinary(byte const* bytes, size_t length) {
-  socket.binaryAll(reinterpret_cast<char const*>(bytes), length);
+void WebTransport::SendBinary(utl::span<utl::byte const> frame) {
+  socket.binaryAll(reinterpret_cast<char const*>(frame.data()), frame.size());
 }
 // NOLINTEND(readability-convert-member-functions-to-static)
 

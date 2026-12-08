@@ -17,14 +17,12 @@
 #ifndef WORDCLOCK_PLATFORM_SIMULATOR_INCLUDE_SIM_WEBTRANSPORT_H_
 #define WORDCLOCK_PLATFORM_SIMULATOR_INCLUDE_SIM_WEBTRANSPORT_H_
 
-// clang-format off
-// Where this backend's `byte` comes from - the two on hardware get it from the Arduino core,
-// and this header is reached before that one on the way in from WebHost.cpp.
-#include "arduino/Types.h"
+#include <stddef.h>
 
-#include <stddef.h>  // NOLINT(build/include_order)
-#include <string>  // NOLINT(build/include_order)
-// clang-format on
+#include <string>
+
+#include "utl/byte.h"
+#include "utl/span.h"
 
 /*!
  * \brief One route's answer, being written: the body of a response, which the core writes into and
@@ -103,12 +101,11 @@ class WebTransport {
   void SendText(char const* text, size_t length);
 
   /*!
-   * \brief Sends `length` bytes of `bytes` to every client of the web socket, as a binary frame.
+   * \brief Sends `frame` to every client of the web socket, as a binary frame.
    *
-   * \param[in] bytes The bytes.
-   * \param[in] length The number of bytes.
+   * \param[in] frame The bytes.
    */
-  void SendBinary(byte const* bytes, size_t length);
+  void SendBinary(utl::span<utl::byte const> frame);
 };
 
 #endif  // WORDCLOCK_PLATFORM_SIMULATOR_INCLUDE_SIM_WEBTRANSPORT_H_

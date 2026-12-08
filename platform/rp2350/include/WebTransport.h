@@ -24,7 +24,8 @@
 
 #include <stddef.h>
 
-#include "Arduino.h"
+#include "utl/byte.h"
+#include "utl/span.h"
 
 class AsyncWebServerRequest;
 class AsyncResponseStream;
@@ -109,14 +110,13 @@ class WebTransport {
   void SendText(char const* text, size_t length);
 
   /*!
-   * \brief Sends `length` bytes of `bytes` to every client of the web socket, as a binary frame.
+   * \brief Sends `frame` to every client of the web socket, as a binary frame.
    *
    * On the RP2350, with `AsyncWebSocket::binaryAll()`, whose answer is not checked.
    *
-   * \param[in] bytes The bytes.
-   * \param[in] length The number of bytes.
+   * \param[in] frame The bytes.
    */
-  void SendBinary(byte const* bytes, size_t length);
+  void SendBinary(utl::span<utl::byte const> frame);
 };
 
 #endif  // WORDCLOCK_PLATFORM_RP2350_INCLUDE_WEBTRANSPORT_H_
