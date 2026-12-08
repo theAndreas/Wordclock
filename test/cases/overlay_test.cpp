@@ -259,7 +259,7 @@ TEST(OverlayTest, PeriodAndEndurance) {
    * the third. It used to ask whether the time was up before counting, and ran one longer.
    */
   int seconds{0};
-  for (byte second{31u};
+  for (uint8_t second{31u};
        (second < 59u) && (overlays.GetState() == Overlays::OverlayType::StateType::kShow);
        second++) {
     SetTime(10u, 8u, second);
@@ -289,7 +289,7 @@ namespace {
 // Starts the date overlay by its period in `minute` of 10 o'clock, if it will, and says whether
 // it did; a show it started is ended again. Overlays acts once per second, so the second before
 // is passed through first.
-bool DateOverlayStartsIn(byte minute) {
+bool DateOverlayStartsIn(uint8_t minute) {
   Overlays& overlays{Overlays::GetInstance()};
 
   SetTime(10u, minute, 29u);

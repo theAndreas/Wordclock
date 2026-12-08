@@ -17,7 +17,7 @@
 namespace {
 // One tick of the night switch at a given time. Its own task rather than the scheduler's,
 // because what is being checked is the edge and not the cycle counting that reaches it.
-void TickAt(byte hour, byte minute) {
+void TickAt(uint8_t hour, uint8_t minute) {
   SetTime(hour, minute, 0u);
   NightSwitch::GetInstance().Task();
 }
@@ -27,7 +27,7 @@ void TickAt(byte hour, byte minute) {
  * Power waits for. The cases about the supply need it: the night switch only asks, and a
  * case that ran the one task would watch a rail that never moves.
  */
-void TickBothAt(byte hour, byte minute) {
+void TickBothAt(uint8_t hour, uint8_t minute) {
   SetTime(hour, minute, 0u);
   NightSwitch::GetInstance().Task();
   Pixels::GetInstance().ClearDirty();
@@ -47,7 +47,7 @@ void StartFromRunningClock() {
 }
 
 /* The window this module was given a default for, and the one the cases below all use. */
-void UseNightWindow(byte night_brightness) {
+void UseNightWindow(uint8_t night_brightness) {
   NightSwitch& night_switch{NightSwitch::GetInstance()};
 
   night_switch.SetStartHour(23u);

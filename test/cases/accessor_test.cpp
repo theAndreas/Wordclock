@@ -27,7 +27,7 @@
  */
 TEST(AccessorTest, ReadingPastTheEndIsEmpty) {
   Pixels const& pixels{Pixels::GetInstance()};
-  constexpr byte kPastTheStrip{PIXELS_NUMBER_OF_PIXELS};
+  constexpr uint8_t kPastTheStrip{PIXELS_NUMBER_OF_PIXELS};
 
   Pixels::PixelType const unlit{pixels.GetPixel(kPastTheStrip)};
   EXPECT_TRUE((unlit.GetRed() == 0u) && (unlit.GetGreen() == 0u) && (unlit.GetBlue() == 0u))
@@ -123,13 +123,13 @@ TEST(AccessorTest, GlyphAccessorsRefusePastTheGlyph) {
  * whole table where there is one, so that a form reading the wrong field of one entry shows.
  */
 TEST(AccessorTest, WordAccessorsCheckBothWays) {
-  for (byte id{0u}; id < display_words::kNumberOfWords; id++) {
+  for (uint8_t id{0u}; id < display_words::kNumberOfWords; id++) {
     auto const word_id{static_cast<display_words::WordIdType>(id)};
     DisplayWord const expected{display_words::GetDisplayWord(word_id)};
     utl::Result<DisplayWord> const word{display_words::GetDisplayWordAt(word_id)};
-    utl::Result<byte> const length{display_words::GetDisplayWordLengthAt(word_id)};
-    utl::Result<byte> const column{display_words::GetDisplayWordColumnAt(word_id)};
-    utl::Result<byte> const row{display_words::GetDisplayWordRowAt(word_id)};
+    utl::Result<uint8_t> const length{display_words::GetDisplayWordLengthAt(word_id)};
+    utl::Result<uint8_t> const column{display_words::GetDisplayWordColumnAt(word_id)};
+    utl::Result<uint8_t> const row{display_words::GetDisplayWordRowAt(word_id)};
 
     EXPECT_TRUE(word.IsOk() && (word.value().GetColumn() == expected.GetColumn()) &&
                 (word.value().GetRow() == expected.GetRow()) &&
@@ -165,7 +165,7 @@ TEST(AccessorTest, WordAccessorsCheckBothWays) {
 TEST(AccessorTest, FontRefusesAGlyphPastTheTable) {
   FontSprite5x8::FontCharType glyph;
 
-  for (byte index{0u}; index < FontSprite5x8::kTableSize; index++) {
+  for (uint8_t index{0u}; index < FontSprite5x8::kTableSize; index++) {
     EXPECT_TRUE(FontSprite5x8::GetChar(index, glyph).IsOk())
         << "every glyph of the table must read back";
   }
@@ -181,8 +181,8 @@ TEST(AccessorTest, FontRefusesAGlyphPastTheTable) {
 
 TEST(AccessorTest, GridRowsAndColumnsReadTheLitPixels) {
   Display& display{Display::GetInstance()};
-  constexpr byte kLastColumn{DISPLAY_NUMBER_OF_COLUMNS - 1u};
-  constexpr byte kLastRow{DISPLAY_NUMBER_OF_ROWS - 1u};
+  constexpr uint8_t kLastColumn{DISPLAY_NUMBER_OF_COLUMNS - 1u};
+  constexpr uint8_t kLastRow{DISPLAY_NUMBER_OF_ROWS - 1u};
 
   // Three pixels of the top row, the corners among them, and the bottom of column 3: what
   // both bit orders have to come out of.

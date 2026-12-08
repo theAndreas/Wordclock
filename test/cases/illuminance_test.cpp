@@ -26,7 +26,7 @@ namespace {
  * a test that read the constant from the class under test could not tell that the value
  * moved.
  */
-constexpr byte kAutomaticFloor{8u};
+constexpr uint8_t kAutomaticFloor{8u};
 
 // The reading the automatic works from. task() is what carries the stub's static into the
 // driver, which is the same path the scheduler takes on hardware.
@@ -41,7 +41,7 @@ void SetBounds(Illuminance::IlluminanceType dark, Illuminance::IlluminanceType b
 }
 
 /* A fresh DisplayBrightness each time, so nothing carries over between the rooms below. */
-byte AutomaticAt(Illuminance::IlluminanceType lux, byte setting) {
+uint8_t AutomaticAt(Illuminance::IlluminanceType lux, uint8_t setting) {
   DisplayBrightness brightness;
 
   SetRoom(lux);
@@ -68,10 +68,10 @@ void RestoreDefaults() {
 TEST(IlluminanceTest, AutomaticDefaultsSuitARoom) {
   RestoreDefaults();
 
-  byte const dark{AutomaticAt(0u, 255u)};
-  byte const living_room{AutomaticAt(100u, 255u)};
-  byte const bright_room{AutomaticAt(500u, 255u)};
-  byte const daylight_brightness{AutomaticAt(BH1750_CALIBRATION_MAX_DEFAULT_LX_VALUE, 255u)};
+  uint8_t const dark{AutomaticAt(0u, 255u)};
+  uint8_t const living_room{AutomaticAt(100u, 255u)};
+  uint8_t const bright_room{AutomaticAt(500u, 255u)};
+  uint8_t const daylight_brightness{AutomaticAt(BH1750_CALIBRATION_MAX_DEFAULT_LX_VALUE, 255u)};
 
   EXPECT_EQ(dark, kAutomaticFloor) << "an unlit room takes the display to the floor and no further";
   EXPECT_GT(living_room, (kAutomaticFloor * 2u)) << "a living room has to be clearly off the floor";
@@ -106,10 +106,10 @@ TEST(IlluminanceTest, AutomaticSpreadsBetweenBothBounds) {
   RestoreDefaults();
 
   SetBounds(0u, 1000u);
-  byte const over_a_low_floor{AutomaticAt(500u, 255u)};
+  uint8_t const over_a_low_floor{AutomaticAt(500u, 255u)};
 
   SetBounds(400u, 1000u);
-  byte const over_a_high_floor{AutomaticAt(500u, 255u)};
+  uint8_t const over_a_high_floor{AutomaticAt(500u, 255u)};
 
   EXPECT_LT(over_a_high_floor, over_a_low_floor)
       << "the calibrated minimum has to change what the display does";

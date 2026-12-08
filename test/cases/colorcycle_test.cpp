@@ -20,7 +20,7 @@ namespace {
  * leaves the channels recognisable rather than comparing against exact values.
  */
 Pixel FirstLitPixel() {
-  for (byte index{0u}; index < PIXELS_NUMBER_OF_PIXELS; index++) {
+  for (uint8_t index{0u}; index < PIXELS_NUMBER_OF_PIXELS; index++) {
     Pixel const candidate{Pixels::GetInstance().GetPixel(index)};
 
     if ((candidate.GetRed() != 0u) || (candidate.GetGreen() != 0u) || (candidate.GetBlue() != 0u)) {
@@ -40,7 +40,7 @@ bool HasChannelDark(Pixel pixel) {
 }
 
 // Whether `channel` is the strongest of the three.
-bool Leads(byte channel, byte other, byte another) {
+bool Leads(uint8_t channel, uint8_t other, uint8_t another) {
   return (channel > other) && (channel > another);
 }
 
@@ -49,7 +49,7 @@ bool ArePixelsSame(Pixel left, Pixel right) {
          (left.GetBlue() == right.GetBlue());
 }
 
-byte GetMaster() { return Pixels::GetInstance().GetBrightness(); }
+uint8_t GetMaster() { return Pixels::GetInstance().GetBrightness(); }
 
 /*
  * A lit clock face at full brightness, the cycle off, and a colour that is nobody's hue on
@@ -125,9 +125,9 @@ TEST(ColorCycleTest, WalksTheWholeWheel) {
   /* 256 steps, which is the round: the hue is a byte and closes by overflowing. */
   for (uint16_t step{0u}; step < 256u; step++) {
     Pixel const shown{display.GetColorCycle()};
-    byte const red{shown.GetRed()};
-    byte const green{shown.GetGreen()};
-    byte const blue{shown.GetBlue()};
+    uint8_t const red{shown.GetRed()};
+    uint8_t const green{shown.GetGreen()};
+    uint8_t const blue{shown.GetBlue()};
 
     every_one_saturated = every_one_saturated && HasChannelAtFull(shown);
     none_washed_out = none_washed_out && HasChannelDark(shown);
@@ -161,7 +161,7 @@ TEST(ColorCycleTest, StandsStillOnADarkDisplay) {
   color_cycle.SetIsActive(true);
   color_cycle.Task();
 
-  byte const hue_when_lit{color_cycle.GetHue()};
+  uint8_t const hue_when_lit{color_cycle.GetHue()};
 
   display.Disable();
   color_cycle.Task();
@@ -218,7 +218,7 @@ TEST(ColorCycleTest, BudgetsTheColourItShows) {
   Pixel const shown{display.GetColorCycle()};
   uint16_t const shown_sum{
       display_current_limit::ToChannelSum(shown.GetRed(), shown.GetGreen(), shown.GetBlue())};
-  byte const shown_limit{display_current_limit::ToBrightnessLimit(
+  uint8_t const shown_limit{display_current_limit::ToBrightnessLimit(
       PIXELS_NUMBER_OF_LEDS, PIXELS_NUMBER_OF_LEDS, shown_sum)};
 
   EXPECT_GE(shown_sum, 500u) << "the wheel must reach a colour with two channels near full";

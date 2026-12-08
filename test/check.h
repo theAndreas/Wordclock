@@ -73,7 +73,7 @@ auto operator<<(std::ostream& out, Code code) -> decltype(GetErrorTable(code), o
   return out;
 }
 
-inline ClockWords WordsAt(byte hour, byte minute) {
+inline ClockWords WordsAt(uint8_t hour, uint8_t minute) {
   ClockWords words;
   EXPECT_TRUE(Clock::GetInstance().GetClockWords(hour, minute, words).IsOk())
       << "valid time must produce clock words";
@@ -86,7 +86,7 @@ using PixelBufferType =
 inline PixelBufferType ReadPixels() {
   PixelBufferType pixels;
 
-  for (byte index{0u}; index < PIXELS_NUMBER_OF_PIXELS; index++) {
+  for (uint8_t index{0u}; index < PIXELS_NUMBER_OF_PIXELS; index++) {
     pixels[index] = Pixels::GetInstance().GetPixel(index);
   }
   return pixels;
@@ -94,7 +94,7 @@ inline PixelBufferType ReadPixels() {
 
 /* Pixel has no operator==, and comparing the three channels is all this needs. */
 inline bool ArePixelsEqual(PixelBufferType const& left, PixelBufferType const& right) {
-  for (byte index{0u}; index < PIXELS_NUMBER_OF_PIXELS; index++) {
+  for (uint8_t index{0u}; index < PIXELS_NUMBER_OF_PIXELS; index++) {
     if ((left[index].GetRed() != right[index].GetRed()) ||
         (left[index].GetGreen() != right[index].GetGreen()) ||
         (left[index].GetBlue() != right[index].GetBlue())) {
@@ -105,7 +105,7 @@ inline bool ArePixelsEqual(PixelBufferType const& left, PixelBufferType const& r
 }
 
 inline bool IsAnyPixelLit(PixelBufferType const& pixels) {
-  for (byte index{0u}; index < PIXELS_NUMBER_OF_PIXELS; index++) {
+  for (uint8_t index{0u}; index < PIXELS_NUMBER_OF_PIXELS; index++) {
     if ((pixels[index].GetRed() != 0u) || (pixels[index].GetGreen() != 0u) ||
         (pixels[index].GetBlue() != 0u)) {
       return true;
@@ -119,7 +119,7 @@ inline bool IsAnyPixelLit(PixelBufferType const& pixels) {
 inline PixelBufferType ReadOutputPixels() {
   PixelBufferType pixels;
 
-  for (byte index{0u}; index < PIXELS_NUMBER_OF_PIXELS; index++) {
+  for (uint8_t index{0u}; index < PIXELS_NUMBER_OF_PIXELS; index++) {
     pixels[index] = Pixels::GetInstance().GetOutputPixel(index);
   }
   return pixels;
@@ -128,7 +128,7 @@ inline PixelBufferType ReadOutputPixels() {
 // The difference is the whole of what switching the display off does, so a test that
 // asked the buffer would see nothing.
 inline bool IsAnyOutputPixelLit() {
-  for (byte index{0u}; index < PIXELS_NUMBER_OF_PIXELS; index++) {
+  for (uint8_t index{0u}; index < PIXELS_NUMBER_OF_PIXELS; index++) {
     Pixels::PixelType const pixel{Pixels::GetInstance().GetOutputPixel(index)};
 
     if ((pixel.GetRed() != 0u) || (pixel.GetGreen() != 0u) || (pixel.GetBlue() != 0u)) {
@@ -170,7 +170,7 @@ inline void StartFromADefaultDisplay() {
   display.ApplyBrightness();
 }
 
-inline void SetTime(byte hour, byte minute, byte second) {
+inline void SetTime(uint8_t hour, uint8_t minute, uint8_t second) {
   RealTimeClock::GetInstance().SetTime(ClockTime(hour, minute, second));
 }
 
@@ -178,7 +178,7 @@ inline void SetTime(byte hour, byte minute, byte second) {
 // about it, so it lives here rather than in whichever file got it first.
 // Draws a time the way the clock does when no animation is selected: the reference every
 // animation has to arrive at.
-inline PixelBufferType DrawClockFace(byte hour, byte minute) {
+inline PixelBufferType DrawClockFace(uint8_t hour, uint8_t minute) {
   Display& display{Display::GetInstance()};
 
   display.Clear();
@@ -194,7 +194,7 @@ inline PixelBufferType DrawClockFace(byte hour, byte minute) {
  * change. Through RefreshClock(), which draws whatever the latch held: a task draws nothing for
  * a word set the latch holds already, which a case before may have left in it.
  */
-inline PixelBufferType ShowClockFace(byte hour, byte minute) {
+inline PixelBufferType ShowClockFace(uint8_t hour, uint8_t minute) {
   SetTime(hour, minute, 0u);
   EXPECT_TRUE(DisplayManager::GetInstance().RefreshClock().IsOk())
       << "the clock face must be shown";

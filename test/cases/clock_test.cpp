@@ -122,8 +122,8 @@ TEST(ClockTest, WordsChangeOnFiveMinuteStepsOnly) {
 
   ClockWords previous_words{WordsAt(0u, 0u)};
 
-  for (byte hour{0u}; hour < 24u; hour++) {
-    for (byte minute{0u}; minute < 60u; minute++) {
+  for (uint8_t hour{0u}; hour < 24u; hour++) {
+    for (uint8_t minute{0u}; minute < 60u; minute++) {
       if ((hour == 0u) && (minute == 0u)) {
         continue;
       }
@@ -180,7 +180,7 @@ TEST(ClockTest, ModeStepsThroughEveryWording) {
   clock.SetMode(Clock::ModeType::kWessi);
 
   std::array<bool, Clock::kNumberOfModes> seen{};
-  for (byte step{0u}; step < Clock::kNumberOfModes; step++) {
+  for (uint8_t step{0u}; step < Clock::kNumberOfModes; step++) {
     seen[utl::to_underlying(clock.GetMode())] = true;
     clock.NextMode();
   }

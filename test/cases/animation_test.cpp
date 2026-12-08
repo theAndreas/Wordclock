@@ -47,7 +47,7 @@ TEST(AnimationTest, FlickerLeavesTheDisplayOn) {
   SetTime(10u, 5u, 0u);
   DisplayManager::GetInstance().Task();
   /* Well past the flicker's own count, so the animation has certainly finished. */
-  for (byte tick{0u}; tick < 64u; tick++) {
+  for (uint8_t tick{0u}; tick < 64u; tick++) {
     animations.Task(true);
   }
 
@@ -68,7 +68,7 @@ TEST(AnimationTest, EveryAnimationEndsOnTheNewTime) {
   /* Two times whose word sets differ in every part: hour, minute and the "it is". */
   PixelBufferType const target{DrawClockFace(10u, 35u)};
 
-  for (byte id{1u}; id < Animations::kNumberOfAnimations; id++) {
+  for (uint8_t id{1u}; id < Animations::kNumberOfAnimations; id++) {
     auto const animation_id{static_cast<Animations::AnimationIdType>(id)};
     std::string description;
 
@@ -108,7 +108,7 @@ TEST(AnimationTest, StepsThroughEveryOne) {
   // The round closes, and "no animation" is part of it - a knob is the only way back to
   // it for somebody without a phone.
   std::array<bool, Animations::kNumberOfAnimations> seen{};
-  for (byte step{0u}; step < Animations::kNumberOfAnimations; step++) {
+  for (uint8_t step{0u}; step < Animations::kNumberOfAnimations; step++) {
     seen[utl::to_underlying(animations.GetAnimation())] = true;
     animations.NextAnimation();
   }
@@ -183,7 +183,7 @@ TEST(AnimationTest, FixedModeRunsEveryTimeAsTheFirst) {
   animations.SetMode(Animations::ModeType::kFixed);
   PixelBufferType const target{DrawClockFace(10u, 4u)};
 
-  for (byte id{1u}; id < Animations::kNumberOfAnimations; id++) {
+  for (uint8_t id{1u}; id < Animations::kNumberOfAnimations; id++) {
     auto const animation_id{static_cast<Animations::AnimationIdType>(id)};
 
     DrawClockFace(10u, 4u);
@@ -211,7 +211,7 @@ TEST(AnimationTest, EveryAnimationReportsItsStart) {
   Animations& animations{Animations::GetInstance()};
   animations.SetMode(Animations::ModeType::kFixed);
 
-  for (byte id{1u}; id < Animations::kNumberOfAnimations; id++) {
+  for (uint8_t id{1u}; id < Animations::kNumberOfAnimations; id++) {
     DrawClockFace(10u, 4u);
     animations.SetAnimation(static_cast<Animations::AnimationIdType>(id));
     EXPECT_TRUE(animations.SetTime(10u, 35u).IsOk()) << "an animation that starts must say so";
@@ -252,11 +252,11 @@ TEST(AnimationTest, SettersSayWhyTheyRefuse) {
   // Down to the one favourite, which the modes that pick among them could not do without.
   // Id 0 is "none" and never one, so the walks start behind it.
   std::array<bool, Animations::kNumberOfAnimations> favourites_before{};
-  for (byte id{1u}; id < Animations::kNumberOfAnimations; id++) {
+  for (uint8_t id{1u}; id < Animations::kNumberOfAnimations; id++) {
     favourites_before[id] = animations.IsFavourite(static_cast<Animations::AnimationIdType>(id));
   }
   animations.SetFavourite(first, true);
-  for (byte id{1u}; id < Animations::kNumberOfAnimations; id++) {
+  for (uint8_t id{1u}; id < Animations::kNumberOfAnimations; id++) {
     auto const animation{static_cast<Animations::AnimationIdType>(id)};
     if (animation != first) {
       animations.SetFavourite(animation, false);
@@ -267,10 +267,10 @@ TEST(AnimationTest, SettersSayWhyTheyRefuse) {
       << "and the last favourite cannot be taken out";
 
   // Every favourite on first, so that taking the extra ones out never meets the last.
-  for (byte id{1u}; id < Animations::kNumberOfAnimations; id++) {
+  for (uint8_t id{1u}; id < Animations::kNumberOfAnimations; id++) {
     animations.SetFavourite(static_cast<Animations::AnimationIdType>(id), true);
   }
-  for (byte id{1u}; id < Animations::kNumberOfAnimations; id++) {
+  for (uint8_t id{1u}; id < Animations::kNumberOfAnimations; id++) {
     if (!favourites_before[id]) {
       animations.SetFavourite(static_cast<Animations::AnimationIdType>(id), false);
     }
@@ -335,7 +335,7 @@ TEST(AnimationTest, LeavingAFadeUndimsTheDisplay) {
   // White at the default brightness: the case reads a lit pixel's red.
   StartFromADefaultDisplay();
   DrawClockFace(10u, 4u);
-  byte lit{0u};
+  uint8_t lit{0u};
   while ((lit < PIXELS_NUMBER_OF_PIXELS) && (pixels.GetPixel(lit).GetRed() == 0u)) {
     lit++;
   }
@@ -344,7 +344,7 @@ TEST(AnimationTest, LeavingAFadeUndimsTheDisplay) {
   animations.SetMode(Animations::ModeType::kFixed);
   animations.SetAnimation(Animations::AnimationIdType::kFade);
   animations.SetTime(10u, 35u);
-  for (byte tick{0u}; tick < 32u; tick++) {
+  for (uint8_t tick{0u}; tick < 32u; tick++) {
     animations.Task(true);
   }
   Pixel::ColorType const faded{pixels.GetPixel(lit).GetRed()};
@@ -368,7 +368,7 @@ TEST(AnimationTest, LeavingAFlickerSwitchesTheDisplayBackOn) {
   ShowClockFace(10u, 0u);
   SetTime(10u, 5u, 0u);
   DisplayManager::GetInstance().Task();
-  byte tick{0u};
+  uint8_t tick{0u};
   while (display.IsEnabled() && (tick < 64u)) {
     animations.Task(true);
     tick++;
@@ -400,7 +400,7 @@ TEST(AnimationTest, AWordChangeRunsAFadeOrFlickerOn) {
     DrawClockFace(10u, 4u);
     animations.SetAnimation(id);
     animations.SetTime(10u, 35u);
-    for (byte tick{0u}; tick < 3u; tick++) {
+    for (uint8_t tick{0u}; tick < 3u; tick++) {
       animations.Task(true);
     }
     bool const refused{animations.SetTime(10u, 40u) == AnimationError::kBusy};
@@ -441,9 +441,9 @@ TEST(AnimationTest, ExplodeWordsLightsItsFirstWordOnADarkDisplay) {
 TEST(AnimationTest, ExplodeWordsTakesAWordToTheEndOfItsRow) {
   Animations& animations{Animations::GetInstance()};
   Display& display{Display::GetInstance()};
-  byte constexpr kLastColumn{DISPLAY_NUMBER_OF_COLUMNS - 1u};
-  byte constexpr kRow{AnimationExplodeWords::kRowCenter};
-  byte constexpr kRowBelow{kRow + 1u};
+  uint8_t constexpr kLastColumn{DISPLAY_NUMBER_OF_COLUMNS - 1u};
+  uint8_t constexpr kRow{AnimationExplodeWords::kRowCenter};
+  uint8_t constexpr kRowBelow{kRow + 1u};
 
   display.Clear();
   display.SetPixel(kLastColumn - 1u, kRow);
@@ -455,8 +455,8 @@ TEST(AnimationTest, ExplodeWordsTakesAWordToTheEndOfItsRow) {
   animations.Task(true);
 
   // One step towards the centre: the word of two stands one column further left.
-  byte lit_in_row{0u};
-  for (byte column{0u}; column < DISPLAY_NUMBER_OF_COLUMNS; column++) {
+  uint8_t lit_in_row{0u};
+  for (uint8_t column{0u}; column < DISPLAY_NUMBER_OF_COLUMNS; column++) {
     if (display.GetPixel(column, kRow)) {
       lit_in_row++;
     }
@@ -481,8 +481,8 @@ TEST(AnimationTest, ExplodeWordsClearsADisplayWithEveryPixelLit) {
   Display& display{Display::GetInstance()};
   PixelBufferType const target{DrawClockFace(10u, 35u)};
 
-  for (byte row{0u}; row < DISPLAY_NUMBER_OF_ROWS; row++) {
-    for (byte column{0u}; column < DISPLAY_NUMBER_OF_COLUMNS; column++) {
+  for (uint8_t row{0u}; row < DISPLAY_NUMBER_OF_ROWS; row++) {
+    for (uint8_t column{0u}; column < DISPLAY_NUMBER_OF_COLUMNS; column++) {
       display.SetPixel(column, row);
     }
   }
