@@ -20,9 +20,9 @@
  */
 class DisplayWord {
  private:
-  byte column_;
-  byte row_;
-  byte length_;
+  uint8_t column_;
+  uint8_t row_;
+  uint8_t length_;
 
  public:
   /*!
@@ -32,41 +32,41 @@ class DisplayWord {
    * \param[in] row The row, counted from 0.
    * \param[in] length The number of letters.
    */
-  constexpr DisplayWord(byte column, byte row, byte length)
+  constexpr DisplayWord(uint8_t column, uint8_t row, uint8_t length)
       : column_{column}, row_{row}, length_{length} {}
 
   /*! \brief Makes a word of length 0 at column 0 of row 0, which lights nothing. */
   constexpr DisplayWord() : column_{0u}, row_{0u}, length_{0u} {}
 
   /*! \brief Returns the number of letters. */
-  [[nodiscard]] byte GetLength() const { return length_; }
+  [[nodiscard]] uint8_t GetLength() const { return length_; }
 
   /*! \brief Returns the row, counted from 0. */
-  [[nodiscard]] byte GetRow() const { return row_; }
+  [[nodiscard]] uint8_t GetRow() const { return row_; }
 
   /*! \brief Returns the column of the first letter, counted from 0. */
-  [[nodiscard]] byte GetColumn() const { return column_; }
+  [[nodiscard]] uint8_t GetColumn() const { return column_; }
 
   /*!
    * \brief Sets the number of letters.
    *
    * \param[in] length The number of letters.
    */
-  void SetLength(byte length) { length_ = length; }
+  void SetLength(uint8_t length) { length_ = length; }
 
   /*!
    * \brief Sets the row.
    *
    * \param[in] row The row, counted from 0.
    */
-  void SetRow(byte row) { row_ = row; }
+  void SetRow(uint8_t row) { row_ = row; }
 
   /*!
    * \brief Sets the column of the first letter.
    *
    * \param[in] column The column, counted from 0.
    */
-  void SetColumn(byte column) { column_ = column; }
+  void SetColumn(uint8_t column) { column_ = column; }
 };
 
 #endif  // WORDCLOCK_SRC_DISPLAY_DISPLAYWORD_H_

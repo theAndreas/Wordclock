@@ -44,7 +44,7 @@ namespace display_characters {
 constexpr char kNoCharacter{'\0'};
 
 /*! \brief The letters of the grid, by id: one per letter, in the order of their index. */
-enum class CharacterIdType : byte {
+enum class CharacterIdType : uint8_t {
   kE1,                /*!< The E of ES, column 0 of row 0. */
   kS1,                /*!< The S of ES, column 1 of row 0. */
   kK1,                /*!< The filler K, column 2 of row 0. */
@@ -159,7 +159,7 @@ enum class CharacterIdType : byte {
 };
 
 /*! \brief The number of letters of the grid, DISPLAY_CHARACTERS_NUMBER_OF_CHARACTERS. */
-constexpr byte kNumberOfCharacters{static_cast<byte>(CharacterIdType::kNumberOfCharacters)};
+constexpr uint8_t kNumberOfCharacters{static_cast<uint8_t>(CharacterIdType::kNumberOfCharacters)};
 static_assert(kNumberOfCharacters == DISPLAY_CHARACTERS_NUMBER_OF_CHARACTERS,
               "display_characters: one character id per letter of the plate");
 
@@ -173,7 +173,7 @@ using DisplayCharactersTableElementType = char;
  * \param[in] row The row of the grid, counted from 0.
  * \return The letter, or kNoCharacter if `column` or `row` lies off the grid.
  */
-char GetCharacter(byte column, byte row);
+char GetCharacter(uint8_t column, uint8_t row);
 
 /*!
  * \brief Returns the letter at `index`.
@@ -181,7 +181,7 @@ char GetCharacter(byte column, byte row);
  * \param[in] index The index of the letter, counted from 0 row by row.
  * \return The letter, or kNoCharacter if `index` lies off the grid.
  */
-char GetCharacter(byte index);
+char GetCharacter(uint8_t index);
 
 /*!
  * \brief Returns the letter `character_id` names.
@@ -199,7 +199,7 @@ char GetCharacter(CharacterIdType character_id);
  * \param[in] row The row of the grid, counted from 0.
  * \return The letter, or utl::IndexError::kOutOfRange if `column` or `row` lies off the grid.
  */
-utl::Result<char> GetCharacterAt(byte column, byte row);
+utl::Result<char> GetCharacterAt(uint8_t column, uint8_t row);
 
 /*!
  * \brief Returns the letter at `index`, or why not.
@@ -207,7 +207,7 @@ utl::Result<char> GetCharacterAt(byte column, byte row);
  * \param[in] index The index of the letter, counted from 0 row by row.
  * \return The letter, or utl::IndexError::kOutOfRange if `index` lies off the grid.
  */
-utl::Result<char> GetCharacterAt(byte index);
+utl::Result<char> GetCharacterAt(uint8_t index);
 
 /*!
  * \brief Returns the letter `character_id` names, or why not.
@@ -234,7 +234,9 @@ constexpr bool IsCharacterIdValid(CharacterIdType character_id) {
  * \param[in] index The index.
  * \return True if it lies below DISPLAY_CHARACTERS_NUMBER_OF_CHARACTERS.
  */
-constexpr bool IsIndexValid(byte index) { return index < DISPLAY_CHARACTERS_NUMBER_OF_CHARACTERS; }
+constexpr bool IsIndexValid(uint8_t index) {
+  return index < DISPLAY_CHARACTERS_NUMBER_OF_CHARACTERS;
+}
 
 /*!
  * \brief Returns whether `column` and `row` lie on the grid.
@@ -244,7 +246,7 @@ constexpr bool IsIndexValid(byte index) { return index < DISPLAY_CHARACTERS_NUMB
  * \return True if `column` lies below DISPLAY_CHARACTERS_NUMBER_OF_COLUMNS and `row` below
  *         DISPLAY_CHARACTERS_NUMBER_OF_ROWS.
  */
-constexpr bool IsColumnAndRowValid(byte column, byte row) {
+constexpr bool IsColumnAndRowValid(uint8_t column, uint8_t row) {
   return (column < DISPLAY_CHARACTERS_NUMBER_OF_COLUMNS) &&
          (row < DISPLAY_CHARACTERS_NUMBER_OF_ROWS);
 }
@@ -261,7 +263,7 @@ constexpr bool IsColumnAndRowValid(byte column, byte row) {
  *       were the other way round here, so a caller that read the two side by side got a silent
  *       swap.
  */
-void IndexToColumnAndRow(byte index, byte& column, byte& row);
+void IndexToColumnAndRow(uint8_t index, uint8_t& column, uint8_t& row);
 
 /*!
  * \brief Returns the index of the letter at `column` and `row`.
@@ -272,8 +274,8 @@ void IndexToColumnAndRow(byte index, byte& column, byte& row);
  * \param[in] row The row, counted from 0.
  * \return `row` times DISPLAY_CHARACTERS_NUMBER_OF_COLUMNS plus `column`.
  */
-constexpr byte ColumnAndRowToIndex(byte column, byte row) {
-  return static_cast<byte>((row * DISPLAY_CHARACTERS_NUMBER_OF_COLUMNS) + column);
+constexpr uint8_t ColumnAndRowToIndex(uint8_t column, uint8_t row) {
+  return static_cast<uint8_t>((row * DISPLAY_CHARACTERS_NUMBER_OF_COLUMNS) + column);
 }
 }  // namespace display_characters
 

@@ -19,7 +19,7 @@ void Display::Init() {
   state_ = StateType::kInit;
 }
 
-void Display::SetBrightness(byte brightness) {
+void Display::SetBrightness(uint8_t brightness) {
   /* only the wish is stored here, what reaches the LEDs is CalcBrightness() */
   brightness_.SetBrightness(brightness);
   ApplyBrightness();
@@ -33,7 +33,7 @@ void Display::ApplyBrightness() {
    */
   ApplyCurrentLimit();
 
-  byte const brightness{brightness_.CalcBrightness()};
+  uint8_t const brightness{brightness_.CalcBrightness()};
 
   /*
    * Nothing to do while the calculated value stays put, which is the normal case: only
@@ -51,7 +51,7 @@ void Display::ApplyBrightness() {
    * once, so the two are combined here rather than kept apart as ApplyCurrentLimit() does
    * for the other path.
    */
-  byte const limit{GetCurrentLimit()};
+  uint8_t const limit{GetCurrentLimit()};
   pixel_stripe_.get().SetBrightness((brightness < limit) ? brightness : limit);
   applied_current_limit_ = limit;
 #else
@@ -99,10 +99,10 @@ void Display::ApplyColorAndCurrentLimit() {
  * falls behind - the same argument persistence::Gather() is built on. One pass over the
  * display per task run, next to the pass ApplyColor() already makes.
  */
-byte Display::GetNumberOfLitPixels() const {
+uint8_t Display::GetNumberOfLitPixels() const {
   static_assert(DISPLAY_NUMBER_OF_PIXELS <= 255u,
                 "Display: a larger display needs a wider lit count");
-  byte count{0u};
+  uint8_t count{0u};
 
   for (IndexType index{0u}; index < DISPLAY_NUMBER_OF_PIXELS; index++) {
     if (GetPixel(index)) {
@@ -126,7 +126,7 @@ byte Display::GetNumberOfLitPixels() const {
  * strip be budgeted as whatever pale colour happens to be stored underneath it - which is a
  * guess in the one direction this must never guess.
  */
-byte Display::GetCurrentLimit() const {
+uint8_t Display::GetCurrentLimit() const {
   Pixel const shown{color_.GetColorToShow()};
   uint16_t const channel_sum{
       display_current_limit::ToChannelSum(shown.GetRed(), shown.GetGreen(), shown.GetBlue())};
@@ -152,7 +152,7 @@ void Display::ApplyCurrentLimit() {
     return;
   }
 
-  byte const limit{GetCurrentLimit()};
+  uint8_t const limit{GetCurrentLimit()};
 
   if (limit == applied_current_limit_) {
     return;
@@ -171,14 +171,14 @@ void Display::ResumeAtCurrentLimit() {
   pixel_stripe_.get().SetBrightness(applied_current_limit_);
 }
 
-utl::Status Display::SetWord(WordIdType word_id, byte max_length) {
+utl::Status Display::SetWord(WordIdType word_id, uint8_t max_length) {
   if (word_id >= WordIdType::kNumberOfWords) {
     return utl::IndexError::kOutOfRange;
   }
   DisplayWord const word{display_words::GetDisplayWord(word_id)};
-  byte const word_length{word.GetLength()};
+  uint8_t const word_length{word.GetLength()};
   bool const whole{(max_length == kWordLengthUnlimited) || (max_length >= word_length)};
-  byte const length{whole ? word_length : max_length};
+  uint8_t const length{whole ? word_length : max_length};
 
   // Every letter of a word of the table lies on the grid, as TestEveryWordLiesOnTheGrid checks,
   // so none of the writes can fail, and none is asked.
@@ -209,25 +209,25 @@ void Display::ClearWords() {
 }
 
 utl::Result<Display::PixelValueType> Display::GetPixelAt(IndexType index) const {
-  byte const column{IndexToColumn(index)};
-  byte const row{IndexToRow(index)};
+  uint8_t const column{IndexToColumn(index)};
+  uint8_t const row{IndexToRow(index)};
   return GetPixelAt(column, row);
 }
 
 Display::PixelValueType Display::GetPixel(IndexType index) const {
-  byte const column{IndexToColumn(index)};
-  byte const row{IndexToRow(index)};
+  uint8_t const column{IndexToColumn(index)};
+  uint8_t const row{IndexToRow(index)};
   return GetPixel(column, row);
 }
 
-utl::Result<Display::PixelValueType> Display::GetPixelAt(byte column, byte row) const {
+utl::Result<Display::PixelValueType> Display::GetPixelAt(uint8_t column, uint8_t row) const {
   if (!IsColumnAndRowValid(column, row)) {
     return utl::IndexError::kOutOfRange;
   }
   return GetPixel(column, row);
 }
 
-Display::PixelValueType Display::GetPixel(byte column, byte row) const {
+Display::PixelValueType Display::GetPixel(uint8_t column, uint8_t row) const {
   if (!IsColumnAndRowValid(column, row)) {
     return false;
   }
@@ -238,7 +238,7 @@ Display::PixelValueType Display::GetPixel(byte column, byte row) const {
   return (pixel.GetRed() != 0u) || (pixel.GetGreen() != 0u) || (pixel.GetBlue() != 0u);
 }
 
-utl::Status Display::SetPixel(byte column, byte row) {
+utl::Status Display::SetPixel(uint8_t column, uint8_t row) {
   if (!IsColumnAndRowValid(column, row)) {
     return utl::IndexError::kOutOfRange;
   }
@@ -246,7 +246,7 @@ utl::Status Display::SetPixel(byte column, byte row) {
   return pixel_stripe_.get().SetPixel(ToIndex(column, row), GetColorToWrite());
 }
 
-Pixel Display::GetColorDimmed(byte brightness) const {
+Pixel Display::GetColorDimmed(uint8_t brightness) const {
   // the display color stays the only color, the brightness just dimms it. It comes
   // on top of the display brightness, which is already part of the color here.
   Pixel pixel_color{GetColorToWrite()};
@@ -255,7 +255,7 @@ Pixel Display::GetColorDimmed(byte brightness) const {
   return pixel_color;
 }
 
-utl::Status Display::SetPixel(byte column, byte row, byte brightness) {
+utl::Status Display::SetPixel(uint8_t column, uint8_t row, uint8_t brightness) {
   if (!IsColumnAndRowValid(column, row)) {
     return utl::IndexError::kOutOfRange;
   }
@@ -264,12 +264,12 @@ utl::Status Display::SetPixel(byte column, byte row, byte brightness) {
 }
 
 utl::Status Display::SetPixel(IndexType index) {
-  byte const column{IndexToColumn(index)};
-  byte const row{IndexToRow(index)};
+  uint8_t const column{IndexToColumn(index)};
+  uint8_t const row{IndexToRow(index)};
   return SetPixel(column, row);
 }
 
-utl::Status Display::ClearPixel(byte column, byte row) {
+utl::Status Display::ClearPixel(uint8_t column, uint8_t row) {
   if (!IsColumnAndRowValid(column, row)) {
     return utl::IndexError::kOutOfRange;
   }
@@ -278,12 +278,12 @@ utl::Status Display::ClearPixel(byte column, byte row) {
 }
 
 utl::Status Display::ClearPixel(IndexType index) {
-  byte const column{IndexToColumn(index)};
-  byte const row{IndexToRow(index)};
+  uint8_t const column{IndexToColumn(index)};
+  uint8_t const row{IndexToRow(index)};
   return ClearPixel(column, row);
 }
 
-utl::Status Display::TogglePixel(byte column, byte row) {
+utl::Status Display::TogglePixel(uint8_t column, uint8_t row) {
   if (!IsColumnAndRowValid(column, row)) {
     return utl::IndexError::kOutOfRange;
   }
@@ -300,60 +300,60 @@ utl::Status Display::TogglePixel(byte column, byte row) {
 }
 
 utl::Status Display::TogglePixel(IndexType index) {
-  byte const column{IndexToColumn(index)};
-  byte const row{IndexToRow(index)};
+  uint8_t const column{IndexToColumn(index)};
+  uint8_t const row{IndexToRow(index)};
   return TogglePixel(column, row);
 }
 
-utl::Result<Display::PixelRowType> Display::GetPixelRowAt(byte row) const {
+utl::Result<Display::PixelRowType> Display::GetPixelRowAt(uint8_t row) const {
   if (row >= DISPLAY_NUMBER_OF_ROWS) {
     return utl::IndexError::kOutOfRange;
   }
   return GetPixelRow(row);
 }
 
-Display::PixelRowType Display::GetPixelRow(byte row) const {
+Display::PixelRowType Display::GetPixelRow(uint8_t row) const {
   utl::Bit<PixelRowType> pixel_row;
 
   for (uint_fast8_t column{0}; column < DISPLAY_NUMBER_OF_COLUMNS; column++) {
-    pixel_row[static_cast<uint8_t>(column)] = GetPixel(static_cast<byte>(column), row);
+    pixel_row[static_cast<uint8_t>(column)] = GetPixel(static_cast<uint8_t>(column), row);
   }
   return pixel_row.value();
 }
 
-utl::Result<Display::PixelColumnType> Display::GetPixelColumnAt(byte column) const {
+utl::Result<Display::PixelColumnType> Display::GetPixelColumnAt(uint8_t column) const {
   if (column >= DISPLAY_NUMBER_OF_COLUMNS) {
     return utl::IndexError::kOutOfRange;
   }
   return GetPixelColumn(column);
 }
 
-Display::PixelColumnType Display::GetPixelColumn(byte column) const {
+Display::PixelColumnType Display::GetPixelColumn(uint8_t column) const {
   utl::Bit<PixelColumnType> pixel_column;
 
   for (uint_fast8_t row{0}; row < DISPLAY_NUMBER_OF_ROWS; row++) {
-    pixel_column[static_cast<uint8_t>(row)] = GetPixel(column, static_cast<byte>(row));
+    pixel_column[static_cast<uint8_t>(row)] = GetPixel(column, static_cast<uint8_t>(row));
   }
   return pixel_column.value();
 }
 
-utl::Status Display::SetPixelRow(byte row, PixelRowType pixel_row) {
+utl::Status Display::SetPixelRow(uint8_t row, PixelRowType pixel_row) {
   if (row >= DISPLAY_NUMBER_OF_ROWS) {
     return utl::IndexError::kOutOfRange;
   }
   for (uint_fast8_t column{0}; column < DISPLAY_NUMBER_OF_COLUMNS; column++) {
-    WritePixel(static_cast<byte>(column), row,
+    WritePixel(static_cast<uint8_t>(column), row,
                utl::Bit<PixelRowType>::ReadBit(pixel_row, static_cast<uint8_t>(column)));
   }
   return utl::Status::Ok();
 }
 
-utl::Status Display::SetPixelColumn(byte column, PixelRowType pixel_column) {
+utl::Status Display::SetPixelColumn(uint8_t column, PixelRowType pixel_column) {
   if (column >= DISPLAY_NUMBER_OF_COLUMNS) {
     return utl::IndexError::kOutOfRange;
   }
   for (uint_fast8_t row{0}; row < DISPLAY_NUMBER_OF_ROWS; row++) {
-    WritePixel(column, static_cast<byte>(row),
+    WritePixel(column, static_cast<uint8_t>(row),
                utl::Bit<PixelRowType>::ReadBit(pixel_column, static_cast<uint8_t>(row)));
   }
   return utl::Status::Ok();
@@ -378,17 +378,17 @@ Display::Display(ColorType red, ColorType green, ColorType blue)
 #endif
 }
 
-byte Display::TransformToSerpentine(byte column, byte row) {
+uint8_t Display::TransformToSerpentine(uint8_t column, uint8_t row) {
   // An odd row runs from right to left.
-  byte const column_in_row{utl::Bit<byte>::ReadBit(row, 0u)
-                               ? static_cast<byte>(DISPLAY_NUMBER_OF_COLUMNS - column - 1u)
-                               : column};
-  return static_cast<byte>((row * DISPLAY_NUMBER_OF_COLUMNS) + column_in_row);
+  uint8_t const column_in_row{utl::Bit<uint8_t>::ReadBit(row, 0u)
+                                  ? static_cast<uint8_t>(DISPLAY_NUMBER_OF_COLUMNS - column - 1u)
+                                  : column};
+  return static_cast<uint8_t>((row * DISPLAY_NUMBER_OF_COLUMNS) + column_in_row);
 }
 
-byte Display::TransformToSerpentine(IndexType index) {
-  byte const column{IndexToColumn(index)};
-  byte const row{IndexToRow(index)};
+uint8_t Display::TransformToSerpentine(IndexType index) {
+  uint8_t const column{IndexToColumn(index)};
+  uint8_t const row{IndexToRow(index)};
 
   return TransformToSerpentine(column, row);
 }

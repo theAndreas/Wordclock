@@ -10,11 +10,11 @@
 
 #include "GammaCorrection/gamma_correction.h"
 
-byte DisplayBrightness::CalcBrightnessCorrected() const {
+uint8_t DisplayBrightness::CalcBrightnessCorrected() const {
   return gamma_correction::Correct(brightness_);
 }
 
-byte DisplayBrightness::CalcBrightnessAutomaticCorrected() const {
+uint8_t DisplayBrightness::CalcBrightnessAutomaticCorrected() const {
   return CalcBrightnessAutomatic(gamma_correction::Correct(brightness_));
 }
 
@@ -25,7 +25,7 @@ byte DisplayBrightness::CalcBrightnessAutomaticCorrected() const {
  * it - and it put a living room at 100 lx a sixth of a percent up a scale that ends at
  * the sensor's 65535, so the automatic held every indoor clock at its floor.
  */
-byte DisplayBrightness::CalcBrightnessAutomatic(byte brightness) {
+uint8_t DisplayBrightness::CalcBrightnessAutomatic(uint8_t brightness) {
   Illuminance const& sensor{Illuminance::GetInstance()};
 
   if (brightness < kBrightnessAutomaticMinValue) {
@@ -37,7 +37,7 @@ byte DisplayBrightness::CalcBrightnessAutomatic(byte brightness) {
                                                           sensor.GetCalibrationValuesMaxValue()));
 }
 
-byte DisplayBrightness::CalcConfiguredBrightness() const {
+uint8_t DisplayBrightness::CalcConfiguredBrightness() const {
   if (use_gamma_correction_) {
     return use_automatic_ ? CalcBrightnessAutomaticCorrected() : CalcBrightnessCorrected();
   }
@@ -51,8 +51,8 @@ void DisplayBrightness::ResetToDefaults() {
   night_level_ = kFadeLevelFull;
 }
 
-byte DisplayBrightness::CalcBrightness() const {
-  byte value{CalcConfiguredBrightness()};
+uint8_t DisplayBrightness::CalcBrightness() const {
+  uint8_t value{CalcConfiguredBrightness()};
 
   if (night_level_ != kFadeLevelFull) {
     value = ScaleByLevel(value, night_level_);

@@ -37,29 +37,29 @@ class DisplayBrightness {
  private:
   // What a clock starts with, and what the reset puts back - named once so the two
   // cannot drift apart.
-  static constexpr byte kBrightnessInitValue{255u};
+  static constexpr uint8_t kBrightnessInitValue{255u};
   static constexpr bool kUseAutomaticInitValue{false};
   static constexpr bool kUseGammaCorrectionInitValue{false};
   // What a fade scales the result by. Full means there is no fade, which is the state
   // everything but a running AnimationFade is in.
-  static constexpr byte kFadeLevelFull{255u};
+  static constexpr uint8_t kFadeLevelFull{255u};
 
-  byte brightness_{kBrightnessInitValue};
-  byte fade_level_{kFadeLevelFull};
+  uint8_t brightness_{kBrightnessInitValue};
+  uint8_t fade_level_{kFadeLevelFull};
   /*
    * The night switch's own scaling, kept apart from fade_level_ although it does the same
    * arithmetic. A fade belongs to a running animation, which clears it when it ends -
    * and an animation ending in the small hours would take the night dimming with it.
    */
-  byte night_level_{kFadeLevelFull};
+  uint8_t night_level_{kFadeLevelFull};
   bool use_automatic_{kUseAutomaticInitValue};
   bool use_gamma_correction_{kUseGammaCorrectionInitValue};
 
   static constexpr float kAutomaticCorrectionFactor{1.0f};
-  static constexpr byte kBrightnessMaxValue{255};
-  static constexpr byte kBrightnessAutomaticMinValue{8u};
+  static constexpr uint8_t kBrightnessMaxValue{255};
+  static constexpr uint8_t kBrightnessAutomaticMinValue{8u};
 
-  static byte CalcBrightnessAutomatic(byte brightness);
+  static uint8_t CalcBrightnessAutomatic(uint8_t brightness);
 
   /*
    * Where the reading sits between the bounds: 0 at the dark one, 1 at the bright one.
@@ -83,24 +83,24 @@ class DisplayBrightness {
   }
   // Never darker than kBrightnessAutomaticMinValue: a display the automatic took all the
   // way down reads as a clock that has failed, not as a dark room.
-  static constexpr byte ToAutomaticLevel(byte brightness, float illuminance_factor) {
-    byte const level{static_cast<byte>(static_cast<float>(brightness) * illuminance_factor *
-                                       kAutomaticCorrectionFactor)};
+  static constexpr uint8_t ToAutomaticLevel(uint8_t brightness, float illuminance_factor) {
+    uint8_t const level{static_cast<uint8_t>(static_cast<float>(brightness) * illuminance_factor *
+                                             kAutomaticCorrectionFactor)};
 
     return (level < kBrightnessAutomaticMinValue) ? kBrightnessAutomaticMinValue : level;
   }
   // The same shape as Pixel's own dimming: a level of 255 leaves the value alone, and any
   // lower level scales it by (level + 1) / 256, rounding down - so a small value can reach 0.
-  static constexpr byte ScaleByLevel(byte value, byte level) {
-    return static_cast<byte>(
+  static constexpr uint8_t ScaleByLevel(uint8_t value, uint8_t level) {
+    return static_cast<uint8_t>(
         utl::Bit<unsigned>::ShiftDown(static_cast<unsigned>(value) * (level + 1u), 8u));
   }
 
-  [[nodiscard]] byte CalcBrightnessCorrected() const;
-  [[nodiscard]] byte CalcBrightnessAutomatic() const {
+  [[nodiscard]] uint8_t CalcBrightnessCorrected() const;
+  [[nodiscard]] uint8_t CalcBrightnessAutomatic() const {
     return CalcBrightnessAutomatic(brightness_);
   }
-  [[nodiscard]] byte CalcBrightnessAutomaticCorrected() const;
+  [[nodiscard]] uint8_t CalcBrightnessAutomaticCorrected() const;
 
  public:
   /*!
@@ -110,7 +110,7 @@ class DisplayBrightness {
   constexpr DisplayBrightness() = default;
 
   /*! \brief Returns the brightness set, 0 to 255, before anything is applied to it. */
-  [[nodiscard]] byte GetBrightness() const { return brightness_; }
+  [[nodiscard]] uint8_t GetBrightness() const { return brightness_; }
 
   /*!
    * \brief Returns the brightness set after the gamma correction and the automatic, where each is
@@ -122,7 +122,7 @@ class DisplayBrightness {
    *
    * \return The brightness, 0 to 255.
    */
-  [[nodiscard]] byte CalcConfiguredBrightness() const;
+  [[nodiscard]] uint8_t CalcConfiguredBrightness() const;
 
   /*! \brief Returns whether the automatic follows the light sensor. */
   [[nodiscard]] bool GetUseAutomatic() const { return use_automatic_; }
@@ -135,7 +135,7 @@ class DisplayBrightness {
    *
    * \param[in] brightness The brightness, 0 to 255.
    */
-  void SetBrightness(byte brightness) { brightness_ = brightness; }
+  void SetBrightness(uint8_t brightness) { brightness_ = brightness; }
 
   /*!
    * \brief Switches the automatic on or off.
@@ -200,10 +200,10 @@ class DisplayBrightness {
    *
    * \return The brightness, 0 to 255.
    */
-  [[nodiscard]] byte CalcBrightness() const;
+  [[nodiscard]] uint8_t CalcBrightness() const;
 
   /*! \brief Returns how dark a fade has made the display, 255 being not at all. */
-  [[nodiscard]] byte GetFadeLevel() const { return fade_level_; }
+  [[nodiscard]] uint8_t GetFadeLevel() const { return fade_level_; }
 
   /*!
    * \brief Sets how dark a fade makes the display.
@@ -213,13 +213,13 @@ class DisplayBrightness {
    *
    * \param[in] level 255 for no fade, anything lower for darker, down to 0 for dark.
    */
-  void SetFadeLevel(byte level) { fade_level_ = level; }
+  void SetFadeLevel(uint8_t level) { fade_level_ = level; }
 
   /*! \brief Ends the fade: puts the fade level back to 255. */
   void ClearFade() { fade_level_ = kFadeLevelFull; }
 
   /*! \brief Returns how dark the night switch has made the display, 255 being not at all. */
-  [[nodiscard]] byte GetNightLevel() const { return night_level_; }
+  [[nodiscard]] uint8_t GetNightLevel() const { return night_level_; }
 
   /*!
    * \brief Sets how dark the night switch makes the display.
@@ -230,7 +230,7 @@ class DisplayBrightness {
    *
    * \param[in] level 255 for no dimming, anything lower for darker, down to 0 for dark.
    */
-  void SetNightLevel(byte level) { night_level_ = level; }
+  void SetNightLevel(uint8_t level) { night_level_ = level; }
 
   /*! \brief Ends the night's dimming: puts the night level back to 255. */
   void ClearNight() { night_level_ = kFadeLevelFull; }

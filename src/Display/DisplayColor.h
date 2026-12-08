@@ -40,7 +40,7 @@ class DisplayColor {
  private:
   // White, and named rather than written into the member below alone: it is also what
   // the reset puts back, and two literals could drift apart.
-  static constexpr byte kColorInitValue{255u};
+  static constexpr uint8_t kColorInitValue{255u};
 
   Pixel color_{kColorInitValue, kColorInitValue, kColorInitValue};
 
@@ -65,7 +65,7 @@ class DisplayColor {
    * is the other way round - lifting it to 1 like the rest put a trace of green and blue
    * into a pure red, which is a different colour rather than a dimmer one.
    */
-  static constexpr byte DimmColor(byte color, byte brightness) {
+  static constexpr uint8_t DimmColor(uint8_t color, uint8_t brightness) {
     if (color == 0u) {
       return 0u;
     }
@@ -76,10 +76,10 @@ class DisplayColor {
      * as in the other scalings by a byte: newlib makes that an unsigned short where the compiler
      * names none, as clang reading the ESP32 does, and an unsigned short promotes to int again.
      */
-    byte const dimmed_color{static_cast<byte>(
+    uint8_t const dimmed_color{static_cast<uint8_t>(
         utl::Bit<unsigned>::ShiftDown(static_cast<unsigned>(color) * brightness, 8u))};
     // A channel that is on is never dimmed to off.
-    return (dimmed_color == 0u) ? byte{1u} : dimmed_color;
+    return (dimmed_color == 0u) ? uint8_t{1u} : dimmed_color;
   }
 #endif
 
@@ -101,26 +101,26 @@ class DisplayColor {
   [[nodiscard]] Pixel GetColorToShow() const { return cycle_active_ ? cycle_color_ : color_; }
 
   /*! \brief Returns the red channel of the colour set. */
-  [[nodiscard]] byte GetColorRed() const { return color_.GetRed(); }
+  [[nodiscard]] uint8_t GetColorRed() const { return color_.GetRed(); }
 
   /*! \brief Returns the green channel of the colour set. */
-  [[nodiscard]] byte GetColorGreen() const { return color_.GetGreen(); }
+  [[nodiscard]] uint8_t GetColorGreen() const { return color_.GetGreen(); }
 
   /*! \brief Returns the blue channel of the colour set. */
-  [[nodiscard]] byte GetColorBlue() const { return color_.GetBlue(); }
+  [[nodiscard]] uint8_t GetColorBlue() const { return color_.GetBlue(); }
 
 #if DISPLAY_COLOR_SUPPORT_DIMMING
   /*! \brief Returns the dimmed copy, as it was last dimmed. */
   [[nodiscard]] Pixel GetColorDimmed() const { return color_dimmed_; }
 
   /*! \brief Returns the red channel of the dimmed copy. */
-  [[nodiscard]] byte GetColorRedDimmed() const { return color_dimmed_.GetRed(); }
+  [[nodiscard]] uint8_t GetColorRedDimmed() const { return color_dimmed_.GetRed(); }
 
   /*! \brief Returns the green channel of the dimmed copy. */
-  [[nodiscard]] byte GetColorGreenDimmed() const { return color_dimmed_.GetGreen(); }
+  [[nodiscard]] uint8_t GetColorGreenDimmed() const { return color_dimmed_.GetGreen(); }
 
   /*! \brief Returns the blue channel of the dimmed copy. */
-  [[nodiscard]] byte GetColorBlueDimmed() const { return color_dimmed_.GetBlue(); }
+  [[nodiscard]] uint8_t GetColorBlueDimmed() const { return color_dimmed_.GetBlue(); }
 #endif
 
   /*!
@@ -135,21 +135,21 @@ class DisplayColor {
    *
    * \param[in] red The red channel, 0 to 255.
    */
-  void SetColorRed(byte red) { color_.SetRed(red); }
+  void SetColorRed(uint8_t red) { color_.SetRed(red); }
 
   /*!
    * \brief Sets the green channel of the colour.
    *
    * \param[in] green The green channel, 0 to 255.
    */
-  void SetColorGreen(byte green) { color_.SetGreen(green); }
+  void SetColorGreen(uint8_t green) { color_.SetGreen(green); }
 
   /*!
    * \brief Sets the blue channel of the colour.
    *
    * \param[in] blue The blue channel, 0 to 255.
    */
-  void SetColorBlue(byte blue) { color_.SetBlue(blue); }
+  void SetColorBlue(uint8_t blue) { color_.SetBlue(blue); }
 
   /*!
    * \brief Returns whether the colour cycle runs, so that its colour is the one shown.
@@ -211,7 +211,7 @@ class DisplayColor {
    *
    * \param[in] brightness The brightness, 0 to 255.
    */
-  void DimmColorRed(byte brightness) {
+  void DimmColorRed(uint8_t brightness) {
     color_dimmed_.SetRed(DimmColor(GetColorToShow().GetRed(), brightness));
   }
 
@@ -223,7 +223,7 @@ class DisplayColor {
    *
    * \param[in] brightness The brightness, 0 to 255.
    */
-  void DimmColorGreen(byte brightness) {
+  void DimmColorGreen(uint8_t brightness) {
     color_dimmed_.SetGreen(DimmColor(GetColorToShow().GetGreen(), brightness));
   }
 
@@ -235,7 +235,7 @@ class DisplayColor {
    *
    * \param[in] brightness The brightness, 0 to 255.
    */
-  void DimmColorBlue(byte brightness) {
+  void DimmColorBlue(uint8_t brightness) {
     color_dimmed_.SetBlue(DimmColor(GetColorToShow().GetBlue(), brightness));
   }
 
@@ -249,7 +249,7 @@ class DisplayColor {
    * \param[in] brightness The brightness, 0 to 255.
    * \note A brightness of 0 leaves every channel the colour has at 1, not at 0.
    */
-  void DimmColors(byte brightness) {
+  void DimmColors(uint8_t brightness) {
     DimmColorRed(brightness);
     DimmColorGreen(brightness);
     DimmColorBlue(brightness);
