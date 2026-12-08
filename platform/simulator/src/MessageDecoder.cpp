@@ -10,11 +10,7 @@
 
 #include <wx/tokenzr.h>
 
-// Local to this file, so Doxygen leaves it out.
-/*! \cond */
-/* Counted rather than written out, so a value list and its length cannot drift apart. */
-#define NUMBER_OF(Array) static_cast<byte>(sizeof(Array) / sizeof((Array)[0]))
-/*! \endcond */
+#include <iterator>
 
 char const* const MessageDecoder::kCommandIndent{"   "};
 char const* const MessageDecoder::kArgumentIndent{"      "};
@@ -200,16 +196,18 @@ wxString MessageDecoder::DescribeErrorPart(wxString const& part, char const* ind
 
   if (part.StartsWith(kApiPrefix, &rest)) {
     return indent +
-           DescribeValue(kApiPrefix, rest.BeforeFirst(kErrorPartDelimiter),
-                         ValueNamesType{kApiValueNames, NUMBER_OF(kApiValueNames)}) +
+           DescribeValue(
+               kApiPrefix, rest.BeforeFirst(kErrorPartDelimiter),
+               ValueNamesType{kApiValueNames, static_cast<byte>(std::size(kApiValueNames))}) +
            _T("\n") + DescribeErrorPart(rest.AfterFirst(kErrorPartDelimiter), indent);
   }
 
   if (part.StartsWith(kErrorPrefix, &rest)) {
     wxString described{
         indent +
-        DescribeValue(kErrorPrefix, rest.BeforeFirst(kErrorPartDelimiter),
-                      ValueNamesType{kErrorValueNames, NUMBER_OF(kErrorValueNames)}) +
+        DescribeValue(
+            kErrorPrefix, rest.BeforeFirst(kErrorPartDelimiter),
+            ValueNamesType{kErrorValueNames, static_cast<byte>(std::size(kErrorValueNames))}) +
         _T("\n")};
 
     /* Only the shape that names an option has anything after the delimiter. */

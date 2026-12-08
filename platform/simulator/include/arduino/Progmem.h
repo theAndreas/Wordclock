@@ -43,6 +43,8 @@ class __FlashStringHelper;  // NOLINT(bugprone-reserved-identifier): the Arduino
  *
  * \param[in] x The string literal.
  */
+// A macro as Arduino's F() is, which the core calls by that name.
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
 #define F(x) (reinterpret_cast<const __FlashStringHelper*>(x))
 
 // NOLINTBEGIN(readability-identifier-naming): avr-libc's names, by which the firmware and Utl

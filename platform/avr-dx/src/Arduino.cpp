@@ -24,19 +24,26 @@
 
 // Local to this file, so Doxygen leaves it out.
 /*! \cond */
-/*
- * The asynchronous baud rate register, from the data sheet: the register counts in sixty-fourths,
- * over the sixteen samples per bit the receiver takes. Rounded rather than truncated, which keeps
- * the error inside the receiver's tolerance at the rates the console is used at.
- */
-#define ARDUINO_BAUD_REGISTER(Baudrate) \
-  static_cast<uint16_t>(((64uL * F_CPU) + (8uL * (Baudrate))) / (16uL * (Baudrate)))
-
 // One interrupt per millisecond. At 24 MHz the reload stays inside the counter's 16 bits,
 // so the time base needs no prescaler and keeps its full resolution.
 #define ARDUINO_TIMEBASE_COMPARE_VALUE static_cast<uint16_t>((F_CPU / 1000uL) - 1uL)
 
 namespace {
+// The asynchronous baud rate register counts in sixty-fourths, over the sixteen samples per bit
+// the receiver takes.
+constexpr uint32_t kBaudFractions{64uL};
+constexpr uint32_t kSamplesPerBit{16uL};
+
+/*
+ * The asynchronous baud rate register for `baudrate`, from the data sheet. Rounded rather than
+ * truncated, which keeps the error inside the receiver's tolerance at the rates the console is
+ * used at.
+ */
+constexpr uint16_t ToBaudRegister(uint32_t baudrate) {
+  return static_cast<uint16_t>(((kBaudFractions * F_CPU) + ((kSamplesPerBit / 2u) * baudrate)) /
+                               (kSamplesPerBit * baudrate));
+}
+
 // Power of two, so the wrap is a mask rather than a division - these run inside the
 // interrupt handlers the strip's timing budget is measured against.
 static_assert(utl::Bit<uint16_t>::ReadBitGroup(ARDUINO_SERIAL_TRANSMIT_BUFFER_SIZE,
@@ -184,7 +191,7 @@ uint32_t millis() {
 void SerialPort::begin(uint32_t baudrate) {
   ARDUINO_SERIAL_PORT.DIRSET = utl::Bit<uint8_t>::ToMask(ARDUINO_SERIAL_PIN_TXD);
 
-  ARDUINO_SERIAL_USART.BAUD = ARDUINO_BAUD_REGISTER(baudrate);
+  ARDUINO_SERIAL_USART.BAUD = ToBaudRegister(baudrate);
   ARDUINO_SERIAL_USART.CTRLC =
       utl::Bit<uint8_t>::Combine(USART_CMODE_ASYNCHRONOUS_gc, USART_CHSIZE_8BIT_gc,
                                  USART_PMODE_DISABLED_gc, USART_SBMODE_1BIT_gc);

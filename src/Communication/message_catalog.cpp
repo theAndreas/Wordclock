@@ -42,19 +42,23 @@ namespace message_catalog {
 // Everything up to the functions of the interface is local to this file, so Doxygen leaves it out.
 /*! \cond */
 
-// For the options the firmware bounds only by the width of the argument: the overlay
-// periods and endurances reject nothing but zero, and the speeds nothing at all.
-#define BYTE_MAX 255u
-
-// Counted rather than written out, so a value list and its length cannot drift apart.
-#define NUMBER_OF(Array) static_cast<byte>(sizeof(Array) / sizeof((Array)[0]))
-
 // The bounds of an option, measured off the firmware's own predicate instead of copied
-// from beside it.
+// from beside it. A macro, as it gives two initializers of the option, which no function can.
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
 #define MEASURED(ValueType, IsValid) \
   FindMinimum<ValueType>(IsValid), FindMaximum<ValueType>(IsValid)
 
 namespace {
+
+// For the options the firmware bounds only by the width of the argument: the overlay
+// periods and endurances reject nothing but zero, and the speeds nothing at all.
+constexpr uint16_t kByteMax{255u};
+
+// Counted rather than written out, so a value list and its length cannot drift apart.
+template <typename T, size_t N>
+constexpr byte NumberOf(T const (&)[N]) {
+  return static_cast<byte>(N);
+}
 
 /*
  * Walk the whole range of the value's own type and ask the firmware which values it
@@ -145,7 +149,7 @@ constexpr char const* const kRemoteProcedureValueNames[]{"Illuminance calibratio
  * RpcIdType::kNone has no name, hence the one.
  */
 static_assert(
-    NUMBER_OF(kRemoteProcedureValueNames) ==
+    NumberOf(kRemoteProcedureValueNames) ==
         (MsgCmdRemoteProcedureCallParser::kNumberOfProcedures - 1u),
     "the remote procedure names have fallen behind MsgCmdRemoteProcedureCallParser::RpcIdType");
 
@@ -226,21 +230,23 @@ constexpr char const* const kFontValueNames[]{
 
 // Where the values are named, the names are the range: the first one sits at the minimum
 // and there are as many values as names.
+// Four initializers of the option, as MEASURED gives two.
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
 #define NAMED(Minimum, Names) \
-  (Minimum), static_cast<uint16_t>((Minimum) + NUMBER_OF(Names) - 1u), Names, NUMBER_OF(Names)
+  (Minimum), static_cast<uint16_t>((Minimum) + NumberOf(Names) - 1u), Names, NumberOf(Names)
 
 // The options of MsgCmdRemoteProcedureCallParser. Starts at one, RpcIdType::kNone being left out.
 constexpr OptionType kRemoteProcedureCallOptions[]{
     {'P', "Procedure", ArgumentType::kUint8, NAMED(1u, kRemoteProcedureValueNames)}};
 
 // The options of MsgCmdDisplayColorParser.
-constexpr OptionType kDisplayColorOptions[]{{'R', "Red", ArgumentType::kUint8, 0u, BYTE_MAX},
-                                            {'G', "Green", ArgumentType::kUint8, 0u, BYTE_MAX},
-                                            {'B', "Blue", ArgumentType::kUint8, 0u, BYTE_MAX}};
+constexpr OptionType kDisplayColorOptions[]{{'R', "Red", ArgumentType::kUint8, 0u, kByteMax},
+                                            {'G', "Green", ArgumentType::kUint8, 0u, kByteMax},
+                                            {'B', "Blue", ArgumentType::kUint8, 0u, kByteMax}};
 
 // The options of MsgCmdDisplayBrightnessParser.
 constexpr OptionType kDisplayBrightnessOptions[]{
-    {'B', "Brightness", ArgumentType::kUint8, 0u, BYTE_MAX},
+    {'B', "Brightness", ArgumentType::kUint8, 0u, kByteMax},
     {'A', "Automatic", ArgumentType::kUint8, NAMED(0u, kBooleanValueNames)},
     {'G', "Gamma correction", ArgumentType::kUint8, NAMED(0u, kBooleanValueNames)}};
 
@@ -258,20 +264,20 @@ constexpr OptionType kDisplayPixelOptions[]{
  * lets those two share this table and simply stop one option short of it.
  */
 constexpr OptionType kOverlayOptions[]{
-    {'P', "Period (minutes)", ArgumentType::kUint8, 1u, BYTE_MAX},
-    {'E', "Endurance (s)", ArgumentType::kUint8, 1u, BYTE_MAX},
+    {'P', "Period (minutes)", ArgumentType::kUint8, 1u, kByteMax},
+    {'E', "Endurance (s)", ArgumentType::kUint8, 1u, kByteMax},
     {'M', "Month", ArgumentType::kUint8, 0u, 12u},
     {'D', "Day", ArgumentType::kUint8, 0u, 31u},
-    {'V', "Valid in days", ArgumentType::kUint8, 0u, BYTE_MAX},
+    {'V', "Valid in days", ArgumentType::kUint8, 0u, kByteMax},
     {'A', "Active", ArgumentType::kUint8, NAMED(0u, kBooleanValueNames)},
-    {'S', "Speed", ArgumentType::kUint8, 0u, BYTE_MAX},
+    {'S', "Speed", ArgumentType::kUint8, 0u, kByteMax},
     {'F', "Font", ArgumentType::kUint8, NAMED(0u, kFontValueNames)},
     {'T', "Text", ArgumentType::kString, 0u, 0u}};
 
 // The overlays that have no text of their own stop one short of the shared table. Derived
 // from its length rather than written out, so it follows if an option is added.
 constexpr byte kNumberOfOverlayOptionsWithoutText{
-    static_cast<byte>(NUMBER_OF(kOverlayOptions) - 1u)};
+    static_cast<byte>(NumberOf(kOverlayOptions) - 1u)};
 
 /*
  * Stopping one short only leaves out the text as long as the text is what sits last.
@@ -316,7 +322,7 @@ constexpr OptionType kNightSwitchOptions[]{
     {'M', "Start minute", ArgumentType::kUint8, 0u, 59u},
     {'E', "End hour", ArgumentType::kUint8, 0u, 23u},
     {'N', "End minute", ArgumentType::kUint8, 0u, 59u},
-    {'B', "Night brightness", ArgumentType::kUint8, 0u, BYTE_MAX}};
+    {'B', "Night brightness", ArgumentType::kUint8, 0u, kByteMax}};
 
 /*
  * MsgCmdColorCycleParser. The hue is read-only: it is where the wheel has got to, which is
@@ -326,7 +332,7 @@ constexpr OptionType kNightSwitchOptions[]{
  */
 constexpr OptionType kColorCycleOptions[]{
     {'A', "Active", ArgumentType::kUint8, NAMED(0u, kBooleanValueNames)},
-    {'S', "Speed", ArgumentType::kUint8, 0u, BYTE_MAX},
+    {'S', "Speed", ArgumentType::kUint8, 0u, kByteMax},
     {'H', "Hue", ArgumentType::kUint8, READ_ONLY}};
 
 /*
@@ -351,8 +357,8 @@ constexpr OptionType kClockModeOptions[]{
 constexpr OptionType kAnimationOptions[]{
     {'A', "Animation", ArgumentType::kUint8, NAMED(0u, kAnimationValueNames)},
     {'M', "Mode", ArgumentType::kUint8, NAMED(0u, kAnimationModeValueNames)},
-    {'S', "Speed", ArgumentType::kUint8, 0u, BYTE_MAX},
-    {'F', "Favourite", ArgumentType::kUint8, 0u, BYTE_MAX}};
+    {'S', "Speed", ArgumentType::kUint8, 0u, kByteMax},
+    {'F', "Favourite", ArgumentType::kUint8, 0u, kByteMax}};
 
 // The options of MsgCmdTimeParser.
 constexpr OptionType kTimeOptions[]{
@@ -377,13 +383,13 @@ constexpr OptionType kDateOptions[]{
  */
 constexpr CommandType kCommands[]{
     {utl::to_underlying(MsgCmdParser::CommandType::kRemoteProcedureCall), "Remote procedure call",
-     kRemoteProcedureCallOptions, NUMBER_OF(kRemoteProcedureCallOptions)},
+     kRemoteProcedureCallOptions, NumberOf(kRemoteProcedureCallOptions)},
     {utl::to_underlying(MsgCmdParser::CommandType::kDisplayColor), "Display colour",
-     kDisplayColorOptions, NUMBER_OF(kDisplayColorOptions)},
+     kDisplayColorOptions, NumberOf(kDisplayColorOptions)},
     {utl::to_underlying(MsgCmdParser::CommandType::kDisplayBrightness), "Display brightness",
-     kDisplayBrightnessOptions, NUMBER_OF(kDisplayBrightnessOptions)},
+     kDisplayBrightnessOptions, NumberOf(kDisplayBrightnessOptions)},
     {utl::to_underlying(MsgCmdParser::CommandType::kDisplayPixel), "Display pixel",
-     kDisplayPixelOptions, NUMBER_OF(kDisplayPixelOptions)},
+     kDisplayPixelOptions, NumberOf(kDisplayPixelOptions)},
 #if OVERLAYS_SUPPORT_DATE
     {utl::to_underlying(MsgCmdParser::CommandType::kOverlayDate), "Overlay date", kOverlayOptions,
      kNumberOfOverlayOptionsWithoutText},
@@ -394,28 +400,28 @@ constexpr CommandType kCommands[]{
 #endif
 #if OVERLAYS_SUPPORT_TEXT
     {utl::to_underlying(MsgCmdParser::CommandType::kOverlayText), "Overlay text", kOverlayOptions,
-     NUMBER_OF(kOverlayOptions)},
+     NumberOf(kOverlayOptions)},
 #endif
     {utl::to_underlying(MsgCmdParser::CommandType::kClockMode), "Clock mode", kClockModeOptions,
-     NUMBER_OF(kClockModeOptions)},
+     NumberOf(kClockModeOptions)},
     {utl::to_underlying(MsgCmdParser::CommandType::kAnimation), "Animation", kAnimationOptions,
-     NUMBER_OF(kAnimationOptions)},
+     NumberOf(kAnimationOptions)},
     {utl::to_underlying(MsgCmdParser::CommandType::kTime), "Time", kTimeOptions,
-     NUMBER_OF(kTimeOptions)},
+     NumberOf(kTimeOptions)},
     {utl::to_underlying(MsgCmdParser::CommandType::kDate), "Date", kDateOptions,
-     NUMBER_OF(kDateOptions)},
+     NumberOf(kDateOptions)},
     {utl::to_underlying(MsgCmdParser::CommandType::kStatus), "Status", kStatusOptions,
-     NUMBER_OF(kStatusOptions)},
+     NumberOf(kStatusOptions)},
     {utl::to_underlying(MsgCmdParser::CommandType::kNetwork), "Network", kNetworkOptions,
-     NUMBER_OF(kNetworkOptions)},
+     NumberOf(kNetworkOptions)},
     {utl::to_underlying(MsgCmdParser::CommandType::kNightSwitch), "Night switch",
-     kNightSwitchOptions, NUMBER_OF(kNightSwitchOptions)},
+     kNightSwitchOptions, NumberOf(kNightSwitchOptions)},
     {utl::to_underlying(MsgCmdParser::CommandType::kColorCycle), "Colour cycle", kColorCycleOptions,
-     NUMBER_OF(kColorCycleOptions)},
+     NumberOf(kColorCycleOptions)},
     {utl::to_underlying(MsgCmdParser::CommandType::kConsole), "Console access", kConsoleOptions,
-     NUMBER_OF(kConsoleOptions)}};
+     NumberOf(kConsoleOptions)}};
 
-constexpr byte kNumberOfCommands{NUMBER_OF(kCommands)};
+constexpr byte kNumberOfCommands{NumberOf(kCommands)};
 
 /*
  * The message builder builds this many option rows once and shows the ones a command
