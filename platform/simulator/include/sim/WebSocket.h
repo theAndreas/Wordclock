@@ -15,8 +15,12 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include <array>
 #include <limits>
 #include <string>
+#include <string_view>
+
+#include "utl/span.h"
 
 /*!
  * \brief The web socket protocol of RFC 6455, as far as the two pages need it: the handshake, and
@@ -61,9 +65,10 @@ class WebSocket {
 
   static bool GetKey(std::string const& request, std::string& key);
   static std::string PadSha1Message(std::string const& message);
-  static void Unmask(std::string& payload, char const* key);
+  static void Unmask(std::string& payload, std::string_view key);
   static size_t ReadLength16Bit(std::string const& buffer);
-  static void ProcessSha1Block(uint8_t const* block, uint32_t* state);
+  static void ProcessSha1Block(std::string_view block,
+                               std::array<uint32_t, kSha1StateLength>& state);
 
   // SHA-1's, written as FIPS 180-4 writes them; see CalculateSha1().
   // NOLINTBEGIN(house-bitwise-in-bit-class)
@@ -156,9 +161,9 @@ class WebSocket {
    * \brief Calculates the SHA-1 of `message`.
    *
    * \param[in] message The bytes to hash.
-   * \param[out] digest The hash, kSha1Length bytes.
+   * \param[out] digest The hash.
    */
-  static void CalculateSha1(std::string const& message, uint8_t* digest);
+  static void CalculateSha1(std::string const& message, std::array<uint8_t, kSha1Length>& digest);
 
   /*!
    * \brief Returns `length` bytes of `bytes` in base64.
@@ -167,10 +172,9 @@ class WebSocket {
    * has no line breaks.
    *
    * \param[in] bytes The bytes to convert.
-   * \param[in] length The number of bytes of `bytes`.
    * \return The base64 text.
    */
-  static std::string ConvertToBase64(uint8_t const* bytes, size_t length);
+  static std::string ConvertToBase64(utl::span<uint8_t const> bytes);
 };
 
 #endif  // WORDCLOCK_PLATFORM_SIMULATOR_INCLUDE_SIM_WEBSOCKET_H_
