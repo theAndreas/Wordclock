@@ -24,7 +24,7 @@
 #ifndef WORDCLOCK_SRC_UPTIME_UPTIME_H_
 #define WORDCLOCK_SRC_UPTIME_UPTIME_H_
 
-#include "Arduino.h"
+#include <stdint.h>
 
 // The configuration: what a build chooses, which CLAUDE.md keeps as #define.
 // NOLINTBEGIN(cppcoreguidelines-macro-usage)

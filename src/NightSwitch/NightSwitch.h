@@ -37,7 +37,8 @@
 #ifndef WORDCLOCK_SRC_NIGHTSWITCH_NIGHTSWITCH_H_
 #define WORDCLOCK_SRC_NIGHTSWITCH_NIGHTSWITCH_H_
 
-#include "Arduino.h"
+#include <stdint.h>
+
 #include "ClockTime.h"
 
 // The configuration: what a build chooses, which CLAUDE.md keeps as #define.

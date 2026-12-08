@@ -34,7 +34,7 @@
 #ifndef WORDCLOCK_SRC_GAMMACORRECTION_GAMMA_CORRECTION_H_
 #define WORDCLOCK_SRC_GAMMACORRECTION_GAMMA_CORRECTION_H_
 
-#include "Arduino.h"
+#include <stdint.h>
 
 /*!
  * \brief The brightness curve: maps a linear brightness setting onto an exponential curve, so that

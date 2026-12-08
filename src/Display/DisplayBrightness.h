@@ -11,7 +11,6 @@
 
 #include <stdint.h>
 
-#include "Arduino.h"
 #include "Illuminance.h"
 #include "utl/bit.h"
 

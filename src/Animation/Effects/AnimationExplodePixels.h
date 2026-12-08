@@ -12,7 +12,6 @@
 #include <stdint.h>
 
 #include "Animation.h"
-#include "Arduino.h"
 #include "ClockWords.h"
 #include "Display.h"
 #include "Display/display_words.h"

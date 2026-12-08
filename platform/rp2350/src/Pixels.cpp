@@ -12,7 +12,9 @@
 
 #include "Pixels.h"
 
-#include "Arduino.h"
+#include <stddef.h>
+#include <stdint.h>
+
 #include "PixelsError.h"
 #include "WS2812Pio.h"
 #include "utl/array.h"

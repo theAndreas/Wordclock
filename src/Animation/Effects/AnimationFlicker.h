@@ -9,8 +9,9 @@
 #ifndef WORDCLOCK_SRC_ANIMATION_EFFECTS_ANIMATIONFLICKER_H_
 #define WORDCLOCK_SRC_ANIMATION_EFFECTS_ANIMATIONFLICKER_H_
 
+#include <stdint.h>
+
 #include "Animation.h"
-#include "Arduino.h"
 #include "utl/status.h"
 
 // The configuration: what a build chooses, which CLAUDE.md keeps as #define.

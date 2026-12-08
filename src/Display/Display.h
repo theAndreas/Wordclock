@@ -11,7 +11,6 @@
 
 #include <stdint.h>
 
-#include "Arduino.h"
 #include "Display/display_characters.h"
 #include "Display/display_current_limit.h"
 #include "Display/display_words.h"

@@ -9,7 +9,8 @@
 #ifndef WORDCLOCK_SRC_DISPLAY_DISPLAY_WORDS_H_
 #define WORDCLOCK_SRC_DISPLAY_DISPLAY_WORDS_H_
 
-#include "Arduino.h"
+#include <stdint.h>
+
 #include "DisplayWord.h"
 #include "utl/result.h"
 

@@ -9,7 +9,8 @@
 #ifndef WORDCLOCK_SRC_OVERLAY_OVERLAYDATE_H_
 #define WORDCLOCK_SRC_OVERLAY_OVERLAYDATE_H_
 
-#include "Arduino.h"
+#include <stdint.h>
+
 #include "Overlay.h"
 #include "utl/array.h"
 

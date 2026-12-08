@@ -28,7 +28,8 @@
 #ifndef WORDCLOCK_SRC_PERSISTENCE_PERSISTENCE_H_
 #define WORDCLOCK_SRC_PERSISTENCE_PERSISTENCE_H_
 
-#include "Arduino.h"
+#include <stdint.h>
+
 #include "utl/status.h"
 
 // The configuration: what a build chooses, which CLAUDE.md keeps as #define.
@@ -54,7 +55,7 @@
 namespace persistence {
 
 /*! \brief Returns the scheduler ticks between two calls of Task(), PERSISTENCE_TASK_CYCLE. */
-constexpr byte GetTaskCycle() { return PERSISTENCE_TASK_CYCLE; }
+constexpr uint8_t GetTaskCycle() { return PERSISTENCE_TASK_CYCLE; }
 
 /*!
  * \brief Restores the stored configuration, if there is a usable one.

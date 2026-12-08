@@ -9,7 +9,8 @@
 #ifndef WORDCLOCK_SRC_FONT_FONTCOURIERNEW7X10_H_
 #define WORDCLOCK_SRC_FONT_FONTCOURIERNEW7X10_H_
 
-#include "Arduino.h"
+#include <stdint.h>
+
 #include "Font.h"
 #include "FontChar.h"
 

@@ -29,7 +29,6 @@
 #include "AnimationSqueeze.h"
 #include "AnimationTeletype.h"
 #include "AnimationWipe.h"
-#include "Arduino.h"
 #include "utl/array.h"
 #include "utl/bit.h"
 #include "utl/status.h"

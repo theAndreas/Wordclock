@@ -9,7 +9,8 @@
 #ifndef WORDCLOCK_SRC_COMMUNICATION_MESSAGEPARSER_OVERLAY_MSGCMDOVERLAYTEXTPARSER_H_
 #define WORDCLOCK_SRC_COMMUNICATION_MESSAGEPARSER_OVERLAY_MSGCMDOVERLAYTEXTPARSER_H_
 
-#include "Arduino.h"
+#include <stdint.h>
+
 #include "MsgCmdOverlayParser.h"
 #include "Overlays.h"
 #include "utl/status.h"

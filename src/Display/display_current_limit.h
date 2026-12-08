@@ -16,8 +16,6 @@
 
 #include <limits>
 
-#include "Arduino.h"
-
 // The configuration: what a build chooses, which CLAUDE.md keeps as #define.
 // NOLINTBEGIN(cppcoreguidelines-macro-usage)
 /*!

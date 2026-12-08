@@ -18,8 +18,9 @@
 #ifndef WORDCLOCK_SRC_ANIMATION_EFFECTS_ANIMATIONROLL_H_
 #define WORDCLOCK_SRC_ANIMATION_EFFECTS_ANIMATIONROLL_H_
 
+#include <stdint.h>
+
 #include "Animation.h"
-#include "Arduino.h"
 #include "ClockWords.h"
 #include "utl/status.h"
 

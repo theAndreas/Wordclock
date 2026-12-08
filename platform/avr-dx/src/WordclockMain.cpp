@@ -8,7 +8,6 @@
 
 #include "WordclockMain.h"
 
-#include "Arduino.h"
 #include "Display.h"
 #include "Persistence/persistence.h"
 #include "PowerSwitch.h"

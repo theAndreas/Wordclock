@@ -8,8 +8,6 @@
 
 #include "RealTimeClock.h"
 
-#include "Arduino.h"
-
 /*
  * Takes the time from the chip, if it has one to give. What the chip refuses to answer is
  * left alone rather than replaced: a board with no chip fitted, or one whose battery ran

@@ -9,7 +9,8 @@
 #ifndef WORDCLOCK_SRC_COMMUNICATION_COMMUNICATION_H_
 #define WORDCLOCK_SRC_COMMUNICATION_COMMUNICATION_H_
 
-#include "Arduino.h"
+#include <stdint.h>
+
 #include "Communication/error_message.h"
 #include "Message.h"
 
