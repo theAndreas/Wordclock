@@ -31,6 +31,20 @@ constexpr byte kRegisterDay{4u};
 constexpr byte kRegisterMonth{5u};
 constexpr byte kRegisterYear{6u};
 
+/* The number of registers of the date and time block, and of the temperature pair. */
+constexpr byte kDateTimeNumberOfBytes{7u};
+constexpr byte kTemperatureNumberOfBytes{2u};
+
+/*
+ * The bits beside the value in the registers that carry one: the hours register selects
+ * 12-hour mode in bit 6 and holds the AM/PM or the tens bit in bit 5, and the month
+ * register carries the century in bit 7. Both are masked off on the way in and left at
+ * zero on the way out - the clock runs in 24-hour mode, and ClockDate covers 2000 to 2099,
+ * which is exactly the century the chip counts in with that bit clear.
+ */
+constexpr byte kHoursValueMask{0b00111111u};
+constexpr byte kMonthValueMask{0b00011111u};
+
 // The chip keeps two year digits and a century bit; ClockDate covers 2000 to 2099, so the
 // bit is always clear and the century is this constant.
 constexpr ClockDateTime::YearType kYearOfCentury{2000u};
@@ -45,14 +59,14 @@ constexpr byte kWeekdayOffset{1u};
  * is taken. The weekday register is ignored.
  */
 utl::Status ToDateTime(byte const* registers, ClockDateTime& date_time) {
-  ClockTime::HourType const hour{DS3231::FromBcd(
-      utl::Bit<byte>::ReadBitGroup(registers[kRegisterHours], DS3231_HOURS_VALUE_MASK))};
+  ClockTime::HourType const hour{
+      DS3231::FromBcd(utl::Bit<byte>::ReadBitGroup(registers[kRegisterHours], kHoursValueMask))};
   ClockTime::MinuteType const minute{DS3231::FromBcd(registers[kRegisterMinutes])};
   ClockTime::SecondType const second{DS3231::FromBcd(registers[kRegisterSeconds])};
   ClockDate::YearType const year{
       static_cast<ClockDate::YearType>(kYearOfCentury + DS3231::FromBcd(registers[kRegisterYear]))};
-  ClockDate::MonthType const month{DS3231::FromBcd(
-      utl::Bit<byte>::ReadBitGroup(registers[kRegisterMonth], DS3231_MONTH_VALUE_MASK))};
+  ClockDate::MonthType const month{
+      DS3231::FromBcd(utl::Bit<byte>::ReadBitGroup(registers[kRegisterMonth], kMonthValueMask))};
   ClockDate::DayType const day{DS3231::FromBcd(registers[kRegisterDay])};
 
   if (!ClockTime::IsTimeValid(hour, minute, second)) {
@@ -76,9 +90,9 @@ void DS3231::Task() {
 }
 
 utl::Status DS3231::GetDateTime(ClockDateTime& date_time) {
-  byte registers[DS3231_DATE_TIME_NUMBER_OF_BYTES]{};
+  byte registers[kDateTimeNumberOfBytes]{};
   utl::Status const status{StartBus().AndThen(CheckOscillatorRunning).AndThen([&registers] {
-    return ReadRegisters(DS3231_REG_SECONDS, registers, DS3231_DATE_TIME_NUMBER_OF_BYTES);
+    return ReadRegisters(kRegSeconds, registers, kDateTimeNumberOfBytes);
   })};
   if (!status.IsOk()) {
     return status;
@@ -88,7 +102,7 @@ utl::Status DS3231::GetDateTime(ClockDateTime& date_time) {
 }
 
 utl::Status DS3231::SetDateTime(ClockDateTime const& date_time) {
-  byte registers[DS3231_DATE_TIME_NUMBER_OF_BYTES]{};
+  byte registers[kDateTimeNumberOfBytes]{};
 
   registers[kRegisterSeconds] = ToBcd(date_time.GetTimeSecond());
   registers[kRegisterMinutes] = ToBcd(date_time.GetTimeMinute());
@@ -100,9 +114,8 @@ utl::Status DS3231::SetDateTime(ClockDateTime const& date_time) {
   registers[kRegisterYear] = ToBcd(static_cast<byte>(date_time.GetDateYear() - kYearOfCentury));
 
   return StartBus()
-      .AndThen([&registers] {
-        return WriteRegisters(DS3231_REG_SECONDS, registers, DS3231_DATE_TIME_NUMBER_OF_BYTES);
-      })
+      .AndThen(
+          [&registers] { return WriteRegisters(kRegSeconds, registers, kDateTimeNumberOfBytes); })
       .AndThen(ClearOscillatorStopped);
 }
 
@@ -174,8 +187,8 @@ utl::Status DS3231::WriteRegisters(byte register_address, byte const* values, by
 utl::Status DS3231::CheckOscillatorRunning() {
   byte status{0u};
 
-  return ReadRegisters(DS3231_REG_STATUS, &status, 1u).AndThen([&status]() -> utl::Status {
-    if (utl::Bit<byte>::ReadBitGroup(status, DS3231_STATUS_OSCILLATOR_STOPPED_MASK) != 0u) {
+  return ReadRegisters(kRegStatus, &status, 1u).AndThen([&status]() -> utl::Status {
+    if (utl::Bit<byte>::ReadBitGroup(status, kStatusOscillatorStoppedMask) != 0u) {
       return RealTimeClockError::kOscillatorStopped;
     }
     return utl::Status::Ok();
@@ -191,10 +204,10 @@ utl::Status DS3231::CheckOscillatorRunning() {
 utl::Status DS3231::ClearOscillatorStopped() {
   byte status{0u};
 
-  return ReadRegisters(DS3231_REG_STATUS, &status, 1u).AndThen([&status] {
-    status = utl::Bit<byte>::ReadBitGroup(
-        status, utl::Bit<byte>::Invert(DS3231_STATUS_OSCILLATOR_STOPPED_MASK));
-    return WriteRegisters(DS3231_REG_STATUS, &status, 1u);
+  return ReadRegisters(kRegStatus, &status, 1u).AndThen([&status] {
+    status =
+        utl::Bit<byte>::ReadBitGroup(status, utl::Bit<byte>::Invert(kStatusOscillatorStoppedMask));
+    return WriteRegisters(kRegStatus, &status, 1u);
   });
 }
 
@@ -206,10 +219,9 @@ utl::Status DS3231::ClearOscillatorStopped() {
  * room does.
  */
 void DS3231::ReadTemperature() {
-  byte registers[DS3231_TEMPERATURE_NUMBER_OF_BYTES]{};
+  byte registers[kTemperatureNumberOfBytes]{};
 
-  if (ReadRegisters(DS3231_REG_TEMPERATURE_MSB, registers, DS3231_TEMPERATURE_NUMBER_OF_BYTES)
-          .IsOk()) {
+  if (ReadRegisters(kRegTemperatureMsb, registers, kTemperatureNumberOfBytes).IsOk()) {
     temperature_ = ToTenths(static_cast<int8_t>(registers[0u]), registers[1u]);
     temperature_valid_ = true;
   }
