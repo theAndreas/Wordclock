@@ -19,6 +19,7 @@
 #include <wx/button.h>
 #include <wx/wx.h>
 
+#include <algorithm>
 #include <array>
 #include <cmath>
 
@@ -70,14 +71,7 @@ class PixelsFrame : public wxFrame {
    * at full would be invisible - so only the brightness is rendered.
    */
   static uint8_t GetIntensity(PixelType pixel) {
-    uint8_t intensity{pixel.GetRed()};
-    if (pixel.GetGreen() > intensity) {
-      intensity = pixel.GetGreen();
-    }
-    if (pixel.GetBlue() > intensity) {
-      intensity = pixel.GetBlue();
-    }
-    return intensity;
+    return std::max({pixel.GetRed(), pixel.GetGreen(), pixel.GetBlue()});
   }
 
   /*

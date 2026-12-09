@@ -12,6 +12,7 @@
 #include "Clock.h"
 #include "Display.h"
 #include "Display/display_words.h"
+#include "utl/min_max.h"
 
 void AnimationSqueeze::Init() {
   Animation::Init(StateType::kIdle);
@@ -111,9 +112,6 @@ void AnimationSqueeze::SetTimeTask() {
 
 void AnimationSqueeze::SetMaxWordLength() {
   for (display_words::WordIdType const word_id : clock_words_table_) {
-    uint8_t const current_word_length{display_words::GetDisplayWordLength(word_id)};
-    if (current_word_length > max_word_length_) {
-      max_word_length_ = current_word_length;
-    }
+    max_word_length_ = utl::Max(max_word_length_, display_words::GetDisplayWordLength(word_id));
   }
 }
