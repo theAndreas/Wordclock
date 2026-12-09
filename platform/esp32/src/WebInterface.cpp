@@ -16,8 +16,8 @@
 
 #include "Communication/string_tools.h"
 #include "System.h"
-#include "SystemError.h"
 #include "WebFrontend.h"
+#include "WebFrontendError.h"
 #include "WebInterface.h"
 #include "WebTransport.h"
 #include "WordclockSerial.h"
@@ -495,7 +495,7 @@ utl::Status WebInterface::Begin() {
   if (httpd_start(&http_server, &config) != ESP_OK) {
     http_server = nullptr;
     Serial.println(F("Web: server failed to start, console stays on the UART"));
-    return SystemError::kRefused;
+    return WebFrontendError::kNotStarted;
   }
 
   RegisterRoutes();

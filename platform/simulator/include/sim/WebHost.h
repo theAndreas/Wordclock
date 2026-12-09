@@ -32,6 +32,7 @@
 #include <string>
 #include <string_view>
 
+#include "utl/result.h"
 #include "utl/status.h"
 
 // The configuration: what a build chooses, which CLAUDE.md keeps as #define.
@@ -114,7 +115,7 @@ class WebHost {
   static bool AnswerRequest(SocketType socket, std::string const& request);
   static void AnswerUpdate(SocketType socket, size_t received);
   static bool SendAsset(SocketType socket, std::string const& path);
-  static SocketType OpenListener();
+  static utl::Result<SocketType> OpenListener();
   static std::string ReadRequest(SocketType socket);
   static bool GetPath(std::string const& request, std::string& path);
   static bool IsUpdateRequest(std::string const& request);
@@ -153,10 +154,12 @@ class WebHost {
    * clock is at least on somebody's own network; a desktop is not the place to open that to a
    * coffee shop.
    *
-   * \return Ok once the port is listening, or SystemError::kRefused if winsock does not start, on
-   *         Windows, or the socket cannot be opened, bound or made to listen. Nothing is then
-   *         listening and the line sink is left as it was, which leaves the simulator running
-   *         exactly as it did before - a window and no browsers.
+   * \return Ok once the port is listening, WebFrontendError::kPortTaken if the port cannot be
+   *         bound, as another simulator or an earlier Begin() of this one holds it, or
+   *         WebFrontendError::kNotStarted if winsock does not start, on Windows, or the socket
+   *         cannot be opened or made to listen. A listener an earlier Begin() opened is kept;
+   *         without one nothing is listening and the line sink is left as it was, which leaves the
+   *         simulator running exactly as it did before - a window and no browsers.
    */
   utl::Status Begin();
 

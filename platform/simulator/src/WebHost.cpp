@@ -15,8 +15,8 @@
 #include <string>
 #include <string_view>
 
-#include "SystemError.h"
 #include "WebFrontend.h"
+#include "WebFrontendError.h"
 #include "sim/WebSocket.h"
 #include "sim/WebTransport.h"
 #include "sim/WordclockSerial.h"
@@ -60,14 +60,15 @@ utl::Status WebHost::Begin() {
 #ifdef _WIN32
   WSADATA winsock_data;
   if (WSAStartup(MAKEWORD(2, 2), &winsock_data) != 0) {
-    return SystemError::kRefused;
+    return WebFrontendError::kNotStarted;
   }
 #endif
 
-  listener_ = OpenListener();
-  if (listener_ == kInvalidSocket) {
-    return SystemError::kRefused;
+  utl::Result<SocketType> const listener{OpenListener()};
+  if (!listener.IsOk()) {
+    return listener.status();
   }
+  listener_ = listener.value();
 
   WordclockSerial::GetInstance().SetLineSink(SendLineToClients);
 
@@ -331,12 +332,12 @@ bool WebHost::SendAsset(SocketType socket, std::string const& path) {
   return false;
 }
 
-// Opens a listening socket on loopback, or returns kInvalidSocket. Loopback only, for the
+// Opens a listening socket on loopback, or says why it could not. Loopback only, for the
 // reason Begin() gives.
-WebHost::SocketType WebHost::OpenListener() {
+utl::Result<WebHost::SocketType> WebHost::OpenListener() {
   SocketType const socket{::socket(AF_INET, SOCK_STREAM, 0)};
   if (socket == kInvalidSocket) {
-    return kInvalidSocket;
+    return WebFrontendError::kNotStarted;
   }
 
   // So a restart does not have to wait out the last connection's TIME_WAIT, which is a
@@ -353,11 +354,11 @@ WebHost::SocketType WebHost::OpenListener() {
   if (bind(socket, reinterpret_cast<sockaddr*>(&address), sizeof(address)) != 0) {
     CLOSE_SOCKET(socket);
     Serial.println("Web: port 8080 is taken, the window runs without a browser");
-    return kInvalidSocket;
+    return WebFrontendError::kPortTaken;
   }
   if (listen(socket, kBacklog) != 0) {
     CLOSE_SOCKET(socket);
-    return kInvalidSocket;
+    return WebFrontendError::kNotStarted;
   }
   SetNonBlocking(socket);
   return socket;

@@ -143,13 +143,6 @@ classes as the rule allows for a template argument.
 core's name and API, bound per backend to a port of its own. An interface of its own for it is
 worth taking when a second console, the Bluetooth transport above, asks for one.
 
-**The web hosts refuse with the platform's error.** When the framework does not start the
-web server, the ESP32's and the simulator's answer `SystemError::kRefused`; the RP2350's
-cannot fail. The rule wants the module's own group, but a web group would today hold that
-one code, at a header, a source and a name for each backend. It is worth its files when
-there is a second thing to tell apart - a port already taken, say, beside a framework that
-refused.
-
 ## An idea, not a plan
 
 **A second language in the word tables.** The mechanism is half here already: four
