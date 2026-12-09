@@ -6,8 +6,8 @@
  * \brief One option of a command: its short name and the type of its argument.
  */
 
-#ifndef WORDCLOCK_SRC_COMMUNICATION_MESSAGEPARSER_MSGPARAMETER_H_
-#define WORDCLOCK_SRC_COMMUNICATION_MESSAGEPARSER_MSGPARAMETER_H_
+#ifndef WORDCLOCK_SRC_COMMUNICATION_MESSAGEPARSER_BASE_MSGPARAMETER_H_
+#define WORDCLOCK_SRC_COMMUNICATION_MESSAGEPARSER_BASE_MSGPARAMETER_H_
 
 #include <stdint.h>
 
@@ -81,4 +81,4 @@ class MsgParameter {
   void SetArgumentType(ArgumentTypeType argument_type) { argument_type_ = argument_type; }
 };
 
-#endif  // WORDCLOCK_SRC_COMMUNICATION_MESSAGEPARSER_MSGPARAMETER_H_
+#endif  // WORDCLOCK_SRC_COMMUNICATION_MESSAGEPARSER_BASE_MSGPARAMETER_H_
