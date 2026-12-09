@@ -7,11 +7,12 @@
 
 #include <gtest/gtest.h>  // NOLINT(build/include_order)
 
-#include <array>    // NOLINT(build/include_order)
-#include <iomanip>  // NOLINT(build/include_order)
-#include <ios>      // NOLINT(build/include_order)
-#include <sstream>  // NOLINT(build/include_order)
-#include <string>   // NOLINT(build/include_order)
+#include <array>        // NOLINT(build/include_order)
+#include <iomanip>      // NOLINT(build/include_order)
+#include <ios>          // NOLINT(build/include_order)
+#include <sstream>      // NOLINT(build/include_order)
+#include <string>       // NOLINT(build/include_order)
+#include <string_view>  // NOLINT(build/include_order)
 
 #include "test/check.h"
 #include "utl/bit.h"
@@ -64,7 +65,7 @@ std::string ToClientFrame(std::string const& payload) {
 }
 
 std::string ToServerFrame(std::string const& payload) {
-  return WebSocket::EncodeFrame(false, payload.data(), payload.size());
+  return WebSocket::EncodeFrame(false, payload);
 }
 
 }  // namespace
@@ -132,7 +133,8 @@ TEST(WebSocketTest, EncodesBothLengths) {
   EXPECT_EQ(long_frame.substr(4u), std::string(330u, 'x')) << "the payload follows unmasked";
 
   std::array const bytes{'\x01', '\x02'};
-  std::string const binary = WebSocket::EncodeFrame(true, bytes.data(), bytes.size());
+  std::string const binary =
+      WebSocket::EncodeFrame(true, std::string_view{bytes.data(), bytes.size()});
   EXPECT_EQ(static_cast<uint8_t>(binary[0]), 0x82u) << "a binary frame has the binary opcode";
 }
 

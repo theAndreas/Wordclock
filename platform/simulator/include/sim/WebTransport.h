@@ -17,12 +17,11 @@
 #ifndef WORDCLOCK_PLATFORM_SIMULATOR_INCLUDE_SIM_WEBTRANSPORT_H_
 #define WORDCLOCK_PLATFORM_SIMULATOR_INCLUDE_SIM_WEBTRANSPORT_H_
 
-#include <stddef.h>
-
 #include <string>
 
 #include "utl/byte.h"
 #include "utl/span.h"
+#include "utl/string_view.h"
 
 /*!
  * \brief One route's answer, being written: the body of a response, which the core writes into and
@@ -53,14 +52,13 @@ class WebResponseBody {
   WebResponseBody(int socket, char const* content_type);
 
   /*!
-   * \brief Adds `length` bytes of `data` to the body.
+   * \brief Adds `text` to the body.
    *
    * In the simulator, nothing is sent before Finish().
    *
-   * \param[in] data The bytes; they need not be terminated.
-   * \param[in] length The number of bytes.
+   * \param[in] text The characters; they need not be terminated.
    */
-  void Write(char const* data, size_t length);
+  void Write(utl::string_view text);
 
   /*!
    * \brief Ends the body, and has the answer sent.
@@ -93,12 +91,11 @@ class WebTransport {
   [[nodiscard]] bool HasClients() const;
 
   /*!
-   * \brief Sends `length` bytes of `text` to every client of the web socket, as a text frame.
+   * \brief Sends `text` to every client of the web socket, as a text frame.
    *
    * \param[in] text The text, as UTF-8, which a text frame has to be; it need not be terminated.
-   * \param[in] length The number of bytes.
    */
-  void SendText(char const* text, size_t length);
+  void SendText(utl::string_view text);
 
   /*!
    * \brief Sends `frame` to every client of the web socket, as a binary frame.

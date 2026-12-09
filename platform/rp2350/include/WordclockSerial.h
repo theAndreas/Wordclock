@@ -52,10 +52,14 @@ using arduino::__FlashStringHelper;
 /*
  * Declared rather than included, for the same circle: Utl's error headers include Arduino.h,
  * which includes this one, so utl/status.h from here would reach its own error group half
- * read. Inject() only declares it; its callers include utl/status.h themselves.
+ * read, and utl/string_view.h includes one. Inject() only declares them; its callers include
+ * utl/status.h and utl/string_view.h themselves.
  */
 namespace utl {
 class Status;
+template <typename CharT>
+class basic_string_view;
+using string_view = basic_string_view<char>;
 }  // namespace utl
 
 // The configuration: what a build chooses, which CLAUDE.md keeps as #define.
@@ -185,20 +189,19 @@ class WordclockSerial {
   void SetLineSink(LineSinkType line_sink) { line_sink_ = line_sink; }
 
   /*!
-   * \brief Hands `length` characters to the port's input, as though they had been typed.
+   * \brief Hands `text` to the port's input, as though it had been typed.
    *
    * For the web socket's event handler, the one producer the buffer is built for; see the note
    * on the indices. The characters go in all together or not at all. A buffer without room for
    * all of them takes none rather than overwriting what has not been read yet, and rather than
    * keeping a part: either would splice two commands into one that parses as neither.
    *
-   * \param[in] characters The characters; they need not be terminated.
-   * \param[in] length The number of characters.
-   * \return Ok, or CommunicationError::kNoCharacters for a null `characters` or a `length` of 0, or
+   * \param[in] text The characters; they need not be terminated.
+   * \return Ok, or CommunicationError::kNoCharacters for an empty `text`, or
    *         CommunicationError::kBufferFull if the buffer has no room for all of them, which takes
    *         none.
    */
-  utl::Status Inject(char const* characters, size_t length);
+  utl::Status Inject(utl::string_view text);
 
   // the interface Communication uses
   /*!

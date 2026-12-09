@@ -203,11 +203,10 @@ class WebHost {
    *
    * \param[in] is_binary True for a binary frame, false for a text one.
    * \param[in] payload The bytes to send.
-   * \param[in] length The number of bytes of `payload`.
    * \warning A client whose socket buffer is full holds the tick until it has room. On Windows the
    *          send fails there instead, and the client is left with part of the frame.
    */
-  void SendToEveryClient(bool is_binary, char const* payload, size_t length);
+  void SendToEveryClient(bool is_binary, std::string_view payload);
 
   /*! \brief An HTTP response, as SendResponse() sends it. */
   struct ResponseType {

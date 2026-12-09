@@ -195,7 +195,7 @@ class ChunkWriter {
       return;
     }
 
-    body_.get().Write(buffer_.data(), used_);
+    body_.get().Write(utl::string_view{buffer_.data(), used_});
     used_ = 0u;
   }
 
@@ -406,21 +406,21 @@ void WebFrontend::WriteDisplay(WebResponseBody& body) {
   writer.Finish();
 }
 
-void WebFrontend::InjectCommand(char const* text, size_t length) {
-  if ((text == nullptr) || (length == 0u) || (length > WEB_FRONTEND_MAX_FRAME_LENGTH)) {
+void WebFrontend::InjectCommand(utl::string_view text) {
+  if (text.empty() || (text.size() > WEB_FRONTEND_MAX_FRAME_LENGTH)) {
     return;
   }
 
   // One more for the end of the command, which goes in with it: a command taken without its end
   // would be read together with the one after it.
   utl::array<char, WEB_FRONTEND_MAX_FRAME_LENGTH + 1u> narrowed{};
-  size_t narrowed_length{ToLatin1(utl::string_view{text, length}, narrowed)};
+  size_t narrowed_length{ToLatin1(text, narrowed)};
 
   if (narrowed[narrowed_length - 1u] != Communication::GetEndOfMessageChar()) {
     narrowed[narrowed_length] = Communication::GetEndOfMessageChar();
     narrowed_length++;
   }
-  WordclockSerial::GetInstance().Inject(narrowed.data(), narrowed_length);
+  WordclockSerial::GetInstance().Inject(utl::string_view{narrowed.data(), narrowed_length});
 }
 
 void WebFrontend::BroadcastLine(char const* line) {
@@ -454,7 +454,7 @@ void WebFrontend::BroadcastLine(char const* line) {
     return;
   }
 
-  transport.SendText(payload.data(), used);
+  transport.SendText(utl::string_view{payload.data(), used});
 }
 
 void WebFrontend::BroadcastFrame() {

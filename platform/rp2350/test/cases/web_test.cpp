@@ -36,6 +36,7 @@
 #include "utl/charconv_error.h"
 #include "utl/span.h"
 #include "utl/status.h"
+#include "utl/string_view.h"
 
 /*
  * Enough of a parse to say the document is well formed: brackets balanced and no string
@@ -572,9 +573,9 @@ TEST(WebTest, TakesNoCommandWhoseEndDoesNotFit) {
   }
 
   std::string const waiting(WORDCLOCK_SERIAL_INJECT_BUFFER_SIZE - 1u - 5u, 'w');
-  ASSERT_TRUE(port.Inject(waiting.data(), waiting.size()).IsOk())
+  ASSERT_TRUE(port.Inject(utl::string_view{waiting.data(), waiting.size()}).IsOk())
       << "the buffer is filled to its last slots";
-  WebFrontend::InjectCommand("3 -B7", 5u);
+  WebFrontend::InjectCommand("3 -B7");
   std::string read;
   while (port.available() > 0) {
     read.push_back(static_cast<char>(port.read()));
@@ -676,7 +677,7 @@ TEST(WebTest, GatesEveryRoute) {
  */
 TEST(WebTest, TakesTheCommandLinePasswordUpToTheNextOption) {
   auto run{[](char const* line) {
-    WordclockSerial::GetInstance().Inject(line, strlen(line));
+    WordclockSerial::GetInstance().Inject(line);
     for (int tick{0}; tick < 8; tick++) {
       Communication::GetInstance().Task();
     }

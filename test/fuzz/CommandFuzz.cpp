@@ -23,6 +23,7 @@
 
 #include "WebFrontend.h"
 #include "test/fuzz/fuzz.h"
+#include "utl/string_view.h"
 
 namespace {
 constexpr unsigned kTicksAfterTheLastLine{8u};
@@ -32,7 +33,7 @@ constexpr unsigned kTicksAfterTheLastLine{8u};
 extern "C" int LLVMFuzzerTestOneInput(uint8_t const* data, size_t size) {
   StartFromANewClock();
 
-  WebFrontend::InjectCommand(reinterpret_cast<char const*>(data), size);
+  WebFrontend::InjectCommand(utl::string_view{reinterpret_cast<char const*>(data), size});
   RunUntilThePortIsRead();
   RunTicks(kTicksAfterTheLastLine);
   return 0;

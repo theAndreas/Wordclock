@@ -9,7 +9,6 @@
 #include <gtest/gtest.h>
 
 #include <cstdio>
-#include <cstring>
 #include <string>
 #include <vector>
 
@@ -21,6 +20,7 @@
 #include "Uptime.h"
 #include "Version.h"
 #include "utl/status.h"
+#include "utl/string_view.h"
 #include "utl/utility.h"
 
 namespace {
@@ -49,7 +49,7 @@ std::string AnswerTo(char const* message) {
   Communication& communication{Communication::GetInstance()};
 
   lines.clear();
-  port.Inject(message, strlen(message));
+  port.Inject(message);
   for (int tick{0}; (tick < 8) && lines.empty(); tick++) {
     communication.Task();
   }
@@ -101,7 +101,7 @@ TEST(SerialTest, ServesTheWireFirst) {
   WordclockSerial& port{Port()};
 
   wordclock_platform::HardwarePort().Incoming = "AB";
-  port.Inject("cd", 2u);
+  port.Inject("cd");
   std::string order;
   while (port.available()) {
     order.push_back(static_cast<char>(port.read()));
@@ -141,7 +141,7 @@ TEST(SerialTest, ParsesAnInjectedCommandAsATypedOne) {
   lines.clear();
   wordclock_platform::HardwarePort().Written.clear();
   char const* command{"3 -B255\n"}; /* terminated with kEndOfMessageChar, as on the wire */
-  EXPECT_TRUE(port.Inject(command, strlen(command)).IsOk()) << "a command fits the inject buffer";
+  EXPECT_TRUE(port.Inject(command).IsOk()) << "a command fits the inject buffer";
   communication.Task(); /* reads the characters */
   communication.Task(); /* parses the complete message */
   EXPECT_FALSE(lines.empty()) << "the injected command produced an answer";
@@ -277,7 +277,7 @@ TEST(SerialTest, RefusesALineTooLongWhole) {
 
   std::string const too_long{"7 -T" + std::string(MESSAGE_LENGTH, 'a') + "\n"};
   lines.clear();
-  port.Inject(too_long.data(), too_long.size());
+  port.Inject(utl::string_view{too_long.data(), too_long.size()});
   for (int tick{0}; tick < 8; tick++) {
     communication.Task();
   }
@@ -292,14 +292,15 @@ TEST(SerialTest, RefusesAnInjectionItCannotTake) {
   WordclockSerial& port{Port()};
 
   /* nothing to inject is refused as such, and not as a full buffer */
-  EXPECT_EQ(port.Inject(nullptr, 1u), CommunicationError::kNoCharacters)
+  EXPECT_EQ(port.Inject(utl::string_view{}), CommunicationError::kNoCharacters)
       << "an injection of no characters is refused";
-  EXPECT_EQ(port.Inject("7\n", 0u), CommunicationError::kNoCharacters)
+  EXPECT_EQ(port.Inject(utl::string_view{"7\n", 0u}), CommunicationError::kNoCharacters)
       << "and so is one of a length of none";
 
   /* a full buffer refuses rather than overwriting a command in flight */
   std::string too_much(WORDCLOCK_SERIAL_INJECT_BUFFER_SIZE + 8u, 'x');
-  EXPECT_EQ(port.Inject(too_much.data(), too_much.size()), CommunicationError::kBufferFull)
+  EXPECT_EQ(port.Inject(utl::string_view{too_much.data(), too_much.size()}),
+            CommunicationError::kBufferFull)
       << "an overlong injection is refused";
 }
 
@@ -312,8 +313,10 @@ TEST(SerialTest, TakesNoneOfARefusedInjection) {
 
   std::string const waiting(WORDCLOCK_SERIAL_INJECT_BUFFER_SIZE / 2u, 'w');
   std::string const refused(WORDCLOCK_SERIAL_INJECT_BUFFER_SIZE / 2u, 'x');
-  ASSERT_TRUE(port.Inject(waiting.data(), waiting.size()).IsOk()) << "half the buffer is filled";
-  EXPECT_EQ(port.Inject(refused.data(), refused.size()), CommunicationError::kBufferFull)
+  ASSERT_TRUE(port.Inject(utl::string_view{waiting.data(), waiting.size()}).IsOk())
+      << "half the buffer is filled";
+  EXPECT_EQ(port.Inject(utl::string_view{refused.data(), refused.size()}),
+            CommunicationError::kBufferFull)
       << "an injection with no room for all of it is refused";
   EXPECT_EQ(ReadAll(port), waiting)
       << "and takes none of its characters, leaving those that waited before it";
@@ -325,8 +328,9 @@ TEST(SerialTest, TakesAnInjectionThatFitsExactly) {
 
   std::string const waiting(WORDCLOCK_SERIAL_INJECT_BUFFER_SIZE / 2u, 'w');
   std::string const exactly(WORDCLOCK_SERIAL_INJECT_BUFFER_SIZE / 2u - 1u, 'e');
-  ASSERT_TRUE(port.Inject(waiting.data(), waiting.size()).IsOk()) << "half the buffer is filled";
-  EXPECT_TRUE(port.Inject(exactly.data(), exactly.size()).IsOk())
+  ASSERT_TRUE(port.Inject(utl::string_view{waiting.data(), waiting.size()}).IsOk())
+      << "half the buffer is filled";
+  EXPECT_TRUE(port.Inject(utl::string_view{exactly.data(), exactly.size()}).IsOk())
       << "an injection that fills the last free slot is taken";
   EXPECT_EQ(ReadAll(port), waiting + exactly) << "whole, behind what waited";
 }

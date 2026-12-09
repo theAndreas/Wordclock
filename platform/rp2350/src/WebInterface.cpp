@@ -468,7 +468,7 @@ void OnSocketEvent(AsyncWebSocket*, AsyncWebSocketClient*, AwsEventType type, vo
    * command coming off a socket reaches the parser the same way on either backend. What
    * stays here is the framing, which is this library's shape and not the other's.
    */
-  WebFrontend::InjectCommand(reinterpret_cast<char const*>(payload), length);
+  WebFrontend::InjectCommand(utl::string_view{reinterpret_cast<char const*>(payload), length});
 }
 
 // Registers the web socket and every route the server answers.
@@ -579,7 +579,7 @@ bool WebTransport::HasClients() const {
   return socket.count() > 0u;
 }
 
-void WebTransport::SendText(char const* text, size_t length) { socket.textAll(text, length); }
+void WebTransport::SendText(utl::string_view text) { socket.textAll(text.data(), text.size()); }
 
 void WebTransport::SendBinary(utl::span<utl::byte const> frame) {
   socket.binaryAll(reinterpret_cast<char const*>(frame.data()), frame.size());
@@ -592,8 +592,8 @@ void WebTransport::SendBinary(utl::span<utl::byte const> frame) {
 WebResponseBody::WebResponseBody(AsyncWebServerRequest* request, char const* content_type)
     : request_{request}, stream_{request->beginResponseStream(content_type)} {}
 
-void WebResponseBody::Write(char const* data, size_t length) {
-  stream_->write(reinterpret_cast<uint8_t const*>(data), length);
+void WebResponseBody::Write(utl::string_view text) {
+  stream_->write(reinterpret_cast<uint8_t const*>(text.data()), text.size());
 }
 
 void WebResponseBody::Finish() { request_->send(stream_); }

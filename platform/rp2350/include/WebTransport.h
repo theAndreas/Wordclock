@@ -22,10 +22,9 @@
 #ifndef WORDCLOCK_PLATFORM_RP2350_INCLUDE_WEBTRANSPORT_H_
 #define WORDCLOCK_PLATFORM_RP2350_INCLUDE_WEBTRANSPORT_H_
 
-#include <stddef.h>
-
 #include "utl/byte.h"
 #include "utl/span.h"
+#include "utl/string_view.h"
 
 class AsyncWebServerRequest;
 class AsyncResponseStream;
@@ -58,15 +57,14 @@ class WebResponseBody {
   WebResponseBody(AsyncWebServerRequest* request, char const* content_type);
 
   /*!
-   * \brief Adds `length` bytes of `data` to the body.
+   * \brief Adds `text` to the body.
    *
    * On the RP2350, written into the stream, which holds it until Finish(); what the stream
    * answers is not checked.
    *
-   * \param[in] data The bytes; they need not be terminated.
-   * \param[in] length The number of bytes.
+   * \param[in] text The characters; they need not be terminated.
    */
-  void Write(char const* data, size_t length);
+  void Write(utl::string_view text);
 
   /*!
    * \brief Ends the body, and has the answer sent.
@@ -100,14 +98,13 @@ class WebTransport {
   [[nodiscard]] bool HasClients() const;
 
   /*!
-   * \brief Sends `length` bytes of `text` to every client of the web socket, as a text frame.
+   * \brief Sends `text` to every client of the web socket, as a text frame.
    *
    * On the RP2350, with `AsyncWebSocket::textAll()`, whose answer is not checked.
    *
    * \param[in] text The text, as UTF-8, which a text frame has to be; it need not be terminated.
-   * \param[in] length The number of bytes.
    */
-  void SendText(char const* text, size_t length);
+  void SendText(utl::string_view text);
 
   /*!
    * \brief Sends `frame` to every client of the web socket, as a binary frame.

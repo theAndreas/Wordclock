@@ -22,6 +22,17 @@
 #include "arduino/Progmem.h"
 #include "arduino/Types.h"
 
+/*
+ * Declared rather than included: utl/string_view.h includes one of Utl's error groups, which
+ * includes Arduino.h, which includes this header before it has declared the Print the group
+ * needs. Inject() only declares it, and SerialShim.cpp includes it.
+ */
+namespace utl {
+template <typename CharT>
+class basic_string_view;
+using string_view = basic_string_view<char>;
+}  // namespace utl
+
 /*!
  * \brief The serial port of the simulator: the firmware's prints go into the window's output field,
  *        and what is sent from its input field, or injected by the web front end, is read back one
@@ -244,11 +255,8 @@ class SerialShim {
    * UTF-8 itself, which is what kept the simulator showing umlauts the hardware lost.
    *
    * \param[in] text The text, in Latin-1; it need not be terminated.
-   * \param[in] length The number of bytes of `text`.
    */
-  void Inject(char const* text, size_t length) {
-    send_buffer_ += wxString(text, wxConvISO8859_1, length);
-  }
+  void Inject(utl::string_view text);
 
   /*!
    * \brief A function a finished output line is handed to, terminated and without its line end.
