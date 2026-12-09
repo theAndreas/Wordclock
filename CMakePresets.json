@@ -35,6 +35,21 @@
       "cacheVariables": { "CMAKE_CXX_COMPILER": "clang++" }
     },
     {
+      "name": "cxx20",
+      "displayName": "Tests as C++20",
+      "description": "The code and the tests as C++20, by GCC: a user's or a target's newer toolchain builds the code so, and C++20 removes and changes what C++17 still allows.",
+      "inherits": "default",
+      "binaryDir": "${sourceDir}/build/cxx20",
+      "cacheVariables": { "WORDCLOCK_CXX20": "ON" }
+    },
+    {
+      "name": "clang-cxx20",
+      "displayName": "Tests as C++20 by clang",
+      "inherits": "clang",
+      "binaryDir": "${sourceDir}/build/clang-cxx20",
+      "cacheVariables": { "WORDCLOCK_CXX20": "ON" }
+    },
+    {
       "name": "sanitize",
       "displayName": "Tests under ASan and UBSan",
       "inherits": "default",
@@ -84,6 +99,14 @@
       "inherits": ["warnings-as-errors", "avr"]
     },
     {
+      "name": "ci-cxx20",
+      "inherits": ["warnings-as-errors", "cxx20"]
+    },
+    {
+      "name": "ci-clang-cxx20",
+      "inherits": ["warnings-as-errors", "clang-cxx20"]
+    },
+    {
       "name": "ci-sanitize",
       "inherits": ["warnings-as-errors", "sanitize"]
     },
@@ -99,6 +122,8 @@
   "buildPresets": [
     { "name": "default", "configurePreset": "default" },
     { "name": "clang", "configurePreset": "clang" },
+    { "name": "cxx20", "configurePreset": "cxx20" },
+    { "name": "clang-cxx20", "configurePreset": "clang-cxx20" },
     { "name": "sanitize", "configurePreset": "sanitize" },
     { "name": "coverage", "configurePreset": "coverage" },
     { "name": "fuzz", "configurePreset": "fuzz", "targets": ["wordclock_fuzzers"] },
@@ -106,6 +131,8 @@
     { "name": "ci-clang", "configurePreset": "ci-clang" },
     { "name": "avr", "configurePreset": "avr" },
     { "name": "ci-avr", "configurePreset": "ci-avr" },
+    { "name": "ci-cxx20", "configurePreset": "ci-cxx20" },
+    { "name": "ci-clang-cxx20", "configurePreset": "ci-clang-cxx20" },
     { "name": "ci-sanitize", "configurePreset": "ci-sanitize" },
     { "name": "ci-coverage", "configurePreset": "ci-coverage" },
     { "name": "ci-fuzz", "configurePreset": "ci-fuzz", "targets": ["wordclock_fuzzers"] }
@@ -119,6 +146,16 @@
     {
       "name": "clang",
       "configurePreset": "clang",
+      "output": { "outputOnFailure": true }
+    },
+    {
+      "name": "cxx20",
+      "configurePreset": "cxx20",
+      "output": { "outputOnFailure": true }
+    },
+    {
+      "name": "clang-cxx20",
+      "configurePreset": "clang-cxx20",
       "output": { "outputOnFailure": true }
     },
     {
@@ -153,6 +190,16 @@
       "output": { "outputOnFailure": true }
     },
     {
+      "name": "ci-cxx20",
+      "configurePreset": "ci-cxx20",
+      "output": { "outputOnFailure": true }
+    },
+    {
+      "name": "ci-clang-cxx20",
+      "configurePreset": "ci-clang-cxx20",
+      "output": { "outputOnFailure": true }
+    },
+    {
       "name": "ci-sanitize",
       "configurePreset": "ci-sanitize",
       "output": { "outputOnFailure": true }
@@ -178,6 +225,22 @@
         { "type": "configure", "name": "clang" },
         { "type": "build", "name": "clang" },
         { "type": "test", "name": "clang" }
+      ]
+    },
+    {
+      "name": "cxx20",
+      "steps": [
+        { "type": "configure", "name": "cxx20" },
+        { "type": "build", "name": "cxx20" },
+        { "type": "test", "name": "cxx20" }
+      ]
+    },
+    {
+      "name": "clang-cxx20",
+      "steps": [
+        { "type": "configure", "name": "clang-cxx20" },
+        { "type": "build", "name": "clang-cxx20" },
+        { "type": "test", "name": "clang-cxx20" }
       ]
     },
     {
@@ -233,6 +296,22 @@
         { "type": "configure", "name": "ci-avr" },
         { "type": "build", "name": "ci-avr" },
         { "type": "test", "name": "ci-avr" }
+      ]
+    },
+    {
+      "name": "ci-cxx20",
+      "steps": [
+        { "type": "configure", "name": "ci-cxx20" },
+        { "type": "build", "name": "ci-cxx20" },
+        { "type": "test", "name": "ci-cxx20" }
+      ]
+    },
+    {
+      "name": "ci-clang-cxx20",
+      "steps": [
+        { "type": "configure", "name": "ci-clang-cxx20" },
+        { "type": "build", "name": "ci-clang-cxx20" },
+        { "type": "test", "name": "ci-clang-cxx20" }
       ]
     },
     {

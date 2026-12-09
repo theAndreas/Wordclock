@@ -21,7 +21,7 @@ whatever the outcome.
 
 Run with the tool environment, which has Playwright at the version uv.lock pins:
 
-    uv run tools/web-smoke.py build/host/bin/Wordclock
+    uv run tools/web_smoke.py build/host/bin/Wordclock
 """
 
 import argparse
@@ -90,7 +90,7 @@ def start_simulator(binary, directory):
     WAYLAND_DISPLAY, and GTK would rather draw there than on the X server it was given."""
     xvfb_run = shutil.which('xvfb-run')
     if xvfb_run is None:
-        raise SystemExit('web-smoke.py: xvfb-run is not installed (Debian and Ubuntu: xvfb)')
+        raise SystemExit('web_smoke.py: xvfb-run is not installed (Debian and Ubuntu: xvfb)')
     environment = dict(os.environ, GDK_BACKEND='x11')
     environment.pop('WAYLAND_DISPLAY', None)
     log = open(directory / 'simulator.log', 'w')
@@ -162,7 +162,7 @@ def main():
     args = parser.parse_args()
     binary = args.simulator.resolve()
     if not binary.is_file():
-        raise SystemExit(f'web-smoke.py: no simulator at {binary} - build it first')
+        raise SystemExit(f'web_smoke.py: no simulator at {binary} - build it first')
 
     with tempfile.TemporaryDirectory(prefix='web-smoke-') as scratch:
         directory = Path(scratch)
@@ -170,7 +170,7 @@ def main():
         try:
             if not wait_for_server(process):
                 print((directory / 'simulator.log').read_text(), file=sys.stderr)
-                raise SystemExit(f'web-smoke.py: the simulator did not answer on {URL} within {START_SECONDS} s')
+                raise SystemExit(f'web_smoke.py: the simulator did not answer on {URL} within {START_SECONDS} s')
 
             findings = []
             with sync_playwright() as playwright:

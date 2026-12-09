@@ -109,7 +109,7 @@ firmware together and their versions cannot drift apart - the failure a second p
 on purpose; a checked-in one rots the moment someone edits the HTML and forgets to regenerate
 it. At the moment the panel is 69 KB of source and 11 KB compressed, the console 57 and 6.7 -
 so the panel costs some 10 KB of flash on top of what the console alone did. That pair of
-numbers is measured rather than remembered: `tools/documented-sizes.py` holds this paragraph
+numbers is measured rather than remembered: `tools/documented_image_sizes.py` holds this paragraph
 against the files beside it.
 
 Three of those files are neither page but the **home screen icon**:

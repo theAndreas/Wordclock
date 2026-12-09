@@ -2,9 +2,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
 # What every build on the host is checked with, for CMakeLists.txt to include: the warnings,
-# the instrumentation of the presets sanitize and coverage, and the tests of what must not
-# compile. This file comes from the template and is brought up to date with `copier update`;
-# what the project builds is in CMakeLists.txt.
+# the instrumentation of the presets sanitize and coverage, the option of the presets cxx20 and
+# clang-cxx20, and the tests of what must not compile. This file comes from the template and is
+# brought up to date with `copier update`; what the project builds is in CMakeLists.txt.
 #
 #   CHECK_WARNINGS     the warnings, for target_compile_options(); errors only where
 #                      CMAKE_COMPILE_WARNING_AS_ERROR is on, as the ci- presets set it
@@ -16,6 +16,28 @@
 option(WORDCLOCK_COVERAGE "Build with --coverage, for gcovr" OFF)
 option(WORDCLOCK_SANITIZE "Build with AddressSanitizer and UBSan" OFF)
 option(WORDCLOCK_FUZZ "Build the fuzzers of test/fuzz/, with libFuzzer, ASan and UBSan" OFF)
+option(WORDCLOCK_CXX20 "Build code and tests as C++20, as a newer toolchain does" OFF)
+
+# CMakeLists.txt picks the standards by the option; it is the project's, and copier update leaves
+# it as it is. One from before the option would build C++17 under the name of C++20 and pass, so
+# the configure fails where nothing read the option.
+function(check_cxx20_note_read variable access)
+  if(access STREQUAL "READ_ACCESS")
+    set_property(GLOBAL PROPERTY CHECK_CXX20_READ ON)
+  endif()
+endfunction()
+function(check_cxx20_read)
+  get_property(read GLOBAL PROPERTY CHECK_CXX20_READ)
+  if(NOT read)
+    message(FATAL_ERROR "WORDCLOCK_CXX20 is on, but CMakeLists.txt never reads it and "
+      "builds in its own standards: pick them by the option, as the template's "
+      "CMakeLists.txt does.")
+  endif()
+endfunction()
+if(WORDCLOCK_CXX20)
+  variable_watch(WORDCLOCK_CXX20 check_cxx20_note_read)
+  cmake_language(DEFER DIRECTORY "${CMAKE_SOURCE_DIR}" CALL check_cxx20_read)
+endif()
 
 # ccache where it is installed, as in the dev container, so that a build that compiles what an
 # earlier one compiled, in another clone, worktree or build folder, takes it from the cache. Paths
@@ -43,7 +65,7 @@ set(CHECK_INSTRUMENT)
 if(WORDCLOCK_COVERAGE)
   list(APPEND CHECK_INSTRUMENT --coverage)
   # And whether each condition of a decision alone turns its outcome, MC/DC, which gcovr reads
-  # beside the lines and branches (docs/Testing.md TS-4): GCC from 14. Without it,
+  # beside the lines and branches (docs/testing.md TS-4): GCC from 14. Without it,
   # tools/coverage.sh checks no condition and would not say so, so the configuration does.
   if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" AND CMAKE_CXX_COMPILER_VERSION VERSION_GREATER_EQUAL 14)
     list(APPEND CHECK_INSTRUMENT -fcondition-coverage)

@@ -36,7 +36,7 @@
 #   COVERAGE_MINIMUM     the percentages of lines, branches and conditions of src/ the tests
 #                        have to reach, in that order; 100 100 100 if not set. Lower only for
 #                        a project brought in below them, at what it reaches, and raised as
-#                        it reaches more (Testing.md TS-4)
+#                        it reaches more (testing.md TS-4)
 #   HOST_CODE            folders of code that runs on the host beside the library, as a
 #                        simulator, built by CMakeLists.txt: tools/lint.sh formats and checks
 #                        them as src/, tools/tidy.sh reads them with the tests
@@ -68,7 +68,7 @@ target_settings() {
 }
 
 # The global namespace: Wordclock's classes are named as its files, Display in Display.h, and
-# have no namespace to sort them (CodingStyle.md F-9).
+# have no namespace to sort them (coding-style.md F-9).
 NAMESPACE=""
 # An image runs as long as the part has power; there is no SelfCheck that ends for simavr.
 SIMAVR_MCU=""
@@ -82,7 +82,7 @@ VARIANTS=(default)
 TIDY_VARIANTS=(default)
 # What the core tests and the two host suites reached together when Wordclock came onto the
 # template, the lines, branches and conditions of src/ in percent: 93.6, 84.0 and 81.2. A floor
-# to raise as the tests reach more, never to lower (Testing.md TS-4).
+# to raise as the tests reach more, never to lower (testing.md TS-4).
 COVERAGE_MINIMUM=(93 84 81)
 
 # The two backends' host tests, which their own run.sh builds against stand-ins of the frameworks
