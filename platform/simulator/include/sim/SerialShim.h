@@ -20,7 +20,6 @@
 #include <wx/wx.h>
 
 #include "arduino/Progmem.h"
-#include "arduino/Types.h"
 
 /*!
  * \brief The serial port of the simulator: the firmware's prints go into the window's output field,

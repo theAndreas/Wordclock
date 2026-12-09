@@ -41,7 +41,7 @@
 
 /*
  * Re-exported, every one of them: this header is the backend's Arduino API, and what includes it
- * wants - `byte` above all - is defined in them rather than here. Without the pragma an
+ * wants - `PROGMEM` above all - is defined in them rather than here. Without the pragma an
  * include-cleaner credits those symbols to the inner header, finds nothing of this one used
  * directly, and offers to drop the include; taking that offer leaves the file resting on whatever
  * neighbour happens to include this header too.
@@ -50,11 +50,12 @@
 
 /*
  * Proof that the line above really brought the core in. Without it everything below still
- * parses, and the build fails much later on the first use of byte, in a firmware file that
- * has nothing to do with the cause.
+ * parses, and the build fails much later on the first use of the core, in a firmware file that
+ * has nothing to do with the cause. Arduino's byte is the name asked for because only the core
+ * declares it, which is also why nothing else may use it.
  */
 static_assert(
-    sizeof(byte) == 1u,
+    sizeof(byte) == 1u,  // NOLINT(house-arduino-byte)
     "Arduino.h: the Arduino core's header did not come in through WORDCLOCK_CORE_ARDUINO_H");
 
 #include "WordclockSerial.h"  // IWYU pragma: export
