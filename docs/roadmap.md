@@ -92,14 +92,14 @@ that holds until the thing that settles it arrives. None changes what a running 
 look.** `.clang-tidy` turned each off with a reason when Wordclock came onto the template on
 2026-11-13. The code has moved since - onto Utl, onto `utl::Bit`, braced initialization,
 `-Wconversion` - and the template keeps every one of them on, so each reason is weighed again
-against what the check finds now. Counted on 2026-12-09, each place once over every target and
-the tests, the fuzzers not yet:
+against what the check finds now. Counted on 2026-12-09, each place once over every target, the
+tests and the fuzzers:
 
-- **bugprone-easily-swappable-parameters**, 63 places: 31 in `src/`, 18 in the simulator, 7 in
+- **bugprone-easily-swappable-parameters**, 53 places: 31 in `src/`, 8 in the simulator, 7 in
   the tests, 4 in the RP2350's backend and 3 in the AVR's. Its options can leave out the names
   that come in pairs, as `column` and `row`, rather than a type per coordinate.
-- **cppcoreguidelines-pro-type-reinterpret-cast**, 57 places: 5 in `src/`, 20 in the RP2350's
-  backend, 18 in the ESP32's, 9 in the simulator and 5 in the AVR's backend. In `src/` a cast is
+- **cppcoreguidelines-pro-type-reinterpret-cast**, 58 places: 5 in `src/`, 20 in the RP2350's
+  backend, 19 in the ESP32's, 9 in the simulator and 5 in the AVR's backend. In `src/` a cast is
   worth a `NOLINT` that says why; in a backend it is what reaching the hardware takes.
 
 What settles each is the pull request that turns it on, or a reason in `.clang-tidy` that still
