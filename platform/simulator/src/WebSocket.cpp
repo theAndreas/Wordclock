@@ -34,8 +34,9 @@ bool WebSocket::GetHandshakeAnswer(std::string const& request, std::string& answ
   return true;
 }
 
-std::string WebSocket::EncodeFrame(bool is_binary, char const* payload, size_t length) {
+std::string WebSocket::EncodeFrame(bool is_binary, std::string_view payload) {
   std::string frame;
+  size_t const length{payload.size()};
 
   frame.push_back(static_cast<char>(is_binary ? kFinalBinaryFrame : kFinalTextFrame));
   if (length < kLength16Bit) {
@@ -46,7 +47,7 @@ std::string WebSocket::EncodeFrame(bool is_binary, char const* payload, size_t l
     frame.push_back(static_cast<char>(utl::Bit<size_t>::ShiftDown(length, kByteBits)));
     frame.push_back(static_cast<char>(length));
   }
-  frame.append(payload, length);
+  frame.append(payload);
   return frame;
 }
 

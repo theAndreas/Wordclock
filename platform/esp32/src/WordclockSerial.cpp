@@ -36,13 +36,11 @@ void WordclockSerial::begin(unsigned long baud_rate) {  // NOLINT(runtime/int)
 
 // Written by the producer only, which is what keeps this free of a lock - see the note on
 // the indices in the header.
-utl::Status WordclockSerial::Inject(char const* characters, size_t length) {
-  if ((characters == nullptr) || (length == 0u)) {
+utl::Status WordclockSerial::Inject(utl::string_view text) {
+  if (text.empty()) {
     return CommunicationError::kNoCharacters;
   }
 
-  // A view of the characters here, where Utl may be included: the header declares only its Status.
-  utl::string_view const text{characters, length};
   size_t head{inject_head_.load(std::memory_order_relaxed)};
   size_t const tail{inject_tail_.load(std::memory_order_acquire)};
   size_t const waiting{utl::Bit<size_t>::ReadBitGroup(head - tail, kInjectBufferSize - 1u)};
@@ -52,12 +50,12 @@ utl::Status WordclockSerial::Inject(char const* characters, size_t length) {
    * the command after it. One slot stays empty, which is what tells a full buffer from an empty
    * one. The reader only ever frees slots, so the room measured here is there to the end.
    */
-  if (length > (kInjectBufferSize - 1u - waiting)) {
+  if (text.size() > (kInjectBufferSize - 1u - waiting)) {
     return CommunicationError::kBufferFull;
   }
 
-  for (size_t index{0u}; index < length; index++) {
-    inject_buffer_[head] = text[index];
+  for (char const character : text) {
+    inject_buffer_[head] = character;
     head = NextIndex(head);
   }
   // Published after the characters, so the reader cannot see the index move ahead of the data

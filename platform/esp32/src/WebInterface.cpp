@@ -389,7 +389,7 @@ esp_err_t HandleSocket(httpd_req_t* request) {
 
   // The terminator and the empty-frame case are WebFrontend's, so that a command coming off
   // a socket reaches the parser the same way on either backend.
-  WebFrontend::InjectCommand(reinterpret_cast<char const*>(payload.data()), frame.len);
+  WebFrontend::InjectCommand({reinterpret_cast<char const*>(payload.data()), frame.len});
 
   return ESP_OK;
 }
@@ -543,12 +543,12 @@ bool WebTransport::HasClients() const {
   return false;
 }
 
-void WebTransport::SendText(char const* text, size_t length) {
+void WebTransport::SendText(utl::string_view text) {
   // const_cast because httpd's frame struct is the same type used for receiving, where the
   // payload is written into. Nothing on the sending path writes through it.
   SendToEveryClient(HTTPD_WS_TYPE_TEXT,
                     // NOLINTNEXTLINE(cppcoreguidelines-pro-type-const-cast)
-                    reinterpret_cast<uint8_t*>(const_cast<char*>(text)), length);
+                    reinterpret_cast<uint8_t*>(const_cast<char*>(text.data())), text.size());
 }
 
 void WebTransport::SendBinary(utl::span<utl::byte const> frame) {
@@ -566,8 +566,8 @@ WebResponseBody::WebResponseBody(struct httpd_req* request, char const* content_
   httpd_resp_set_type(request_, content_type);
 }
 
-void WebResponseBody::Write(char const* data, size_t length) {
-  httpd_resp_send_chunk(request_, data, static_cast<ssize_t>(length));
+void WebResponseBody::Write(utl::string_view text) {
+  httpd_resp_send_chunk(request_, text.data(), static_cast<ssize_t>(text.size()));
 }
 
 void WebResponseBody::Finish() { httpd_resp_send_chunk(request_, nullptr, 0); }

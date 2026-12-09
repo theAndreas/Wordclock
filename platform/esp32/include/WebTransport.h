@@ -24,10 +24,9 @@
 #ifndef WORDCLOCK_PLATFORM_ESP32_INCLUDE_WEBTRANSPORT_H_
 #define WORDCLOCK_PLATFORM_ESP32_INCLUDE_WEBTRANSPORT_H_
 
-#include <stddef.h>
-
 #include "utl/byte.h"
 #include "utl/span.h"
+#include "utl/string_view.h"
 
 /*!
  * \brief One route's answer, being written: the body of a response, which the core writes into and
@@ -53,15 +52,14 @@ class WebResponseBody {
   WebResponseBody(struct httpd_req* request, char const* content_type);
 
   /*!
-   * \brief Adds `length` bytes of `data` to the body.
+   * \brief Adds `text` to the body.
    *
    * On the ESP32, sent at once as one chunk with `httpd_resp_send_chunk()`, whose answer is not
    * checked.
    *
-   * \param[in] data The bytes; they need not be terminated.
-   * \param[in] length The number of bytes.
+   * \param[in] text The characters; they need not be terminated.
    */
-  void Write(char const* data, size_t length);
+  void Write(utl::string_view text);
 
   /*!
    * \brief Ends the body, and has the answer sent.
@@ -96,16 +94,15 @@ class WebTransport {
   [[nodiscard]] bool HasClients() const;
 
   /*!
-   * \brief Sends `length` bytes of `text` to every client of the web socket, as a text frame.
+   * \brief Sends `text` to every client of the web socket, as a text frame.
    *
-   * On the ESP32, with `httpd_ws_send_frame_async()` per client. Nothing is sent for a `length`
-   * of 0 or while the server is not running. A send that fails is not retried and the client is
+   * On the ESP32, with `httpd_ws_send_frame_async()` per client. Nothing is sent for an empty
+   * `text` or while the server is not running. A send that fails is not retried and the client is
    * not dropped here: the server's close hook owns that.
    *
    * \param[in] text The text, as UTF-8, which a text frame has to be; it need not be terminated.
-   * \param[in] length The number of bytes.
    */
-  void SendText(char const* text, size_t length);
+  void SendText(utl::string_view text);
 
   /*!
    * \brief Sends `frame` to every client of the web socket, as a binary frame.

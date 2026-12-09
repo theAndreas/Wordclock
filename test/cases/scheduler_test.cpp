@@ -20,6 +20,7 @@
 #include "Uptime.h"
 #include "sim/SerialShim.h"
 #include "test/check.h"
+#include "utl/string_view.h"
 
 /*
  * Only the round trip. That speed 1 maps to cycle 255 and speed 255 to cycle 1 is
@@ -307,7 +308,7 @@ TEST(SchedulerTest, SavesWhatATickChanged) {
 
   // The line is read on one tick and carried out on the next, as Communication does.
   char const line[] = "3 -B77\n";
-  SerialShim::GetInstance().Inject(line, sizeof(line) - 1u);
+  SerialShim::GetInstance().Inject(utl::string_view{line, sizeof(line) - 1u});
   TickAll();
   TickAll();
   EXPECT_EQ(display.GetBrightness(), 77u) << "the command must have been carried out";
