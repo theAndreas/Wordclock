@@ -49,7 +49,7 @@ through three backends with only its unchecked half.
 
 | Header / unit | Contract | Here |
 |---------------|----------|------|
-| `WordclockPlatform.h` | `F()`, `PROGMEM`, `pgm_read_byte`, `memcpy_P`, a `Serial` object exposing `print` / `println` / `available` / `read`, and `Print` with `write` / `print`, which Utl prints its errors through; and an `Arduino.h` that provides the same, for Utl, which includes `<Arduino.h>` | avr-libc directly, plus a non-virtual `SerialPort` on USART1 and a `Print` that nothing makes; `Arduino.h` includes `WordclockPlatform.h` |
+| `WordclockPlatform.h` | `F()`, `PROGMEM`, a `Serial` object exposing `print` / `println` / `available` / `read`, and `Print` with `write` / `print`, which Utl prints its errors through; and an `Arduino.h` that provides the same, for Utl, which includes `<Arduino.h>` | avr-libc directly, plus a non-virtual `SerialPort` on USART1 and a `Print` that nothing makes; `Arduino.h` includes `WordclockPlatform.h` |
 | `Pixels.h` | `Pixels` singleton: `GetInstance`, `SetPixel` / `ClearPixel` / `GetPixel` / `GetPixelAt` / `GetOutputPixel` / `GetOutputPixelAt`, `SetBrightness`, `Show`, `ClearPixels`, `Init(pin)`. Plus the output gate the supply switch needs: `IsDirty`, `IsFrameOnTheWire`, `SuspendOutput` / `ResumeOutput` / `IsOutputSuspended`, where a suspended output must make the render a no-op **without** clearing the dirty mark, and resuming must set it — the LEDs lose their registers with their supply, so coming back is a redraw | Buffer and brightness; `Render()` hands the frame to `WS2812`, and `IsFrameOnTheWire()` is that driver's `IsBusy()` |
 | `RealTimeClock.h` | `RealTimeClock` singleton holding a `ClockDateTime`; the core only *reads* it via `GetDateTime()` | Read from the DS3231 about once a second, every 101 ticks, written through on a command |
 | `BH1750.h` | Ambient-light driver exposing the illuminance reading the core consumes | BH1750 over TWI1 |
@@ -360,6 +360,6 @@ Two things in it no longer apply, which is most of why it is not needed:
   Not needed here: the core uses CRTP and has no virtual function anywhere, and
   `SerialPort` deliberately has none either, so no vtable exists to move.
 - Its STL comes from the vendored copy under `ArduinoCore/include/util/STL`. This
-  backend brings its own minimal [`include/stl/`](include/stl/) instead — the
-  vendored `numeric_limits::max()` is not `constexpr`, which the core now requires,
-  and it has no `is_base_of` for the CRTP assertions.
+  backend needs none: what the core asks of `<limits>` and `<type_traits>` comes from
+  Utl, whose `numeric_limits` is `constexpr`, which the core requires and the vendored
+  `numeric_limits::max()` is not, and which has the `is_base_of` the CRTP assertions ask.

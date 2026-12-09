@@ -11,8 +11,6 @@
 
 #include <stdint.h>
 
-#include <type_traits>
-
 #include "ClockDateTime.h"
 #include "Communication/error_message.h"
 #include "Communication/string_tools.h"
@@ -20,6 +18,7 @@
 #include "MsgParameterParser.h"
 #include "Text.h"
 #include "utl/status.h"
+#include "utl/type_traits.h"
 #include "utl/utility.h"
 
 /*!
@@ -112,7 +111,7 @@ class MsgCmdOverlayParser : public MsgParameterParser<MsgCmdOverlayParser<Derive
      * assertion catches instead, at the first point where Derived is a complete type.
      */
     static_assert(
-        std::is_base_of_v<MsgCmdOverlayParser, Derived>,
+        utl::is_base_of<MsgCmdOverlayParser, Derived>::value,
         "MsgCmdOverlayParser is a CRTP base: Derived has to be the class that inherits it");
   }
 

@@ -14,7 +14,7 @@
 
 #include <stdint.h>
 
-#include <limits>
+#include "utl/limits.h"
 
 // The configuration: what a build chooses, which CLAUDE.md keeps as #define.
 // NOLINTBEGIN(cppcoreguidelines-macro-usage)
@@ -206,7 +206,7 @@ constexpr uint8_t ToBrightnessLimit(uint8_t led_count, uint8_t lit_pixels, uint1
  * rather than guarding a plausible mistake.
  */
 static_assert(DISPLAY_CURRENT_LIMIT_BUDGET_MILLI_AMPS <=
-                  (std::numeric_limits<display_current_limit::CurrentType>::max() /
+                  (utl::numeric_limits<display_current_limit::CurrentType>::Max() /
                    display_current_limit::internal::kBrightnessScale /
                    display_current_limit::internal::kMicroAmpsPerMilliAmp),
               "display_current_limit: budget beyond 16.7 A would overflow the brightness solution");

@@ -11,8 +11,6 @@
 
 #include <stddef.h>
 
-#include <type_traits>
-
 #include "Communication/MessageParser/Base/msg_parameter_reader.h"
 #include "Communication/string_tools.h"
 #include "MsgParameter.h"
@@ -21,6 +19,7 @@
 #include "utl/array.h"
 #include "utl/flash_span.h"
 #include "utl/reference_wrapper.h"
+#include "utl/type_traits.h"
 
 /*!
  * \brief The base of the command parsers: has msg_parameter_reader::Parse() read the options of a
@@ -88,7 +87,7 @@ class MsgParameterParser {
      * assertion catches instead, at the first point where Derived is a complete type.
      */
     static_assert(
-        std::is_base_of_v<MsgParameterParser, Derived>,
+        utl::is_base_of<MsgParameterParser, Derived>::value,
         "MsgParameterParser is a CRTP base: Derived has to be the class that inherits it");
   }
 

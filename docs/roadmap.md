@@ -96,8 +96,7 @@ against what the check finds now. Counted on 2026-12-07, each place once over ev
 tests and the fuzzers:
 
 - **On, and off in the one folder its reason lives in**, by a `.clang-tidy` there:
-  bugprone-std-namespace-modification (65) and google-runtime-float (5) in the AVR's
-  `include/stl/`, cppcoreguidelines-pro-type-union-access (11) in `platform/avr-dx/`, whose
+  cppcoreguidelines-pro-type-union-access (11) in `platform/avr-dx/`, whose
   vendor header declares the 16-bit registers as unions, bugprone-suspicious-enum-usage (8) in
   `platform/simulator/`, which combines wxWidgets' flags, and google-runtime-int (14) as far as
   its names are Arduino's.
@@ -116,24 +115,17 @@ took 2 KiB of flash off the AVR, readability-use-std-min-max since Utl has `Min(
 `Max()`, and readability-use-anyofallof since it has `all_of()` and `any_of()`; the rest come
 after the checks that are off for now.
 
-**Wordclock still writes some of what Utl offers.** The AVR's shims of `<limits>` and
-`<type_traits>` in `platform/avr-dx/include/stl/` have no public counterpart there and stay, as
-does the floating-point reader of `string_tools`: Utl parses no floating point, and no command
-takes a floating-point argument yet: each type is a switch, off on every target, and the two
-cost the AVR 2 KiB of flash when they are on. The shims hold what the core asks of them
-with both switched on, and no more. The rule in [CLAUDE.md](../CLAUDE.md) asks for Utl's. The
-tables in `PROGMEM` are read through `utl::flash_span` but two, which `flash_span` would hand out
-by value: the clock's minute steps ([Clock.h](../src/Clock/Clock.h)) and the fonts' glyphs
-([Font.h](../src/Font/Font.h)). Measured on the AVR on 2026-12-09, that costs 54 and 452 bytes of
-flash, and still 36 and 184 with the element returned without the union `flash_span` reads it
-through. What settles them is a read of `flash_span` into an object the caller already has.
+**Wordclock still reads floating point itself.** The floating-point reader of `string_tools`
+stays, with Utl's limits: Utl parses no floating point, and no command takes a floating-point
+argument yet: each type is a switch, off on every target, and the two cost the AVR 2 KiB of flash
+when they are on.
 
 **The fonts and the overlay parsers stay classes.** The classes of static functions are
 namespaces since the move onto the template, as C-18 asks, but these two, as the rule allows for a
 template argument.
 
 **The console is still Arduino's Serial.** `src/` reaches what a target provides through
-`WordclockPlatform.h`: a table or a text in flash (`PROGMEM`, `F()`, `memcpy_P`), the console
+`WordclockPlatform.h`: a table or a text in flash (`PROGMEM`, `F()`), the console
 (`Serial`), and the `Print` that Utl's errors print through. The console is reached by the Arduino
 core's name and API, bound per backend to a port of its own. An interface of its own for it is
 worth taking when a second console, the Bluetooth transport above, asks for one.

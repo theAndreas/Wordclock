@@ -11,8 +11,6 @@
 
 #include <stdint.h>
 
-#include <limits>
-
 #include "Animation.h"
 #include "AnimationCollapse.h"
 #include "AnimationCube.h"
@@ -31,6 +29,7 @@
 #include "AnimationWipe.h"
 #include "utl/array.h"
 #include "utl/bit.h"
+#include "utl/limits.h"
 #include "utl/status.h"
 #include "utl/utility.h"
 #include "utl/variant.h"
@@ -227,7 +226,7 @@ class Animations {
   /* half the bits of random_state_, whose high byte is folded onto its low one first */
   static constexpr uint8_t kStateHalfBits{8u};
 
-  static_assert(kNumberOfAnimations <= std::numeric_limits<uint16_t>::digits,
+  static_assert(kNumberOfAnimations <= utl::numeric_limits<uint16_t>::digits,
                 "Animations: too many animations for the favourites bit mask, please widen it");
 
   /*

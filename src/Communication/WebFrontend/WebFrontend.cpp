@@ -11,7 +11,6 @@
 #if WEB_FRONTEND_SUPPORT
 
 #include <algorithm>
-#include <limits>
 
 #include "Communication.h"
 #include "Communication/message_catalog.h"
@@ -28,6 +27,7 @@
 #include "utl/array.h"
 #include "utl/bit.h"
 #include "utl/charconv.h"
+#include "utl/limits.h"
 #include "utl/reference_wrapper.h"
 #include "utl/result.h"
 #include "utl/span.h"
@@ -222,7 +222,7 @@ class ChunkWriter {
 
   void PutNumber(uint16_t number) {
     // The most digits a uint16_t has.
-    static constexpr size_t kDigitsCapacity{std::numeric_limits<uint16_t>::digits10 + 1u};
+    static constexpr size_t kDigitsCapacity{utl::numeric_limits<uint16_t>::digits10 + 1u};
     utl::array<char, kDigitsCapacity> digits{};
     // Cannot fail, as the buffer holds the longest a uint16_t is; nothing goes out if it did.
     utl::Result<utl::string_view> const text{utl::to_chars(digits, number)};

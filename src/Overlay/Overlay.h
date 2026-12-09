@@ -11,14 +11,13 @@
 
 #include <stdint.h>
 
-#include <type_traits>
-
 #include "ClockDateTime.h"
 #include "OverlayError.h"
 #include "RealTimeClock.h"
 #include "Scheduler.h"
 #include "Text.h"
 #include "utl/status.h"
+#include "utl/type_traits.h"
 
 /*!
  * \brief The base of the date, temperature and text overlays: when an overlay starts, how long it
@@ -96,7 +95,7 @@ class Overlay {
      * prevent - somebody inheriting this template with another class's Derived - the
      * assertion catches instead, at the first point where Derived is a complete type.
      */
-    static_assert(std::is_base_of_v<Overlay, Derived>,
+    static_assert(utl::is_base_of<Overlay, Derived>::value,
                   "Overlay is a CRTP base: Derived has to be the class that inherits it");
   }
 

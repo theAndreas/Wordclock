@@ -11,6 +11,7 @@
 #include "ClockError.h"
 #include "Display.h"
 #include "Display/display_words.h"
+#include "WordclockPlatform.h"
 
 /*
  * The hour words: one row per HourModeType, and in it one element per hour of the face, from

@@ -9,9 +9,10 @@
 #ifndef WORDCLOCK_SRC_FONT_FONT_H_
 #define WORDCLOCK_SRC_FONT_FONT_H_
 
-#include "WordclockPlatform.h"
+#include <stdint.h>
+
 #include "utl/array.h"
-#include "utl/index_error.h"
+#include "utl/flash_span.h"
 #include "utl/status.h"
 
 /*! \brief How a font's table is packed: one word per pixel row, or one per pixel column. */
@@ -44,11 +45,11 @@ class Font {
   /*!
    * \brief Copies the glyph at `index` of `font_table` into `font_char`.
    *
-   * The tables are declared PROGMEM, so the copy is memcpy_P. An out parameter rather than a
-   * utl::Result: memcpy_P writes the glyph straight into the caller's object. A Result cost
-   * hundreds of bytes of flash over the five fonts read inline, and filling it in place won back
-   * only a fifth of them: the rest is the Result itself, handed back through registers and the
-   * inliner, and a union in it changed nothing either.
+   * The tables are declared PROGMEM, so the glyph is read through utl::flash_span, straight into
+   * the caller's object. An out parameter rather than a utl::Result: a Result cost hundreds of
+   * bytes of flash over the five fonts read inline, and filling it in place won back only a fifth
+   * of them: the rest is the Result itself, handed back through registers and the inliner, and a
+   * union in it changed nothing either.
    *
    * \param[in] font_table The glyph table, in flash.
    * \param[in] index The index of the glyph in the table.
@@ -58,23 +59,8 @@ class Font {
    */
   static utl::Status GetChar(FontTableType const& font_table, uint8_t index,
                              FontCharType& font_char) {
-    if (!IsIndexValid(index)) {
-      return utl::IndexError::kOutOfRange;
-    }
-    // memcpy_P() rather than utl::flash_span, whose element by value cost the AVR 444 bytes of
-    // flash here, measured.
-    // NOLINTNEXTLINE(bugprone-unsafe-functions)
-    memcpy_P(&font_char, &font_table[index], sizeof(font_char));
-    return utl::Status::Ok();
+    return utl::flash_span<FontCharType>{font_table}.at(index, font_char);
   }
-
-  /*!
-   * \brief Returns whether `index` is the index of a glyph of the table.
-   *
-   * \param[in] index The index.
-   * \return True if `index` lies below FontTableSize.
-   */
-  static constexpr bool IsIndexValid(uint8_t index) { return index < FontTableSize; }
 };
 
 #endif  // WORDCLOCK_SRC_FONT_FONT_H_
