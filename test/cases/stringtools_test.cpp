@@ -6,6 +6,7 @@
 #include <gtest/gtest.h>
 
 #include <limits>
+#include <string>
 #include <string_view>
 
 #include "Communication/string_tools.h"
@@ -18,19 +19,8 @@ using string_tools::ResultType;
 namespace {
 
 /*
- * Converts `text` into a fresh value and reports whether the result and the value are the ones
- * expected. The value starts at `start`, so that a conversion that leaves it alone shows.
- */
-template <typename T>
-bool Converts(char const* text, ResultType result, T expected, T start = T{42}) {
-  T value{start};
-  string_tools::PositionType position{0u};
-  return (string_tools::StringTo(text, position, value) == result) && (value == expected);
-}
-
-/*
  * Reads `text` into a fresh value and reports whether the result, the characters read and the value
- * are the ones expected; the value starts at 42, as above.
+ * are the ones expected. The value starts at 42, so that a conversion that leaves it alone shows.
  */
 template <typename T>
 bool Reads(char const* text, ResultType result, string_tools::PositionType read, T expected) {
@@ -129,19 +119,67 @@ TEST(StringToolsTest, IntegerConversionInAnotherBase) {
       << "g is no digit of base 16";
 }
 
-// A negative number out of range used to set the smallest positive value, and a float beyond its
-// range but within a double's was cast to infinity and taken.
+/*
+ * A float has one spelling too, as utl::from_chars() reads it, and a number beyond a float is
+ * refused as an integer beyond its type is: the value left as it was, the position behind the
+ * number, its exponent included, so that a minus in the exponent is not read as the next option.
+ */
 TEST(StringToolsTest, FloatConversionKeepsToTheType) {
-  EXPECT_TRUE(Converts<float>("1.5", ResultType::kOk, 1.5f)) << "1.5 fits a float";
-  EXPECT_TRUE(Converts<float>("1e39", ResultType::kOverflow, std::numeric_limits<float>::max()))
-      << "1e39 is beyond a float, at its top";
-  EXPECT_TRUE(Converts<float>("-1e39", ResultType::kOverflow, std::numeric_limits<float>::lowest()))
-      << "-1e39 is beyond a float, at its bottom";
+  EXPECT_TRUE(Reads<float>("1.5", ResultType::kOk, 3u, 1.5f)) << "1.5 fits a float";
+  EXPECT_TRUE(Reads<float>("2.5e-1-M", ResultType::kOk, 6u, 0.25f)) << "an exponent is read";
+  EXPECT_TRUE(Reads<float>("-2.5-M", ResultType::kOk, 4u, -2.5f)) << "a minus is read";
+  EXPECT_TRUE(Reads<float>("1e-M", ResultType::kOk, 1u, 1.0f))
+      << "an e without digits is no exponent, and the minus begins the next option";
+  EXPECT_TRUE(Reads<float>("1.5e99.2", ResultType::kOverflow, 6u, 42.0f))
+      << "a second point ends the number";
+  EXPECT_TRUE(Reads<float>("-.5e99", ResultType::kOverflow, 6u, 42.0f))
+      << "digits behind the point alone are a number";
+}
+
+// The ends of a float: what lies on them is read, what lies beyond them is refused.
+TEST(StringToolsTest, FloatConversionReachesTheEndsOfAFloat) {
   EXPECT_TRUE(
-      Converts<double>("-1e999", ResultType::kOverflow, std::numeric_limits<double>::lowest()))
-      << "-1e999 is beyond a double, at its bottom";
-  EXPECT_TRUE(Converts<double>("inf", ResultType::kOverflow, std::numeric_limits<double>::max()))
-      << "inf is beyond a double";
-  EXPECT_TRUE(Converts<double>("1e-999", ResultType::kOverflow, 0.0))
-      << "1e-999 is too close to zero, and 0";
+      Reads<float>("3.40282347e38", ResultType::kOk, 13u, std::numeric_limits<float>::max()))
+      << "the largest float";
+  EXPECT_TRUE(Reads<float>("3.4028236e38", ResultType::kOverflow, 12u, 42.0f))
+      << "a number that rounds beyond it";
+  EXPECT_TRUE(Reads<float>("1e39", ResultType::kOverflow, 4u, 42.0f))
+      << "1e39 is beyond a float, at its top";
+  EXPECT_TRUE(Reads<float>("-1e39", ResultType::kOverflow, 5u, 42.0f))
+      << "-1e39 is beyond a float, at its bottom";
+  EXPECT_TRUE(Reads<float>("1e-40", ResultType::kOk, 5u, 1e-40f)) << "a subnormal float is read";
+  EXPECT_TRUE(Reads<float>("1e-50-M", ResultType::kOverflow, 5u, 42.0f))
+      << "1e-50 is too close to zero, and skipped up to the next option";
+}
+
+// What strtod() took besides a number's one spelling is none.
+TEST(StringToolsTest, FloatConversionTakesTheNumberOnly) {
+  EXPECT_TRUE(Reads<float>(" 1.5", ResultType::kNoValue, 0u, 42.0f)) << "a space before it is not";
+  EXPECT_TRUE(Reads<float>("+1.5", ResultType::kNoValue, 0u, 42.0f)) << "nor is a plus";
+  EXPECT_TRUE(Reads<float>("inf", ResultType::kNoValue, 0u, 42.0f)) << "nor inf";
+  EXPECT_TRUE(Reads<float>("nan", ResultType::kNoValue, 0u, 42.0f)) << "nor nan";
+  EXPECT_TRUE(Reads<float>(".", ResultType::kNoValue, 0u, 42.0f)) << "nor a point alone";
+  EXPECT_TRUE(Reads<float>("-.", ResultType::kNoValue, 0u, 42.0f)) << "nor one behind a minus";
+  EXPECT_TRUE(Reads<float>("-M1", ResultType::kNoValue, 0u, 42.0f))
+      << "a minus without a digit is the next option";
+  EXPECT_TRUE(Reads<float>("e5", ResultType::kNoValue, 0u, 42.0f)) << "nor an exponent alone";
+  EXPECT_TRUE(Reads<float>("", ResultType::kNoValue, 0u, 42.0f)) << "nor nothing";
+  EXPECT_TRUE(Reads<float>("-", ResultType::kNoValue, 0u, 42.0f)) << "nor a minus at the end";
+}
+
+// The end of a number beyond a float, as the parser goes on behind it, however it is spelled.
+TEST(StringToolsTest, FloatOverflowIsSkippedWhole) {
+  std::string const digits(41, '9');
+  EXPECT_TRUE(Reads<float>(digits.c_str(), ResultType::kOverflow, 41u, 42.0f))
+      << "41 digits without an exponent";
+  EXPECT_TRUE(Reads<float>((digits + "e-M").c_str(), ResultType::kOverflow, 41u, 42.0f))
+      << "an e without digits behind them is not part of them";
+  EXPECT_TRUE(Reads<float>((digits + "-M").c_str(), ResultType::kOverflow, 41u, 42.0f))
+      << "the next option right behind them";
+  EXPECT_TRUE(Reads<float>((digits + "e").c_str(), ResultType::kOverflow, 41u, 42.0f))
+      << "an e at the end";
+  EXPECT_TRUE(Reads<float>((digits + "e+").c_str(), ResultType::kOverflow, 41u, 42.0f))
+      << "an e and a sign at the end";
+  EXPECT_TRUE(Reads<float>("1E39-M", ResultType::kOverflow, 4u, 42.0f)) << "an E as an e";
+  EXPECT_TRUE(Reads<float>("1e+39-M", ResultType::kOverflow, 5u, 42.0f)) << "a plus in it";
 }

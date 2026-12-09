@@ -139,7 +139,6 @@ class MsgParameterParser {
     HandleNumber<ArgumentTypeType::kInt32, int32_t>(argument);
     HandleNumber<ArgumentTypeType::kInt64, int64_t>(argument);
     HandleNumber<ArgumentTypeType::kFloat, float>(argument);
-    HandleNumber<ArgumentTypeType::kDouble, double>(argument);
     if constexpr (IsArgumentTypeDeclared(ArgumentTypeType::kString)) {
       if (msg_parameter_reader::StringArgument const* const string{
               argument.value.template get_if<msg_parameter_reader::StringArgument>()}) {

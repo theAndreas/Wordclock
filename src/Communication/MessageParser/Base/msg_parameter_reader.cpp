@@ -181,11 +181,6 @@ class Reader {
       return ConvertArgument<float>(parameter, argument);
     }
 #endif
-#if MSG_PARAMETER_PARSER_ARGUMENT_TYPE_DOUBLE
-    if (argument_type == ArgumentTypeType::kDouble) {
-      return ConvertArgument<double>(parameter, argument);
-    }
-#endif
 #if MSG_PARAMETER_PARSER_ARGUMENT_TYPE_STRING
     if (argument_type == ArgumentTypeType::kString) {
       return ConvertArgumentToString(parameter, argument);

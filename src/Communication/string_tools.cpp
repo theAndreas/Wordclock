@@ -9,54 +9,23 @@
 
 #include "Communication/string_tools.h"
 
-#include <errno.h>
-#include <stdlib.h>
-
-#include "utl/limits.h"
+#include "utl/charconv.h"
+#include "utl/result.h"
+#include "utl/string_view.h"
 
 namespace string_tools {
 
-namespace {
-
-// The body of both StringTo() of a floating-point type.
-template <typename Float>
-ResultType StringToFloat(char const* string, PositionType& position, Float& value) {
-  char* end{nullptr};
-  errno = 0;
-  // Utl parses no floating point, and `string` is terminated, as every message is.
-  double const value_big{strtod(string, &end)};  // NOLINT(bugprone-unsafe-functions)
-  position = internal::ToPosition(string, end);
-
-  if (string == end) {
-    return ResultType::kNoValue;
-  }
-  if (value_big > static_cast<double>(utl::numeric_limits<Float>::Max())) {
-    value = utl::numeric_limits<Float>::Max();
-    return ResultType::kOverflow;
-  }
-  if (value_big < static_cast<double>(utl::numeric_limits<Float>::Lowest())) {
-    value = utl::numeric_limits<Float>::Lowest();
-    return ResultType::kOverflow;
-  }
-  if (errno == ERANGE) {
-    // Within the range, so what strtod() reports is an underflow.
-    value = 0;
-    return ResultType::kOverflow;
-  }
-  value = static_cast<Float>(value_big);
-  return ResultType::kOk;
-}
-
-}  // namespace
-
-// Two overloads rather than a template: a call with a float or a double picks one of them over the
-// template of the integers, which needs no trait to tell the two apart.
 ResultType StringTo(char const* string, PositionType& position, float& value, uint8_t /*base*/) {
-  return StringToFloat(string, position, value);
-}
-
-ResultType StringTo(char const* string, PositionType& position, double& value, uint8_t /*base*/) {
-  return StringToFloat(string, position, value);
+  utl::string_view const text{string};
+  utl::Result<char const*> const end{utl::from_chars(text.begin(), text.end(), value)};
+  if (end.IsOk()) {
+    position = internal::ToPosition(string, end.value());
+    return ResultType::kOk;
+  }
+  // As for an integer: from_chars() gives no end with an error, and the parser needs it.
+  char const* const number_end{internal::SkipFloat(text.begin(), text.end())};
+  position = internal::ToPosition(string, number_end);
+  return (number_end == string) ? ResultType::kNoValue : ResultType::kOverflow;
 }
 
 namespace internal {
@@ -66,16 +35,52 @@ namespace internal {
  * 32 bytes of AVR flash.
  */
 // NOLINTBEGIN(cppcoreguidelines-pro-bounds-pointer-arithmetic)
-char const* SkipNumber(char const* string, char const* last, uint8_t base) {
-  char const* digits{string};
-  if ((digits != last) && (*digits == '-')) {
-    digits++;
-  }
-  char const* end{digits};
+namespace {
+
+// Behind a minus at `string`; `string` where there is none.
+char const* SkipMinus(char const* string, char const* last) {
+  return ((string != last) && (*string == '-')) ? (string + 1) : string;
+}
+
+char const* SkipDigits(char const* string, char const* last, uint8_t base) {
+  char const* end{string};
   while ((end != last) && IsDigit(*end, base)) {
     end++;
   }
+  return end;
+}
+
+// Behind an exponent at `string`, an `e` or `E`, a sign and digits; `string` where there is none.
+char const* SkipExponent(char const* string, char const* last) {
+  if ((string == last) || ((*string != 'e') && (*string != 'E'))) {
+    return string;
+  }
+  char const* digits{string + 1};
+  if ((digits != last) && ((*digits == '+') || (*digits == '-'))) {
+    digits++;
+  }
+  char const* const end{SkipDigits(digits, last, kDecimalDigits)};
   return (end == digits) ? string : end;
+}
+
+}  // namespace
+
+char const* SkipNumber(char const* string, char const* last, uint8_t base) {
+  char const* const digits{SkipMinus(string, last)};
+  char const* const end{SkipDigits(digits, last, base)};
+  return (end == digits) ? string : end;
+}
+
+char const* SkipFloat(char const* string, char const* last) {
+  char const* const whole{SkipMinus(string, last)};
+  char const* end{SkipDigits(whole, last, kDecimalDigits)};
+  bool any_digit{end != whole};
+  if ((end != last) && (*end == '.')) {
+    char const* const fraction{end + 1};
+    end = SkipDigits(fraction, last, kDecimalDigits);
+    any_digit = any_digit || (end != fraction);
+  }
+  return any_digit ? SkipExponent(end, last) : string;
 }
 // NOLINTEND(cppcoreguidelines-pro-bounds-pointer-arithmetic)
 
