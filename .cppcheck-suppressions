@@ -16,3 +16,15 @@
 duplInheritedMember:src/Overlay/OverlayDate.h
 duplInheritedMember:src/Overlay/OverlayTemperature.h
 duplInheritedMember:src/Overlay/OverlayText.h
+
+# cppcheck reads each header on its own as well as in the sources that include it, and compares
+# the classes it finds. Its template simplifier turns ParameterTableType,
+# utl::array<MsgParameter, N>, into one instantiated name in one of those readings and leaves it
+# as written in the other, depending on whether another utl::array was instantiated before it.
+# The class's preprocessed text is the same in both. These three parsers alone include nothing
+# that instantiates one before, so each, on its own and inside MsgCmdParser.cpp, reads as two
+# classes of the same name. A parser should have to be added here by somebody who has compared
+# the two readings (cppcheck --dump of the header and of MsgCmdParser.cpp).
+ctuOneDefinitionRuleViolation:src/Communication/MessageParser/Time/MsgCmdDateParser.h
+ctuOneDefinitionRuleViolation:src/Communication/MessageParser/Time/MsgCmdNightSwitchParser.h
+ctuOneDefinitionRuleViolation:src/Communication/MessageParser/Time/MsgCmdTimeParser.h
