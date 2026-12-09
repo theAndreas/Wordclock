@@ -75,8 +75,6 @@ class MsgCmdNightSwitchParser
   bool active_{false};
   bool active_given_{false};
 
-  static void HandleParameter(char /*parameter_short_name*/, char const* /*argument*/,
-                              PositionType /*length*/) {}
   void HandleParameter(char parameter_short_name, uint8_t argument) {
     NightSwitch& night_switch{NightSwitch::GetInstance()};
 

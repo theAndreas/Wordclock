@@ -9,6 +9,7 @@
 #ifndef WORDCLOCK_SRC_COMMUNICATION_MESSAGEPARSER_SYSTEM_MSGCMDREMOTEPROCEDURECALLPARSER_H_
 #define WORDCLOCK_SRC_COMMUNICATION_MESSAGEPARSER_SYSTEM_MSGCMDREMOTEPROCEDURECALLPARSER_H_
 
+#include "Communication/error_message.h"
 #include "MsgParameterParser.h"
 #include "WordclockPlatform.h"
 #include "utl/status.h"
@@ -185,8 +186,6 @@ class MsgCmdRemoteProcedureCallParser
   static constexpr ParameterTableType kParameterTable PROGMEM{
       ParameterTableElementType(kRemoteProcedureShortName, MsgParameter::ArgumentTypeType::kUint8)};
 
-  static void HandleParameter(char /*parameter_short_name*/, char const* /*argument*/,
-                              PositionType /*length*/) {}
   void HandleParameter(char parameter_short_name, uint8_t argument) {
     if (parameter_short_name == kRemoteProcedureShortName) {
       rpc_id_ = static_cast<RpcIdType>(argument);

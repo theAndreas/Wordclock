@@ -11,6 +11,7 @@
 
 #include <stdint.h>
 
+#include "Communication/error_message.h"
 #include "MsgParameterParser.h"
 #include "RealTimeClock.h"
 #include "WordclockPlatform.h"
@@ -62,8 +63,6 @@ class MsgCmdDateParser
       ParameterTableElementType(kMonthOptionShortName, MsgParameter::ArgumentTypeType::kUint8),
       ParameterTableElementType(kDayOptionShortName, MsgParameter::ArgumentTypeType::kUint8)};
 
-  static void HandleParameter(char /*parameter_short_name*/, char const* /*argument*/,
-                              PositionType /*length*/) {}
   void HandleParameter(char parameter_short_name, uint8_t argument) {
     if (parameter_short_name == kMonthOptionShortName) {
       SetMonth(static_cast<MonthType>(argument));

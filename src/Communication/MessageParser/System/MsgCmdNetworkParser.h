@@ -23,6 +23,7 @@
 
 #include <stddef.h>
 
+#include "Communication/error_message.h"
 #include "Communication/string_tools.h"
 #include "CommunicationError.h"
 #include "MsgParameterParser.h"
@@ -82,7 +83,6 @@ class MsgCmdNetworkParser
   bool password_given_{false};
   utl::Status status_{};
 
-  static void HandleParameter(char /*parameter_short_name*/, uint8_t /*argument*/) {}
   void HandleParameter(char parameter_short_name, char const* argument, PositionType length) {
     if (parameter_short_name == kSsidShortName) {
       string_tools::StringCopy(utl::span<char>{ssid_.data(), Minimum(length, ssid_.size())},

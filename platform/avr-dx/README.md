@@ -123,13 +123,13 @@ printed after every link rather than asked for, because the flash budget is the
 reason this part was chosen at all — currently, of 128 KiB flash and 16 KiB RAM:
 
 ```
-Program:   38856 bytes (30%)
+Program:   36150 bytes (28%)
 Data:       1478 bytes (9%)
 ```
 
 That is what the toolchain in the dev container prints, and it is a sample rather than a
 promise: CI's Debian one lands a couple of hundred bytes lower for the same source. So the
-sentence that is *checked* says **31 % of the flash and 10 % of the RAM**, because a byte
+sentence that is *checked* says **28 % of the flash and 9 % of the RAM**, because a byte
 count is a property of the compiler in front of you and not of this repository, where a
 percentage is what both agree on - and is also the question being asked of it, which is how
 close to the ceiling this part is. `tools/documented_image_sizes.py` enforces the percentages and
@@ -146,9 +146,11 @@ end, and nothing on this part stops the two from meeting. `make stack` - the tem
 `tools/stack.sh` and `tools/lib/stack/avr_stack.py` - adds up the deepest call path from `main()` and the two deepest interrupt handlers - at most two
 can nest, one on each priority level - out of the call graph the link writes beside the
 image, and fails when that does not fit what is left; CI runs it after every build, and
-`--paths` prints the paths frame by frame. It refuses rather than guesses: recursion, a call
-through a pointer and a frame of dynamic size each stop it, and so does `malloc()` in the
-image, because a heap is the one use of that RAM no static analysis can bound.
+`--paths` prints the paths frame by frame. It refuses rather than guesses: recursion and a frame
+of dynamic size each stop it, and so does `malloc()` in the image, because a heap is the one
+use of that RAM no static analysis can bound. A call through a pointer, as the command
+parsers' `utl::function_ref` makes, it follows to every function whose address the image
+takes, which is why the link keeps its relocations with `--emit-relocs`.
 
 ## Debugging
 

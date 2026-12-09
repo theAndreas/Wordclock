@@ -24,6 +24,7 @@
 
 #include <stddef.h>
 
+#include "Communication/string_tools.h"
 #include "MsgParameterParser.h"
 #include "System.h"
 #include "WordclockPlatform.h"
@@ -75,7 +76,6 @@ class MsgCmdConsoleParser
    */
   bool password_given_{false};
 
-  static void HandleParameter(char /*parameter_short_name*/, uint8_t /*argument*/) {}
   /*
    * Copied with its length rather than read to the end of the line, as it was: the argument is
    * not terminated in the parameter string, and 16 -Psecret -A1 stored "secret -A1".

@@ -9,6 +9,7 @@
 #ifndef WORDCLOCK_SRC_COMMUNICATION_MESSAGEPARSER_DISPLAY_MSGCMDDISPLAYBRIGHTNESSPARSER_H_
 #define WORDCLOCK_SRC_COMMUNICATION_MESSAGEPARSER_DISPLAY_MSGCMDDISPLAYBRIGHTNESSPARSER_H_
 
+#include "Communication/error_message.h"
 #include "Display.h"
 #include "MsgParameterParser.h"
 #include "WordclockPlatform.h"
@@ -53,8 +54,6 @@ class MsgCmdDisplayBrightnessParser
       MsgParameter(kUseAutomaticOptionShortName, MsgParameter::ArgumentTypeType::kUint8),
       MsgParameter(kUseGammaCorrectionOptionShortName, MsgParameter::ArgumentTypeType::kUint8)};
 
-  static void HandleParameter(char /*parameter_short_name*/, char const* /*argument*/,
-                              PositionType /*length*/) {}
   static void HandleParameter(char parameter_short_name, uint8_t argument) {
     if (parameter_short_name == kBrightnessOptionShortName) {
       Display::GetInstance().SetBrightness(argument);

@@ -67,12 +67,6 @@ class MsgCmdStatusParser
 
   static constexpr ParameterTableType kParameterTable PROGMEM{};
 
-  // Never called - the table above has nothing to match an option against - but the base
-  // parser instantiates both, so both have to exist.
-  static void HandleParameter(char /*parameter_short_name*/, char const* /*argument*/,
-                              PositionType /*length*/) {}
-  static void HandleParameter(char /*parameter_short_name*/, uint8_t /*argument*/) {}
-
  public:
   /*!
    * \brief Makes the parser for the options in `parameter`.

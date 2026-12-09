@@ -182,7 +182,7 @@ rather than building it:
 | Job | `make` | What it does |
 |-----|--------|--------------|
 | clang-tidy | `tidy` | The template's [`tools/tidy.sh`](tools/tidy.sh): each target through its own compile database, then the tests with the simulator, then the fuzzers. Which checks and why the others are off is in [`.clang-tidy`](.clang-tidy) |
-| cppcheck | `cppcheck` | Parses `src/` by itself, which is what reaches the template instantiations and container bounds the clang checks do not follow. Its two suppressions and their reasons are in [`.cppcheck-suppressions`](.cppcheck-suppressions) |
+| cppcheck | `cppcheck` | Parses `src/` by itself, which is what reaches the template instantiations and container bounds the clang checks do not follow. Its one suppression and the reason for it are in [`.cppcheck-suppressions`](.cppcheck-suppressions) |
 | Headers on their own | `headers` | Every header of `src/` and `platform/` compiled on its own, by each target's compiler and the host's, through [`tools/self_contained_headers.py`](tools/self_contained_headers.py) |
 | Fuzzers | `fuzz` | libFuzzer, under the same two sanitizers, over the two ways data from outside reaches the firmware: a command line as a browser's web socket frame brings it, and a stored settings blob. Three minutes each per pull request, from the corpus the runs before left in the cache. The fuzzers are in [`test/fuzz/`](test/fuzz/), their options beside them |
 

@@ -15,7 +15,7 @@ generated from the parser sources under
   a number past the last command is no command, rather than wrapping into one.
 - Options are introduced by `-`, then a **single-letter short name**, then the
   value directly (e.g. `-R255`)
-  ([`MsgParameterParser::Parse`](../src/Communication/MessageParser/Base/MsgParameterParser.h)).
+  ([`msg_parameter_reader`](../src/Communication/MessageParser/Base/msg_parameter_reader.h)).
   The space between options is customary rather than needed: `9 -A3-M1` sets both.
   A number is its decimal digits, with a minus in front where its type has a sign, and
   nothing else: `-A 3` and `-A+3` answer `Error=5`, and `-A-1` for an unsigned option
