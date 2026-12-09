@@ -10,6 +10,7 @@
 
 #if WEB_FRONTEND_SUPPORT
 
+#include <algorithm>
 #include <cerrno>
 #include <string>
 #include <string_view>
@@ -102,12 +103,8 @@ void WebHost::End() {
 bool WebHost::IsListening() const { return listener_ != kInvalidSocket; }
 
 bool WebHost::HasClients() const {
-  for (int const client : clients_) {
-    if (client != kInvalidSocket) {
-      return true;
-    }
-  }
-  return false;
+  return std::any_of(clients_.begin(), clients_.end(),
+                     [](SocketType client) { return client != kInvalidSocket; });
 }
 
 void WebHost::SendToEveryClient(bool is_binary, std::string_view payload) {

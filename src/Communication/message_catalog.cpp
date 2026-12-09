@@ -14,6 +14,7 @@
 
 #include <limits>
 
+#include "utl/all_any_of.h"
 #include "utl/array.h"
 #include "utl/utility.h"
 // The command numbers are taken from here rather than copied, so they cannot fall behind
@@ -401,13 +402,9 @@ constexpr uint8_t kNumberOfCommands{NumberOf(kCommands)};
  * Checked here rather than trusted, because the two live in different files.
  */
 constexpr bool AreOptionCountsWithinBounds() {
-  for (CommandType const& command : kCommands) {
-    if (command.options.size() > kMaxNumberOfOptions) {
-      return false;
-    }
-  }
-
-  return true;
+  return utl::all_of(kCommands.begin(), kCommands.end(), [](CommandType const& command) {
+    return command.options.size() <= kMaxNumberOfOptions;
+  });
 }
 
 static_assert(AreOptionCountsWithinBounds(),

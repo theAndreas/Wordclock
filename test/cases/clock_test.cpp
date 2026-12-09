@@ -7,6 +7,7 @@
 
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <array>
 
 #include "ClockError.h"
@@ -22,12 +23,9 @@ namespace {
 // Whether a word is part of what the clock would light for a time, which is what the
 // regional wordings differ in.
 bool WordsContain(ClockWords const& words, display_words::WordIdType word) {
-  for (display_words::WordIdType const id : words.GetWordsList()) {
-    if (id == word) {
-      return true;
-    }
-  }
-  return false;
+  ClockWords::WordsListType const list{words.GetWordsList()};
+  return std::any_of(list.begin(), list.end(),
+                     [word](display_words::WordIdType id) { return id == word; });
 }
 
 }  // namespace

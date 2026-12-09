@@ -19,6 +19,7 @@
 #include "Communication/string_tools.h"
 #include "MsgParameter.h"
 #include "WordclockPlatform.h"
+#include "utl/all_any_of.h"
 #include "utl/array.h"
 #include "utl/flash_span.h"
 #include "utl/null_character.h"
@@ -323,12 +324,10 @@ class MsgParameterParser {
   }
 
   static constexpr bool IsArgumentTypeDeclared(MsgParameter::ArgumentTypeType argument_type) {
-    for (ParameterTableElementType const& element : Derived::kParameterTable) {
-      if (element.GetArgumentType() == argument_type) {
-        return true;
-      }
-    }
-    return false;
+    return utl::any_of(Derived::kParameterTable.begin(), Derived::kParameterTable.end(),
+                       [argument_type](ParameterTableElementType const& element) {
+                         return element.GetArgumentType() == argument_type;
+                       });
   }
 
   PositionType ConvertArgumentToString(MsgParameter parameter, char const* argument) {
