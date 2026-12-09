@@ -52,7 +52,6 @@ Checks: >
   -google-runtime-int,
   -readability-redundant-casting,
   -readability-use-anyofallof,
-  -readability-use-std-min-max,
   -cppcoreguidelines-owning-memory,
   -modernize-macro-to-enum,
   -readability-math-missing-parentheses
@@ -123,8 +122,8 @@ Checks: >
 #   would put the headers of uint8_t and of utl::Status into nearly every file.
 # readability-redundant-casting: what it calls redundant is so where an int has 16 bits, as on
 #   the AVR, and needed where it has 32: int16_t arithmetic is int arithmetic on the AVR alone.
-# readability-use-anyofallof, readability-use-std-min-max: <algorithm> is not in the std the
-#   AVR has, and the core is shared by every target.
+# readability-use-anyofallof: <algorithm> is not in the std the AVR has, and the core is shared
+#   by every target, until Utl offers any_of() and all_of().
 # cppcoreguidelines-owning-memory: it wants what new hands out held as gsl::owner<>, and there is
 #   no GSL here. Every finding is on the host: the simulator's wxWidgets controls and sizers, which
 #   the window they are given to deletes, so the pointer kept to one is rightly not its owner. An

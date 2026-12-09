@@ -12,6 +12,7 @@
 #include "Clock.h"
 #include "Display.h"
 #include "Display/display_words.h"
+#include "utl/min_max.h"
 
 void AnimationCollapse::Init() {
   Animation::Init(StateType::kIdle);
@@ -181,9 +182,7 @@ uint8_t AnimationCollapse::CalcLongestWayOfRow(uint8_t row) const {
       uint8_t const block_column{CalcBlockColumn(letter_index, letters_of_row)};
       uint8_t const way{static_cast<uint8_t>((block_column > column) ? (block_column - column)
                                                                      : (column - block_column))};
-      if (way > longest_way) {
-        longest_way = way;
-      }
+      longest_way = utl::Max(longest_way, way);
       letter_index++;
     }
   }
@@ -195,10 +194,7 @@ uint8_t AnimationCollapse::CalcExpandSteps() const {
   uint8_t longest_way{0u};
 
   for (uint_fast8_t row{0u}; row < DISPLAY_NUMBER_OF_ROWS; row++) {
-    uint8_t const way{CalcLongestWayOfRow(static_cast<uint8_t>(row))};
-    if (way > longest_way) {
-      longest_way = way;
-    }
+    longest_way = utl::Max(longest_way, CalcLongestWayOfRow(static_cast<uint8_t>(row)));
   }
 
   // never zero: CalcColumn() divides by it, and a picture that needs no movement at

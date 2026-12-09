@@ -101,9 +101,8 @@ tests and the fuzzers:
   vendor header declares the 16-bit registers as unions, bugprone-suspicious-enum-usage (8) in
   `platform/simulator/`, which combines wxWidgets' flags, and google-runtime-int (14) as far as
   its names are Arduino's.
-- **A change rather than a reason.** readability-use-std-min-max and readability-use-anyofallof
-  (5 each): their reason, no `<algorithm>` on the AVR, falls once Utl offers `min()`, `max()`,
-  `any_of()` and `all_of()`.
+- **A change rather than a reason.** readability-use-anyofallof (5): its reason, no
+  `<algorithm>` on the AVR, falls once Utl offers `any_of()` and `all_of()`.
 - **Off, for a reason that holds.** bugprone-easily-swappable-parameters (53),
   cppcoreguidelines-pro-type-reinterpret-cast (67), readability-redundant-casting (7, redundant
   only where an `int` has 16 bits), cppcoreguidelines-owning-memory (9, weighed again in #223),
@@ -115,7 +114,8 @@ holds against what it finds. Those that found little or nothing are on again sin
 each place fixed or reasoned where it is, performance-enum-size since its enumerations are a
 byte wide, cert-err58-cpp since the glyphs' constructors are `noexcept`, and
 bugprone-dynamic-static-initializers since the singletons' constructors are `constexpr`, which
-took 2 KiB of flash off the AVR; the rest come after the checks that are off for now.
+took 2 KiB of flash off the AVR, and readability-use-std-min-max since Utl has `Min()` and
+`Max()`; the rest come after the checks that are off for now.
 
 **Wordclock still writes some of what Utl offers.** The AVR's shims of `<limits>` and
 `<type_traits>` in `platform/avr-dx/include/stl/` have no public counterpart there and stay, as
