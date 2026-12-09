@@ -5,9 +5,7 @@
  * \file
  * \brief The Arduino API for the simulator, which the firmware includes as Arduino.h.
  *
- * It pulls the individual pieces together. Include order matters: arduino/Types.h defines `byte`,
- * which the sim headers depend on, so it comes first. Serial is bound last because it needs
- * SerialShim.
+ * It pulls the individual pieces together. Serial is bound last because it needs SerialShim.
  */
 
 #ifndef WORDCLOCK_PLATFORM_SIMULATOR_INCLUDE_ARDUINO_H_
@@ -16,13 +14,14 @@
 // clang-format off
 /*
  * Re-exported, all of them: this header exists to pull the pieces together, and what includes it
- * wants lives in them - `byte` above all. Without the pragma an include-cleaner credits `byte` to
- * arduino/Types.h, finds nothing of this header used directly, and offers to drop the include.
+ * wants lives in them - `PROGMEM` above all. Without the pragma an include-cleaner credits
+ * `PROGMEM` to arduino/Progmem.h, finds nothing of this header used directly, and offers to drop
+ * the include.
  * Taking that offer compiles, because the neighbouring headers include this one too - and leaves
  * the file resting on somebody else's include until the day that one goes.
  */
 // IWYU pragma: begin_exports
-#include "arduino/Types.h"      // byte, boolean  (before the sim headers!)
+#include "arduino/Types.h"      // boolean
 
 #include "sim/SerialShim.h"
 

@@ -104,9 +104,9 @@
  * \tparam Derived The command parser that derives from this class.
  * \tparam ParameterTableSize The number of options in the parameter table.
  * \warning A number goes to the `HandleParameter()` that overload resolution picks. A parser with
- *          no overload for `uint16_t` gets a `uint16_t` value through its `byte` overload, cut to
- *          the low byte and without an error. A parser with an option of ArgumentTypeType::kUint16
- *          needs an overload of its own for it, as MsgCmdDateParser has.
+ *          no overload for `uint16_t` gets a `uint16_t` value through its `uint8_t` overload, cut
+ *          to the low byte and without an error. A parser with an option of
+ *          ArgumentTypeType::kUint16 needs an overload of its own for it, as MsgCmdDateParser has.
  */
 template <typename Derived, size_t ParameterTableSize>
 class MsgParameterParser {

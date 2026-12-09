@@ -20,7 +20,6 @@
 #include <wx/wx.h>
 
 #include "arduino/Progmem.h"
-#include "arduino/Types.h"
 
 /*
  * Declared rather than included: utl/string_view.h includes one of Utl's error groups, which

@@ -16,7 +16,7 @@ otherwise have to.
 A helper of one expression lives in the class body in the header:
 
 ```cpp
-static constexpr ColorType DimmColor(ColorType color, byte brightness) {
+static constexpr ColorType DimmColor(ColorType color, uint8_t brightness) {
   return static_cast<ColorType>(
       utl::Bit<unsigned>::ShiftDown(static_cast<unsigned>(color) * (brightness + 1u), 8u));
 }
@@ -27,7 +27,7 @@ the body allows it — a helper calling a non-`constexpr` function (or `std::sqr
 stays plain `static`. The caller then reads as a pipeline:
 
 ```cpp
-byte const level = ToLevel(GetWeightedIntensity(GetIntensity(pixel)));
+uint8_t const level{ToLevel(GetWeightedIntensity(GetIntensity(pixel)))};
 ```
 
 ### Header and source
@@ -83,16 +83,16 @@ Google's names, the same as in MaxMatrix and Utl, and checked: `.clang-tidy` run
   conversions (`ToIndex`, `ToLevel`), `Is` for predicates (`IsIndexValid`, `IsAnimationValid`).
 - Variables, parameters and public members `lower_case`; a private or protected member
   ends in `_` (`brightness_`). A setter's parameter is therefore the plain name -
-  `SetBrightness(byte brightness)` assigning `brightness_` - with no prefix to tell them apart.
+  `SetBrightness(uint8_t brightness)` assigning `brightness_` - with no prefix to tell them apart.
 - Constants and enumerators `k` plus `CamelCase` (`kUnlitLevel`, `WordIdType::kEs`). The
   enumerations are `enum class`, so an enumerator is named without its type's word and
   turns into a number only through `utl::to_underlying()`. A count that sizes arrays or bounds
   loops stays the enumeration's last enumerator - so the compiler keeps counting, behind
-  `#if`s too - and is offered beside it as a number: `static constexpr byte
-  kNumberOfWords{static_cast<byte>(WordIdType::kNumberOfWords)}`.
+  `#if`s too - and is offered beside it as a number: `static constexpr uint8_t
+  kNumberOfWords{static_cast<uint8_t>(WordIdType::kNumberOfWords)}`.
 - A name that belongs to someone else keeps its spelling and says so with a
-  `NOLINT(readability-identifier-naming)` where it is declared: Arduino's `Serial`,
-  `millis()` and `byte`, the standard library's `std::numeric_limits`, the frameworks the host
+  `NOLINT(readability-identifier-naming)` where it is declared: Arduino's `Serial` and
+  `millis()`, the standard library's `std::numeric_limits`, the frameworks the host
   tests stub.
 - The check does not see a name used inside a macro body: it neither renames nor
   reports it. Grep for the old spelling after renaming anything a macro reaches.
@@ -138,7 +138,7 @@ if ...`.
 Class-internal constants are `static constexpr`, not `#define`:
 
 ```cpp
-static constexpr byte kUnlitLevel{192u};
+static constexpr uint8_t kUnlitLevel{192u};
 ```
 
 `#define` is reserved for the configuration macros at the top of a header, which

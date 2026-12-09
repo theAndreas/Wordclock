@@ -44,7 +44,7 @@ the line it is for.
    * \return Ok, or utl::IndexError::kOutOfRange if `column` or `row` lies off the grid; the
    *         pixels are then left as they were.
    */
-  utl::Status SetPixel(byte column, byte row);
+  utl::Status SetPixel(uint8_t column, uint8_t row);
 ```
 
 - `/*!` on a line of its own, each further line starting with ` * `, and ` */` on a line of its

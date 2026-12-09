@@ -24,7 +24,7 @@
 
 /*
  * Re-exported, every one of them: this header is the backend's Arduino API, and what includes it
- * wants - `byte` above all - is defined in them rather than here. Without the pragma an
+ * wants - `PROGMEM` above all - is defined in them rather than here. Without the pragma an
  * include-cleaner credits those symbols to the inner header, finds nothing of this one used
  * directly, and offers to drop the include; taking that offer leaves the file resting on whatever
  * neighbour happens to include this header too.
@@ -145,8 +145,6 @@ class Print {
 
 // Here and below, a NOLINT keeps a name the Arduino core gives it: the firmware is written
 // against that API, and these are its stand-ins.
-/*! \brief An unsigned 8-bit number, as Arduino's byte. */
-using byte = uint8_t;  // NOLINT(readability-identifier-naming)
 /*! \brief A truth value, as Arduino's boolean. */
 using boolean = bool;  // NOLINT(readability-identifier-naming)
 

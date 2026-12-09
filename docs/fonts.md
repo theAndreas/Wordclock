@@ -7,9 +7,9 @@ not by the clock itself — the time is spelled out by the fixed letter grid.
 
 | Font | Glyph size | Characters | Packing | Word |
 |------|-----------|------------|---------|------|
-| [FontSprite5x8](../src/Font/FontSprite5x8.h) | 5×8 | 103 | vertical | `byte` |
-| [FontCourierNew7x9](../src/Font/FontCourierNew7x9.h) | 7×9 | 103 | horizontal | `byte` |
-| [FontCourierNew7x10](../src/Font/FontCourierNew7x10.h) | 7×10 | 103 | horizontal | `byte` |
+| [FontSprite5x8](../src/Font/FontSprite5x8.h) | 5×8 | 103 | vertical | `uint8_t` |
+| [FontCourierNew7x9](../src/Font/FontCourierNew7x9.h) | 7×9 | 103 | horizontal | `uint8_t` |
+| [FontCourierNew7x10](../src/Font/FontCourierNew7x10.h) | 7×10 | 103 | horizontal | `uint8_t` |
 | [FontLucidaSans9x10](../src/Font/FontLucidaSans9x10.h) | 9×10 | 103 | vertical | `uint16_t` |
 | [FontTahoma10x10](../src/Font/FontTahoma10x10.h) | 10×10 | 103 | horizontal | `uint16_t` |
 
@@ -23,7 +23,7 @@ which direction a line runs:
 - **horizontal** ([`FontCharHorizontal`](../src/Font/FontChar.h)) — one
   word per pixel **row**, so a word holds as many bits as the glyph is wide.
 
-The word type follows from that: it is a `byte` while the packed direction fits in
+The word type follows from that: it is a `uint8_t` while the packed direction fits in
 8 bits and a `uint16_t` beyond. Both packings are in use, so a table only makes
 sense together with the class that declares it — a vertical table read as a
 horizontal one yields transposed glyphs, not garbage, which makes the mistake easy

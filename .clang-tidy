@@ -58,8 +58,7 @@ Checks: >
   -bugprone-dynamic-static-initializers,
   -cppcoreguidelines-owning-memory,
   -modernize-macro-to-enum,
-  -readability-math-missing-parentheses,
-  -house-arduino-byte
+  -readability-math-missing-parentheses
 # house-*: the checks of our own, in tools/lib/tidy/tidy_module/; tools/tidy.sh loads them. Without
 #   the module, as in clangd, the name matches nothing. house-bitwise-in-bit-class takes the
 #   bit class to be any class named Bit (docs/CodingStyle.md H-9); a project whose class has
@@ -100,7 +99,7 @@ Checks: >
 #   the context explains it, as a tag type that only picks an overload.
 #
 # Wordclock's own, for good:
-# bugprone-easily-swappable-parameters: it reports every SetPixel(byte column, byte row). The
+# bugprone-easily-swappable-parameters: it reports every SetPixel(uint8_t column, uint8_t row). The
 #   answer would be a type per coordinate, which is not what this firmware is; the parameters are
 #   named and the call sites are two lines from the definition.
 # bugprone-std-namespace-modification: avr-gcc ships no libstdc++, and platform/avr-dx/include/stl
@@ -127,7 +126,7 @@ Checks: >
 #   of this check.
 # misc-include-cleaner: a source leans on what its own header includes, as Google's rule allows
 #   and CLAUDE.md asks; the check wants every name's header included where it is used, which
-#   would put the headers of byte and of utl::Status into nearly every file.
+#   would put the headers of uint8_t and of utl::Status into nearly every file.
 # readability-redundant-casting: what it calls redundant is so where an int has 16 bits, as on
 #   the AVR, and needed where it has 32: int16_t arithmetic is int arithmetic on the AVR alone.
 # readability-use-anyofallof, readability-use-std-min-max: <algorithm> is not in the std the
@@ -144,14 +143,6 @@ Checks: >
 #   constant is static constexpr, a set of names an enum class. Every macro it reports,
 #   cppcoreguidelines-macro-usage reports as well, and that one is on: the configuration, which
 #   CLAUDE.md keeps as #define, stands in a NOLINTBEGIN block at the top of its header.
-#
-# Wordclock's own, for now: the check below found something when Wordclock came onto the template,
-# the number given beside it. It is answered in pull requests of its own - fixed, or kept off here
-# with its reason - and leaves this list then.
-# It came with the update to the template's v0.23.0, which checks CodingStyle T-17: never
-# Arduino's byte. It is the move from byte to uint8_t, or to a type of a byte for raw data, that the
-# template's ROADMAP R-4 lists for Wordclock.
-#    1717 house-arduino-byte
 WarningsAsErrors: '*'
 # clang's warnings beyond -Wall -Wextra, which tools/tidy.sh passes: what an IDE such as CLion
 # finds with its own analysis of the code, reported here by clang-tidy as clang-diagnostic-*
