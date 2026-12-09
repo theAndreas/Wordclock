@@ -9,8 +9,8 @@
 #ifndef WORDCLOCK_SRC_CLOCK_CLOCK_H_
 #define WORDCLOCK_SRC_CLOCK_CLOCK_H_
 
-#include "Arduino.h"
 #include "ClockWords.h"
+#include "WordclockPlatform.h"
 #include "utl/array.h"
 #include "utl/flash_span.h"
 #include "utl/status.h"

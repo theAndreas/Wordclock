@@ -14,11 +14,11 @@
 
 #include <type_traits>
 
-#include "Arduino.h"
 #include "Communication.h"
 #include "Communication/error_message.h"
 #include "Communication/string_tools.h"
 #include "MsgParameter.h"
+#include "WordclockPlatform.h"
 #include "utl/array.h"
 #include "utl/flash_span.h"
 #include "utl/null_character.h"

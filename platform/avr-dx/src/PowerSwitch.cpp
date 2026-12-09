@@ -10,7 +10,7 @@
 
 #include <avr/io.h>
 
-#include "Arduino.h"
+#include "WordclockPlatform.h"
 #include "utl/bit.h"
 
 /*! \brief The bit of POWER_SWITCH_PIN in the registers of POWER_SWITCH_PORT. */

@@ -13,12 +13,12 @@
  * at another rate would rescale all of them at once, and silently.
  */
 
-#include "Arduino.h"
 #include "Pixels.h"
 #include "Scheduler.h"
 #include "System.h"
 #include "WordclockConfiguration.h"
 #include "WordclockMain.h"
+#include "WordclockPlatform.h"
 
 namespace {
 WordclockMain wordclock;

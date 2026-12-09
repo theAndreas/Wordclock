@@ -16,9 +16,9 @@
 #ifndef WORDCLOCK_SRC_COMMUNICATION_MESSAGEPARSER_MSGCMDNIGHTSWITCHPARSER_H_
 #define WORDCLOCK_SRC_COMMUNICATION_MESSAGEPARSER_MSGCMDNIGHTSWITCHPARSER_H_
 
-#include "Arduino.h"
 #include "MsgParameterParser.h"
 #include "NightSwitch.h"
+#include "WordclockPlatform.h"
 
 /*! \brief The number of options in the parameter table of the night switch command. */
 constexpr size_t kMsgCmdNightSwitchParserParameterTableSize{6u};

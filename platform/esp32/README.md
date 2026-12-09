@@ -6,8 +6,8 @@ the core, is the contract in
 [../avr-dx/README.md](../avr-dx/README.md#what-a-backend-must-provide) — named there once rather
 than listed again here, where a list drifts as the seam grows.
 
-Its `Arduino.h` is not a reimplementation: it includes the Arduino core's own and
-replaces exactly one thing, `Serial`. See *A second front end reaches the same port*
+Its `WordclockPlatform.h` includes its `Arduino.h`, and that one is not a reimplementation: it
+includes the Arduino core's own and replaces exactly one thing, `Serial`. See *A second front end reaches the same port*
 below for why.
 
 The clock logic itself is not copied in here. `platformio.ini` compiles

@@ -10,8 +10,8 @@
 
 #include <avr/io.h>
 
-#include "Arduino.h"
 #include "SystemError.h"
+#include "WordclockPlatform.h"
 
 namespace {
 /*

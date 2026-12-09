@@ -19,13 +19,13 @@
 #ifndef WORDCLOCK_TEST_FUZZ_FUZZ_H_
 #define WORDCLOCK_TEST_FUZZ_FUZZ_H_
 
-#include "Arduino.h"
 #include "ClockDateTime.h"
 #include "DisplayManager.h"
 #include "Overlays.h"
 #include "Persistence/persistence.h"
 #include "RealTimeClock.h"
 #include "Scheduler.h"
+#include "WordclockPlatform.h"
 
 inline Scheduler& GetScheduler() {
   static Scheduler scheduler;

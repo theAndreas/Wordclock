@@ -11,7 +11,7 @@
 
 #include <stdint.h>
 
-#include "Arduino.h"
+#include "WordclockPlatform.h"
 #include "utl/error_group.h"
 
 /*! \brief Why an overlay did not take a setting, start or end. */

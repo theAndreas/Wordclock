@@ -11,8 +11,8 @@
 #include <avr/interrupt.h>
 #include <avr/io.h>
 
-#include "Arduino.h"
 #include "PixelsError.h"
+#include "WordclockPlatform.h"
 #include "utl/bit.h"
 
 // Local to this file, so Doxygen leaves it out.

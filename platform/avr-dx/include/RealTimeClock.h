@@ -17,9 +17,9 @@
 #ifndef WORDCLOCK_PLATFORM_AVR_DX_INCLUDE_REALTIMECLOCK_H_
 #define WORDCLOCK_PLATFORM_AVR_DX_INCLUDE_REALTIMECLOCK_H_
 
-#include "Arduino.h"
 #include "ClockDateTime.h"
 #include "DS3231.h"
+#include "WordclockPlatform.h"
 
 // The configuration: what a build chooses, which CLAUDE.md keeps as #define.
 // NOLINTBEGIN(cppcoreguidelines-macro-usage)

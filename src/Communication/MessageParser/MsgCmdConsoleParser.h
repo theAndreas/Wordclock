@@ -24,9 +24,9 @@
 
 #include <stddef.h>
 
-#include "Arduino.h"
 #include "MsgParameterParser.h"
 #include "System.h"
+#include "WordclockPlatform.h"
 #include "utl/array.h"
 #include "utl/null_character.h"
 #include "utl/span.h"

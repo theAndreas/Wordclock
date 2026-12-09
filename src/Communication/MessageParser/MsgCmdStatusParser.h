@@ -22,13 +22,13 @@
 
 #include <stdint.h>
 
-#include "Arduino.h"
 #include "Illuminance.h"
 #include "MsgParameterParser.h"
 #include "System.h"
 #include "Temperature.h"
 #include "Uptime.h"
 #include "Version.h"
+#include "WordclockPlatform.h"
 #include "utl/array.h"
 #include "utl/result.h"
 

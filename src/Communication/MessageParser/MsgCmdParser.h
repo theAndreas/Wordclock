@@ -12,10 +12,10 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#include "Arduino.h"
 #include "Communication/error_message.h"
 #include "Message.h"
 #include "Overlays.h"
+#include "WordclockPlatform.h"
 #include "utl/reference_wrapper.h"
 #include "utl/utility.h"
 

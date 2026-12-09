@@ -15,7 +15,7 @@
 
 #include <stdint.h>
 
-#include "Arduino.h"
+#include "WordclockPlatform.h"
 #include "utl/bit.h"
 #include "utl/byte.h"
 #include "utl/status.h"

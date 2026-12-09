@@ -10,9 +10,9 @@
 #define WORDCLOCK_SRC_COMMUNICATION_MESSAGEPARSER_MSGCMDANIMATIONPARSER_H_
 
 #include "Animations.h"
-#include "Arduino.h"
 #include "MsgParameterParser.h"
 #include "Scheduler.h"
+#include "WordclockPlatform.h"
 #include "utl/status.h"
 #include "utl/utility.h"
 
