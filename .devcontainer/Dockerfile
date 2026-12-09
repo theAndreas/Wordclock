@@ -124,7 +124,8 @@ RUN python3 -m venv /opt/uv-pip && \
 # at the versions uv.lock pins, which are CI's as well. Under /opt so it belongs to the image
 # rather than to a home directory a volume may replace, and on PATH, so `pio` and the rest work as
 # they did when each had an environment of its own. It belongs to the remote user, because a
-# changed uv.lock is synced into it by the next `uv run`; the shared feature links the
+# changed uv.lock is synced into it by the next `uv run` (under another host uid only once the
+# shared feature has taken it, see the README); the shared feature links the
 # workspace's .venv to it, which is how `uv run` finds it.
 #
 # UV_PROJECT_ENVIRONMENT is set for this one sync and nowhere else. Set as an ENV it named the
@@ -137,7 +138,8 @@ RUN python3 -m venv /opt/uv-pip && \
 # URLs that curl and git fetch without complaint. Appending the image's own trust store keeps
 # verification on rather than turning it off. The platform packages build a second environment
 # under ~/.platformio at first use, and a sync can replace certifi here; the shared feature's
-# postStartCommand appends to both.
+# postStartCommand appends to both. The line before the store is that command's marker, so it
+# leaves this bundle as it is.
 #
 # Playwright's Chromium is what looks at the two pages - its own, because apt on this base offers
 # `chromium-browser` as a snap stub and snap does not run in a container. PLAYWRIGHT_BROWSERS_PATH
@@ -151,8 +153,9 @@ ENV PLAYWRIGHT_BROWSERS_PATH=/opt/ms-playwright \
 COPY pyproject.toml uv.lock /opt/wordclock-tools/
 RUN cd /opt/wordclock-tools && \
     UV_PROJECT_ENVIRONMENT=/opt/wordclock-env UV_LINK_MODE=copy UV_NO_CACHE=1 /opt/uv-pip/bin/uv sync --frozen && \
-    cat /etc/ssl/certs/ca-certificates.crt \
-        >> "$(/opt/wordclock-env/bin/python -c 'import certifi; print(certifi.where())')" && \
+    bundle="$(/opt/wordclock-env/bin/python -c 'import certifi; print(certifi.where())')" && \
+    printf '\n%s\n' '# wordclock-devcontainer: container trust store appended' >> "${bundle}" && \
+    cat /etc/ssl/certs/ca-certificates.crt >> "${bundle}" && \
     /opt/wordclock-env/bin/playwright install --with-deps chromium && \
     chmod -R a+rX /opt/ms-playwright && \
     chown -R vscode:vscode /opt/wordclock-env && \
