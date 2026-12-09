@@ -132,7 +132,7 @@ promise: CI's Debian one lands a couple of hundred bytes lower for the same sour
 sentence that is *checked* says **31 % of the flash and 10 % of the RAM**, because a byte
 count is a property of the compiler in front of you and not of this repository, where a
 percentage is what both agree on - and is also the question being asked of it, which is how
-close to the ceiling this part is. `tools/documented-sizes.py` enforces the percentages and
+close to the ceiling this part is. `tools/documented_image_sizes.py` enforces the percentages and
 refreshes the sample above without enforcing it.
 
 `-flto` is on by default and worth some 10 KiB of that. Said as a difference rather

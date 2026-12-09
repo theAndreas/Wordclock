@@ -9,7 +9,14 @@ include(${CMAKE_SOURCE_DIR}/cmake/checks.cmake)
 # --------------------------------------------------------------------------
 # Global settings
 # --------------------------------------------------------------------------
-set(CMAKE_CXX_STANDARD 17)
+# C++17, as the targets build the code; or, under the presets cxx20 and clang-cxx20, C++20,
+# which removes and changes what C++17 still allows, as an increment of a volatile or a reversed
+# operator==, and which a newer toolchain of a target may build it as.
+if(WORDCLOCK_CXX20)
+    set(CMAKE_CXX_STANDARD 20)
+else()
+    set(CMAKE_CXX_STANDARD 17)
+endif()
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 

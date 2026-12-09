@@ -24,7 +24,7 @@
 # was found precisely because an older pair had produced them - which is the other reason
 # the outputs live in the repository rather than being built on demand.
 #
-# Usage: assets/generate-icons.sh
+# Usage: assets/generate_icons.sh
 
 set -euo pipefail
 
@@ -70,7 +70,7 @@ sed "s|^static \\(const \\)\\{0,1\\}char \\*icon\\[\\]|$NOLINT\\nstatic const ch
     "$WORK/icon.xpm" > "$SIMULATOR/WordclockIcon.xpm"
 
 if ! grep -q 'WordclockIcon_xpm' "$SIMULATOR/WordclockIcon.xpm"; then
-    echo "generate-icons.sh: the XPM array is not named WordclockIcon_xpm - wxICON() will not find it" >&2
+    echo "generate_icons.sh: the XPM array is not named WordclockIcon_xpm - wxICON() will not find it" >&2
     exit 1
 fi
 

@@ -69,7 +69,7 @@ spricht deutsch.
 | [platform/rp2350/](platform/rp2350/) | On-device backend for the Raspberry Pi Pico 2 W, derived from the ESP32 one. Built with PlatformIO — see its [README](platform/rp2350/README.md). |
 | [platform/arduino/](platform/arduino/) | What the two Arduino backends share: the real-time clock on the system clock, and the BH1750 and DS3231 drivers, written once against `Wire`. Each backend opens the bus its core's way in its own `I2cBus.cpp`. |
 | [platform/avr-dx/](platform/avr-dx/) | On-device backend for the AVR128DA48: WS2812 shaped by the CCL, time from a DS3231. Built with CMake and a cross toolchain file — see its [README](platform/avr-dx/README.md). |
-| [tools/](tools/) | [documented-sizes.py](tools/documented-sizes.py), which compares every size this repository claims against a build and fails the pull request that made one stale; beside it the template's scripts, [tidy.sh](tools/tidy.sh), [self_contained_headers.py](tools/self_contained_headers.py), [coverage.sh](tools/coverage.sh) and [fuzz.sh](tools/fuzz.sh) among them, which `tools/project.sh` tells what Wordclock is. |
+| [tools/](tools/) | [documented_image_sizes.py](tools/documented_image_sizes.py), which compares every size this repository claims against a build and fails the pull request that made one stale; beside it the template's scripts, [tidy.sh](tools/tidy.sh), [self_contained_headers.py](tools/self_contained_headers.py), [coverage.sh](tools/coverage.sh) and [fuzz.sh](tools/fuzz.sh) among them, which `tools/project.sh` tells what Wordclock is. |
 
 The tool that generates the bitmap font tables lives in its own repository,
 [theAndreas/FontCreator](https://github.com/theAndreas/FontCreator) — see
@@ -104,7 +104,7 @@ fetches it afterwards:
 git submodule update --init --recursive    # once, after a clone without --recursive
 cmake --workflow --preset default      # configure, build, test - into build/host/
 ./build/host/bin/Wordclock
-cmake --list-presets=all               # avr, clang, sanitize, coverage, fuzz, ci-*
+cmake --list-presets=all               # avr, clang, cxx20, clang-cxx20, sanitize, coverage, fuzz, ci-*
 ```
 
 Or through the [Makefile](Makefile), which is the index over the presets and everything that
@@ -173,6 +173,7 @@ are the template's, as `copier update` keeps them; the third is Wordclock's own.
 | Lint | `lint` | The template's [`tools/lint.sh`](tools/lint.sh): clang-format and the indentation of the Doxygen blocks, cpplint with what [`CPPLINT.cfg`](CPPLINT.cfg) filters and why, shellcheck over every shell script, ruff over every Python one and actionlint over the workflows. `make fmt` formats in place |
 | Host tests | `tests`, `sanitize`, `coverage` | The simulator and the core tests with `-Werror`; again under AddressSanitizer and UndefinedBehaviorSanitizer; and with `--coverage`, with both backends' host suites through `coverage_suites()` of [`tools/project.sh`](tools/project.sh), failing below its `COVERAGE_MINIMUM` of lines, branches and conditions |
 | Host tests by clang | `clang` | The simulator and the core tests compiled by clang, which warns about other things |
+| Host tests as C++20 | `cxx20` | The same tests built as C++20, by GCC and by clang, as a newer toolchain of a target may build the code |
 | Examples | `examples`, `stack` | The image of every target of [`tools/project.sh`](tools/project.sh) - the AVR128DA48's by CMake, the ESP32-S3's and the RP2350's by PlatformIO - failing on a warning in Wordclock's own files; and the AVR's deepest stack against the RAM it leaves free, out of the call graph its link writes |
 
 [`.github/workflows/static-analysis.yml`](.github/workflows/static-analysis.yml) reads the code
@@ -190,11 +191,11 @@ targets do not reach, its targets in [`tools/project.mk`](tools/project.mk):
 
 | Job | `make` | What it does |
 |-----|--------|--------------|
-| Web pages in a browser | `web` | [`tools/web-smoke.py`](tools/web-smoke.py): the panel and the console in Chromium against the simulator, at 390 and 1280 px — no console error, nothing wider than the window, a command typed in the console answered |
+| Web pages in a browser | `web` | [`tools/web_smoke.py`](tools/web_smoke.py): the panel and the console in Chromium against the simulator, at 390 and 1280 px — no console error, nothing wider than the window, a command typed in the console answered |
 | The backends' host suites | `host-esp32`, `host-rp2350`, `host-clang`, `host-sanitize`, `tidy-host-suites` | [`platform/esp32/test/run.sh`](platform/esp32/test/run.sh) and [`platform/rp2350/test/run.sh`](platform/rp2350/test/run.sh) — each backend against the stand-ins in its `test/stubs`, no board needed — by g++, by clang and under the sanitizers, and their names through the database `run.sh compiledb` writes |
 | Web page linters | `web-lint` | [html-validate](https://html-validate.org/) over both pages as whole documents and eslint over the scripts inline in them, at the versions [`package-lock.json`](package-lock.json) pins. What each checks and leaves out is in [`.htmlvalidate.mjs`](.htmlvalidate.mjs) and [`eslint.config.mjs`](eslint.config.mjs) |
 | Doxygen blocks | `docs` | The template's [`tools/docs.sh`](tools/docs.sh), once per backend: a block Doxygen cannot read, a parameter without its `\param`, an entity without a block |
-| Firmware | `examples`, `documented-sizes` | Every target's image again, every size the documentation states against them through [`tools/documented-sizes.py`](tools/documented-sizes.py), and the images kept: the `.hex` and `.elf` of the AVR, the ESP32-S3's update and factory images, the RP2350's `.uf2` and update image. [`release.yml`](.github/workflows/release.yml) publishes them for a tag |
+| Firmware | `examples`, `documented-sizes` | Every target's image again, every size the documentation states against them through [`tools/documented_image_sizes.py`](tools/documented_image_sizes.py), and the images kept: the `.hex` and `.elf` of the AVR, the ESP32-S3's update and factory images, the RP2350's `.uf2` and update image. [`release.yml`](.github/workflows/release.yml) publishes them for a tag |
 
 A firmware build looks redundant next to the host tests and is not: those compile the same
 sources with the host's compiler and libc, so anything the target's toolchain has a different

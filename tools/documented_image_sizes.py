@@ -23,8 +23,8 @@ the ceiling this part is. The page's sizes stay exact, because nothing but the r
 own bytes decides them.
 
 Usage:
-    tools/documented-sizes.py --elf <path>   # check, exit 1 on a difference
-    tools/documented-sizes.py --elf <path> --fix
+    tools/documented_image_sizes.py --elf <path>   # check, exit 1 on a difference
+    tools/documented_image_sizes.py --elf <path> --fix
 """
 
 import argparse
@@ -55,7 +55,7 @@ def avr_sizes(elf):
     data = re.search(r'Data:\s+(\d+) bytes', out)
 
     if (program is None) or (data is None):
-        raise SystemExit(f'documented-sizes.py: avr-size said something unexpected:\n{out}')
+        raise SystemExit(f'documented_image_sizes.py: avr-size said something unexpected:\n{out}')
 
     return int(program.group(1)), int(data.group(1))
 
@@ -100,7 +100,7 @@ def _find_pico_size():
     """The Pico toolchain's size, wherever PlatformIO put it."""
     candidates = sorted(Path.home().glob('.platformio/packages/toolchain-rp2040-*/bin/arm-none-eabi-size'))
     if not candidates:
-        raise SystemExit('documented-sizes.py: no arm-none-eabi-size found; set RP2350_SIZE')
+        raise SystemExit('documented_image_sizes.py: no arm-none-eabi-size found; set RP2350_SIZE')
     return str(candidates[-1])
 
 
@@ -146,7 +146,7 @@ def _find_esp32_size():
     """The Xtensa toolchain's size, wherever PlatformIO put it."""
     candidates = sorted(Path.home().glob('.platformio/**/toolchain-xtensa-esp-elf/bin/xtensa-esp32s3-elf-size'))
     if not candidates:
-        raise SystemExit('documented-sizes.py: no xtensa-esp32s3-elf-size found; set ESP32_SIZE')
+        raise SystemExit('documented_image_sizes.py: no xtensa-esp32s3-elf-size found; set ESP32_SIZE')
     return str(candidates[-1])
 
 
@@ -280,7 +280,7 @@ def main():
     arguments = parser.parse_args()
 
     if (arguments.esp32Image is None) != (arguments.esp32Elf is None):
-        raise SystemExit('documented-sizes.py: --esp32-bin and --esp32-elf go together - '
+        raise SystemExit('documented_image_sizes.py: --esp32-bin and --esp32-elf go together - '
                          'the image carries the flash figure, the ELF the RAM one')
 
     stale = 0
@@ -311,7 +311,7 @@ def main():
             print(f'  written: {fixed.splitlines()[0]}')
 
     if stale and not arguments.fix:
-        print(f'\n{stale} documented size(s) no longer measure that way. tools/documented-sizes.py --fix writes them in.')
+        print(f'\n{stale} documented size(s) no longer measure that way. tools/documented_image_sizes.py --fix writes them in.')
         return 1
 
     return 0

@@ -93,8 +93,8 @@ the paragraphs after the brief.
   and make it compile.
 - Names in backticks: parameters as `column`, entities as `display_words`. Doxygen links an entity
   by its name; write `Display::SetPixel()` to link a member.
-- A size that describes the code as it is now needs a check in `tools/documented-sizes.py`, as any
-  other size in this repository does; see CLAUDE.md.
+- A size that describes the code as it is now needs a check in
+  `tools/documented_image_sizes.py`, as any other size in this repository does; see CLAUDE.md.
 
 ### What is documented
 

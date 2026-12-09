@@ -43,7 +43,7 @@ run: ## Build the simulator and start it - the window, and the pages on localhos
 web: ## Both web pages in headless Chromium, against the simulator
 	cmake --preset $(PRESET)default
 	cmake --build --preset $(PRESET)default --target Wordclock
-	$(UV_RUN) python tools/web-smoke.py build/host/bin/Wordclock
+	$(UV_RUN) python tools/web_smoke.py build/host/bin/Wordclock
 
 # html-validate over both pages as whole documents, and eslint over the scripts inline in them;
 # what each checks and leaves out is in .htmlvalidate.mjs and eslint.config.mjs. The packages
@@ -87,7 +87,7 @@ tidy-host-suites: ## The names in both backends' host tests, by clang-tidy
 # Every size the documentation states, against the images the template's `make examples` built
 # last, into build/targets/: one flag per target, see CLAUDE.md "Sizes in prose".
 documented-sizes: ## The sizes the documentation states, against the images of make examples
-	python3 tools/documented-sizes.py \
+	python3 tools/documented_image_sizes.py \
 	    --elf build/targets/avr128da48/default/programs/Wordclock.elf \
 	    --esp32-bin build/targets/esp32/default/wordclock/firmware.bin \
 	    --esp32-elf build/targets/esp32/default/wordclock/firmware.elf \

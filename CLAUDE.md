@@ -6,6 +6,20 @@ These are observed throughout the existing code — follow them rather than
 reformatting to a different taste. The layout itself is clang-format's: `.clang-format` is
 Google's style with `const` right of what it qualifies, at 100 columns.
 
+The rules every project made from the template follows, each with an id that a `NOLINT` or a
+review names, are in [docs/coding-style.md](docs/coding-style.md), with
+[docs/testing.md](docs/testing.md) and [docs/misra.md](docs/misra.md) beside it. They come from
+the template, and `copier update` keeps them current; the conventions below are Wordclock's.
+`docs/targets/avr.md` is the profile of the AVR128DA48. Wordclock departs from them here:
+
+- **TS-5:** the tests lie in `test/cases/`, a file per module, `clock_test.cpp`, not in a tree
+  that mirrors `src/`.
+- **TS-2:** no case of `test/compile_fail/` yet.
+- **F-12:** each backend keeps its headers in `platform/<backend>/include/`, apart from its
+  sources, as the include path is what picks the backend.
+- **The standard:** C++17 on every target, the AVR128DA48 among them, where `targets/avr.md`
+  and `misra.md` name `gnu++11` as the least.
+
 ### Prefer small functions
 
 Split an expression into named steps instead of leaving a block of inline
@@ -191,8 +205,8 @@ cmake --build --preset default       # -> build/host/bin/Wordclock
 cmake --workflow --preset default  # configure, build and run the tests in one
 ```
 
-`cmake --list-presets=all` names the others - `avr`, `clang`, `sanitize`, `coverage`, `fuzz`
-and the `ci-` variants, which are the same with warnings as errors.
+`cmake --list-presets=all` names the others - `avr`, `clang`, `cxx20`, `clang-cxx20`, `sanitize`,
+`coverage`, `fuzz` and the `ci-` variants, which are the same with warnings as errors.
 
 Everything else - the analysers, the host suites, the PlatformIO builds, the web smoke test -
 is a target of the `Makefile`, which is the template's, or of `tools/project.mk`, which holds
@@ -229,15 +243,15 @@ why the body is not `--fill`ed from them.
 
 Every size written in this repository has been wrong at least once, always the same way: the
 code grew and the sentence did not. So a number that describes **the artefact as it is now**
-is enforced rather than remembered — `tools/documented-sizes.py` compares the documentation
+is enforced rather than remembered — `tools/documented_image_sizes.py` compares the documentation
 against a build, the firmware job of wordclock.yml runs it for every target, and `--fix` writes the
 measured values in. One flag per target, and a target left out is simply skipped:
 
 ```bash
-tools/documented-sizes.py --elf build-avr/programs/Wordclock.elf        # check
-tools/documented-sizes.py --elf build-avr/programs/Wordclock.elf --fix  # write
-tools/documented-sizes.py --rp2350-elf platform/rp2350/.pio/build/wordclock/firmware.elf
-tools/documented-sizes.py --esp32-bin  platform/esp32/.pio/build/wordclock/firmware.bin \
+tools/documented_image_sizes.py --elf build-avr/programs/Wordclock.elf        # check
+tools/documented_image_sizes.py --elf build-avr/programs/Wordclock.elf --fix  # write
+tools/documented_image_sizes.py --rp2350-elf platform/rp2350/.pio/build/wordclock/firmware.elf
+tools/documented_image_sizes.py --esp32-bin  platform/esp32/.pio/build/wordclock/firmware.bin \
                           --esp32-elf  platform/esp32/.pio/build/wordclock/firmware.elf
 ```
 
@@ -313,7 +327,7 @@ overflows its card, and a page that scrolls sideways at 390 px is a bug however 
 looks. And **behaviour that needs input** — `set_input_files` on the update panel's picker
 plus a click on Install exercises the whole upload, both answers included.
 
-The first of them runs on every pull request: `make web`, which is `tools/web-smoke.py
+The first of them runs on every pull request: `make web`, which is `tools/web_smoke.py
 build/host/bin/Wordclock`, starts the simulator under `xvfb-run` — no window on anybody's desktop, no
 sandbox to disable — and checks both pages at 390 and 1280 px for console errors, sideways scrolling and a command
 answered. Run it before reaching for a script of your own; write one for what it does not

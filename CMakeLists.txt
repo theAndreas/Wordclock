@@ -16,8 +16,9 @@ enable_testing()
 # the firmware core.
 option(WORDCLOCK_BUILD_TESTS "Build the platform test executable" ON)
 
-# WORDCLOCK_SANITIZE, WORDCLOCK_COVERAGE and WORDCLOCK_FUZZ, which the presets of those names
-# turn on, are cmake/checks.cmake's, included by the simulator's build, the one they instrument.
+# WORDCLOCK_SANITIZE, WORDCLOCK_COVERAGE, WORDCLOCK_FUZZ and WORDCLOCK_CXX20, which the presets of
+# those names turn on, are cmake/checks.cmake's, included by the simulator's build, the one they
+# instrument; the simulator's build picks its standard by the last.
 
 set(PLATFORM simulator CACHE STRING "Target platform: simulator | esp32 | avr-dx")
 

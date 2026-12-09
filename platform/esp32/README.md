@@ -62,8 +62,8 @@ RAM:     16 %  of 320 KB
 Flash:   33 %  of the 3.19 MB app slot
 ```
 
-Percentages and not byte counts, and checked rather than remembered: `tools/documented-sizes.py
---esp32-bin --esp32-elf` measures them off the image the build just produced, with a point of
+Percentages and not byte counts, and checked rather than remembered:
+`tools/documented_image_sizes.py --esp32-bin --esp32-elf` measures them off the image the build just produced, with a point of
 slack, which is the same shape the AVR and RP2350 figures have and for the same reason - a byte
 count belongs to the compiler in front of you.
 
@@ -165,7 +165,7 @@ define; the channel counts are `SOC_RMT_TX_CANDIDATES_PER_GROUP` and
 **Flash is the one number that separates the parts that work.** What the image has to fit in
 is the *app slot*, not the chip, and the same image is a very different fraction of each - the
 percentages below are one build weighed three ways, and they are what
-`tools/documented-sizes.py --esp32-bin` keeps honest:
+`tools/documented_image_sizes.py --esp32-bin` keeps honest:
 
 | Board | App slot | Used |
 |---|---|---|

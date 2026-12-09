@@ -123,6 +123,6 @@ add_custom_target(flash
 # stack is the template's `make stack`, which builds the target avr128da48 of tools/project.sh.
 if(AVR_MCU STREQUAL "avr128da48")
     add_test(NAME documented-sizes
-        COMMAND python3 tools/documented-sizes.py --elf $<TARGET_FILE:Wordclock>
+        COMMAND python3 tools/documented_image_sizes.py --elf $<TARGET_FILE:Wordclock>
         WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 endif()

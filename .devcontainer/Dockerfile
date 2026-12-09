@@ -21,12 +21,12 @@ FROM ${BASE_IMAGE}
 # is what puts the wx-config that find_package needs on the PATH.
 # libgtest-dev is GoogleTest, which the core's tests in test/ are written on, as the
 # template's are; apt-packages.txt names it as well, for the workflows.
-# xvfb gives the simulator an X server nobody sees, for tools/web-smoke.py: the pages need the
+# xvfb gives the simulator an X server nobody sees, for tools/web_smoke.py: the pages need the
 # simulator behind them, and the simulator opens a window wherever it runs.
 # imagemagick, xdotool and x11-utils are not needed to build or run the simulator.
 # They let an agent screenshot the running window to check a layout change instead of
 # having to ask; see "Screenshotting the simulator" in CLAUDE.md.
-# librsvg2-bin is what assets/generate-icons.sh actually rasterises with. ImageMagick does
+# librsvg2-bin is what assets/generate_icons.sh actually rasterises with. ImageMagick does
 # not draw SVG itself - it hands the file to rsvg-convert, which is a separate package that
 # librsvg2-2 does not bring - so without this the script fails with "delegate failed" and a
 # missing temporary file, which reads like a broken script rather than a missing program.
@@ -162,11 +162,11 @@ RUN cd /opt/wordclock-tools && \
 # checks of its own against, as a module that the clang-tidy of uv.lock loads. LLVM_MAJOR is that
 # clang-tidy's major version: tools/lib/tidy/tidy_module.sh fails, saying so, when uv.lock moves on and
 # this does not. CI's action llvm-headers reads it from here, so there is one place that says
-# which LLVM. llvm-headers.sh, the template's, says where they come from.
+# which LLVM. llvm_headers.sh, the template's, says where they come from.
 ARG LLVM_MAJOR=23
-COPY .devcontainer/llvm-headers.sh /tmp/llvm-headers.sh
-RUN /tmp/llvm-headers.sh "${LLVM_MAJOR}" "/opt/llvm-${LLVM_MAJOR}/include" && \
-    rm /tmp/llvm-headers.sh
+COPY .devcontainer/llvm_headers.sh /tmp/llvm_headers.sh
+RUN /tmp/llvm_headers.sh "${LLVM_MAJOR}" "/opt/llvm-${LLVM_MAJOR}/include" && \
+    rm /tmp/llvm_headers.sh
 
 # The package cache is a named volume, and an empty one takes its ownership from the path
 # it covers - so the path has to exist and belong to the remote user first, or PlatformIO
