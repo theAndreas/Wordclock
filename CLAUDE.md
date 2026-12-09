@@ -1,5 +1,8 @@
 # Wordclock
 
+How every agent works here - a test first, what it never does, when a change is done and who
+reviews it - is in @AGENTS.md, which the template keeps current. This file is Wordclock's own.
+
 ## Code conventions
 
 These are observed throughout the existing code — follow them rather than
