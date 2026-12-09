@@ -17,6 +17,9 @@ the template, and `copier update` keeps them current; the conventions below are 
 - **TS-2:** no case of `test/compile_fail/` yet.
 - **F-12:** each backend keeps its headers in `platform/<backend>/include/`, apart from its
   sources, as the include path is what picks the backend.
+- **F-13:** `src/Animation/Effects/` holds every animation effect, a header and a source each,
+  past the dozen files the rule allows. They are all of one kind, so a cut would go by number
+  rather than by kind, and a reader looks for an effect by its name, not by a group.
 - **The standard:** C++17 on every target, the AVR128DA48 among them, where `targets/avr.md`
   and `misra.md` name `gnu++11` as the least.
 
