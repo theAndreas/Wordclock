@@ -120,31 +120,32 @@ class MsgParameterParser {
    * error rather than a quiet truncation.
    */
   template <ArgumentTypeType Type, typename T>
-  void HandleNumber(ArgumentType const& argument, T ArgumentType::* member) {
+  void HandleNumber(ArgumentType const& argument) {
     if constexpr (IsArgumentTypeDeclared(Type)) {
-      if (argument.parameter.GetArgumentType() == Type) {
-        Underlying().HandleParameter(argument.parameter.GetOptionShortName(), argument.*member);
+      if (T const* const value{argument.value.template get_if<T>()}) {
+        Underlying().HandleParameter(argument.parameter.GetOptionShortName(), *value);
       }
     }
   }
 
   // Every type, whether switched on or not: msg_parameter_reader hands on none it does not read.
   void HandleArgument(ArgumentType const& argument) {
-    HandleNumber<ArgumentTypeType::kChar>(argument, &ArgumentType::char_value);
-    HandleNumber<ArgumentTypeType::kUint8>(argument, &ArgumentType::uint8_value);
-    HandleNumber<ArgumentTypeType::kUint16>(argument, &ArgumentType::uint16_value);
-    HandleNumber<ArgumentTypeType::kUint32>(argument, &ArgumentType::uint32_value);
-    HandleNumber<ArgumentTypeType::kUint64>(argument, &ArgumentType::uint64_value);
-    HandleNumber<ArgumentTypeType::kInt8>(argument, &ArgumentType::int8_value);
-    HandleNumber<ArgumentTypeType::kInt16>(argument, &ArgumentType::int16_value);
-    HandleNumber<ArgumentTypeType::kInt32>(argument, &ArgumentType::int32_value);
-    HandleNumber<ArgumentTypeType::kInt64>(argument, &ArgumentType::int64_value);
-    HandleNumber<ArgumentTypeType::kFloat>(argument, &ArgumentType::float_value);
-    HandleNumber<ArgumentTypeType::kDouble>(argument, &ArgumentType::double_value);
+    HandleNumber<ArgumentTypeType::kChar, char>(argument);
+    HandleNumber<ArgumentTypeType::kUint8, uint8_t>(argument);
+    HandleNumber<ArgumentTypeType::kUint16, uint16_t>(argument);
+    HandleNumber<ArgumentTypeType::kUint32, uint32_t>(argument);
+    HandleNumber<ArgumentTypeType::kUint64, uint64_t>(argument);
+    HandleNumber<ArgumentTypeType::kInt8, int8_t>(argument);
+    HandleNumber<ArgumentTypeType::kInt16, int16_t>(argument);
+    HandleNumber<ArgumentTypeType::kInt32, int32_t>(argument);
+    HandleNumber<ArgumentTypeType::kInt64, int64_t>(argument);
+    HandleNumber<ArgumentTypeType::kFloat, float>(argument);
+    HandleNumber<ArgumentTypeType::kDouble, double>(argument);
     if constexpr (IsArgumentTypeDeclared(ArgumentTypeType::kString)) {
-      if (argument.parameter.GetArgumentType() == ArgumentTypeType::kString) {
-        Underlying().HandleParameter(argument.parameter.GetOptionShortName(), argument.string_value,
-                                     argument.length);
+      if (msg_parameter_reader::StringArgument const* const string{
+              argument.value.template get_if<msg_parameter_reader::StringArgument>()}) {
+        Underlying().HandleParameter(argument.parameter.GetOptionShortName(), string->text,
+                                     string->length);
       }
     }
   }

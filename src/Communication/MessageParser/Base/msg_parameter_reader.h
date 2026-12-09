@@ -15,6 +15,7 @@
 #include "MsgParameter.h"
 #include "utl/flash_span.h"
 #include "utl/function_ref.h"
+#include "utl/variant.h"
 
 // The configuration: what a build chooses, which CLAUDE.md keeps as #define.
 // NOLINTBEGIN(cppcoreguidelines-macro-usage)
@@ -84,34 +85,22 @@ namespace msg_parameter_reader {
 using string_tools::LengthType;
 using string_tools::PositionType;
 
-/*!
- * \brief An option that was read: its entry of the parameter table and its argument, in the member
- *        of the union its argument type names.
- */
+/*! \brief The argument of ArgumentTypeType::kString, in the parameter string; see Parse(). */
+struct StringArgument {
+  char const* text;  /*!< Its first character. */
+  LengthType length; /*!< Its number of characters, plus one. */
+};
+
+/*! \brief An option that was read: its entry of the parameter table and its argument. */
 struct Argument {
   MsgParameter parameter; /*!< The entry of the option in the parameter table. */
-  /*
-   * A union rather than utl::variant: the entry above already says which member holds the
-   * argument, and a variant would keep a second index beside it. All of them, not only those
-   * switched on, so that MsgParameterParser can name each without a switch around it. The
-   * widest starts at 0 for cppcoreguidelines-pro-type-member-init, which cannot see that a member
-   * is written before it is read; that costs the AVR 6 bytes of flash.
+  /*!
+   * \brief The argument: the alternative of the type its entry names, StringArgument for
+   *        ArgumentTypeType::kString.
    */
-  union {
-    char char_value;           /*!< The argument of ArgumentTypeType::kChar. */
-    uint8_t uint8_value;       /*!< The argument of ArgumentTypeType::kUint8. */
-    uint16_t uint16_value;     /*!< The argument of ArgumentTypeType::kUint16. */
-    uint32_t uint32_value;     /*!< The argument of ArgumentTypeType::kUint32. */
-    uint64_t uint64_value{0u}; /*!< The argument of ArgumentTypeType::kUint64. */
-    int8_t int8_value;         /*!< The argument of ArgumentTypeType::kInt8. */
-    int16_t int16_value;       /*!< The argument of ArgumentTypeType::kInt16. */
-    int32_t int32_value;       /*!< The argument of ArgumentTypeType::kInt32. */
-    int64_t int64_value;       /*!< The argument of ArgumentTypeType::kInt64. */
-    float float_value;         /*!< The argument of ArgumentTypeType::kFloat. */
-    double double_value;       /*!< The argument of ArgumentTypeType::kDouble. */
-    char const* string_value;  /*!< The argument of ArgumentTypeType::kString; see Parse(). */
-  };
-  LengthType length{0u}; /*!< The length of `string_value`; see Parse(). */
+  utl::variant<char, uint8_t, uint16_t, uint32_t, uint64_t, int8_t, int16_t, int32_t, int64_t,
+               float, double, StringArgument>
+      value;
 };
 
 /*! \brief What takes each option that was read without error. */
@@ -121,11 +110,11 @@ using HandlerType = utl::function_ref<void(Argument const&)>;
  * \brief Reads the options of `parameter` by `parameter_table`, answers those it cannot read, and
  *        hands the others to `handler`, in the order they stand in.
  *
- * It reads the string from its start to its null character. A string is handed on with a pointer
- * to its first character in the parameter string, where it is not terminated, and its number of
- * characters plus one: the size of a buffer that holds it with a null character, as
- * string_tools::StringCopy() takes it. An empty string, as `-T` has in `-T-A1`, is handed on with
- * the length 1.
+ * It reads the string from its start to its null character. A string is handed on as a
+ * StringArgument: a pointer to its first character in the parameter string, where it is not
+ * terminated, and its number of characters plus one, the size of a buffer that holds it with a
+ * null character, as string_tools::StringCopy() takes it. An empty string, as `-T` has in `-T-A1`,
+ * is handed on with the length 1.
  *
  * After a number without a digit or an empty string, the reading goes on at the first
  * character of the argument: `-A -M1` answers `Error=5:A` and still reads `-M1`. A string is

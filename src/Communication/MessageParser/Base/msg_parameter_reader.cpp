@@ -133,57 +133,57 @@ class Reader {
     ArgumentTypeType const argument_type{parameter.GetArgumentType()};
 #if MSG_PARAMETER_PARSER_ARGUMENT_TYPE_CHAR
     if (argument_type == ArgumentTypeType::kChar) {
-      return ConvertArgument(parameter, argument, &Argument::char_value);
+      return ConvertArgument<char>(parameter, argument);
     }
 #endif
 #if MSG_PARAMETER_PARSER_ARGUMENT_TYPE_UINT8
     if (argument_type == ArgumentTypeType::kUint8) {
-      return ConvertArgument(parameter, argument, &Argument::uint8_value);
+      return ConvertArgument<uint8_t>(parameter, argument);
     }
 #endif
 #if MSG_PARAMETER_PARSER_ARGUMENT_TYPE_UINT16
     if (argument_type == ArgumentTypeType::kUint16) {
-      return ConvertArgument(parameter, argument, &Argument::uint16_value);
+      return ConvertArgument<uint16_t>(parameter, argument);
     }
 #endif
 #if MSG_PARAMETER_PARSER_ARGUMENT_TYPE_UINT32
     if (argument_type == ArgumentTypeType::kUint32) {
-      return ConvertArgument(parameter, argument, &Argument::uint32_value);
+      return ConvertArgument<uint32_t>(parameter, argument);
     }
 #endif
 #if MSG_PARAMETER_PARSER_ARGUMENT_TYPE_UINT64
     if (argument_type == ArgumentTypeType::kUint64) {
-      return ConvertArgument(parameter, argument, &Argument::uint64_value);
+      return ConvertArgument<uint64_t>(parameter, argument);
     }
 #endif
 #if MSG_PARAMETER_PARSER_ARGUMENT_TYPE_INT8
     if (argument_type == ArgumentTypeType::kInt8) {
-      return ConvertArgument(parameter, argument, &Argument::int8_value);
+      return ConvertArgument<int8_t>(parameter, argument);
     }
 #endif
 #if MSG_PARAMETER_PARSER_ARGUMENT_TYPE_INT16
     if (argument_type == ArgumentTypeType::kInt16) {
-      return ConvertArgument(parameter, argument, &Argument::int16_value);
+      return ConvertArgument<int16_t>(parameter, argument);
     }
 #endif
 #if MSG_PARAMETER_PARSER_ARGUMENT_TYPE_INT32
     if (argument_type == ArgumentTypeType::kInt32) {
-      return ConvertArgument(parameter, argument, &Argument::int32_value);
+      return ConvertArgument<int32_t>(parameter, argument);
     }
 #endif
 #if MSG_PARAMETER_PARSER_ARGUMENT_TYPE_INT64
     if (argument_type == ArgumentTypeType::kInt64) {
-      return ConvertArgument(parameter, argument, &Argument::int64_value);
+      return ConvertArgument<int64_t>(parameter, argument);
     }
 #endif
 #if MSG_PARAMETER_PARSER_ARGUMENT_TYPE_FLOAT
     if (argument_type == ArgumentTypeType::kFloat) {
-      return ConvertArgument(parameter, argument, &Argument::float_value);
+      return ConvertArgument<float>(parameter, argument);
     }
 #endif
 #if MSG_PARAMETER_PARSER_ARGUMENT_TYPE_DOUBLE
     if (argument_type == ArgumentTypeType::kDouble) {
-      return ConvertArgument(parameter, argument, &Argument::double_value);
+      return ConvertArgument<double>(parameter, argument);
     }
 #endif
 #if MSG_PARAMETER_PARSER_ARGUMENT_TYPE_STRING
@@ -194,15 +194,15 @@ class Reader {
     return 0u;
   }
 
-  // The number goes into `member` of the argument, and is handed on only where StringTo() answers
-  // kOk, which has written it then.
+  // The number goes into the argument's alternative of `T`, and is handed on only where StringTo()
+  // answers kOk, which has written it then.
   template <typename T>
-  PositionType ConvertArgument(MsgParameter parameter, char const* argument, T Argument::* member) {
+  PositionType ConvertArgument(MsgParameter parameter, char const* argument) {
     Argument read;
     read.parameter = parameter;
     PositionType position{0u};
-    string_tools::ResultType const result{
-        string_tools::StringTo(argument, position, read.*member, kArgumentNumberBase)};
+    string_tools::ResultType const result{string_tools::StringTo(
+        argument, position, read.value.template emplace<T>(), kArgumentNumberBase)};
     HandleConvertResult(parameter, result);
     if (result == string_tools::ResultType::kOk) {
       handler_(read);
@@ -218,8 +218,7 @@ class Reader {
     }
     Argument read;
     read.parameter = parameter;
-    read.string_value = argument;
-    read.length = static_cast<LengthType>(position + 1u);
+    read.value = StringArgument{argument, static_cast<LengthType>(position + 1u)};
     handler_(read);
     return position;
   }
