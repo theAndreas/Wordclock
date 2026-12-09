@@ -9,9 +9,9 @@
 #ifndef WORDCLOCK_SRC_COMMUNICATION_MESSAGEPARSER_MSGCMDCLOCKMODEPARSER_H_
 #define WORDCLOCK_SRC_COMMUNICATION_MESSAGEPARSER_MSGCMDCLOCKMODEPARSER_H_
 
-#include "Arduino.h"
 #include "Clock.h"
 #include "MsgParameterParser.h"
+#include "WordclockPlatform.h"
 #include "utl/status.h"
 #include "utl/utility.h"
 

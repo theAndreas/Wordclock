@@ -11,7 +11,7 @@
 
 #include <stdint.h>
 
-#include "Arduino.h"
+#include "WordclockPlatform.h"
 #include "utl/error_group.h"
 
 /*! \brief Why there is no temperature to give. */

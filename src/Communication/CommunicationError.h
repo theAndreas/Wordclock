@@ -11,7 +11,7 @@
 
 #include <stdint.h>
 
-#include "Arduino.h"
+#include "WordclockPlatform.h"
 #include "utl/error_group.h"
 
 /*! \brief Why a command line or one of its options was not taken. */

@@ -18,9 +18,9 @@
 
 #include <stdint.h>
 
-#include "Arduino.h"
 #include "ClockDateTime.h"
 #include "TemperatureError.h"
+#include "WordclockPlatform.h"
 #include "utl/bit.h"
 #include "utl/byte.h"
 #include "utl/result.h"

@@ -23,8 +23,8 @@
 
 /*
  * Declared rather than included: utl/string_view.h includes one of Utl's error groups, which
- * includes Arduino.h, which includes this header before it has declared the Print the group
- * needs. Inject() only declares it, and SerialShim.cpp includes it.
+ * includes Arduino.h and through it WordclockPlatform.h, which includes this header before it has
+ * declared the Print the group needs. Inject() only declares it, and SerialShim.cpp includes it.
  *
  * The names are Utl's, spelled as Utl spells them and documented there.
  */

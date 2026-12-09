@@ -3,43 +3,16 @@
 
 /*!
  * \file
- * \brief The Arduino API for the simulator, which the firmware includes as Arduino.h.
+ * \brief The Arduino core's name for WordclockPlatform.h, which Utl includes.
  *
- * It pulls the individual pieces together. Serial is bound last because it needs SerialShim.
+ * Utl is an Arduino library and includes `<Arduino.h>` for `PROGMEM` and the `Print` its errors
+ * print through. The simulator has no Arduino core, so the name leads to its stand-ins. The
+ * firmware includes WordclockPlatform.h.
  */
 
 #ifndef WORDCLOCK_PLATFORM_SIMULATOR_INCLUDE_ARDUINO_H_
 #define WORDCLOCK_PLATFORM_SIMULATOR_INCLUDE_ARDUINO_H_
 
-// clang-format off
-/*
- * Re-exported, all of them: this header exists to pull the pieces together, and what includes it
- * wants lives in them - `PROGMEM` above all. Without the pragma an include-cleaner credits
- * `PROGMEM` to arduino/Progmem.h, finds nothing of this header used directly, and offers to drop
- * the include.
- * Taking that offer compiles, because the neighbouring headers include this one too - and leaves
- * the file resting on somebody else's include until the day that one goes.
- */
-// IWYU pragma: begin_exports
-#include "arduino/Types.h"      // boolean
-
-#include "sim/SerialShim.h"
-
-#include "arduino/Progmem.h"    // PROGMEM, F, pgm_read_*, memcpy_P and kin
-#include "arduino/Print.h"      // Print, which Utl prints through
-// clang-format on
-// IWYU pragma: end_exports
-
-/*!
- * \brief The serial port, as Arduino's Serial: the one SerialShim, which writes into the window.
- *
- * Serial I/O goes to SerialShim, which writes it into the text controls of the PixelsFrame window
- * and hands typed lines back. Kept here rather than in a sub-header because it is specific to this
- * simulator, not to the Arduino API.
- *
- * On Arduino, Serial is an object of the core; here it is a macro for SerialShim::GetInstance(),
- * and it has only the functions the firmware calls, without begin().
- */
-#define Serial SerialShim::GetInstance()  // NOLINT(readability-identifier-naming)
+#include "WordclockPlatform.h"  // IWYU pragma: export
 
 #endif  // WORDCLOCK_PLATFORM_SIMULATOR_INCLUDE_ARDUINO_H_

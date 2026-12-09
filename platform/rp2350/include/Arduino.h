@@ -8,7 +8,8 @@
  * Everything the firmware uses of the Arduino API - byte, F(), PROGMEM, pgm_read_byte - comes
  * from the real header, which this one pulls in through a path the build passes in.
  * Only Serial is replaced, so that a web socket can reach the same port Communication reads its
- * commands from. The simulator's Arduino.h does exactly this.
+ * commands from. The firmware reaches this file through WordclockPlatform.h beside it, the
+ * backend's own sources and Utl by its name.
  *
  * Order matters twice over. The real header has to come first, because it declares the port this
  * file then hides. And the port has to be captured before it is hidden - HardwarePort() below -
@@ -17,10 +18,10 @@
  * board that boots on USB CDC, a macro alias for another one.
  *
  * The real header is reached through a path the build passes in, not through include_next.
- * include_next looks like the right tool and is not: the firmware includes "Arduino.h" in quotes,
- * so this file is found relative to the includer rather than on the bracket path, and the search
- * then restarts at the front of that path - finding this file again, where the include guard
- * silently swallows it. The result compiles until the first use of byte.
+ * include_next looks like the right tool and is not: WordclockPlatform.h and the backend's sources
+ * include "Arduino.h" in quotes, so this file is found relative to the includer rather than on the
+ * bracket path, and the search then restarts at the front of that path - finding this file again,
+ * where the include guard silently swallows it. The result compiles until the first use of byte.
  *
  * A platform source that needs the framework's own headers - WiFi.h, LittleFS.h,
  * ESPAsyncWebServer.h - has to include them before this file, or the macro reaches into them.

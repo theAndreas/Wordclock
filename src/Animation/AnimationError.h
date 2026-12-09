@@ -11,7 +11,7 @@
 
 #include <stdint.h>
 
-#include "Arduino.h"
+#include "WordclockPlatform.h"
 #include "utl/error_group.h"
 
 /*! \brief Why the animations did not take a time, a selection or a setting. */

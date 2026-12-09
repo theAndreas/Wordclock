@@ -19,8 +19,8 @@
 
 #include <stdint.h>
 
-#include "Arduino.h"
 #include "TemperatureError.h"
+#include "WordclockPlatform.h"
 #include "utl/result.h"
 
 // The configuration: what a build chooses, which CLAUDE.md keeps as #define.

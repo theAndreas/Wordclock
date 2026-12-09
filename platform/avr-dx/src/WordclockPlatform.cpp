@@ -15,7 +15,7 @@
  * can delay it counts against that budget. See WS2812.cpp for the timing this has to stay inside.
  */
 
-#include "Arduino.h"
+#include "WordclockPlatform.h"
 
 #include <avr/interrupt.h>
 #include <avr/io.h>
@@ -27,7 +27,7 @@
 /*! \cond */
 // One interrupt per millisecond. At 24 MHz the reload stays inside the counter's 16 bits,
 // so the time base needs no prescaler and keeps its full resolution.
-#define ARDUINO_TIMEBASE_COMPARE_VALUE static_cast<uint16_t>((F_CPU / 1000uL) - 1uL)
+#define PLATFORM_TIMEBASE_COMPARE_VALUE static_cast<uint16_t>((F_CPU / 1000uL) - 1uL)
 
 namespace {
 // The asynchronous baud rate register counts in sixty-fourths, over the sixteen samples per bit
@@ -47,12 +47,12 @@ constexpr uint16_t ToBaudRegister(uint32_t baudrate) {
 
 // Power of two, so the wrap is a mask rather than a division - these run inside the
 // interrupt handlers the strip's timing budget is measured against.
-static_assert(utl::Bit<uint16_t>::ReadBitGroup(ARDUINO_SERIAL_TRANSMIT_BUFFER_SIZE,
-                                               ARDUINO_SERIAL_TRANSMIT_BUFFER_SIZE - 1u) == 0u,
-              "Arduino: the transmit buffer size has to be a power of two");
-static_assert(utl::Bit<uint16_t>::ReadBitGroup(ARDUINO_SERIAL_RECEIVE_BUFFER_SIZE,
-                                               ARDUINO_SERIAL_RECEIVE_BUFFER_SIZE - 1u) == 0u,
-              "Arduino: the receive buffer size has to be a power of two");
+static_assert(utl::Bit<uint16_t>::ReadBitGroup(PLATFORM_SERIAL_TRANSMIT_BUFFER_SIZE,
+                                               PLATFORM_SERIAL_TRANSMIT_BUFFER_SIZE - 1u) == 0u,
+              "WordclockPlatform: the transmit buffer size has to be a power of two");
+static_assert(utl::Bit<uint16_t>::ReadBitGroup(PLATFORM_SERIAL_RECEIVE_BUFFER_SIZE,
+                                               PLATFORM_SERIAL_RECEIVE_BUFFER_SIZE - 1u) == 0u,
+              "WordclockPlatform: the receive buffer size has to be a power of two");
 
 /*
  * The oscillator setting for F_CPU, so that the device runs at the clock every timing constant is
@@ -90,18 +90,19 @@ constexpr uint8_t ToFrequencySelect(uint32_t frequency) {
 constexpr uint8_t kFrequencySelect{ToFrequencySelect(F_CPU)};
 static_assert(
     kFrequencySelect != 0xFFu,
-    "Arduino: F_CPU has to be a frequency of the oscillator: 1, 2, 3, 4, 8, 12, 16, 20 or 24 MHz");
+    "WordclockPlatform: F_CPU has to be a frequency of the oscillator: 1, 2, 3, 4, 8, 12, 16, 20 "
+    "or 24 MHz");
 
-constexpr uint16_t kTransmitBufferMask{ARDUINO_SERIAL_TRANSMIT_BUFFER_SIZE - 1u};
-constexpr uint16_t kReceiveBufferMask{ARDUINO_SERIAL_RECEIVE_BUFFER_SIZE - 1u};
+constexpr uint16_t kTransmitBufferMask{PLATFORM_SERIAL_TRANSMIT_BUFFER_SIZE - 1u};
+constexpr uint16_t kReceiveBufferMask{PLATFORM_SERIAL_RECEIVE_BUFFER_SIZE - 1u};
 
-utl::array<char volatile, ARDUINO_SERIAL_TRANSMIT_BUFFER_SIZE> transmit_buffer{};
+utl::array<char volatile, PLATFORM_SERIAL_TRANSMIT_BUFFER_SIZE> transmit_buffer{};
 uint16_t volatile transmit_head{0u};
 uint16_t volatile transmit_tail{0u};
 // Whether a character has been handed to the transmitter, so that flush() has one to wait for.
 bool volatile transmit_started{false};
 
-utl::array<char volatile, ARDUINO_SERIAL_RECEIVE_BUFFER_SIZE> receive_buffer{};
+utl::array<char volatile, PLATFORM_SERIAL_RECEIVE_BUFFER_SIZE> receive_buffer{};
 uint16_t volatile receive_head{0u};
 uint16_t volatile receive_tail{0u};
 
@@ -120,14 +121,14 @@ ISR(TCB0_INT_vect) {
 // runs dry, rather than firing on into an empty buffer.
 ISR(USART1_DRE_vect) {
   if (transmit_head == transmit_tail) {
-    utl::Bit<uint8_t>::ClearBits(ARDUINO_SERIAL_USART.CTRLA, USART_DREIE_bm);
+    utl::Bit<uint8_t>::ClearBits(PLATFORM_SERIAL_USART.CTRLA, USART_DREIE_bm);
     return;
   }
 
   // Cleared before every character, so that TXCIF says the last one has left the shift
   // register rather than that some character once did; flush() waits on it.
-  ARDUINO_SERIAL_USART.STATUS = USART_TXCIF_bm;
-  ARDUINO_SERIAL_USART.TXDATAL = static_cast<uint8_t>(transmit_buffer[transmit_tail]);
+  PLATFORM_SERIAL_USART.STATUS = USART_TXCIF_bm;
+  PLATFORM_SERIAL_USART.TXDATAL = static_cast<uint8_t>(transmit_buffer[transmit_tail]);
   transmit_tail = utl::Bit<uint16_t>::ReadBitGroup(static_cast<uint16_t>(transmit_tail + 1u),
                                                    kTransmitBufferMask);
   transmit_started = true;
@@ -139,7 +140,7 @@ ISR(USART1_DRE_vect) {
  * a truncated line, while overwriting would hand it a line spliced from two.
  */
 ISR(USART1_RXC_vect) {
-  char const character{static_cast<char>(ARDUINO_SERIAL_USART.RXDATAL)};
+  char const character{static_cast<char>(PLATFORM_SERIAL_USART.RXDATAL)};
   uint16_t const next_head{utl::Bit<uint16_t>::ReadBitGroup(
       static_cast<uint16_t>(receive_head + 1u), kReceiveBufferMask)};
 
@@ -162,7 +163,7 @@ void InitRuntime() {
   _PROTECTED_WRITE(CLKCTRL.MCLKCTRLB, 0u);
 #pragma GCC diagnostic pop
 
-  TCB0.CCMP = ARDUINO_TIMEBASE_COMPARE_VALUE;
+  TCB0.CCMP = PLATFORM_TIMEBASE_COMPARE_VALUE;
   TCB0.CTRLB = TCB_CNTMODE_INT_gc;
   TCB0.INTCTRL = TCB_CAPT_bm;
   TCB0.CTRLA = utl::Bit<uint8_t>::Combine(TCB_CLKSEL_DIV1_gc, TCB_ENABLE_bm);
@@ -190,14 +191,14 @@ uint32_t millis() {
  */
 // NOLINTBEGIN(readability-convert-member-functions-to-static)
 void SerialPort::begin(uint32_t baudrate) {
-  ARDUINO_SERIAL_PORT.DIRSET = utl::Bit<uint8_t>::ToMask(ARDUINO_SERIAL_PIN_TXD);
+  PLATFORM_SERIAL_PORT.DIRSET = utl::Bit<uint8_t>::ToMask(PLATFORM_SERIAL_PIN_TXD);
 
-  ARDUINO_SERIAL_USART.BAUD = ToBaudRegister(baudrate);
-  ARDUINO_SERIAL_USART.CTRLC =
+  PLATFORM_SERIAL_USART.BAUD = ToBaudRegister(baudrate);
+  PLATFORM_SERIAL_USART.CTRLC =
       utl::Bit<uint8_t>::Combine(USART_CMODE_ASYNCHRONOUS_gc, USART_CHSIZE_8BIT_gc,
                                  USART_PMODE_DISABLED_gc, USART_SBMODE_1BIT_gc);
-  ARDUINO_SERIAL_USART.CTRLA = USART_RXCIE_bm;
-  ARDUINO_SERIAL_USART.CTRLB = utl::Bit<uint8_t>::Combine(USART_RXEN_bm, USART_TXEN_bm);
+  PLATFORM_SERIAL_USART.CTRLA = USART_RXCIE_bm;
+  PLATFORM_SERIAL_USART.CTRLB = utl::Bit<uint8_t>::Combine(USART_RXEN_bm, USART_TXEN_bm);
 }
 
 /*
@@ -217,7 +218,7 @@ void SerialPort::write(char character) {
   transmit_buffer[transmit_head] = character;
   transmit_head = next_head;
 
-  utl::Bit<uint8_t>::SetBits(ARDUINO_SERIAL_USART.CTRLA, USART_DREIE_bm);
+  utl::Bit<uint8_t>::SetBits(PLATFORM_SERIAL_USART.CTRLA, USART_DREIE_bm);
 }
 
 void SerialPort::print(char const* text) {
@@ -307,7 +308,7 @@ void SerialPort::flush() {
     return;
   }
 
-  while (utl::Bit<uint8_t>::ReadBitGroup(ARDUINO_SERIAL_USART.STATUS, USART_TXCIF_bm) == 0u) {
+  while (utl::Bit<uint8_t>::ReadBitGroup(PLATFORM_SERIAL_USART.STATUS, USART_TXCIF_bm) == 0u) {
     /* And for the last character to have left the shift register. */
   }
 }

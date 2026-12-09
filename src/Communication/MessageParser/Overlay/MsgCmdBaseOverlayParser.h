@@ -9,8 +9,8 @@
 #ifndef WORDCLOCK_SRC_COMMUNICATION_MESSAGEPARSER_OVERLAY_MSGCMDBASEOVERLAYPARSER_H_
 #define WORDCLOCK_SRC_COMMUNICATION_MESSAGEPARSER_OVERLAY_MSGCMDBASEOVERLAYPARSER_H_
 
-#include "Arduino.h"
 #include "MsgParameterParser.h"
+#include "WordclockPlatform.h"
 
 /*! \brief The number of options in the parameter table of the overlay commands. */
 constexpr size_t kMsgCmdBaseOverlayParserParameterTableSize{9u};

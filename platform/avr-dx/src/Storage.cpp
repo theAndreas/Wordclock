@@ -11,8 +11,8 @@
 #include <avr/eeprom.h>
 #include <avr/io.h>
 
-#include "Arduino.h"
 #include "StorageError.h"
+#include "WordclockPlatform.h"
 
 namespace {
 /* The length byte, and the blob behind it. */

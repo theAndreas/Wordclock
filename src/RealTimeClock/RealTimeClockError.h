@@ -11,7 +11,7 @@
 
 #include <stdint.h>
 
-#include "Arduino.h"
+#include "WordclockPlatform.h"
 #include "utl/error_group.h"
 
 /*! \brief Why the real-time clock did not take a time or a date, or could not be read. */

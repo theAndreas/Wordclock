@@ -17,8 +17,8 @@
 
 #include <chrono>
 
-#include "Arduino.h"
 #include "ClockDateTime.h"
+#include "WordclockPlatform.h"
 
 /*!
  * \brief The clock: the date and time the clock shows, kept up to date by Task().

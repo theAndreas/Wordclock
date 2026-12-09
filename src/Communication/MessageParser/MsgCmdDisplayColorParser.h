@@ -9,9 +9,9 @@
 #ifndef WORDCLOCK_SRC_COMMUNICATION_MESSAGEPARSER_MSGCMDDISPLAYCOLORPARSER_H_
 #define WORDCLOCK_SRC_COMMUNICATION_MESSAGEPARSER_MSGCMDDISPLAYCOLORPARSER_H_
 
-#include "Arduino.h"
 #include "Display.h"
 #include "MsgParameterParser.h"
+#include "WordclockPlatform.h"
 #include "utl/status.h"
 
 /*! \brief The number of options in the parameter table of the display colour command. */

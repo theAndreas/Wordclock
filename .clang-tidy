@@ -254,14 +254,15 @@ CheckOptions:
   # house-unused-core-include reads this list as well: an include of a header
   # it names, which this check leaves out, used or not, is reported where the
   # file names nothing that a header of the list declares.
-  # Wordclock's own, at the end: every target includes the Arduino.h of its
-  # backend, platform/<backend>/include/, and that is the core for src/ - on
-  # the ESP32 and the RP2350 a shim in front of the framework's, on the AVR the
+  # Wordclock's own, at the end: src/ includes the WordclockPlatform.h of every
+  # target's backend, platform/<backend>/include/, and that is the core for it
+  # - on the ESP32 and the RP2350 the backend's Arduino.h, a shim in front of
+  # the framework's, which the backend's own sources include; on the AVR the
   # whole of it, which takes PROGMEM and memcpy_P from <avr/pgmspace.h>. A file
   # of src/ that names none of it, uint8_t alone, includes <stdint.h> instead.
   # The simulator is no target of tools/project.sh, so the check never reads
   # with its headers, and none of them is listed.
-  misc-include-cleaner.IgnoreHeaders: '.*/cores/[^/]+/.*;.*/variants/.*;.*/avr/io[^/]*\.h;.*/avr/common\.h;.*/platform/[^/]+/include/Arduino\.h;.*/avr/pgmspace\.h'
+  misc-include-cleaner.IgnoreHeaders: '.*/cores/[^/]+/.*;.*/variants/.*;.*/avr/io[^/]*\.h;.*/avr/common\.h;.*/platform/[^/]+/include/(Arduino|WordclockPlatform)\.h;.*/avr/pgmspace\.h'
   # Google's names, which readability-identifier-naming checks only once it is told them; the
   # same block in every project, so that every project names alike. Two exceptions Google
   # makes itself are general: an accessor is named like the variable it gives (group(),

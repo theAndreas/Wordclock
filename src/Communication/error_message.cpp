@@ -8,7 +8,7 @@
 
 #include "Communication/error_message.h"
 
-#include "Arduino.h"
+#include "WordclockPlatform.h"
 #include "utl/utility.h"
 
 namespace error_message {

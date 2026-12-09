@@ -22,8 +22,8 @@
 
 #include <stdint.h>
 
-#include "Arduino.h"
 #include "SystemError.h"
+#include "WordclockPlatform.h"
 #include "utl/null_character.h"
 #include "utl/result.h"
 #include "utl/span.h"
