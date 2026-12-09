@@ -5,6 +5,7 @@
 
 #include <gtest/gtest.h>
 
+#include <limits>
 #include <string_view>
 
 #include "Communication/string_tools.h"
@@ -17,8 +18,19 @@ using string_tools::ResultType;
 namespace {
 
 /*
+ * Converts `text` into a fresh value and reports whether the result and the value are the ones
+ * expected. The value starts at `start`, so that a conversion that leaves it alone shows.
+ */
+template <typename T>
+bool Converts(char const* text, ResultType result, T expected, T start = T{42}) {
+  T value{start};
+  string_tools::PositionType position{0u};
+  return (string_tools::StringTo(text, position, value) == result) && (value == expected);
+}
+
+/*
  * Reads `text` into a fresh value and reports whether the result, the characters read and the value
- * are the ones expected. The value starts at 42, so that a conversion that leaves it alone shows.
+ * are the ones expected; the value starts at 42, as above.
  */
 template <typename T>
 bool Reads(char const* text, ResultType result, string_tools::PositionType read, T expected) {
@@ -115,4 +127,21 @@ TEST(StringToolsTest, IntegerConversionInAnotherBase) {
   EXPECT_TRUE((string_tools::StringTo("g", position, value, 16u) == ResultType::kNoValue) &&
               (position == 0u))
       << "g is no digit of base 16";
+}
+
+// A negative number out of range used to set the smallest positive value, and a float beyond its
+// range but within a double's was cast to infinity and taken.
+TEST(StringToolsTest, FloatConversionKeepsToTheType) {
+  EXPECT_TRUE(Converts<float>("1.5", ResultType::kOk, 1.5f)) << "1.5 fits a float";
+  EXPECT_TRUE(Converts<float>("1e39", ResultType::kOverflow, std::numeric_limits<float>::max()))
+      << "1e39 is beyond a float, at its top";
+  EXPECT_TRUE(Converts<float>("-1e39", ResultType::kOverflow, std::numeric_limits<float>::lowest()))
+      << "-1e39 is beyond a float, at its bottom";
+  EXPECT_TRUE(
+      Converts<double>("-1e999", ResultType::kOverflow, std::numeric_limits<double>::lowest()))
+      << "-1e999 is beyond a double, at its bottom";
+  EXPECT_TRUE(Converts<double>("inf", ResultType::kOverflow, std::numeric_limits<double>::max()))
+      << "inf is beyond a double";
+  EXPECT_TRUE(Converts<double>("1e-999", ResultType::kOverflow, 0.0))
+      << "1e-999 is too close to zero, and 0";
 }

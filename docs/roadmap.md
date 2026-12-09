@@ -96,8 +96,8 @@ against what the check finds now. Counted on 2026-12-07, each place once over ev
 tests and the fuzzers:
 
 - **On, and off in the one folder its reason lives in**, by a `.clang-tidy` there:
-  bugprone-std-namespace-modification (65) in the AVR's `include/stl/`,
-  cppcoreguidelines-pro-type-union-access (11) in `platform/avr-dx/`, whose
+  bugprone-std-namespace-modification (65) and google-runtime-float (5) in the AVR's
+  `include/stl/`, cppcoreguidelines-pro-type-union-access (11) in `platform/avr-dx/`, whose
   vendor header declares the 16-bit registers as unions, bugprone-suspicious-enum-usage (8) in
   `platform/simulator/`, which combines wxWidgets' flags, and google-runtime-int (14) as far as
   its names are Arduino's.
@@ -113,20 +113,20 @@ each place fixed or reasoned where it is, performance-enum-size since its enumer
 byte wide, cert-err58-cpp since the glyphs' constructors are `noexcept`, and
 bugprone-dynamic-static-initializers since the singletons' constructors are `constexpr`, which
 took 2 KiB of flash off the AVR, readability-use-std-min-max since Utl has `Min()` and
-`Max()`, and readability-use-anyofallof since it has `all_of()` and `any_of()`, and google-runtime-float since
-the AVR's `<limits>` lost its floating-point types; the rest come
+`Max()`, and readability-use-anyofallof since it has `all_of()` and `any_of()`; the rest come
 after the checks that are off for now.
 
 **Wordclock still writes some of what Utl offers.** The AVR's shims of `<limits>` and
-`<type_traits>` in `platform/avr-dx/include/stl/` hold no more than the core asks of them, an
-integer's `numeric_limits` and `is_base_of`, since the floating-point reader of `string_tools` is
-gone: no command took a floating-point argument, and no target compiled it. Utl has neither under
-a public name, and what settles them is Utl taking them. The tables in `PROGMEM` are read through
-`utl::flash_span` but two, which `flash_span` would hand out by value: the clock's minute steps
-([Clock.h](../src/Clock/Clock.h)) and the fonts' glyphs ([Font.h](../src/Font/Font.h)). Measured on
-the AVR on 2026-12-09, that costs 54 and 452 bytes of flash, and still 36 and 184 with the element
-returned without the union `flash_span` reads it through. What settles them is a read of
-`flash_span` into an object the caller already has.
+`<type_traits>` in `platform/avr-dx/include/stl/` have no public counterpart there and stay, as
+does the floating-point reader of `string_tools`: Utl parses no floating point, and no command
+takes a floating-point argument yet: each type is a switch, off on every target, and the two
+cost the AVR 2 KiB of flash when they are on. The shims hold what the core asks of them
+with both switched on, and no more. The rule in [CLAUDE.md](../CLAUDE.md) asks for Utl's. The
+tables in `PROGMEM` are read through `utl::flash_span` but two, which `flash_span` would hand out
+by value: the clock's minute steps ([Clock.h](../src/Clock/Clock.h)) and the fonts' glyphs
+([Font.h](../src/Font/Font.h)). Measured on the AVR on 2026-12-09, that costs 54 and 452 bytes of
+flash, and still 36 and 184 with the element returned without the union `flash_span` reads it
+through. What settles them is a read of `flash_span` into an object the caller already has.
 
 **One folder still holds more than a dozen.** The template's coding style asks for a folder to be
 split once it holds more than about a dozen files, or files of more than one module (F-13). The
