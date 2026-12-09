@@ -13,10 +13,7 @@ OUTPUT_DIRECTORY       = build/docs
 
 INPUT                  = src platform/simulator
 RECURSIVE              = YES
-# The three headers of platform/avr-dx/include/stl are named as the standard's are, without an
-# extension.
-FILE_PATTERNS          = *.h *.cpp array limits type_traits
-EXTENSION_MAPPING      = no_extension=C++
+FILE_PATTERNS          = *.h *.cpp
 # The tests keep // comments, and .pio holds what PlatformIO fetched.
 EXCLUDE_PATTERNS       = */test/* */tests/* */.pio/*
 

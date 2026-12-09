@@ -48,12 +48,6 @@ are about particular classes and not about the check:
 - Methods that drive hardware - `Twi::write`, `WS2812::send`, `PerformPendingRestart()` and
   their kind - stay non-const. Nothing in them writes a member, but a const would say they
   change nothing.
-- The STL headers in `platform/avr-dx/include/stl/` are the standard library on a
-  toolchain that ships none, so declaring into `namespace std` is their purpose and
-  `cert-dcl58-cpp` is suppressed around each namespace. In the code rather than in a
-  `.clang-tidy` of that directory, because clang-tidy configures a header by the source that
-  includes it: a directory's configuration reaches the editor, which opens the header on its
-  own, but not a run over the build.
 
 Two backends switch one check off in a `.clang-tidy` of their own:
 `clang-analyzer-core.FixedAddressDereference` in `platform/avr-dx/` and `platform/rp2350/`.

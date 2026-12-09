@@ -8,6 +8,8 @@
 
 #include "FontLucidaSans9x10.h"
 
+#include "WordclockPlatform.h"
+
 /*
  * The glyphs, one per index: the ASCII codes 32 to 127, then the umlauts and the degree sign,
  * in the order Text::ConvertCharToFontIndex() maps them to. Each is its width in columns and

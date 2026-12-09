@@ -9,8 +9,9 @@
 #ifndef WORDCLOCK_SRC_CLOCK_CLOCK_H_
 #define WORDCLOCK_SRC_CLOCK_CLOCK_H_
 
+#include <stdint.h>
+
 #include "ClockWords.h"
-#include "WordclockPlatform.h"
 #include "utl/array.h"
 #include "utl/flash_span.h"
 #include "utl/status.h"
@@ -119,17 +120,15 @@ class Clock {
   ~Clock() = default;
 
   /*
-   * memcpy_P() rather than utl::flash_span, which hands an element out by value through a union of
-   * its bytes and so copies it once more. A step is five bytes on the AVR, which no single read
-   * covers, and costs 54 bytes of flash that way; an hour, two bytes and one pgm_read_word(), saved
-   * 12.
+   * Read into a step of its own rather than handed out by value: a step is five bytes on the AVR,
+   * which flash_span's [] copies once more through a union of its bytes, 54 bytes of flash here.
    */
   [[nodiscard]] MinuteTableElementType GetMinutesTableElement(uint8_t minute) const {
+    // T-13, MISRA 11.6.1: not value-initialized, as Read() writes every byte before it is read, and
+    // zeroing it first cost 20 bytes of AVR flash.
     MinuteTableElementType minutes_table_element;
-    // NOLINTNEXTLINE(bugprone-unsafe-functions): flash_span costs more, as above.
-    memcpy_P(&minutes_table_element,
-             &kMinutesTable[utl::to_underlying(mode_)][minute / kMinuteStepInMinutes],
-             sizeof(MinuteTableElementType));
+    utl::flash_span<MinuteTableElementType>{kMinutesTable[utl::to_underlying(mode_)]}.Read(
+        minute / kMinuteStepInMinutes, minutes_table_element);
     return minutes_table_element;
   }
 

@@ -109,8 +109,7 @@ Google's names, the same as in MaxMatrix and Utl, and checked: `.clang-tidy` run
   kNumberOfWords{static_cast<uint8_t>(WordIdType::kNumberOfWords)}`.
 - A name that belongs to someone else keeps its spelling and says so with a
   `NOLINT(readability-identifier-naming)` where it is declared: Arduino's `Serial` and
-  `millis()`, the standard library's `std::numeric_limits`, the frameworks the host
-  tests stub.
+  `millis()`, the frameworks the host tests stub.
 - The check does not see a name used inside a macro body: it neither renames nor
   reports it. Grep for the old spelling after renaming anything a macro reaches.
 

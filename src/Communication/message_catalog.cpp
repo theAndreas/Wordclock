@@ -12,10 +12,9 @@
 
 #include <stdint.h>
 
-#include <limits>
-
 #include "utl/all_any_of.h"
 #include "utl/array.h"
+#include "utl/limits.h"
 #include "utl/utility.h"
 // The command numbers are taken from here rather than copied, so they cannot fall behind
 // the firmware. Its OVERLAYS_SUPPORT_* switches reach the entries below through it too.
@@ -71,7 +70,7 @@ constexpr uint8_t NumberOf(utl::array<T, N> const& /*table*/) {
  */
 template <typename ValueType, typename PredicateType>
 constexpr uint16_t FindMinimum(PredicateType is_valid) {
-  constexpr uint32_t kLimit{std::numeric_limits<ValueType>::max()};
+  constexpr uint32_t kLimit{utl::numeric_limits<ValueType>::Max()};
 
   for (uint32_t value{0u}; value <= kLimit; value++) {
     if (is_valid(static_cast<ValueType>(value))) {
@@ -84,7 +83,7 @@ constexpr uint16_t FindMinimum(PredicateType is_valid) {
 
 template <typename ValueType, typename PredicateType>
 constexpr uint16_t FindMaximum(PredicateType is_valid) {
-  constexpr uint32_t kLimit{std::numeric_limits<ValueType>::max()};
+  constexpr uint32_t kLimit{utl::numeric_limits<ValueType>::Max()};
 
   for (uint32_t value{kLimit + 1u}; value > 0u; value--) {
     if (is_valid(static_cast<ValueType>(value - 1u))) {

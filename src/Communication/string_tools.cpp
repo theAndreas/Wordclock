@@ -3,13 +3,61 @@
 
 /*!
  * \file
- * \brief The copy of a string into a buffer, the append to one, and the end of a number that could
- *        not be read.
+ * \brief The copy of a string into a buffer, the append to one, the end of a number that could not
+ *        be read, and the conversion of one in floating point.
  */
 
 #include "Communication/string_tools.h"
 
+#include <errno.h>
+#include <stdlib.h>
+
+#include "utl/limits.h"
+
 namespace string_tools {
+
+namespace {
+
+// The body of both StringTo() of a floating-point type.
+template <typename Float>
+ResultType StringToFloat(char const* string, PositionType& position, Float& value) {
+  char* end{nullptr};
+  errno = 0;
+  // Utl parses no floating point, and `string` is terminated, as every message is.
+  double const value_big{strtod(string, &end)};  // NOLINT(bugprone-unsafe-functions)
+  position = internal::ToPosition(string, end);
+
+  if (string == end) {
+    return ResultType::kNoValue;
+  }
+  if (value_big > static_cast<double>(utl::numeric_limits<Float>::Max())) {
+    value = utl::numeric_limits<Float>::Max();
+    return ResultType::kOverflow;
+  }
+  if (value_big < static_cast<double>(utl::numeric_limits<Float>::Lowest())) {
+    value = utl::numeric_limits<Float>::Lowest();
+    return ResultType::kOverflow;
+  }
+  if (errno == ERANGE) {
+    // Within the range, so what strtod() reports is an underflow.
+    value = 0;
+    return ResultType::kOverflow;
+  }
+  value = static_cast<Float>(value_big);
+  return ResultType::kOk;
+}
+
+}  // namespace
+
+// Two overloads rather than a template: a call with a float or a double picks one of them over the
+// template of the integers, which needs no trait to tell the two apart.
+ResultType StringTo(char const* string, PositionType& position, float& value, uint8_t /*base*/) {
+  return StringToFloat(string, position, value);
+}
+
+ResultType StringTo(char const* string, PositionType& position, double& value, uint8_t /*base*/) {
+  return StringToFloat(string, position, value);
+}
 
 namespace internal {
 

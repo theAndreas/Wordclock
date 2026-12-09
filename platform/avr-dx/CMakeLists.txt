@@ -43,7 +43,6 @@ add_executable(Wordclock ${PLATFORM_SOURCES} ${FIRMWARE_SOURCES} ${UTL_SOURCES})
 
 target_include_directories(Wordclock PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/include
-    ${CMAKE_CURRENT_SOURCE_DIR}/include/stl
     ${FIRMWARE_DIR}
     ${FIRMWARE_INCLUDE_DIRS})
 # Utl's headers, as a system's: see the top-level CMakeLists.txt.
