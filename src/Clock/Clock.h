@@ -110,8 +110,10 @@ class Clock {
   using HoursTableType = utl::array<utl::array<HourType, kNumberOfHours>, kNumberOfHourModes>;
   using MinutesTableType = utl::array<utl::array<MinuteType, kNumberOfMinuteSteps>, kNumberOfModes>;
 
+  // NOLINTBEGIN(bugprone-dynamic-static-initializers): defined constant in the source
   static HoursTableType const kHoursTable;
   static MinutesTableType const kMinutesTable;
+  // NOLINTEND(bugprone-dynamic-static-initializers)
 
   explicit constexpr Clock(ModeType mode) : mode_{mode} {}
   ~Clock() = default;

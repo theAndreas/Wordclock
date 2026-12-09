@@ -25,11 +25,13 @@ enum class CommunicationError : uint8_t {
 /*!
  * \brief The name of the group, `"communication"`, in flash; its address is the group.
  */
+// NOLINTBEGIN(bugprone-dynamic-static-initializers): defined constant in the source
 // NOLINTNEXTLINE(modernize-avoid-c-arrays): the name of a group is a C array, as Utl's are
 extern char const kCommunicationErrorGroup[] PROGMEM;
 
 /*! \brief The entries of the codes of a CommunicationError, one per code, in flash. */
 extern utl::ErrorTable<CommunicationError> const kCommunicationErrors PROGMEM;
+// NOLINTEND(bugprone-dynamic-static-initializers)
 
 /*!
  * \brief Returns the table of a CommunicationError, for argument-dependent lookup.

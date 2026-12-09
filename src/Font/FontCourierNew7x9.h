@@ -54,6 +54,7 @@ class FontCourierNew7x9 {
   using FontTableElementType = FontCharType;
   using FontTableType = Font<FontCharType, kTableSize>::FontTableType;
 
+  // NOLINTNEXTLINE(bugprone-dynamic-static-initializers): defined constant in the source
   static FontTableType const kFontTable;
 };
 

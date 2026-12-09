@@ -53,7 +53,6 @@ Checks: >
   -readability-redundant-casting,
   -readability-use-anyofallof,
   -readability-use-std-min-max,
-  -bugprone-dynamic-static-initializers,
   -cppcoreguidelines-owning-memory,
   -modernize-macro-to-enum,
   -readability-math-missing-parentheses
@@ -126,10 +125,6 @@ Checks: >
 #   the AVR, and needed where it has 32: int16_t arithmetic is int arithmetic on the AVR alone.
 # readability-use-anyofallof, readability-use-std-min-max: <algorithm> is not in the std the
 #   AVR has, and the core is shared by every target.
-# bugprone-dynamic-static-initializers: every finding is a singleton's GetInstance(), whose
-#   function-local static CLAUDE.md keeps in the class body. It is made on the first call, after
-#   every static of the image is, so the order of initialisation the check is about does not
-#   arise; the template turned the check on in v0.10.0.
 # cppcoreguidelines-owning-memory: it wants what new hands out held as gsl::owner<>, and there is
 #   no GSL here. Every finding is on the host: the simulator's wxWidgets controls and sizers, which
 #   the window they are given to deletes, so the pointer kept to one is rightly not its owner. An

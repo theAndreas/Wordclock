@@ -101,7 +101,7 @@ class Pixels {
     return index % PIXELS_DISPLAY_NUMBER_OF_COLUMNS;
   }
 
-  Pixels() {}
+  constexpr Pixels() = default;
   ~Pixels() = default;
 
  public:

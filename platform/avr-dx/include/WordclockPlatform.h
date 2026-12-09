@@ -203,7 +203,7 @@ class SerialPort {
   // terminator.
   static constexpr uint8_t kNumberStringLength{12u};
 
-  SerialPort() {}
+  constexpr SerialPort() = default;
   ~SerialPort() = default;
 
   /*

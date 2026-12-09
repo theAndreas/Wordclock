@@ -79,7 +79,7 @@ class RealTimeClock {
   // date for a second.
   uint8_t chip_read_countdown_{0u};
 
-  RealTimeClock() {}
+  constexpr RealTimeClock() = default;
   ~RealTimeClock() = default;
 
   void ReadChip();

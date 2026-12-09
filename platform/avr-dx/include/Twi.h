@@ -43,7 +43,7 @@ class Twi {
  private:
   bool initialised_{false};
 
-  Twi() {}
+  constexpr Twi() = default;
   ~Twi() = default;
 
   static utl::Status WaitForWrite();

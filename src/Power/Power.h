@@ -83,7 +83,7 @@ class Power {
 
   StateType state_{StateType::kSupplyOn};
 
-  Power() {}
+  constexpr Power() = default;
   ~Power() = default;
 
   static PowerSwitch& GetSwitch() { return PowerSwitch::GetInstance(); }

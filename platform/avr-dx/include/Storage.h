@@ -60,7 +60,7 @@ class Storage {
   // throughout on a fresh part - says so by itself and needs no separate magic.
   static constexpr uint8_t kLengthEmpty{0xFFu};
 
-  Storage() {}
+  constexpr Storage() = default;
   ~Storage() = default;
 
  public:
