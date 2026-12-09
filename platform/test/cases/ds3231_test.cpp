@@ -130,7 +130,7 @@ TEST(Ds3231Test, TimeRegisters) {
    * read like a date - they are the same ones as above - so taking them would set the
    * clock to whenever the battery gave out.
    */
-  AnswerWithTime(DS3231::kStatusOscillatorStoppedMask, registers);
+  AnswerWithTime(utl::to_integer<uint8_t>(DS3231::kStatusOscillatorStoppedMask), registers);
   EXPECT_EQ(chip.GetDateTime(date_time), RealTimeClockError::kOscillatorStopped)
       << "a stopped oscillator makes the time unusable";
 

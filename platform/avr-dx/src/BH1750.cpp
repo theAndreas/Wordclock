@@ -8,7 +8,6 @@
 
 #include "BH1750.h"
 
-#include "Arduino.h"
 #include "IlluminanceError.h"
 #include "Twi.h"
 #include "utl/array.h"
@@ -49,17 +48,17 @@ utl::Status BH1750::SetMode(ModeType mode) {
  * The register is split over two commands, and in both of them the value bits sit below
  * the opcode bits - so the value is ORed in rather than shifted into place.
  */
-utl::Status BH1750::ChangeMeasurementTime(byte mt_reg_value) {
+utl::Status BH1750::ChangeMeasurementTime(uint8_t mt_reg_value) {
   if (!IsMtRegValueInRange(mt_reg_value)) {
     return IlluminanceError::kInvalidMeasurementTime;
   }
 
-  byte const high_bits{utl::Bit<byte>::Combine(
+  uint8_t const high_bits{utl::Bit<uint8_t>::Combine(
       kCmdChangeMeasurementTimeHighBits,
-      utl::Bit<byte>::ReadBitGroup(mt_reg_value, kMtRegValueHighBitsGm, kMtRegValueHighBitsGp))};
-  byte const low_bits{utl::Bit<byte>::Combine(
+      utl::Bit<uint8_t>::ReadBitGroup(mt_reg_value, kMtRegValueHighBitsGm, kMtRegValueHighBitsGp))};
+  uint8_t const low_bits{utl::Bit<uint8_t>::Combine(
       kCmdChangeMeasurementTimeLowBits,
-      utl::Bit<byte>::ReadBitGroup(mt_reg_value, kMtRegValueLowBitsGm, kMtRegValueLowBitsGp))};
+      utl::Bit<uint8_t>::ReadBitGroup(mt_reg_value, kMtRegValueLowBitsGm, kMtRegValueLowBitsGp))};
 
   // The mode has to be sent again: the sensor takes the new measurement time only with
   // the next measurement command.
@@ -109,8 +108,9 @@ void BH1750::StartBus() {
  * Sends one opcode. The sensor has no register pointer: every command is a single byte,
  * and a measurement is read straight back without addressing anything.
  */
-utl::Status BH1750::SendCommand(byte command) {
-  return Twi::GetInstance().Write(BH1750_I2C_ADDR, utl::span<byte const>{&command, 1u});
+utl::Status BH1750::SendCommand(uint8_t command) {
+  auto const data{static_cast<utl::byte>(command)};
+  return Twi::GetInstance().Write(BH1750_I2C_ADDR, utl::span<utl::byte const>{&data, 1u});
 }
 
 /*
@@ -120,7 +120,7 @@ utl::Status BH1750::SendCommand(byte command) {
  * bounds that is the caller - see CountReadFailure().
  */
 utl::Status BH1750::ReadIlluminance() {
-  utl::array<byte, kIlluminanceRawValueNumberOfBytes> raw_value{};
+  utl::array<utl::byte, kIlluminanceRawValueNumberOfBytes> raw_value{};
 
   utl::Status const status{Twi::GetInstance().Read(BH1750_I2C_ADDR, raw_value)};
   if (status.IsOk()) {
