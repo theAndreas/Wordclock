@@ -1,8 +1,13 @@
-# The root .clang-tidy, less the one check that cannot be answered on a microcontroller.
+# The root .clang-tidy, less the checks that cannot be answered on a microcontroller.
 #
 # clang-analyzer-core.FixedAddressDereference
 #   Reports every access to a peripheral register - PORTA.DIR, TCA0.SINGLE.CTRLA - because
 #   avr-libc defines each one as a dereferenced constant address. That is what a
 #   memory-mapped register is; there is no other way to write to one.
+# cppcoreguidelines-pro-type-union-access
+#   Reports the 16-bit registers, which the vendor's header declares as unions of the word
+#   and its two bytes, TCB0.CCMP among them; the part is written to through them.
 InheritParentConfig: true
-Checks: '-clang-analyzer-core.FixedAddressDereference'
+Checks: >
+  -clang-analyzer-core.FixedAddressDereference,
+  -cppcoreguidelines-pro-type-union-access

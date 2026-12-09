@@ -88,32 +88,35 @@ whose clock is unreachable has nothing to show.
 What a move left as it was - onto Utl, or onto the template's coding style - each for a reason
 that holds until the thing that settles it arrives. None changes what a running clock does.
 
-**Some of the template's clang-tidy checks are off here for good, and their reasons want a
-second look.** `.clang-tidy` turned each off with a reason when Wordclock came onto the template on
+**Two of the template's clang-tidy checks are still off here, and their reasons want a second
+look.** `.clang-tidy` turned each off with a reason when Wordclock came onto the template on
 2026-11-13. The code has moved since - onto Utl, onto `utl::Bit`, braced initialization,
 `-Wconversion` - and the template keeps every one of them on, so each reason is weighed again
-against what the check finds now. Counted on 2026-12-07, each place once over every target, the
+against what the check finds now. Counted on 2026-12-09, each place once over every target, the
 tests and the fuzzers:
 
-- **On, and off in the one folder its reason lives in**, by a `.clang-tidy` there:
-  cppcoreguidelines-pro-type-union-access (11) in `platform/avr-dx/`, whose
-  vendor header declares the 16-bit registers as unions, bugprone-suspicious-enum-usage (8) in
-  `platform/simulator/`, which combines wxWidgets' flags, and google-runtime-int (14) as far as
-  its names are Arduino's.
-- **Off, for a reason that holds.** bugprone-easily-swappable-parameters (53),
-  cppcoreguidelines-pro-type-reinterpret-cast (67), readability-redundant-casting (7, redundant
-  only where an `int` has 16 bits), cppcoreguidelines-owning-memory (9, weighed again in #223),
-  misc-include-cleaner (the include rule of CLAUDE.md) and misc-header-include-cycle (the
-  frameworks' headers).
+- **bugprone-easily-swappable-parameters**, 53 places: 31 in `src/`, 8 in the simulator, 7 in
+  the tests, 4 in the RP2350's backend and 3 in the AVR's. Its options can leave out the names
+  that come in pairs, as `column` and `row`, rather than a type per coordinate.
+- **cppcoreguidelines-pro-type-reinterpret-cast**, 58 places: 5 in `src/`, 20 in the RP2350's
+  backend, 19 in the ESP32's, 9 in the simulator and 5 in the AVR's backend. In `src/` a cast is
+  worth a `NOLINT` that says why; in a backend it is what reaching the hardware takes.
 
 What settles each is the pull request that turns it on, or a reason in `.clang-tidy` that still
-holds against what it finds. Those that found little or nothing are on again since #253 to #255,
-each place fixed or reasoned where it is, performance-enum-size since its enumerations are a
-byte wide, cert-err58-cpp since the glyphs' constructors are `noexcept`, and
-bugprone-dynamic-static-initializers since the singletons' constructors are `constexpr`, which
-took 2 KiB of flash off the AVR, readability-use-std-min-max since Utl has `Min()` and
-`Max()`, and readability-use-anyofallof since it has `all_of()` and `any_of()`; the rest come
-after the checks that are off for now.
+holds against what it finds. Four are off for good, each for a reason that holds:
+readability-redundant-casting (redundant only where an `int` has 16 bits),
+misc-include-cleaner (the include rule of CLAUDE.md), misc-header-include-cycle (the frameworks'
+headers) and modernize-macro-to-enum (its fix is an unscoped enum). The rest are on: those that
+found little or nothing since #253 to #255, each place fixed or reasoned where it is,
+performance-enum-size since its enumerations are a byte wide, cert-err58-cpp since the glyphs'
+constructors are `noexcept`, bugprone-dynamic-static-initializers since the singletons'
+constructors are `constexpr`, which took 2 KiB of flash off the AVR, readability-use-std-min-max
+since Utl has `Min()` and `Max()`, and readability-use-anyofallof since it has `all_of()` and
+`any_of()`. And four are on everywhere but the one folder their reason lives in, or at the
+places it holds: cppcoreguidelines-pro-type-union-access off in `platform/avr-dx/`, for the
+vendor's 16-bit registers, bugprone-suspicious-enum-usage and cppcoreguidelines-owning-memory
+off in `platform/simulator/`, for wxWidgets' flags and its windows that delete their controls,
+and google-runtime-int with a `NOLINT` at the nine names that are Arduino's or wxWidgets'.
 
 **Wordclock still reads floating point itself.** The floating-point reader of `string_tools`
 stays, with Utl's limits: Utl parses no floating point, and no command takes a floating-point

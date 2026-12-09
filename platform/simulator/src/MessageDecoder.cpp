@@ -253,6 +253,7 @@ wxString MessageDecoder::DescribeValue(char const* label, wxString const& value,
  * into a different one.
  */
 bool MessageDecoder::ToValue(wxString const& text, uint16_t& value) {
+  // NOLINTNEXTLINE(google-runtime-int): the type wxString::ToULong() writes
   unsigned long parsed{0uL};  // NOLINT(runtime/int)
 
   if (!text.ToULong(&parsed)) {

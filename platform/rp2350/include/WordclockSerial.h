@@ -178,6 +178,7 @@ class WordclockSerial {
    *
    * \param[in] baud_rate The baud rate.
    */
+  // NOLINTNEXTLINE(google-runtime-int): the type of Arduino's begin(), which it stands in for
   void begin(unsigned long baud_rate);  // NOLINT(readability-identifier-naming,runtime/int)
 
   /*!

@@ -42,14 +42,10 @@ Checks: >
   -readability-identifier-length,
   -readability-named-parameter,
   -bugprone-easily-swappable-parameters,
-  -bugprone-suspicious-enum-usage,
-  -cppcoreguidelines-pro-type-union-access,
   -misc-header-include-cycle,
   -misc-include-cleaner,
   -cppcoreguidelines-pro-type-reinterpret-cast,
-  -google-runtime-int,
   -readability-redundant-casting,
-  -cppcoreguidelines-owning-memory,
   -modernize-macro-to-enum,
   -readability-math-missing-parentheses
 # house-*: the checks of our own, in tools/lib/tidy/tidy_module/; tools/tidy.sh loads them. Without
@@ -96,16 +92,10 @@ Checks: >
 # bugprone-easily-swappable-parameters: it reports every SetPixel(uint8_t column, uint8_t row). The
 #   answer would be a type per coordinate, which is not what this firmware is; the parameters are
 #   named and the call sites are two lines from the definition.
-# bugprone-suspicious-enum-usage: it reports every wxWidgets flag combination - wxLEFT | wxTOP is
-#   two enumerators of two enumerations, which is how that library is written.
-# cppcoreguidelines-pro-type-union-access: the AVR's 16-bit registers, which its vendor header
-#   declares as unions of the word and its two bytes, TCB0.CCMP among them.
 # cppcoreguidelines-pro-type-reinterpret-cast: a register or a buffer read as bytes is what a
 #   firmware is made of - the settings blob to and from the store, a socket's address, F()'s
 #   strings, which the cores declare as a type of their own. Over fifty findings, none of them
 #   avoidable but by memcpy, which hides the same cast in a call.
-# google-runtime-int: every finding is a name that is someone else's - Arduino's millis() and
-#   Print::print(unsigned long).
 # misc-header-include-cycle: the ESP32's and the RP2350's Arduino.h stand in for the core's, to
 #   bind Serial to WordclockSerial, and include it by its path, WORDCLOCK_CORE_ARDUINO_H; the
 #   core's own headers include "Arduino.h" again and find this one, a cycle the include guards
@@ -116,10 +106,6 @@ Checks: >
 #   would put the headers of uint8_t and of utl::Status into nearly every file.
 # readability-redundant-casting: what it calls redundant is so where an int has 16 bits, as on
 #   the AVR, and needed where it has 32: int16_t arithmetic is int arithmetic on the AVR alone.
-# cppcoreguidelines-owning-memory: it wants what new hands out held as gsl::owner<>, and there is
-#   no GSL here. Every finding is on the host: the simulator's wxWidgets controls and sizers, which
-#   the window they are given to deletes, so the pointer kept to one is rightly not its owner. An
-#   owner<T> of our own, written for the check alone, would say nothing the code does not.
 # modernize-macro-to-enum: its fix is an unscoped enum, which coding-style.md T-7 never wants - a
 #   constant is static constexpr, a set of names an enum class. Every macro it reports,
 #   cppcoreguidelines-macro-usage reports as well, and that one is on: the configuration, which

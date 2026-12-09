@@ -279,6 +279,7 @@ class SerialPort {
    *
    * \param[in] number The number.
    */
+  // NOLINTNEXTLINE(google-runtime-int): Arduino's Print::print(long), which the core calls
   void print(long number) {  // NOLINT(readability-identifier-naming,runtime/int)
     PrintNumber(number);
   }
@@ -287,6 +288,7 @@ class SerialPort {
    *
    * \param[in] number The number.
    */
+  // NOLINTNEXTLINE(google-runtime-int): Arduino's Print::print(unsigned long), as above
   void print(unsigned long number) {  // NOLINT(readability-identifier-naming,runtime/int)
     PrintUnsignedNumber(number);
   }
