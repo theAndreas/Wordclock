@@ -7,7 +7,11 @@
 # cppcoreguidelines-pro-type-union-access
 #   Reports the 16-bit registers, which the vendor's header declares as unions of the word
 #   and its two bytes, TCB0.CCMP among them; the part is written to through them.
+# cppcoreguidelines-pro-type-reinterpret-cast
+#   An address is a number here: the EEPROM is mapped into the data space at one, the free RAM
+#   is measured between two, and a text in flash is read through its own, F()'s among them.
 InheritParentConfig: true
 Checks: >
   -clang-analyzer-core.FixedAddressDereference,
-  -cppcoreguidelines-pro-type-union-access
+  -cppcoreguidelines-pro-type-union-access,
+  -cppcoreguidelines-pro-type-reinterpret-cast

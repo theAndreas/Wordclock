@@ -1,0 +1,8 @@
+# The root .clang-tidy, less the check that the frameworks' APIs cannot answer.
+#
+# cppcoreguidelines-pro-type-reinterpret-cast
+#   The ESP-IDF's and Arduino's APIs take bytes as uint8_t or char - a file, an HTTP answer, a
+#   web socket's frame, the update - where this firmware holds utl::byte; and the core's F() is
+#   such a cast itself. The RP2350 backend switches it off for the same reason.
+InheritParentConfig: true
+Checks: '-cppcoreguidelines-pro-type-reinterpret-cast'

@@ -19,6 +19,8 @@ void SendColon() { Serial.print(':'); }
 void SendEqual() { Serial.print('='); }
 
 void Send(ApiType api) {
+  // F() keeps the text in flash on the AVR; the ESP32's and the RP2350's cores define it as a cast.
+  // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast)
   Serial.print(F("Api"));
   SendEqual();
   Serial.print(utl::to_underlying(api));
@@ -27,6 +29,8 @@ void Send(ApiType api) {
 }  // namespace
 
 void Send(ErrorType error, bool append_space) {
+  // As above, F() is a cast on the ESP32 and the RP2350.
+  // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast)
   Serial.print(F("Error"));
   SendEqual();
   Serial.print(utl::to_underlying(error));

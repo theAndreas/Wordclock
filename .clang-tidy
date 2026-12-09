@@ -43,7 +43,6 @@ Checks: >
   -readability-named-parameter,
   -misc-header-include-cycle,
   -misc-include-cleaner,
-  -cppcoreguidelines-pro-type-reinterpret-cast,
   -readability-redundant-casting,
   -modernize-macro-to-enum,
   -readability-math-missing-parentheses
@@ -88,10 +87,6 @@ Checks: >
 #   the context explains it, as a tag type that only picks an overload.
 #
 # Wordclock's own, for good:
-# cppcoreguidelines-pro-type-reinterpret-cast: a register or a buffer read as bytes is what a
-#   firmware is made of - the settings blob to and from the store, a socket's address, F()'s
-#   strings, which the cores declare as a type of their own. Over fifty findings, none of them
-#   avoidable but by memcpy, which hides the same cast in a call.
 # misc-header-include-cycle: the ESP32's and the RP2350's Arduino.h stand in for the core's, to
 #   bind Serial to WordclockSerial, and include it by its path, WORDCLOCK_CORE_ARDUINO_H; the
 #   core's own headers include "Arduino.h" again and find this one, a cycle the include guards

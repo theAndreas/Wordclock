@@ -8,8 +8,12 @@
 #   is no GSL here. A wxWidgets control or sizer is made by new and deleted by the window it is
 #   given to, so the pointer kept to one is rightly not its owner; an owner<T> of our own,
 #   written for the check alone, would say nothing the code does not.
+# cppcoreguidelines-pro-type-reinterpret-cast: the operating system's sockets take an address as
+#   a sockaddr and an option as char, a file stream reads and writes char, and the web assets and
+#   frames are bytes, which the firmware holds as utl::byte.
 InheritParentConfig: true
 Checks: >
   -clang-diagnostic-enum-enum-conversion,
   -bugprone-suspicious-enum-usage,
-  -cppcoreguidelines-owning-memory
+  -cppcoreguidelines-owning-memory,
+  -cppcoreguidelines-pro-type-reinterpret-cast
