@@ -97,8 +97,10 @@ A change is done when all of these hold, not when it compiles:
 
 Before a pull request that adds or changes behaviour, and before further commits of new
 behaviour to one that is open, the change is reviewed by a reviewer who has not seen how it came
-about: a subagent or a new session, for Claude the agent `code-reviewer` of `.claude/agents/`.
-Give it the task and where the change is, not your reasoning, so that its reading is its own.
+about: the skill `implementation-loop` and its agent `fresh-reviewer`, which `grimoire.toml`
+declares and `make setup` installs, in a subagent or a new session. Give it the task, its
+acceptance criteria and the base branch, not your reasoning, so that its reading is its own; it
+holds the change against this file, "Done" above among it, and the rules in `docs/`.
 Fix each real finding before you open the pull request or push the commits; your answer says
 what the review found, what you fixed, and what you left, with the reason. A change without new
 behaviour, as a refactoring, a formatting or the documentation alone, needs no review; your
@@ -115,8 +117,8 @@ answer says that it had none, and why.
 | The scripts behind `make` | `tools/`; `tools/README.md` says what each is, and when a script is shell or Python |
 | A library the project depends on | A git submodule, in `extern/<Name>/`; its headers included as a system's, `SYSTEM` in CMake or `-isystem`, so that the warnings, clang-tidy and cppcheck do not read another's code by this project's rules. A public repository, or one on the same host by a relative URL: CI checks out with its own token, which reads no other private repository. `make setup` checks out one that a clone left empty |
 
-`.clang-tidy`, `.clang-format`, `CPPLINT.cfg`, the `Makefile`, `tools/`, `.github/` and
-`.claude/agents/code-reviewer.md` come from the template and are updated by `copier update`.
+`.clang-tidy`, `.clang-format`, `CPPLINT.cfg`, the `Makefile`, `tools/`, `.github/`,
+`grimoire.toml` and `grimoire.lock` come from the template and are updated by `copier update`.
 Change them only when asked; a project's own exception goes at the end of a list, with its
 reason.
 
@@ -154,8 +156,6 @@ the template, and `copier update` keeps them current; the conventions below are 
 - **FN-16:** a column and its row, the channels of a colour, the parts of a date and a time
   keep `uint8_t` each rather than a type: their order is the one everybody writes, and
   `.clang-tidy` leaves those names out of `bugprone-easily-swappable-parameters`.
-- **The standard:** C++17 on every target, the AVR128DA48 among them, where `targets/avr.md`
-  and `misra.md` name `gnu++11` as the least.
 
 #### Prefer small functions
 

@@ -5,7 +5,7 @@ written. The code of a test follows
 [coding-style.md](coding-style.md), but for the exceptions `test/.clang-tidy` makes and gives its
 reasons for. Like coding-style.md, each rule has an id and says what checks it.
 
-## Five kinds of test
+## Four kinds of test
 
 | Kind | Where | Proves | Run by |
 |---|---|---|---|
@@ -23,7 +23,7 @@ what catches it:
 | Width of a pointer | 64 bits | 16 bits | coding-style.md T-9 |
 | Width of `double` | 64 bits | 32 bits | coding-style.md H-7 |
 | Constant data | in RAM | in flash, read by its own functions | the profile |
-| Compiler and standard | a recent GCC and clang | the target's, as avr-gcc 7 in C++11 | `make examples`, which alone sees what that compiler reports, as `warn_unused_result` through a cast (coding-style.md FN-10) |
+| Compiler and standard | a recent GCC and clang | the target's, as avr-gcc 14 in C++17 | `make examples`, which alone sees what that compiler reports, as `warn_unused_result` through a cast (coding-style.md FN-10) |
 
 | Id | Rule | Checked by |
 |---|---|---|
