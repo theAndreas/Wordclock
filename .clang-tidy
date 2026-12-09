@@ -48,7 +48,6 @@ Checks: >
   -misc-header-include-cycle,
   -misc-include-cleaner,
   -cppcoreguidelines-pro-type-reinterpret-cast,
-  -google-runtime-float,
   -google-runtime-int,
   -readability-redundant-casting,
   -cppcoreguidelines-owning-memory,
@@ -99,7 +98,7 @@ Checks: >
 #   answer would be a type per coordinate, which is not what this firmware is; the parameters are
 #   named and the call sites are two lines from the definition.
 # bugprone-std-namespace-modification: avr-gcc ships no libstdc++, and platform/avr-dx/include/stl
-#   writes the part of std the core uses - array, limits, type_traits. Each of its declarations
+#   writes the part of std the core uses - limits and type_traits. Each of its declarations
 #   is a finding, and none lies anywhere else.
 # bugprone-suspicious-enum-usage: it reports every wxWidgets flag combination - wxLEFT | wxTOP is
 #   two enumerators of two enumerations, which is how that library is written.
@@ -109,9 +108,8 @@ Checks: >
 #   firmware is made of - the settings blob to and from the store, a socket's address, F()'s
 #   strings, which the cores declare as a type of their own. Over fifty findings, none of them
 #   avoidable but by memcpy, which hides the same cast in a call.
-# google-runtime-int, google-runtime-float: every finding is a name that is someone else's -
-#   Arduino's millis() and Print::print(unsigned long), and the list of integer and floating
-#   point types the AVR's stand-in for <type_traits> has to spell as the standard does.
+# google-runtime-int: every finding is a name that is someone else's - Arduino's millis() and
+#   Print::print(unsigned long).
 # misc-header-include-cycle: the ESP32's and the RP2350's Arduino.h stand in for the core's, to
 #   bind Serial to WordclockSerial, and include it by its path, WORDCLOCK_CORE_ARDUINO_H; the
 #   core's own headers include "Arduino.h" again and find this one, a cycle the include guards

@@ -5,24 +5,14 @@
  * \file
  * \brief numeric_limits for a toolchain that ships no libstdc++, see stl/type_traits.
  *
- * Only max() and min() are provided, because that is all the core asks for.
+ * Only digits and max() of an integer type are provided, because that is all the core asks for.
  *
- * Both are constexpr, which the vendored xmega STL's were not: the core calls them from constant
+ * max() is constexpr, which the vendored xmega STL's was not: the core calls it from constant
  * expressions and that copy fails to compile there.
- *
- * min() keeps the standard's meaning for floating-point types, the smallest positive normal rather
- * than the most negative value. Anything else would be a quiet disagreement with the libstdc++ the
- * other backends are built against, and a backend that answers a command differently from the
- * simulator it was tested on is worse than one that reproduces a surprise faithfully.
- *
- * The floating-point figures come from the compiler's own __FLT_MAX__ and friends rather than from
- * literals, so a build with -mdouble=64 gets the limits of the double it actually has.
  */
 
 #ifndef WORDCLOCK_PLATFORM_AVR_DX_INCLUDE_STL_LIMITS_
 #define WORDCLOCK_PLATFORM_AVR_DX_INCLUDE_STL_LIMITS_
-
-#include "type_traits"
 
 /*
  * On this toolchain these headers are the standard library, see type_traits, so declaring
@@ -40,8 +30,7 @@ namespace std {
  * integer of some width, and deriving the bound beats one specialisation per type. A type is
  * signed if `T(-1) < T(0)`, and has 8 bits to each byte of its size.
  *
- * It provides is_signed, max() and min(), and leaves out every other member of the standard's,
- * lowest() included.
+ * It provides is_signed, digits and max(), and leaves out every other member of the standard's.
  *
  * \tparam T The integer type.
  */
@@ -62,58 +51,6 @@ template<class T> struct numeric_limits {
         // NOLINTNEXTLINE(bugprone-signed-bitwise,house-bitwise-in-bit-class)
         return kIsSigned ? static_cast<T>(~(static_cast<T>(1) << (kBits - 1u))) : static_cast<T>(~static_cast<T>(0));
     }
-
-    /*! \brief Returns the smallest value of `T`: the most negative one, or 0 if `T` is unsigned. */
-    static constexpr T min() {
-        // Only the sign bit of a signed T, written in T itself, as max() does.
-        // NOLINTNEXTLINE(bugprone-signed-bitwise,house-bitwise-in-bit-class)
-        return kIsSigned ? static_cast<T>(static_cast<T>(1) << (kBits - 1u)) : static_cast<T>(0);
-    }
-};
-
-/*!
- * \brief The limits of float, as the standard's: is_signed, max(), min() and lowest(), and none of
- *        its other members.
- */
-template<> struct numeric_limits<float> {
-    static constexpr bool is_signed{true}; /*!< Whether float is signed, which it is. */
-    /*! \brief Returns the largest finite float, `__FLT_MAX__`. */
-    static constexpr float max() { return __FLT_MAX__; }
-    /*! \brief Returns the smallest positive normal float, `__FLT_MIN__`, as the standard's does. */
-    static constexpr float min() { return __FLT_MIN__; }
-    /*! \brief Returns the most negative finite float, `-__FLT_MAX__`. */
-    static constexpr float lowest() { return -__FLT_MAX__; }
-};
-
-/*!
- * \brief The limits of double, as the standard's: is_signed, max(), min() and lowest(), and none of
- *        its other members.
- */
-template<> struct numeric_limits<double> {
-    static constexpr bool is_signed{true}; /*!< Whether double is signed, which it is. */
-    /*! \brief Returns the largest finite double, `__DBL_MAX__`. */
-    static constexpr double max() { return __DBL_MAX__; }
-    /*! \brief Returns the smallest positive normal double, `__DBL_MIN__`, as the standard's. */
-    static constexpr double min() { return __DBL_MIN__; }
-    /*! \brief Returns the most negative finite double, `-__DBL_MAX__`. */
-    static constexpr double lowest() { return -__DBL_MAX__; }
-};
-
-/*!
- * \brief The limits of long double, as the standard's: is_signed, max(), min() and lowest(), and
- *        none of its other members.
- */
-template<> struct numeric_limits<long double> {
-    static constexpr bool is_signed{true}; /*!< Whether long double is signed, which it is. */
-    /*! \brief Returns the largest finite long double, `__LDBL_MAX__`. */
-    static constexpr long double max() { return __LDBL_MAX__; }
-    /*!
-     * \brief Returns the smallest positive normal long double, `__LDBL_MIN__`, as the standard's
-     *        does.
-     */
-    static constexpr long double min() { return __LDBL_MIN__; }
-    /*! \brief Returns the most negative finite long double, `-__LDBL_MAX__`. */
-    static constexpr long double lowest() { return -__LDBL_MAX__; }
 };
 
 } // namespace std
