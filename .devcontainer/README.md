@@ -243,6 +243,17 @@ a changed `uv.lock` and replaced `certifi` there.
 it is another matter, and under WSL2 it needs `usbipd-win` on the Windows side before the
 container can see anything at all. Build here, flash from the host.
 
+## Built in CI by hand
+
+No workflow that runs on a pull request builds the image: CI installs what a job needs on the
+runner. `.github/workflows/devcontainer.yml`, the template's, builds and starts the Linux variant
+as VS Code does, the Dockerfile, the shared feature and its `postCreateCommand`; inside, it builds
+the checks of our own against the image's LLVM headers and runs `make lint`. Start it after a
+change to `.devcontainer/`, `.dockerignore` (the context is the repository's root here),
+`pyproject.toml` or `uv.lock`, or a `copier update` that brings one:
+`gh workflow run devcontainer.yml`. The WSLg variant mounts `/mnt/wslg`, which a runner does not
+have, so the Linux one is the one to build.
+
 ## Site-specific variants
 
 An additional configuration directory next to `linux/` and `wslg/` shows up as
