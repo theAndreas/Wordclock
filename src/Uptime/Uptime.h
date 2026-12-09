@@ -65,7 +65,7 @@ class Uptime {
   uint8_t hours_{0u};
   uint16_t days_{0u};
 
-  Uptime() {}
+  constexpr Uptime() = default;
   ~Uptime() = default;
 
   static bool Carry(uint8_t& value, uint8_t limit);

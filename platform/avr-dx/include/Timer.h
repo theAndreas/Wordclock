@@ -371,6 +371,9 @@ class Timer {
  public:
   /*! \brief Returns the one timer that `TimerTraits` names. */
   static Timer& GetInstance() {
+    // The constructor is constexpr, but the check judges the template, whose initializer depends
+    // on TimerTraits.
+    // NOLINTNEXTLINE(bugprone-dynamic-static-initializers)
     static Timer singleton_instance;
     return singleton_instance;
   }

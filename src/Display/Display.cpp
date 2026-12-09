@@ -15,7 +15,7 @@
 
 void Display::Init() {
   Clear();
-  pixel_stripe_.get().Init(DISPLAY_DATA_PIN);
+  GetPixels().Init(DISPLAY_DATA_PIN);
   state_ = StateType::kInit;
 }
 
@@ -52,7 +52,7 @@ void Display::ApplyBrightness() {
    * for the other path.
    */
   uint8_t const limit{GetCurrentLimit()};
-  pixel_stripe_.get().SetBrightness((brightness < limit) ? brightness : limit);
+  GetPixels().SetBrightness((brightness < limit) ? brightness : limit);
   applied_current_limit_ = limit;
 #else
   ApplyColor();
@@ -158,7 +158,7 @@ void Display::ApplyCurrentLimit() {
     return;
   }
   applied_current_limit_ = limit;
-  pixel_stripe_.get().SetBrightness(limit);
+  GetPixels().SetBrightness(limit);
 }
 
 /*
@@ -168,7 +168,7 @@ void Display::ApplyCurrentLimit() {
  */
 void Display::ResumeAtCurrentLimit() {
   applied_current_limit_ = GetCurrentLimit();
-  pixel_stripe_.get().SetBrightness(applied_current_limit_);
+  GetPixels().SetBrightness(applied_current_limit_);
 }
 
 utl::Status Display::SetWord(WordIdType word_id, uint8_t max_length) {
@@ -232,7 +232,7 @@ Display::PixelValueType Display::GetPixel(uint8_t column, uint8_t row) const {
     return false;
   }
 
-  Pixel const pixel{pixel_stripe_.get().GetPixel(ToIndex(column, row))};
+  Pixel const pixel{GetPixels().GetPixel(ToIndex(column, row))};
 
   /* Pixel is only off when all colors are zero */
   return (pixel.GetRed() != 0u) || (pixel.GetGreen() != 0u) || (pixel.GetBlue() != 0u);
@@ -243,7 +243,7 @@ utl::Status Display::SetPixel(uint8_t column, uint8_t row) {
     return utl::IndexError::kOutOfRange;
   }
 
-  return pixel_stripe_.get().SetPixel(ToIndex(column, row), GetColorToWrite());
+  return GetPixels().SetPixel(ToIndex(column, row), GetColorToWrite());
 }
 
 Pixel Display::GetColorDimmed(uint8_t brightness) const {
@@ -260,7 +260,7 @@ utl::Status Display::SetPixel(uint8_t column, uint8_t row, uint8_t brightness) {
     return utl::IndexError::kOutOfRange;
   }
 
-  return pixel_stripe_.get().SetPixel(ToIndex(column, row), GetColorDimmed(brightness));
+  return GetPixels().SetPixel(ToIndex(column, row), GetColorDimmed(brightness));
 }
 
 utl::Status Display::SetPixel(IndexType index) {
@@ -274,7 +274,7 @@ utl::Status Display::ClearPixel(uint8_t column, uint8_t row) {
     return utl::IndexError::kOutOfRange;
   }
 
-  return pixel_stripe_.get().ClearPixel(ToIndex(column, row));
+  return GetPixels().ClearPixel(ToIndex(column, row));
 }
 
 utl::Status Display::ClearPixel(IndexType index) {
@@ -357,25 +357,6 @@ utl::Status Display::SetPixelColumn(uint8_t column, PixelRowType pixel_column) {
                utl::Bit<PixelRowType>::ReadBit(pixel_column, static_cast<uint8_t>(row)));
   }
   return utl::Status::Ok();
-}
-
-Display::Display(Pixel color) : state_{StateType::kUninit}, pixel_stripe_{Pixels::GetInstance()} {
-  color_.SetColor(color);
-
-#if !DISPLAY_USE_PIXELS_DIMMING
-  brightness_.SetBrightness(255u);
-#endif
-}
-
-Display::Display(ColorType red, ColorType green, ColorType blue)
-    : state_{StateType::kUninit}, pixel_stripe_{Pixels::GetInstance()} {
-  color_.SetColorRed(red);
-  color_.SetColorGreen(green);
-  color_.SetColorBlue(blue);
-
-#if !DISPLAY_USE_PIXELS_DIMMING
-  brightness_.SetBrightness(255u);
-#endif
 }
 
 uint8_t Display::TransformToSerpentine(uint8_t column, uint8_t row) {

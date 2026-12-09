@@ -63,7 +63,7 @@ class PowerSwitch {
    */
   bool supply_on_{false};
 
-  PowerSwitch() {}
+  constexpr PowerSwitch() = default;
   ~PowerSwitch() = default;
 
   static void DriveSupply(bool on);

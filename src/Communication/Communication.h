@@ -42,7 +42,7 @@ class Communication {
   };
 
  private:
-  Communication() = default;
+  constexpr Communication() = default;
   ~Communication() = default;
 
   static constexpr uint8_t kTaskCycle{COMMUNICATION_TASK_CYCLE};

@@ -23,11 +23,13 @@ enum class PowerError : uint8_t {
 /*!
  * \brief The name of the group, `"power"`, in flash; its address is the group.
  */
+// NOLINTBEGIN(bugprone-dynamic-static-initializers): defined constant in the source
 // NOLINTNEXTLINE(modernize-avoid-c-arrays): the name of a group is a C array, as Utl's are
 extern char const kPowerErrorGroup[] PROGMEM;
 
 /*! \brief The entries of the codes of a PowerError, one per code, in flash. */
 extern utl::ErrorTable<PowerError> const kPowerErrors PROGMEM;
+// NOLINTEND(bugprone-dynamic-static-initializers)
 
 /*!
  * \brief Returns the table of a PowerError, for argument-dependent lookup.

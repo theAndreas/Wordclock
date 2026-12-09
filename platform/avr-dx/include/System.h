@@ -67,7 +67,7 @@ class System {
  private:
   bool restart_pending_{false};
 
-  System() {}
+  constexpr System() = default;
   ~System() = default;
 
  public:

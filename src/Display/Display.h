@@ -18,7 +18,6 @@
 #include "DisplayColor.h"
 #include "Pixels.h"
 #include "utl/index_error.h"
-#include "utl/reference_wrapper.h"
 #include "utl/result.h"
 #include "utl/status.h"
 #include "utl/utility.h"
@@ -109,7 +108,7 @@ class Display {
  public:
   /*! \brief The state of the display. */
   enum class StateType : uint8_t {
-    kNone,   /*!< Before the constructor; GetState() never returns it. */
+    kNone,   /*!< Not used: a display starts as kUninit. */
     kUninit, /*!< Made, but Init() not called yet. */
     kInit,   /*!< Init() was called. */
     kReady   /*!< Not used: no code sets it. */
@@ -149,7 +148,7 @@ class Display {
 
  private:
   static constexpr uint8_t kWordLengthUnlimited{0u};
-  StateType state_{StateType::kNone};
+  StateType state_{StateType::kUninit};
   /*
    * Whether the display was last asked to be on, true because a strip comes up lit. Kept
    * here rather than read back from the strip's master brightness, which is what Enable()
@@ -170,13 +169,18 @@ class Display {
    * has actually moved rather than on every task run.
    */
   uint8_t applied_current_limit_{display_current_limit::kNoLimit};
-  utl::reference_wrapper<Pixels> pixel_stripe_;
   DisplayColor color_;
   DisplayBrightness brightness_;
 
-  explicit Display(Pixel color);
-  Display(ColorType red, ColorType green, ColorType blue);
+  constexpr Display() = default;
   ~Display() = default;
+
+  /*
+   * A member although it reads none: static, it would make static every method that reaches the
+   * strip through it, and every caller holding the display would have to name the class instead.
+   */
+  // NOLINTNEXTLINE(readability-convert-member-functions-to-static)
+  [[nodiscard]] Pixels& GetPixels() const { return Pixels::GetInstance(); }
 
   // The one place a column and a row become an index on the strip, so the wiring is
   // written once instead of as a #if in every entry point that takes a column.
@@ -223,7 +227,7 @@ class Display {
  public:
   /*! \brief Returns the one display. */
   static Display& GetInstance() {
-    static Display singleton_instance{255u, 255u, 255u};
+    static Display singleton_instance;
     return singleton_instance;
   }
 
@@ -663,7 +667,7 @@ class Display {
    *
    * \return Ok, on every backend.
    */
-  utl::Status Show() { return pixel_stripe_.get().Show(); }
+  utl::Status Show() { return GetPixels().Show(); }
 
   /*!
    * \brief Enables the display: sets the strip's master brightness back to the current limit.
@@ -687,7 +691,7 @@ class Display {
    */
   void Disable() {
     enabled_ = false;
-    pixel_stripe_.get().DisablePixels();
+    GetPixels().DisablePixels();
   }
 
   /*! \brief Returns whether the display was last enabled rather than disabled; true at first. */
@@ -725,22 +729,22 @@ class Display {
    * \return True while the buffer is marked: from Show(), or a write that marks it, until the
    *         application's tick has sent it.
    */
-  [[nodiscard]] bool IsDirty() const { return pixel_stripe_.get().IsDirty(); }
+  [[nodiscard]] bool IsDirty() const { return GetPixels().IsDirty(); }
 
   /*!
    * \brief Returns whether a frame is still going out on the strip's data line; always false in the
    *        simulator.
    */
-  [[nodiscard]] bool IsFrameOnTheWire() const { return pixel_stripe_.get().IsFrameOnTheWire(); }
+  [[nodiscard]] bool IsFrameOnTheWire() const { return GetPixels().IsFrameOnTheWire(); }
 
   /*! \brief Returns whether the output to the strip is suspended. */
-  [[nodiscard]] bool IsOutputSuspended() const { return pixel_stripe_.get().IsOutputSuspended(); }
+  [[nodiscard]] bool IsOutputSuspended() const { return GetPixels().IsOutputSuspended(); }
 
   /*! \brief Stops every frame from going out to the strip, until ResumeOutput(). */
-  void SuspendOutput() { pixel_stripe_.get().SuspendOutput(); }
+  void SuspendOutput() { GetPixels().SuspendOutput(); }
 
   /*! \brief Lets frames go out to the strip again, and marks the buffer to be sent. */
-  void ResumeOutput() { pixel_stripe_.get().ResumeOutput(); }
+  void ResumeOutput() { GetPixels().ResumeOutput(); }
 
   /*! \brief Has the brightness follow the light sensor, from the next ApplyBrightness(). */
   void EnableBrightnessAutomatic() { brightness_.EnableAutomatic(); }
@@ -778,12 +782,12 @@ class Display {
    * sizes a supply. So it asks for the cap itself rather than leaving a task to notice.
    */
   void Test() {
-    pixel_stripe_.get().SetPixels(GetColorToWrite());
+    GetPixels().SetPixels(GetColorToWrite());
     ApplyCurrentLimit();
   }
 
   /*! \brief Turns every pixel off. */
-  void Clear() { pixel_stripe_.get().ClearPixels(); }
+  void Clear() { GetPixels().ClearPixels(); }
 
   /*! \brief Returns whether every pixel is off. */
   [[nodiscard]] bool IsCleared() const {

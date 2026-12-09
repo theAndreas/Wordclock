@@ -102,7 +102,7 @@ class Pixels {
   utl::Status TransmitFrame();
   void FillFrameBuffer() const;
 
-  Pixels() {}
+  constexpr Pixels() = default;
   ~Pixels() = default;
 
  public:

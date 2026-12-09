@@ -43,7 +43,7 @@ class Message {
 
  public:
   /*! \brief Makes an empty line. */
-  Message() { Clear(); }
+  constexpr Message() = default;
 
   /*!
    * \brief Returns the line from `position` on, a terminated string.

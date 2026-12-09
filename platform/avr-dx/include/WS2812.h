@@ -56,7 +56,7 @@
  */
 class WS2812 {
  private:
-  WS2812() {}
+  constexpr WS2812() = default;
   ~WS2812() = default;
 
   static void InitUsart();

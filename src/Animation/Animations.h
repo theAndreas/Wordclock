@@ -284,6 +284,9 @@ class Animations {
  public:
   /*! \brief Returns the one animations facade. */
   static Animations& GetInstance() {
+    // Made on the first call: the constructor fills the speeds, and Utl's array writes no
+    // element at compile time, as it keeps to C++11.
+    // NOLINTNEXTLINE(bugprone-dynamic-static-initializers)
     static Animations singleton_instance;
     return singleton_instance;
   }

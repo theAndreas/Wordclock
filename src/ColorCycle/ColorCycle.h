@@ -76,7 +76,7 @@ class ColorCycle {
   uint8_t task_cycle_{kTaskCycleInitValue};
   HueType hue_{kHueInitValue};
 
-  ColorCycle() {}
+  constexpr ColorCycle() = default;
   ~ColorCycle() = default;
 
   static Pixel ToColour(HueType hue);

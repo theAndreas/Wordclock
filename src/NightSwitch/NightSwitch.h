@@ -110,7 +110,7 @@ class NightSwitch {
    */
   bool supply_cut_for_night_{false};
 
-  NightSwitch() {}
+  constexpr NightSwitch() = default;
   ~NightSwitch() = default;
 
   static constexpr TimeOfDayType ToTimeOfDay(HourType hour, MinuteType minute) {
