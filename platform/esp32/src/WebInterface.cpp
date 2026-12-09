@@ -21,6 +21,7 @@
 #include "WebInterface.h"
 #include "WebTransport.h"
 #include "WordclockSerial.h"
+#include "utl/all_any_of.h"
 #include "utl/array.h"
 #include "utl/string_view.h"
 
@@ -535,12 +536,10 @@ WebTransport& WebTransport::GetInstance() {
 bool WebTransport::IsListening() const { return http_server != nullptr; }
 
 bool WebTransport::HasClients() const {
-  for (std::atomic<int> const& slot : ClientTable().slots) {
-    if (slot.load(std::memory_order_acquire) != kNoClient) {
-      return true;
-    }
-  }
-  return false;
+  auto const& slots{ClientTable().slots};
+  return utl::any_of(slots.begin(), slots.end(), [](std::atomic<int> const& slot) {
+    return slot.load(std::memory_order_acquire) != kNoClient;
+  });
 }
 
 void WebTransport::SendText(utl::string_view text) {
