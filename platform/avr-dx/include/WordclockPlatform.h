@@ -52,15 +52,21 @@
 #define PLATFORM_SERIAL_PIN_TXD 0u /*!< The pin of TXD, PC0. */
 
 /*!
- * \brief The size of the transmit queue in characters, a power of two; it holds one less.
+ * \brief The size of the transmit queue in characters, a power of two up to 128, as utl::spsc_queue
+ *        holds.
  *
  * What one answer may be while the wire drains. Answers are printed from a task and must not stall
- * it, so they are queued rather than waited on; the longest the command set produces is the help
- * text, and this is comfortably above it.
+ * it, so they are queued rather than waited on; the longest the command set produces is command
+ * 7's with every field at its most and an overlay text as long as a line takes, 95 characters with
+ * its line end. An answer with an error in front of it per option a line got wrong is longer, some
+ * 250 characters for a line of nothing else, and waits for the wire for what does not fit, some
+ * 11 ms at 115200 baud: a price for a line that was wrong, where 256 would take counts of two
+ * bytes, which an interrupt reads in two accesses.
  */
-#define PLATFORM_SERIAL_TRANSMIT_BUFFER_SIZE 256u
+#define PLATFORM_SERIAL_TRANSMIT_BUFFER_SIZE 128u
 /*!
- * \brief The size of the receive queue in characters, a power of two; it holds one less.
+ * \brief The size of the receive queue in characters, a power of two up to 128, as utl::spsc_queue
+ *        holds.
  *
  * One command line, with room for the next to arrive while it is being parsed. The console is
  * polled every tenth tick, which at 115200 baud is far more than the hardware's own two bytes of
