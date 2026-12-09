@@ -118,11 +118,15 @@ after the checks that are off for now.
 
 **Wordclock still writes some of what Utl offers.** The AVR's shims of `<limits>` and
 `<type_traits>` in `platform/avr-dx/include/stl/` have no public counterpart there and stay, as
-does the floating-point reader of `string_tools`. The rule in [CLAUDE.md](../CLAUDE.md) asks for
-Utl's. What settles each is a build on the AVR beside the one before. The tables in `PROGMEM`
-are read through `utl::flash_span` but two, which `flash_span` would hand out by value at a cost
-in flash measured there: the clock's minute steps ([Clock.h](../src/Clock/Clock.h)) and the
-fonts' glyphs ([Font.h](../src/Font/Font.h)).
+does the floating-point reader of `string_tools`: Utl parses no floating point, and no command
+takes a floating-point argument yet: each type is a switch, off on every target, and the two
+cost the AVR 2 KiB of flash when they are on. The shims hold what the core asks of them
+with both switched on, and no more. The rule in [CLAUDE.md](../CLAUDE.md) asks for Utl's. The
+tables in `PROGMEM` are read through `utl::flash_span` but two, which `flash_span` would hand out
+by value: the clock's minute steps ([Clock.h](../src/Clock/Clock.h)) and the fonts' glyphs
+([Font.h](../src/Font/Font.h)). Measured on the AVR on 2026-12-09, that costs 54 and 452 bytes of
+flash, and still 36 and 184 with the element returned without the union `flash_span` reads it
+through. What settles them is a read of `flash_span` into an object the caller already has.
 
 **One folder still holds more than a dozen.** The template's coding style asks for a folder to be
 split once it holds more than about a dozen files, or files of more than one module (F-13). The
