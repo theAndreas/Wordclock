@@ -25,7 +25,7 @@ namespace string_tools {
 
 /*! \brief What a conversion by StringTo() found. */
 enum class ResultType : uint8_t {
-  kOverflow, /*!< A number out of range; what the value is then depends on its type. */
+  kOverflow, /*!< A number out of range; the value is left as it was. */
   kNoValue,  /*!< No number at the start of the string; the value is left as it was. */
   kOk        /*!< A number, stored in the value. */
 };
@@ -92,6 +92,16 @@ constexpr bool IsDigit(char character, uint8_t base) { return ToDigitValue(chara
  * \return Behind the digits, or `string` when no digit follows.
  */
 char const* SkipNumber(char const* string, char const* last, uint8_t base);
+
+/*!
+ * \brief Returns the end of a floating-point number as utl::from_chars() reads one: a minus, digits
+ *        with a point before, among or behind them, and an exponent that has a digit.
+ *
+ * \param[in] string The start of the number.
+ * \param[in] last The end of the string.
+ * \return Behind the number, or `string` when it holds no digit.
+ */
+char const* SkipFloat(char const* string, char const* last);
 
 }  // namespace internal
 
@@ -163,26 +173,23 @@ ResultType StringTo(char const* string, PositionType& position, Integer& value,
 /*!
  * \brief Converts the number at the start of `string` into the floating-point `value`.
  *
- * The number is read by strtod(), which skips leading white space and takes a sign. The
- * fourth parameter is not used: it is there so that a call with a base compiles for every
- * type of `value`.
+ * The number is read by utl::from_chars(), as the integers are: a minus, digits with a point
+ * before, among or behind them, and an exponent, `e` with a sign and digits; no white space, no
+ * plus, no `inf`, `nan` or hexadecimal. The fourth parameter is not used: it is there so that a
+ * call with a base compiles for every type of `value`.
  *
- * A number beyond the range of the type of `value` comes back as ResultType::kOverflow, with
- * `value` set to the largest or the most negative finite value of the type, by its sign;
- * `inf` counts as such a number. One too close to zero for strtod() comes back as
- * ResultType::kOverflow as well, with `value` set to 0.
+ * A number beyond the range of a float, or too close to zero for one, comes back as
+ * ResultType::kOverflow, with `value` left as it was and `position` behind the number, its
+ * exponent included.
  *
- * \param[in] string The string, with the number at its start.
- * \param[out] position The number of characters read, white space and sign included, or 0 if there
- *                      is no number.
+ * \param[in] string The string, with the number at its start, terminated.
+ * \param[out] position The number of characters read, or 0 if there is no number.
  * \param[out] value The number.
  * \return ResultType::kOk if the number was stored in `value`, ResultType::kOverflow as above, or
- *         ResultType::kNoValue if `string` does not start with a number; `value` is then left as it
- *         was.
+ *         ResultType::kNoValue if `string` does not start with a number; `value` is left as it was
+ *         but for ResultType::kOk.
  */
 ResultType StringTo(char const* string, PositionType& position, float& value, uint8_t = 10u);
-/*! \copydoc StringTo(char const*, PositionType&, float&, uint8_t) */
-ResultType StringTo(char const* string, PositionType& position, double& value, uint8_t = 10u);
 
 }  // namespace string_tools
 

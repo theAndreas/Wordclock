@@ -37,10 +37,13 @@
 #define MSG_PARAMETER_PARSER_ARGUMENT_TYPE_INT32 0
 /*! \brief 1 reads the arguments of type MsgParameter::ArgumentTypeType::kInt64. */
 #define MSG_PARAMETER_PARSER_ARGUMENT_TYPE_INT64 0
-/*! \brief 1 reads the arguments of type MsgParameter::ArgumentTypeType::kFloat. */
+/*!
+ * \brief 1 reads the arguments of type MsgParameter::ArgumentTypeType::kFloat.
+ *
+ * \details Off, as no command takes a float: on, utl::from_chars() links the C library's strtod()
+ *          and the soft-float routines, some 2 KiB of AVR flash.
+ */
 #define MSG_PARAMETER_PARSER_ARGUMENT_TYPE_FLOAT 0
-/*! \brief 1 reads the arguments of type MsgParameter::ArgumentTypeType::kDouble. */
-#define MSG_PARAMETER_PARSER_ARGUMENT_TYPE_DOUBLE 0
 /*! \brief 1 reads the arguments of type MsgParameter::ArgumentTypeType::kString. */
 #define MSG_PARAMETER_PARSER_ARGUMENT_TYPE_STRING 1
 // NOLINTEND(cppcoreguidelines-macro-usage)
@@ -54,8 +57,9 @@
  * name, one character, and its argument right behind the short name. The entry of the short name
  * in the parameter table says the type of the argument, and with it how the argument is read:
  * - A number is read in base 10 by string_tools::StringTo(): its digits, behind a minus for a
- *   signed type, and no space or plus in front. It ends at the first character that is not part
- *   of it; what follows it up to the next `-` is skipped.
+ *   signed type, and no space or plus in front; a float takes a point and an exponent as well,
+ *   `2.5e-1`. It ends at the first character that is not part of it; what follows it up to the
+ *   next `-` is skipped.
  * - A string runs up to the next `-` or the end of the parameter string, so it cannot hold a `-`.
  *   It keeps the spaces before and behind it, the one before the next option included.
  *
@@ -99,7 +103,7 @@ struct Argument {
    *        ArgumentTypeType::kString.
    */
   utl::variant<char, uint8_t, uint16_t, uint32_t, uint64_t, int8_t, int16_t, int32_t, int64_t,
-               float, double, StringArgument>
+               float, StringArgument>
       value;
 };
 

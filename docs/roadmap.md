@@ -118,11 +118,6 @@ vendor's 16-bit registers, bugprone-suspicious-enum-usage and cppcoreguidelines-
 off in `platform/simulator/`, for wxWidgets' flags and its windows that delete their controls,
 and google-runtime-int with a `NOLINT` at the nine names that are Arduino's or wxWidgets'.
 
-**Wordclock still reads floating point itself.** The floating-point reader of `string_tools`
-stays, with Utl's limits: Utl parses no floating point, and no command takes a floating-point
-argument yet: each type is a switch, off on every target, and the two cost the AVR 2 KiB of flash
-when they are on.
-
 **The fonts and the overlay parsers stay classes.** The classes of static functions are
 namespaces since the move onto the template, as C-18 asks, but these two, as the rule allows for a
 template argument.
