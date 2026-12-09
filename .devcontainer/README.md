@@ -187,6 +187,11 @@ has none of its own by then. The image keeps it off the `PATH` on purpose: a fea
 brings its own uv installs it, together with the configuration its servers need, only when it
 finds none, and with ours on the `PATH` the Vector base image's ALM server failed to install.
 
+On a Linux host whose user is neither root nor uid 1000, the dev container CLI gives `vscode`
+the host's uid and re-owns its home, but not `/opt/wordclock-env`, which the image built for
+uid 1000. `wordclock-tool-env` then gives the environment's directories to the user with
+`sudo`, so that `uv run` can sync it; without `sudo` it says so.
+
 `wordclock-toolchain-check` runs once, as the feature's `postCreateCommand`, and names
 every program `Dockerfile` installs that the container does not have. It fails rather
 than warns, because a missing one means the image is older than the line that installs
@@ -237,7 +242,8 @@ environment under `~/.platformio` at first use — and that one lives in the vol
 the image. `platformio-trust-store`, installed by the shared feature and run as its
 `postStartCommand`, appends the store to any bundle under `~/.platformio` or in
 `/opt/wordclock-env` that does not already carry it - the second for a `uv run` that synced
-a changed `uv.lock` and replaced `certifi` there.
+a changed `uv.lock` and replaced `certifi` there. A bundle in a directory it cannot write is
+named and skipped, rather than failing the start.
 
 **Flashing is not covered.** The container can build; getting the USB serial adapter into
 it is another matter, and under WSL2 it needs `usbipd-win` on the Windows side before the
