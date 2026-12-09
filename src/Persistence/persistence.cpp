@@ -141,13 +141,16 @@ static_assert(sizeof(SettingsType) <= Storage::kCapacity,
  */
 SettingsType last_saved{};
 
-// The settings as the bytes the store keeps, padding included.
+// The settings as the bytes the store keeps, padding included. A byte may alias any object, and
+// the settings are a struct of plain values that the store copies back as they were.
 utl::span<utl::byte const> AsBlob(SettingsType const& settings) {
+  // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast)
   return {reinterpret_cast<utl::byte const*>(&settings), sizeof(SettingsType)};
 }
 
 // The same, to read the stored bytes into.
 utl::span<utl::byte> AsBlob(SettingsType& settings) {
+  // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast)
   return {reinterpret_cast<utl::byte*>(&settings), sizeof(SettingsType)};
 }
 

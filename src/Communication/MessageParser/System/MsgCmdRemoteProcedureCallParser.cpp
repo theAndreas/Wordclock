@@ -23,6 +23,8 @@
 void MsgCmdRemoteProcedureCallParser::SendAnswer() const {
   // Keep the whole response on one line, like every other command answer;
   // the command parser adds the terminating println() afterwards.
+  // F() keeps the text in flash on the AVR; the ESP32's and the RP2350's cores define it as a cast.
+  // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast)
   Serial.print(F("RpcId="));
   Serial.print(utl::to_underlying(rpc_id_));
   Serial.print(' ');
