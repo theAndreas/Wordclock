@@ -76,6 +76,8 @@ GridType Pattern() {
 
 // The model each shift is checked against: a pixel taken from `step` rows and columns away,
 // and from the opposite edge when rotating, or dark when not.
+// The rows' step before the columns', as the grid is indexed; its two callers pass one as 0.
+// NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
 GridType Shifted(GridType const& grid, int row_step, int column_step, bool rotate) {
   GridType shifted{};
 

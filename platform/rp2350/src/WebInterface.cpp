@@ -334,7 +334,7 @@ void SendUpdateResult(AsyncWebServerRequest* request, bool ok, char const* reaso
  * upload fill the filesystem first.
  */
 // The library's callback, whose parameters are the library's to choose.
-// NOLINTNEXTLINE(readability-function-size)
+// NOLINTNEXTLINE(readability-function-size,bugprone-easily-swappable-parameters)
 void HandleUpdateBody(AsyncWebServerRequest* request, uint8_t const* data, size_t length,
                       size_t index, size_t total) {
   if (index == 0u) {

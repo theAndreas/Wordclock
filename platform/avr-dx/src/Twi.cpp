@@ -177,12 +177,16 @@ utl::Status Twi::Read(uint8_t address, utl::span<utl::byte> data) {
 }
 // NOLINTEND(readability-make-member-function-const)
 
+// The device before its register, as every I2C library of Arduino's orders them.
+// NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
 utl::Status Twi::WriteRegister(uint8_t address, uint8_t register_address, utl::byte value) {
   utl::array<utl::byte, 2u> const buffer{{static_cast<utl::byte>(register_address), value}};
 
   return Write(address, buffer);
 }
 
+// The device before its register, as WriteRegister() has them.
+// NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
 utl::Status Twi::ReadRegister(uint8_t address, uint8_t register_address,
                               utl::span<utl::byte> data) {
   auto const pointer{static_cast<utl::byte>(register_address)};

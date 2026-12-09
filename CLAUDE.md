@@ -20,6 +20,9 @@ the template, and `copier update` keeps them current; the conventions below are 
 - **F-13:** `src/Animation/Effects/` holds every animation effect, a header and a source each,
   past the dozen files the rule allows. They are all of one kind, so a cut would go by number
   rather than by kind, and a reader looks for an effect by its name, not by a group.
+- **FN-16:** a column and its row, the channels of a colour, the parts of a date and a time
+  keep `uint8_t` each rather than a type: their order is the one everybody writes, and
+  `.clang-tidy` leaves those names out of `bugprone-easily-swappable-parameters`.
 - **The standard:** C++17 on every target, the AVR128DA48 among them, where `targets/avr.md`
   and `misra.md` name `gnu++11` as the least.
 

@@ -88,21 +88,18 @@ whose clock is unreachable has nothing to show.
 What a move left as it was - onto Utl, or onto the template's coding style - each for a reason
 that holds until the thing that settles it arrives. None changes what a running clock does.
 
-**Two of the template's clang-tidy checks are still off here, and their reasons want a second
-look.** `.clang-tidy` turned each off with a reason when Wordclock came onto the template on
+**One of the template's clang-tidy checks is still off here, and its reason wants a second
+look.** `.clang-tidy` turned it off with a reason when Wordclock came onto the template on
 2026-11-13. The code has moved since - onto Utl, onto `utl::Bit`, braced initialization,
-`-Wconversion` - and the template keeps every one of them on, so each reason is weighed again
-against what the check finds now. Counted on 2026-12-09, each place once over every target, the
-tests and the fuzzers:
+`-Wconversion` - and the template keeps it on, so the reason is weighed again against what the
+check finds now. Counted on 2026-12-09, each place once over every target, the tests and the
+fuzzers:
 
-- **bugprone-easily-swappable-parameters**, 53 places: 31 in `src/`, 8 in the simulator, 7 in
-  the tests, 4 in the RP2350's backend and 3 in the AVR's. Its options can leave out the names
-  that come in pairs, as `column` and `row`, rather than a type per coordinate.
 - **cppcoreguidelines-pro-type-reinterpret-cast**, 58 places: 5 in `src/`, 20 in the RP2350's
   backend, 19 in the ESP32's, 9 in the simulator and 5 in the AVR's backend. In `src/` a cast is
   worth a `NOLINT` that says why; in a backend it is what reaching the hardware takes.
 
-What settles each is the pull request that turns it on, or a reason in `.clang-tidy` that still
+What settles it is the pull request that turns it on, or a reason in `.clang-tidy` that still
 holds against what it finds. Four are off for good, each for a reason that holds:
 readability-redundant-casting (redundant only where an `int` has 16 bits),
 misc-include-cleaner (the include rule of CLAUDE.md), misc-header-include-cycle (the frameworks'
@@ -116,7 +113,10 @@ since Utl has `Min()` and `Max()`, and readability-use-anyofallof since it has `
 places it holds: cppcoreguidelines-pro-type-union-access off in `platform/avr-dx/`, for the
 vendor's 16-bit registers, bugprone-suspicious-enum-usage and cppcoreguidelines-owning-memory
 off in `platform/simulator/`, for wxWidgets' flags and its windows that delete their controls,
-and google-runtime-int with a `NOLINT` at the nine names that are Arduino's or wxWidgets'.
+and google-runtime-int with a `NOLINT` at the nine names that are Arduino's or wxWidgets'. And
+bugprone-easily-swappable-parameters is on with two options: two parameters count only when they
+share a type, as FN-16 has it, and the names whose order everybody writes the same, a column
+before its row, red before green, are left out; the places that remain have a `NOLINT` each.
 
 **The fonts and the overlay parsers stay classes.** The classes of static functions are
 namespaces since the move onto the template, as C-18 asks, but these two, as the rule allows for a
