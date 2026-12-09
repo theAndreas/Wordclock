@@ -22,6 +22,7 @@
 
 #include "utl/array.h"
 #include "utl/bit.h"
+#include "utl/flash_string_view.h"
 #include "utl/optional.h"
 #include "utl/spsc_queue.h"
 
@@ -217,31 +218,17 @@ void SerialPort::print(__FlashStringHelper const* text) {
     return;
   }
 
-  char const* address{reinterpret_cast<char const*>(text)};
-
-  /*
-   * A string in flash, read a byte at a time at its address up to its terminator: no view reads
-   * flash, and a flash_span would need the length first.
-   */
-  // NOLINTBEGIN(cppcoreguidelines-pro-bounds-pointer-arithmetic)
-  for (char character{static_cast<char>(pgm_read_byte(address))}; character != '\0';
-       character = static_cast<char>(pgm_read_byte(++address))) {
+  for (char const character : utl::flash_string_view{text}) {
     write(character);
   }
-  // NOLINTEND(cppcoreguidelines-pro-bounds-pointer-arithmetic)
 }
 
 size_t Print::print(__FlashStringHelper const* text) {
   size_t count{0u};
   if (text != nullptr) {
-    char const* address{reinterpret_cast<char const*>(text)};
-    // As in SerialPort::print() above.
-    // NOLINTBEGIN(cppcoreguidelines-pro-bounds-pointer-arithmetic)
-    for (char character{static_cast<char>(pgm_read_byte(address))}; character != '\0';
-         character = static_cast<char>(pgm_read_byte(++address))) {
+    for (char const character : utl::flash_string_view{text}) {
       count += write(static_cast<uint8_t>(character));
     }
-    // NOLINTEND(cppcoreguidelines-pro-bounds-pointer-arithmetic)
   }
   return count;
 }
