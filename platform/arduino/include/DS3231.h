@@ -28,6 +28,7 @@
 #include "ClockDateTime.h"
 #include "TemperatureError.h"
 #include "utl/bit.h"
+#include "utl/byte.h"
 #include "utl/result.h"
 #include "utl/span.h"
 #include "utl/status.h"
@@ -96,24 +97,24 @@ class DS3231 {
   // the oscillator stopped - which is how a chip that ran out of battery says its time is not to
   // be believed. Public, as the host tests look for them on the bus.
   /*! \brief The register of the whole degrees, the first of the temperature pair. */
-  static constexpr byte kRegTemperatureMsb{0x11u};
+  static constexpr uint8_t kRegTemperatureMsb{0x11u};
   /*! \brief The register of the seconds, the first of the date and time block. */
-  static constexpr byte kRegSeconds{0x00u};
+  static constexpr uint8_t kRegSeconds{0x00u};
   /*! \brief The status register of the chip. */
-  static constexpr byte kRegStatus{0x0Fu};
+  static constexpr uint8_t kRegStatus{0x0Fu};
   /*! \brief The bit of the status register that says the oscillator stopped. */
-  static constexpr byte kStatusOscillatorStoppedMask{0b10000000u};
+  static constexpr utl::byte kStatusOscillatorStoppedMask{0b10000000u};
 
  private:
-  static constexpr byte kTaskCycle{DS3231_TASK_CYCLE};
+  static constexpr uint8_t kTaskCycle{DS3231_TASK_CYCLE};
   static constexpr TemperatureType kQuartersPerDegree{4};
   // A BCD register holds two decimal digits in four bits each, so a digit counts in sixteens:
   // packed and unpacked by / and %, which the compiler shifts and masks.
-  static constexpr byte kBcdDigitBase{16u};
+  static constexpr uint8_t kBcdDigitBase{16u};
   // The quarters of a degree in the second register of the temperature pair, its top two bits:
   // the mask written down unshifted, and its position.
-  static constexpr byte kTemperatureFractionGm{0b11u};
-  static constexpr byte kTemperatureFractionGp{6u};
+  static constexpr uint8_t kTemperatureFractionGm{0b11u};
+  static constexpr uint8_t kTemperatureFractionGp{6u};
 
   TemperatureType temperature_{0};
   // Until the chip has answered once there is nothing to show, and the overlay stays
@@ -124,8 +125,8 @@ class DS3231 {
   utl::Status StartBus();
   void ReadTemperature();
 
-  static utl::Status ReadRegisters(byte register_address, utl::span<byte> values);
-  static utl::Status WriteRegisters(byte register_address, utl::span<byte const> values);
+  static utl::Status ReadRegisters(uint8_t register_address, utl::span<utl::byte> values);
+  static utl::Status WriteRegisters(uint8_t register_address, utl::span<utl::byte const> values);
   static utl::Status ClearOscillatorStopped();
   static utl::Status CheckOscillatorRunning();
 
@@ -148,11 +149,11 @@ class DS3231 {
    *                              bits.
    * \return The temperature, in tenths of a degree Celsius.
    */
-  static constexpr TemperatureType ToTenths(int8_t degrees, byte fraction_register) {
+  static constexpr TemperatureType ToTenths(int8_t degrees, utl::byte fraction_register) {
     TemperatureType const quarters{static_cast<TemperatureType>(
         static_cast<TemperatureType>(degrees * kQuartersPerDegree) +
-        utl::Bit<byte>::ReadBitGroup(fraction_register, kTemperatureFractionGm,
-                                     kTemperatureFractionGp))};
+        utl::Bit<uint8_t>::ReadBitGroup(utl::to_integer<uint8_t>(fraction_register),
+                                        kTemperatureFractionGm, kTemperatureFractionGp))};
     return static_cast<TemperatureType>((quarters * kTenthsPerDegree) / kQuartersPerDegree);
   }
 
@@ -166,8 +167,9 @@ class DS3231 {
    * \param[in] value The register, in BCD.
    * \return The number, the high digit times ten plus the low digit.
    */
-  static constexpr byte FromBcd(byte value) {
-    return static_cast<byte>(((value / kBcdDigitBase) * 10u) + (value % kBcdDigitBase));
+  static constexpr uint8_t FromBcd(utl::byte value) {
+    uint8_t const digits{utl::to_integer<uint8_t>(value)};
+    return static_cast<uint8_t>(((digits / kBcdDigitBase) * 10u) + (digits % kBcdDigitBase));
   }
 
   /*!
@@ -179,12 +181,12 @@ class DS3231 {
    * \param[in] value The number, from 0 to 99.
    * \return The number in BCD: its tens in the high four bits, its ones in the low four.
    */
-  static constexpr byte ToBcd(byte value) {
-    return static_cast<byte>(((value / 10u) * kBcdDigitBase) + (value % 10u));
+  static constexpr utl::byte ToBcd(uint8_t value) {
+    return static_cast<utl::byte>(((value / 10u) * kBcdDigitBase) + (value % 10u));
   }
 
   /*! \brief Returns the scheduler ticks between two calls of Task(), DS3231_TASK_CYCLE. */
-  static constexpr byte GetTaskCycle() { return kTaskCycle; }
+  static constexpr uint8_t GetTaskCycle() { return kTaskCycle; }
 
   /*!
    * \brief Gives the temperature last read.
@@ -273,14 +275,14 @@ static_assert(DS3231::kTenthsPerDegree == 10, "the conversion below is written i
  * the data checked.
  */
 // NOLINTBEGIN(readability-magic-numbers)
-static_assert(DS3231::ToTenths(0x19, 0x40u) == 252, "+25.25 degrees must read as 25.2");
-static_assert(DS3231::ToTenths(static_cast<int8_t>(0xFE), 0x80u) == -15,
+static_assert(DS3231::ToTenths(0x19, utl::byte{0x40u}) == 252, "+25.25 degrees must read as 25.2");
+static_assert(DS3231::ToTenths(static_cast<int8_t>(0xFE), utl::byte{0x80u}) == -15,
               "-1.5 degrees must read as -1.5");
-static_assert(DS3231::ToTenths(0, 0x00u) == 0, "zero must stay zero");
+static_assert(DS3231::ToTenths(0, utl::byte{0x00u}) == 0, "zero must stay zero");
 
 /* Both ends of what the registers carry, and the round trip in between. */
-static_assert(DS3231::FromBcd(0x59u) == 59u, "the tens digit sits in the upper nibble");
-static_assert(DS3231::ToBcd(59u) == 0x59u, "and goes back there");
+static_assert(DS3231::FromBcd(utl::byte{0x59u}) == 59u, "the tens digit sits in the upper nibble");
+static_assert(DS3231::ToBcd(59u) == utl::byte{0x59u}, "and goes back there");
 static_assert(DS3231::FromBcd(DS3231::ToBcd(0u)) == 0u, "zero must round-trip");
 static_assert(DS3231::FromBcd(DS3231::ToBcd(99u)) == 99u,
               "the largest two-digit value must round-trip");

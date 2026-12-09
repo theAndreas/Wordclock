@@ -21,7 +21,7 @@
 
 #include <stdint.h>
 
-#include "Arduino.h"
+#include "utl/byte.h"
 #include "utl/span.h"
 #include "utl/status.h"
 
@@ -85,7 +85,7 @@ class Twi {
    *         TwiError::kTimeout if a byte is not reported as sent in time; the transfer is then
    *         stopped there, and the bytes before that one have reached the device.
    */
-  utl::Status Write(byte address, utl::span<byte const> data);
+  utl::Status Write(uint8_t address, utl::span<utl::byte const> data);
 
   /*!
    * \brief Reads as many bytes from a device as `data` holds.
@@ -104,7 +104,7 @@ class Twi {
    *         the bus reports an error; the transfer is then stopped there, `data` holds the bytes
    *         that arrived before, and the rest of it is left as it was.
    */
-  utl::Status Read(byte address, utl::span<byte> data);
+  utl::Status Read(uint8_t address, utl::span<utl::byte> data);
 
   /*!
    * \brief Writes `value` into the register `register_address` of a device.
@@ -117,7 +117,7 @@ class Twi {
    * \param[in] value The value.
    * \return Ok, or an error of Write().
    */
-  utl::Status WriteRegister(byte address, byte register_address, byte value);
+  utl::Status WriteRegister(uint8_t address, uint8_t register_address, utl::byte value);
 
   /*!
    * \brief Points a device at a register and reads as many bytes from there as `data` holds, which
@@ -133,7 +133,7 @@ class Twi {
    * \return Ok, or an error of Write() for the pointer write, which leaves `data` as it was, or one
    *         of Read().
    */
-  utl::Status ReadRegister(byte address, byte register_address, utl::span<byte> data);
+  utl::Status ReadRegister(uint8_t address, uint8_t register_address, utl::span<utl::byte> data);
 };
 
 #endif  // WORDCLOCK_PLATFORM_AVR_DX_INCLUDE_TWI_H_

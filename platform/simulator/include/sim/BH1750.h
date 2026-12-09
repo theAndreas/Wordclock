@@ -17,6 +17,7 @@
 
 #include "Arduino.h"
 #include "utl/bit.h"
+#include "utl/byte.h"
 #include "utl/status.h"
 #include "utl/utility.h"
 
@@ -60,27 +61,27 @@
 class BH1750 {
  private:
   /*! \brief The command that powers the sensor down. */
-  static constexpr byte kCmdPowerDown{0b00000000u};
+  static constexpr uint8_t kCmdPowerDown{0b00000000u};
   /*! \brief The command that powers the sensor on. */
-  static constexpr byte kCmdPowerOn{0b00000001u};
+  static constexpr uint8_t kCmdPowerOn{0b00000001u};
   /*! \brief The reset command of the sensor. */
-  static constexpr byte kCmdReset{0b00000111u};
+  static constexpr uint8_t kCmdReset{0b00000111u};
   /*! \brief The command of BH1750::ModeType::kContinuousHighResMode. */
-  static constexpr byte kCmdContinuousHighResMode{0b00010000u};
+  static constexpr uint8_t kCmdContinuousHighResMode{0b00010000u};
   /*! \brief The command of BH1750::ModeType::kContinuousHighResMode2. */
-  static constexpr byte kCmdContinuousHighResMode2{0b00010001u};
+  static constexpr uint8_t kCmdContinuousHighResMode2{0b00010001u};
   /*! \brief The command of BH1750::ModeType::kContinuousLowResMode. */
-  static constexpr byte kCmdContinuousLowResMode{0b00010011u};
+  static constexpr uint8_t kCmdContinuousLowResMode{0b00010011u};
   /*! \brief The command of BH1750::ModeType::kOneTimeHighResMode. */
-  static constexpr byte kCmdOneTimeHighResMode{0b00100000u};
+  static constexpr uint8_t kCmdOneTimeHighResMode{0b00100000u};
   /*! \brief The command of BH1750::ModeType::kOneTimeHighResMode2. */
-  static constexpr byte kCmdOneTimeHighResMode2{0b00100001u};
+  static constexpr uint8_t kCmdOneTimeHighResMode2{0b00100001u};
   /*! \brief The command of BH1750::ModeType::kOneTimeLowResMode. */
-  static constexpr byte kCmdOneTimeLowResMode{0b00100011u};
+  static constexpr uint8_t kCmdOneTimeLowResMode{0b00100011u};
   /*! \brief The command that writes the high bits of the measurement time, ORed into it. */
-  static constexpr byte kCmdChangeMeasurementTimeHighBits{0b01000000u};
+  static constexpr uint8_t kCmdChangeMeasurementTimeHighBits{0b01000000u};
   /*! \brief The command that writes the low bits of the measurement time, ORed into it. */
-  static constexpr byte kCmdChangeMeasurementTimeLowBits{0b01100000u};
+  static constexpr uint8_t kCmdChangeMeasurementTimeLowBits{0b01100000u};
   /*! \brief What a raw count of the sensor is divided by to give lux. */
   static constexpr float kIlluminanceRawValueDivider{1.2f};
 
@@ -101,14 +102,14 @@ class BH1750 {
    */
   static constexpr IlluminanceType kIlluminanceMinLxValue{1u};
   /*! \brief The smallest value BH1750::ChangeMeasurementTime() takes. */
-  static constexpr byte kRegMtMinValue{31u};
+  static constexpr uint8_t kRegMtMinValue{31u};
   /*! \brief The largest value BH1750::ChangeMeasurementTime() takes. */
-  static constexpr byte kRegMtMaxValue{254u};
+  static constexpr uint8_t kRegMtMaxValue{254u};
   /*! \brief The value the measurement time register holds before it is changed. */
-  static constexpr byte kRegMtDefaultValue{69u};
+  static constexpr uint8_t kRegMtDefaultValue{69u};
 
   /*! \brief A measurement mode of the sensor; its value is the command that selects it. */
-  enum class ModeType : byte {
+  enum class ModeType : uint8_t {
     kNone = 0u, /*!< No mode: the sensor is not set up. */
     /*! \brief Measures again and again, at low resolution. */
     kContinuousLowResMode = kCmdContinuousLowResMode,
@@ -131,7 +132,7 @@ class BH1750 {
   };
 
  private:
-  static constexpr byte kTaskCycle{BH1750_TASK_CYCLE};
+  static constexpr uint8_t kTaskCycle{BH1750_TASK_CYCLE};
   ModeType mode_{ModeType::kNone};
   IlluminanceType illuminance_{kIlluminanceMinLxValue};
   CalibrationValuesType calibration_values_{BH1750_CALIBRATION_MAX_DEFAULT_LX_VALUE,
@@ -139,7 +140,7 @@ class BH1750 {
 
   utl::Status ReadIlluminance();
   void SendModeForOneTimeMode();
-  utl::Status SendCommand(byte command);
+  utl::Status SendCommand(uint8_t command);
 
   utl::Status SendMode() { return SendCommand(utl::to_underlying(mode_)); }
   /*
@@ -156,11 +157,12 @@ class BH1750 {
                                         kIlluminanceRawValueDivider);
   }
   // NOLINTEND(readability-convert-member-functions-to-static)
-  static constexpr IlluminanceType CombineRawValueParts(byte high_byte, byte low_byte) {
+  static constexpr IlluminanceType CombineRawValueParts(utl::byte high_byte, utl::byte low_byte) {
     return static_cast<IlluminanceType>(utl::Bit<uint16_t>::Combine(
-        utl::Bit<uint16_t>::ShiftUp(static_cast<uint16_t>(high_byte), 8u), low_byte));
+        utl::Bit<uint16_t>::ShiftUp(utl::to_integer<uint16_t>(high_byte), 8u),
+        utl::to_integer<uint16_t>(low_byte)));
   }
-  static constexpr bool IsMtRegValueInRange(byte mt_reg_value) {
+  static constexpr bool IsMtRegValueInRange(uint8_t mt_reg_value) {
     return ((mt_reg_value <= kRegMtMaxValue) && (mt_reg_value >= kRegMtMinValue));
   }
 
@@ -172,7 +174,7 @@ class BH1750 {
   constexpr BH1750() = default;
 
   /*! \brief Returns the scheduler ticks between two calls of Task(), BH1750_TASK_CYCLE. */
-  static constexpr byte GetTaskCycle() { return kTaskCycle; }
+  static constexpr uint8_t GetTaskCycle() { return kTaskCycle; }
 
   /*!
    * \brief Returns the measurement mode the sensor is in; kNone while it is not set up.
@@ -262,7 +264,7 @@ class BH1750 {
    *         converted with the measurement time they were converted with before.
    * \note The simulator declares this function but does not define it, so a call does not link.
    */
-  utl::Status ChangeMeasurementTime(byte mt_reg_value);
+  utl::Status ChangeMeasurementTime(uint8_t mt_reg_value);
 
   /*!
    * \brief Takes the illuminance the sensor reads now as the upper bound of the calibration.

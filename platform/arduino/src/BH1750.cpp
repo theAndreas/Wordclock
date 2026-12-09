@@ -64,21 +64,22 @@ utl::Status BH1750::SetMode(ModeType mode) {
  * The register is split over two commands, and in both of them the value bits sit below
  * the opcode bits - so the value is ORed in rather than shifted into place.
  */
-utl::Status BH1750::ChangeMeasurementTime(byte mt_reg_value) {
+utl::Status BH1750::ChangeMeasurementTime(uint8_t mt_reg_value) {
   if (!IsMtRegValueInRange(mt_reg_value)) {
     return IlluminanceError::kInvalidMeasurementTime;
   }
 
-  byte const high_bits{
-      utl::Bit<byte>::ReadBitGroup(mt_reg_value, kMtRegValueHighBitsGm, kMtRegValueHighBitsGp)};
-  byte const low_bits{
-      utl::Bit<byte>::ReadBitGroup(mt_reg_value, kMtRegValueLowBitsGm, kMtRegValueLowBitsGp)};
+  uint8_t const high_bits{
+      utl::Bit<uint8_t>::ReadBitGroup(mt_reg_value, kMtRegValueHighBitsGm, kMtRegValueHighBitsGp)};
+  uint8_t const low_bits{
+      utl::Bit<uint8_t>::ReadBitGroup(mt_reg_value, kMtRegValueLowBitsGm, kMtRegValueLowBitsGp)};
 
   /* The measurement time only takes effect with the next mode command. */
   utl::Status const status{
-      SendCommand(utl::Bit<byte>::Combine(kCmdChangeMeasurementTimeHighBits, high_bits))
+      SendCommand(utl::Bit<uint8_t>::Combine(kCmdChangeMeasurementTimeHighBits, high_bits))
           .AndThen([low_bits] {
-            return SendCommand(utl::Bit<byte>::Combine(kCmdChangeMeasurementTimeLowBits, low_bits));
+            return SendCommand(
+                utl::Bit<uint8_t>::Combine(kCmdChangeMeasurementTimeLowBits, low_bits));
           })
           .AndThen([this] { return SendMode(); })};
 
@@ -146,8 +147,8 @@ utl::Status BH1750::ReadIlluminance() {
     return I2cError::kShortRead;
   }
 
-  byte const high_byte{static_cast<byte>(Wire.read())};
-  byte const low_byte{static_cast<byte>(Wire.read())};
+  auto const high_byte{static_cast<utl::byte>(Wire.read())};
+  auto const low_byte{static_cast<utl::byte>(Wire.read())};
 
   illuminance_ = ConvertRawToLux(CombineRawValueParts(high_byte, low_byte));
   return utl::Status::Ok();
@@ -168,7 +169,7 @@ void BH1750::SendModeForOneTimeMode() {
 }
 
 // Writes one command byte to the sensor; Ok if the sensor acknowledged it.
-utl::Status BH1750::SendCommand(byte command) {
+utl::Status BH1750::SendCommand(uint8_t command) {
   Wire.beginTransmission(static_cast<uint8_t>(BH1750_I2C_ADDR));
   Wire.write(command);
 

@@ -8,7 +8,6 @@
 
 #include "DS3231.h"
 
-#include "Arduino.h"
 #include "RealTimeClockError.h"
 #include "Twi.h"
 #include "utl/array.h"
@@ -18,17 +17,17 @@
 
 namespace {
 /* Where each field sits in the seven-register block that is read and written in one go. */
-constexpr byte kRegisterSeconds{0u};
-constexpr byte kRegisterMinutes{1u};
-constexpr byte kRegisterHours{2u};
-constexpr byte kRegisterWeekday{3u};
-constexpr byte kRegisterDay{4u};
-constexpr byte kRegisterMonth{5u};
-constexpr byte kRegisterYear{6u};
+constexpr uint8_t kRegisterSeconds{0u};
+constexpr uint8_t kRegisterMinutes{1u};
+constexpr uint8_t kRegisterHours{2u};
+constexpr uint8_t kRegisterWeekday{3u};
+constexpr uint8_t kRegisterDay{4u};
+constexpr uint8_t kRegisterMonth{5u};
+constexpr uint8_t kRegisterYear{6u};
 
 /* The number of registers of the date and time block, and of the temperature pair. */
-constexpr byte kDateTimeNumberOfBytes{7u};
-constexpr byte kTemperatureNumberOfBytes{2u};
+constexpr uint8_t kDateTimeNumberOfBytes{7u};
+constexpr uint8_t kTemperatureNumberOfBytes{2u};
 
 /*
  * The bits beside the value in the registers that carry one: the hours register selects
@@ -37,8 +36,8 @@ constexpr byte kTemperatureNumberOfBytes{2u};
  * zero on the way out - the clock runs in 24-hour mode, and ClockDate covers 2000 to 2099,
  * which is exactly the century the chip counts in with that bit clear.
  */
-constexpr byte kHoursValueMask{0b00111111u};
-constexpr byte kMonthValueMask{0b00011111u};
+constexpr utl::byte kHoursValueMask{0b00111111u};
+constexpr utl::byte kMonthValueMask{0b00011111u};
 
 // The chip keeps two year digits and a century bit; ClockDate covers 2000 to 2099, so the
 // bit is always clear and the century is this constant.
@@ -46,23 +45,21 @@ constexpr ClockDateTime::YearType kYearOfCentury{2000u};
 
 // The chip counts weekdays from one, ClockDate from zero. Neither says which day is
 // first, and nothing reads the register back, so only the range has to match.
-constexpr byte kWeekdayOffset{1u};
+constexpr uint8_t kWeekdayOffset{1u};
 
 /*
  * What the registers hold is a date only if every field lies in its range - a fresh chip reads
  * 0x00 everywhere, which is month zero and day zero - so all of them are checked before the first
  * is taken. The weekday register is ignored.
  */
-utl::Status ToDateTime(utl::array<byte, kDateTimeNumberOfBytes> const& registers,
+utl::Status ToDateTime(utl::array<utl::byte, kDateTimeNumberOfBytes> const& registers,
                        ClockDateTime& date_time) {
-  ClockTime::HourType const hour{
-      DS3231::FromBcd(utl::Bit<byte>::ReadBitGroup(registers[kRegisterHours], kHoursValueMask))};
+  ClockTime::HourType const hour{DS3231::FromBcd(registers[kRegisterHours] & kHoursValueMask)};
   ClockTime::MinuteType const minute{DS3231::FromBcd(registers[kRegisterMinutes])};
   ClockTime::SecondType const second{DS3231::FromBcd(registers[kRegisterSeconds])};
   ClockDate::YearType const year{
       static_cast<ClockDate::YearType>(kYearOfCentury + DS3231::FromBcd(registers[kRegisterYear]))};
-  ClockDate::MonthType const month{
-      DS3231::FromBcd(utl::Bit<byte>::ReadBitGroup(registers[kRegisterMonth], kMonthValueMask))};
+  ClockDate::MonthType const month{DS3231::FromBcd(registers[kRegisterMonth] & kMonthValueMask)};
   ClockDate::DayType const day{DS3231::FromBcd(registers[kRegisterDay])};
 
   if (!ClockTime::IsTimeValid(hour, minute, second)) {
@@ -86,7 +83,7 @@ utl::Status ToDateTime(utl::array<byte, kDateTimeNumberOfBytes> const& registers
  */
 void DS3231::StartBus() { Twi::GetInstance().Init(); }
 
-utl::Status DS3231::ReadRegisters(byte register_address, utl::span<byte> values) {
+utl::Status DS3231::ReadRegisters(uint8_t register_address, utl::span<utl::byte> values) {
   return Twi::GetInstance().ReadRegister(DS3231_I2C_ADDR, register_address, values);
 }
 
@@ -96,21 +93,22 @@ utl::Status DS3231::ReadRegisters(byte register_address, utl::span<byte> values)
  * seven separate transfers would let the seconds roll over between two of them and leave the
  * chip holding a time assembled from two different ones.
  */
-utl::Status DS3231::WriteRegisters(byte register_address, byte const* values, byte length) {
-  utl::array<byte, kDateTimeNumberOfBytes + 1u> buffer{};
+utl::Status DS3231::WriteRegisters(uint8_t register_address, utl::byte const* values,
+                                   uint8_t length) {
+  utl::array<utl::byte, kDateTimeNumberOfBytes + 1u> buffer{};
 
   if (length > kDateTimeNumberOfBytes) {
     return utl::IndexError::kOutOfRange;
   }
 
-  buffer[0u] = register_address;
+  buffer[0u] = static_cast<utl::byte>(register_address);
   // A pointer and a length rather than a span: the span cost 50 bytes of flash here.
   for (uint_fast8_t index{0u}; index < length; index++) {
     buffer[index + 1u] = values[index];  // NOLINT(cppcoreguidelines-pro-bounds-pointer-arithmetic)
   }
 
   return Twi::GetInstance().Write(DS3231_I2C_ADDR,
-                                  utl::span<byte const>{buffer.data(), length + 1u});
+                                  utl::span<utl::byte const>{buffer.data(), length + 1u});
 }
 
 /*
@@ -120,11 +118,11 @@ utl::Status DS3231::WriteRegisters(byte register_address, byte const* values, by
  * that ran out - and it stays set until somebody clears it.
  */
 utl::Status DS3231::CheckOscillatorRunning() {
-  byte status{0u};
+  utl::byte status{};
 
-  return ReadRegisters(kRegStatus, utl::span<byte>{&status, 1u})
+  return ReadRegisters(kRegStatus, utl::span<utl::byte>{&status, 1u})
       .AndThen([&status]() -> utl::Status {
-        if (utl::Bit<byte>::ReadBitGroup(status, kStatusOscillatorStoppedMask) != 0u) {
+        if ((status & kStatusOscillatorStoppedMask) != utl::byte{}) {
           return RealTimeClockError::kOscillatorStopped;
         }
         return utl::Status::Ok();
@@ -132,20 +130,19 @@ utl::Status DS3231::CheckOscillatorRunning() {
 }
 
 utl::Status DS3231::ClearOscillatorStopped() {
-  byte status{0u};
+  utl::byte status{};
 
-  return ReadRegisters(kRegStatus, utl::span<byte>{&status, 1u}).AndThen([&status] {
-    status =
-        utl::Bit<byte>::ReadBitGroup(status, utl::Bit<byte>::Invert(kStatusOscillatorStoppedMask));
+  return ReadRegisters(kRegStatus, utl::span<utl::byte>{&status, 1u}).AndThen([&status] {
+    status &= ~kStatusOscillatorStoppedMask;
     return WriteRegisters(kRegStatus, &status, 1u);
   });
 }
 
 void DS3231::ReadTemperature() {
-  utl::array<byte, kTemperatureNumberOfBytes> registers{};
+  utl::array<utl::byte, kTemperatureNumberOfBytes> registers{};
 
   if (ReadRegisters(kRegTemperatureMsb, registers).IsOk()) {
-    temperature_ = ToTenths(static_cast<int8_t>(registers[0u]), registers[1u]);
+    temperature_ = ToTenths(utl::to_integer<int8_t>(registers[0u]), registers[1u]);
     temperature_valid_ = true;
   }
 }
@@ -166,7 +163,7 @@ void DS3231::Task() {
 utl::Status DS3231::GetDateTime(ClockDateTime& date_time) {
   StartBus();
 
-  utl::array<byte, kDateTimeNumberOfBytes> registers{};
+  utl::array<utl::byte, kDateTimeNumberOfBytes> registers{};
   utl::Status const status{CheckOscillatorRunning().AndThen(
       [&registers] { return ReadRegisters(kRegSeconds, registers); })};
   if (!status.IsOk()) {
@@ -177,16 +174,16 @@ utl::Status DS3231::GetDateTime(ClockDateTime& date_time) {
 }
 
 utl::Status DS3231::SetDateTime(ClockDateTime const& date_time) {
-  utl::array<byte, kDateTimeNumberOfBytes> registers{};
+  utl::array<utl::byte, kDateTimeNumberOfBytes> registers{};
 
   registers[kRegisterSeconds] = ToBcd(date_time.GetTimeSecond());
   registers[kRegisterMinutes] = ToBcd(date_time.GetTimeMinute());
   registers[kRegisterHours] = ToBcd(date_time.GetTimeHour());
   registers[kRegisterWeekday] =
-      ToBcd(static_cast<byte>(utl::to_underlying(date_time.GetDateWeekday()) + kWeekdayOffset));
+      ToBcd(static_cast<uint8_t>(utl::to_underlying(date_time.GetDateWeekday()) + kWeekdayOffset));
   registers[kRegisterDay] = ToBcd(date_time.GetDateDay());
   registers[kRegisterMonth] = ToBcd(date_time.GetDateMonth());
-  registers[kRegisterYear] = ToBcd(static_cast<byte>(date_time.GetDateYear() - kYearOfCentury));
+  registers[kRegisterYear] = ToBcd(static_cast<uint8_t>(date_time.GetDateYear() - kYearOfCentury));
 
   StartBus();
   return WriteRegisters(kRegSeconds, registers.data(), kDateTimeNumberOfBytes)
