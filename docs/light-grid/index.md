@@ -8,9 +8,9 @@ inside measurement.
 |---|---|
 | `light-grid.scad` | the parametric model (OpenSCAD), the source |
 | `light-grid.stl` | rendered from it, already in print orientation |
-| `images/light-grid-top-view.svg` | the dimensioned top view |
+| `top-view.svg` | the dimensioned top view |
 
-![The light grid from the front: the letter field, the four closed edge chambers and the four corner chambers with their minute LEDs](images/light-grid-top-view.svg)
+![The light grid from the front: the letter field, the four closed edge chambers and the four corner chambers with their minute LEDs](top-view.svg)
 
 ---
 
