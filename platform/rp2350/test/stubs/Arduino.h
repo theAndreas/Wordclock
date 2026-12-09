@@ -18,7 +18,6 @@
 #include <vector>
 
 typedef uint8_t byte;
-typedef bool boolean;
 
 #include "avr/pgmspace.h"  // IWYU pragma: export
 #define F(x) reinterpret_cast<const __FlashStringHelper*>(x)

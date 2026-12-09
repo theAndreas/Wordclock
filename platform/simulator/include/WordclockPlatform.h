@@ -18,13 +18,10 @@
  * Re-exported, all of them: this header exists to pull the pieces together, and what includes it
  * wants lives in them - `PROGMEM` above all. Without the pragma an include-cleaner credits
  * `PROGMEM` to arduino/Progmem.h, finds nothing of this header used directly, and offers to drop
- * the include.
- * Taking that offer compiles, because the neighbouring headers include this one too - and leaves
- * the file resting on somebody else's include until the day that one goes.
+ * the include. Taking that offer compiles, because the neighbouring headers include this one too -
+ * and leaves the file resting on somebody else's include until the day that one goes.
  */
 // IWYU pragma: begin_exports
-#include "arduino/Types.h"      // boolean
-
 #include "sim/SerialShim.h"
 
 #include "arduino/Progmem.h"    // PROGMEM, F, pgm_read_*, memcpy_P and kin
