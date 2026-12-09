@@ -179,6 +179,32 @@ TEST(SerialTest, AnswersWhatAProcedureDid) {
 }
 
 /*
+ * A number that cannot be read is answered, and the setting it was for is left as it was. Through
+ * the colour command, whose answer shows what each of its three numbers holds after.
+ */
+TEST(SerialTest, AnswersANumberItCannotRead) {
+  ASSERT_EQ(AnswerTo("2 -R10 -G20 -B30\n"), "2 R=10 G=20 B=30") << "a colour to start from";
+
+  EXPECT_EQ(AnswerTo("2 -R256\n"), "2 Error=4:R R=10 G=20 B=30")
+      << "a number past its type is out of bounds";
+  EXPECT_EQ(AnswerTo("2 -R-1\n"), "2 Error=4:R R=10 G=20 B=30")
+      << "so is a negative one for an unsigned option";
+  EXPECT_EQ(AnswerTo("2 -R+3\n"), "2 Error=5:R R=10 G=20 B=30") << "a plus is no number";
+  EXPECT_EQ(AnswerTo("2 -R 3\n"), "2 Error=5:R R=10 G=20 B=30") << "nor is a space before it";
+}
+
+TEST(SerialTest, SkipsWhatStandsOutsideAnOption) {
+  ASSERT_EQ(AnswerTo("2 -R10 -G20 -B30\n"), "2 R=10 G=20 B=30") << "a colour to start from";
+
+  EXPECT_EQ(AnswerTo("2 junk -B9 tail\n"), "2 R=10 G=20 B=9")
+      << "the text around an option is skipped without an answer";
+}
+
+TEST(SerialTest, ReadsOptionsWithoutASpaceBetweenThem) {
+  EXPECT_EQ(AnswerTo("2 -R1-G2-B3\n"), "2 R=1 G=2 B=3") << "each option begins at its -";
+}
+
+/*
  * The status command answers with values and takes none. Every field that has nothing behind
  * it comes back empty rather than as a zero that reads like a value - here the temperature,
  * with no chip on the bus, and the two network fields.

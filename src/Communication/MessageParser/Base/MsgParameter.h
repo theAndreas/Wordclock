@@ -15,16 +15,16 @@
  * \brief One option of a command: its short name, the character behind the `-`, and the type of its
  *        argument.
  *
- * A command parser's parameter table holds one for each option, and MsgParameterParser reads the
+ * A command parser's parameter table holds one for each option, and msg_parameter_reader reads the
  * options by it. error_message takes one to name the option in an error, `Error=4:A`. The
  * constructors are constexpr, so the tables are built when the firmware is compiled.
  */
 class MsgParameter {
  public:
   /*!
-   * \brief The type of an option's argument, which decides how MsgParameterParser reads it.
+   * \brief The type of an option's argument, which decides how msg_parameter_reader reads it.
    *
-   * The parser reads only the types that its switches build in, such as
+   * It reads only the types that its switches build in, such as
    * MSG_PARAMETER_PARSER_ARGUMENT_TYPE_UINT8; it skips an option of another type without an
    * answer, as it skips one of kNone.
    */

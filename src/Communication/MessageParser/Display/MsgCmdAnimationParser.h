@@ -10,6 +10,7 @@
 #define WORDCLOCK_SRC_COMMUNICATION_MESSAGEPARSER_DISPLAY_MSGCMDANIMATIONPARSER_H_
 
 #include "Animations.h"
+#include "Communication/error_message.h"
 #include "MsgParameterParser.h"
 #include "Scheduler.h"
 #include "WordclockPlatform.h"
@@ -86,8 +87,6 @@ class MsgCmdAnimationParser
       ParameterTableElementType(kSpeedOptionShortName, MsgParameter::ArgumentTypeType::kUint8),
       ParameterTableElementType(kFavouriteOptionShortName, MsgParameter::ArgumentTypeType::kUint8)};
 
-  static void HandleParameter(char /*parameter_short_name*/, char const* /*argument*/,
-                              PositionType /*length*/) {}
   void HandleParameter(char parameter_short_name, uint8_t argument) {
     if (parameter_short_name == kAnimationOptionShortName) {
       animation_id_ = static_cast<Animations::AnimationIdType>(argument);

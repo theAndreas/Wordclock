@@ -81,9 +81,14 @@ target_compile_options(Wordclock PRIVATE
 #   LTO left them, written beside the image for the template's tools/stack.sh. At the link and
 #   not at the compile, because the compile's frames are those before inlining, and LTO inlines
 #   across sources. The image comes out byte for byte the same without them.
+# --emit-relocs: the relocations stay in the image, which say whose addresses it takes; the stack
+#   check follows a call through a pointer, as the command parsers' utl::function_ref makes, to
+#   those functions, and fails without them. The code is the same byte for byte, as the template's
+#   toolchain file, which sets it too, says.
 target_link_options(Wordclock PRIVATE
     -mmcu=${AVR_MCU}
     -Wl,--gc-sections
+    -Wl,--emit-relocs
     -fstack-usage -fcallgraph-info=su -save-temps=obj
     "$<$<CONFIG:Debug>:${AVR_OPTIONS_DEBUG}>"
     "$<$<NOT:$<CONFIG:Debug>>:${AVR_OPTIONS_RELEASE}>")

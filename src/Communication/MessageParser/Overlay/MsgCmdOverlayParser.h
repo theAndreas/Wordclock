@@ -14,6 +14,8 @@
 #include <type_traits>
 
 #include "ClockDateTime.h"
+#include "Communication/error_message.h"
+#include "Communication/string_tools.h"
 #include "MsgCmdBaseOverlayParser.h"
 #include "MsgParameterParser.h"
 #include "Text.h"

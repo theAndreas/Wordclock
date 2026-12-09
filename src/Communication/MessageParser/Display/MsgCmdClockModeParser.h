@@ -10,6 +10,7 @@
 #define WORDCLOCK_SRC_COMMUNICATION_MESSAGEPARSER_DISPLAY_MSGCMDCLOCKMODEPARSER_H_
 
 #include "Clock.h"
+#include "Communication/error_message.h"
 #include "MsgParameterParser.h"
 #include "WordclockPlatform.h"
 #include "utl/status.h"
@@ -55,8 +56,6 @@ class MsgCmdClockModeParser
       ParameterTableElementType(kModeOptionShortName, MsgParameter::ArgumentTypeType::kUint8),
       ParameterTableElementType(kShowItIsOptionShortName, MsgParameter::ArgumentTypeType::kUint8)};
 
-  static void HandleParameter(char /*parameter_short_name*/, char const* /*argument*/,
-                              PositionType /*length*/) {}
   static void HandleParameter(char parameter_short_name, uint8_t argument) {
     if (parameter_short_name == kModeOptionShortName) {
       SetMode(static_cast<ModeType>(argument));

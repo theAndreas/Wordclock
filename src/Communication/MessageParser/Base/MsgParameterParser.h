@@ -10,92 +10,33 @@
 #define WORDCLOCK_SRC_COMMUNICATION_MESSAGEPARSER_BASE_MSGPARAMETERPARSER_H_
 
 #include <stddef.h>
-#include <stdint.h>
 
 #include <type_traits>
 
-#include "Communication.h"
-#include "Communication/error_message.h"
+#include "Communication/MessageParser/Base/msg_parameter_reader.h"
 #include "Communication/string_tools.h"
 #include "MsgParameter.h"
 #include "WordclockPlatform.h"
 #include "utl/all_any_of.h"
 #include "utl/array.h"
 #include "utl/flash_span.h"
-#include "utl/null_character.h"
 #include "utl/reference_wrapper.h"
 
-// The configuration: what a build chooses, which CLAUDE.md keeps as #define.
-// NOLINTBEGIN(cppcoreguidelines-macro-usage)
-/*! \brief 1 reads the arguments of type MsgParameter::ArgumentTypeType::kChar. */
-#define MSG_PARAMETER_PARSER_ARGUMENT_TYPE_CHAR 0
-/*! \brief 1 reads the arguments of type MsgParameter::ArgumentTypeType::kUint8. */
-#define MSG_PARAMETER_PARSER_ARGUMENT_TYPE_UINT8 1
-/*! \brief 1 reads the arguments of type MsgParameter::ArgumentTypeType::kUint16. */
-#define MSG_PARAMETER_PARSER_ARGUMENT_TYPE_UINT16 1
-/*! \brief 1 reads the arguments of type MsgParameter::ArgumentTypeType::kUint32. */
-#define MSG_PARAMETER_PARSER_ARGUMENT_TYPE_UINT32 0
-/*! \brief 1 reads the arguments of type MsgParameter::ArgumentTypeType::kUint64. */
-#define MSG_PARAMETER_PARSER_ARGUMENT_TYPE_UINT64 0
-/*! \brief 1 reads the arguments of type MsgParameter::ArgumentTypeType::kInt8. */
-#define MSG_PARAMETER_PARSER_ARGUMENT_TYPE_INT8 0
-/*! \brief 1 reads the arguments of type MsgParameter::ArgumentTypeType::kInt16. */
-#define MSG_PARAMETER_PARSER_ARGUMENT_TYPE_INT16 0
-/*! \brief 1 reads the arguments of type MsgParameter::ArgumentTypeType::kInt32. */
-#define MSG_PARAMETER_PARSER_ARGUMENT_TYPE_INT32 0
-/*! \brief 1 reads the arguments of type MsgParameter::ArgumentTypeType::kInt64. */
-#define MSG_PARAMETER_PARSER_ARGUMENT_TYPE_INT64 0
-/*! \brief 1 reads the arguments of type MsgParameter::ArgumentTypeType::kFloat. */
-#define MSG_PARAMETER_PARSER_ARGUMENT_TYPE_FLOAT 0
-/*! \brief 1 reads the arguments of type MsgParameter::ArgumentTypeType::kDouble. */
-#define MSG_PARAMETER_PARSER_ARGUMENT_TYPE_DOUBLE 0
-/*! \brief 1 reads the arguments of type MsgParameter::ArgumentTypeType::kString. */
-#define MSG_PARAMETER_PARSER_ARGUMENT_TYPE_STRING 1
-// NOLINTEND(cppcoreguidelines-macro-usage)
-
 /*!
- * \brief The base of the command parsers: reads the options of a command by its parameter table and
- *        hands each value to the derived parser.
+ * \brief The base of the command parsers: has msg_parameter_reader::Parse() read the options of a
+ *        command by its parameter table, and hands each value to the derived parser.
  *
- * A command arrives as `9 -A3 -M1`, and MsgCmdParser hands the parser of command 9 the rest of the
- * message from its first space on, ` -A3 -M1`: the parameter string. Parse() reads it option by
- * option. An option is a `-`, its short name, one character, and its argument right behind the
- * short name. The entry of the short name in the parameter table says the type of the argument,
- * and with it how the argument is read:
- * - A number is read in base 10 by string_tools::StringTo(): its digits, behind a minus for a
- *   signed type, and no space or plus in front. It ends at the first character that is not part
- *   of it; what follows it up to the next `-` is skipped.
- * - A string runs up to the next `-` or the end of the parameter string, so it cannot hold a `-`.
- *   It keeps the spaces before and behind it, the one before the next option included.
- *
- * Whatever stands outside an option is skipped without an answer. Which argument types are read
- * at all is decided when the firmware is built, by the MSG_PARAMETER_PARSER_ARGUMENT_TYPE_
- * switches: as delivered, ArgumentTypeType::kUint8, kUint16 and kString. An option of another
- * type is skipped without an answer, as one of ArgumentTypeType::kNone is.
- *
- * An option that cannot be read is answered right away, in the middle of the answer line, with
- * the code of the error and the short name of the option, as in `Error=4:A`:
- * - `Error=3`, error_message::ErrorType::kParameterUnknown: the table has no entry for the short
- *   name.
- * - `Error=5`, error_message::ErrorType::kNoValueGiven: a number without a digit, or with a space
- * or a plus in front, such as `-A 3` or `-A+3`.
- * - `Error=4`, error_message::ErrorType::kValueOutOfBounds: a number outside the range of its type,
- *   such as `-A256` or `-A-1` for a `uint8_t`.
- *
- * Such an option is not handed on, so the setting it was to change is left as it was; the options
- * behind it are still read.
+ * How an option is written, and how one that cannot be read is answered, is described at
+ * msg_parameter_reader.
  *
  * Each command parser derives from this class with itself as `Derived`, makes this class its
- * friend, hands its table and the parameter string to the constructor, and provides two hooks,
- * which are not virtual. The overlay parsers share one `Derived`, MsgCmdOverlayParser, which
- * provides the hooks for them.
+ * friend, hands its table and the parameter string to the constructor, and provides a hook for
+ * each kind of option its table names, which is not virtual. The overlay parsers share one
+ * `Derived`, MsgCmdOverlayParser, which provides the hooks for them.
  * - `HandleParameter(char, T)` takes the short name and the value of each number that was read
- *   without error.
+ *   without error, `T` being the type its table entry names.
  * - `HandleParameter(char, const char*, LengthType)` takes the short name of each string, a
- *   pointer to its first character and its length; see Parse().
- *
- * The calls of both are compiled for every argument type that is switched on, whether the table
- * uses it or not, so every parser declares both, an empty one where it has no option of that kind.
+ *   pointer to its first character and its length; see msg_parameter_reader::Parse().
  *
  * A parser also offers a public constructor that takes the parameter string, `Process()`, which
  * carries out what the options asked for, and `SendAnswer()`, which sends the fields of the
@@ -104,10 +45,6 @@
  *
  * \tparam Derived The command parser that derives from this class.
  * \tparam ParameterTableSize The number of options in the parameter table.
- * \warning A number goes to the `HandleParameter()` that overload resolution picks. A parser with
- *          no overload for `uint16_t` gets a `uint16_t` value through its `uint8_t` overload, cut
- *          to the low byte and without an error. A parser with an option of
- *          ArgumentTypeType::kUint16 needs an overload of its own for it, as MsgCmdDateParser has.
  */
 template <typename Derived, size_t ParameterTableSize>
 class MsgParameterParser {
@@ -129,7 +66,6 @@ class MsgParameterParser {
  protected:
   /*! \brief The character between the short name and the value of an answer field, `=`. */
   static constexpr char kOptionArgumentDelimiter{'='};
-  /*! \brief Sends the `Error=` fields, of the options as Parse() reads them and of the parser. */
 
   /*!
    * \brief Makes a parser that reads `parameter` by `parameter_table`.
@@ -160,193 +96,57 @@ class MsgParameterParser {
   ~MsgParameterParser() = default;
 
  private:
-  enum class StateType : uint8_t { kParse, kOptionStart, kOptionChar, kOptionArgument };
-
-  static constexpr char kOptionStartChar{'-'};
-  static constexpr uint8_t kArgumentNumberBase{10u};
+  using ArgumentType = msg_parameter_reader::Argument;
+  using ArgumentTypeType = MsgParameter::ArgumentTypeType;
 
   char const* parameter_buffer_{nullptr};
   utl::reference_wrapper<ParameterTableType const> parameter_table_;
 
   Derived& Underlying() { return static_cast<Derived&>(*this); }
 
-  /*
-   * The parameter string is read by position up to its terminator, through these two alone. A
-   * view of it would need its length first and a bound on every read, and views through the
-   * parser cost the AVR some 1.8 KiB of flash, as each command's parser has its own Parse().
-   */
-  // NOLINTBEGIN(cppcoreguidelines-pro-bounds-pointer-arithmetic)
-  [[nodiscard]] char GetCharacter(PositionType position) const {
-    return parameter_buffer_[position];
-  }
-  [[nodiscard]] char const* GetArgument(PositionType position) const {
-    return &parameter_buffer_[position];
-  }
-  // NOLINTEND(cppcoreguidelines-pro-bounds-pointer-arithmetic)
-  [[nodiscard]] Derived const& Underlying() const { return static_cast<Derived const&>(*this); }
-
-  static bool IsEndOfStringReached(char character) {
-    return (character == utl::kNullCharacter) ||
-           ((character == Communication::GetEndOfMessageChar()) || (character == kOptionStartChar));
-  }
-
-  // The loops' bound, as wide as their counter; the braces refuse a table it cannot count.
-  static constexpr uint_fast8_t kParameterTableSize{ParameterTableSize};
-
-  [[nodiscard]] ParameterTableElementType GetParameterTableElement(uint8_t index) const {
-    return utl::flash_span<ParameterTableElementType>{parameter_table_.get().data(),
-                                                      parameter_table_.get().size()}[index];
-  }
-
-  // Finds the parameter of `option_short_name`; false, with `parameter` left as it was, for a
-  // short name the table does not hold.
-  bool GetMsgParameterByOptionShortName(char option_short_name,
-                                        ParameterTableElementType& parameter) const {
-    for (uint_fast8_t index{0u}; index < kParameterTableSize; index++) {
-      ParameterTableElementType const parameter_table_element{
-          GetParameterTableElement(static_cast<uint8_t>(index))};
-      if (parameter_table_element.GetOptionShortName() == option_short_name) {
-        parameter = parameter_table_element;
-        return true;
-      }
-    }
-    return false;
-  }
-
-  /*
-   * Reads the argument of `option_short_name` at `position` and hands it on, and says how many
-   * characters it read. None for an unknown short name, so that the character behind it is read
-   * again as anything else is: it used to be skipped, even when it began the next option.
-   */
-  PositionType ParseOption(char option_short_name, PositionType position) {
-    ParameterTableElementType parameter;
-
-    if (GetMsgParameterByOptionShortName(option_short_name, parameter)) {
-      return ParseArgument(parameter, GetArgument(position));
-    }
-    error_message::Send(option_short_name, error_message::ErrorType::kParameterUnknown);
-    return 0u;
-  }
-
-  // Long, as one branch per type of argument is, each behind the switch that builds it in.
-  // NOLINTNEXTLINE(readability-function-size)
-  PositionType ParseArgument(MsgParameter parameter, char const* argument) {
-#if MSG_PARAMETER_PARSER_ARGUMENT_TYPE_CHAR
-    if (parameter.GetArgumentType() == MsgParameter::ArgumentTypeType::kChar) {
-      return ConvertArgument<char, MsgParameter::ArgumentTypeType::kChar>(parameter, argument);
-    }
-#endif
-#if MSG_PARAMETER_PARSER_ARGUMENT_TYPE_UINT8
-    if (parameter.GetArgumentType() == MsgParameter::ArgumentTypeType::kUint8) {
-      return ConvertArgument<uint8_t, MsgParameter::ArgumentTypeType::kUint8>(parameter, argument);
-    }
-#endif
-#if MSG_PARAMETER_PARSER_ARGUMENT_TYPE_UINT16
-    if (parameter.GetArgumentType() == MsgParameter::ArgumentTypeType::kUint16) {
-      return ConvertArgument<uint16_t, MsgParameter::ArgumentTypeType::kUint16>(parameter,
-                                                                                argument);
-    }
-#endif
-#if MSG_PARAMETER_PARSER_ARGUMENT_TYPE_UINT32
-    if (parameter.GetArgumentType() == MsgParameter::ArgumentTypeType::kUint32) {
-      return ConvertArgument<uint32_t, MsgParameter::ArgumentTypeType::kUint32>(parameter,
-                                                                                argument);
-    }
-#endif
-#if MSG_PARAMETER_PARSER_ARGUMENT_TYPE_UINT64
-    if (parameter.GetArgumentType() == MsgParameter::ArgumentTypeType::kUint64) {
-      return ConvertArgument<uint64_t, MsgParameter::ArgumentTypeType::kUint64>(parameter,
-                                                                                argument);
-    }
-#endif
-#if MSG_PARAMETER_PARSER_ARGUMENT_TYPE_INT8
-    if (parameter.GetArgumentType() == MsgParameter::ArgumentTypeType::kInt8) {
-      return ConvertArgument<int8_t, MsgParameter::ArgumentTypeType::kInt8>(parameter, argument);
-    }
-#endif
-#if MSG_PARAMETER_PARSER_ARGUMENT_TYPE_INT16
-    if (parameter.GetArgumentType() == MsgParameter::ArgumentTypeType::kInt16) {
-      return ConvertArgument<int16_t, MsgParameter::ArgumentTypeType::kInt16>(parameter, argument);
-    }
-#endif
-#if MSG_PARAMETER_PARSER_ARGUMENT_TYPE_INT32
-    if (parameter.GetArgumentType() == MsgParameter::ArgumentTypeType::kInt32) {
-      return ConvertArgument<int32_t, MsgParameter::ArgumentTypeType::kInt32>(parameter, argument);
-    }
-#endif
-#if MSG_PARAMETER_PARSER_ARGUMENT_TYPE_INT64
-    if (parameter.GetArgumentType() == MsgParameter::ArgumentTypeType::kInt64) {
-      return ConvertArgument<int64_t, MsgParameter::ArgumentTypeType::kInt64>(parameter, argument);
-    }
-#endif
-#if MSG_PARAMETER_PARSER_ARGUMENT_TYPE_FLOAT
-    if (parameter.GetArgumentType() == MsgParameter::ArgumentTypeType::kFloat) {
-      return ConvertArgument<float, MsgParameter::ArgumentTypeType::kFloat>(parameter, argument);
-    }
-#endif
-#if MSG_PARAMETER_PARSER_ARGUMENT_TYPE_DOUBLE
-    if (parameter.GetArgumentType() == MsgParameter::ArgumentTypeType::kDouble) {
-      return ConvertArgument<double, MsgParameter::ArgumentTypeType::kDouble>(parameter, argument);
-    }
-#endif
-#if MSG_PARAMETER_PARSER_ARGUMENT_TYPE_STRING
-    if (parameter.GetArgumentType() == MsgParameter::ArgumentTypeType::kString) {
-      return ConvertArgumentToString(parameter, argument);
-    }
-#endif
-    return 0u;
-  }
-
-  template <typename T, MsgParameter::ArgumentTypeType ArgumentType>
-  PositionType ConvertArgument(MsgParameter parameter, char const* argument) {
-    // Read only where StringTo() answers kOk, which has written it then; T value{} cost the
-    // AVR 72 bytes of flash, once for each type every parser is compiled for.
-    T value;
-    PositionType position{0u};
-    string_tools::ResultType const result{
-        string_tools::StringTo(argument, position, value, kArgumentNumberBase)};
-    HandleConvertResult(parameter, result);
-    /*
-     * Handed on only by a parser whose table has an option of this type. Every parser is
-     * compiled for every type switched on above, and the call for a type its table never
-     * names went to whatever HandleParameter() it has - a uint16_t into one taking a byte -
-     * converted without a word. Unreachable, as no option of that type can arrive; but it was
-     * also what would have cut -I300 to 44 the day the pixel index became a uint16_t without
-     * a handler for one. Left out, the calls that remain are the ones a table asks for, and a
-     * narrowing in one of them is a -Wconversion error rather than a quiet truncation.
-     */
-    if constexpr (IsArgumentTypeDeclared(ArgumentType)) {
-      if (result == string_tools::ResultType::kOk) {
-        Underlying().HandleParameter(parameter.GetOptionShortName(), value);
-      }
-    }
-    return position;
-  }
-
-  static constexpr bool IsArgumentTypeDeclared(MsgParameter::ArgumentTypeType argument_type) {
+  static constexpr bool IsArgumentTypeDeclared(ArgumentTypeType argument_type) {
     return utl::any_of(Derived::kParameterTable.begin(), Derived::kParameterTable.end(),
                        [argument_type](ParameterTableElementType const& element) {
                          return element.GetArgumentType() == argument_type;
                        });
   }
 
-  PositionType ConvertArgumentToString(MsgParameter parameter, char const* argument) {
-    PositionType position{0u};
-    // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-pointer-arithmetic): as GetCharacter() above
-    while (!IsEndOfStringReached(argument[position])) {
-      position++;
+  /*
+   * Compiled only for a type the parser's table names, so a parser declares the hooks of its own
+   * options and no others. The call of a type the table does not name would go to whatever
+   * HandleParameter() the parser has - a uint16_t into one taking a byte - converted without a
+   * word; that was what would have cut -I300 to 44 the day the pixel index became a uint16_t
+   * without a hook for one. Left out, a narrowing in the calls that remain is a -Wconversion
+   * error rather than a quiet truncation.
+   */
+  template <ArgumentTypeType Type, typename T>
+  void HandleNumber(ArgumentType const& argument) {
+    if constexpr (IsArgumentTypeDeclared(Type)) {
+      if (T const* const value{argument.value.template get_if<T>()}) {
+        Underlying().HandleParameter(argument.parameter.GetOptionShortName(), *value);
+      }
     }
-    LengthType const length{static_cast<LengthType>(position + 1u)};
-    Underlying().HandleParameter(parameter.GetOptionShortName(), argument, length);
-    return position;
   }
 
-  void HandleConvertResult(MsgParameter parameter, string_tools::ResultType result) const {
-    if (result == string_tools::ResultType::kNoValue) {
-      error_message::Send(parameter, error_message::ErrorType::kNoValueGiven);
-    }
-    if (result == string_tools::ResultType::kOverflow) {
-      error_message::Send(parameter, error_message::ErrorType::kValueOutOfBounds);
+  // Every type, whether switched on or not: msg_parameter_reader hands on none it does not read.
+  void HandleArgument(ArgumentType const& argument) {
+    HandleNumber<ArgumentTypeType::kChar, char>(argument);
+    HandleNumber<ArgumentTypeType::kUint8, uint8_t>(argument);
+    HandleNumber<ArgumentTypeType::kUint16, uint16_t>(argument);
+    HandleNumber<ArgumentTypeType::kUint32, uint32_t>(argument);
+    HandleNumber<ArgumentTypeType::kUint64, uint64_t>(argument);
+    HandleNumber<ArgumentTypeType::kInt8, int8_t>(argument);
+    HandleNumber<ArgumentTypeType::kInt16, int16_t>(argument);
+    HandleNumber<ArgumentTypeType::kInt32, int32_t>(argument);
+    HandleNumber<ArgumentTypeType::kInt64, int64_t>(argument);
+    HandleNumber<ArgumentTypeType::kFloat, float>(argument);
+    HandleNumber<ArgumentTypeType::kDouble, double>(argument);
+    if constexpr (IsArgumentTypeDeclared(ArgumentTypeType::kString)) {
+      if (msg_parameter_reader::StringArgument const* const string{
+              argument.value.template get_if<msg_parameter_reader::StringArgument>()}) {
+        Underlying().HandleParameter(argument.parameter.GetOptionShortName(), string->text,
+                                     string->length);
+      }
     }
   }
 
@@ -360,58 +160,14 @@ class MsgParameterParser {
 
   /*!
    * \brief Reads the options of the parameter string, answers those it cannot read, and hands the
-   *        others to the derived parser.
+   *        others to the derived parser's `HandleParameter()`.
    *
-   * It reads the string from its start to its null character, as described at
-   * MsgParameterParser. A number that was read is handed to `HandleParameter(char, T)`, with the
-   * type of its table entry as `T`. A string is handed to
-   * `HandleParameter(char, const char*, LengthType)` with a pointer to its first character in
-   * the parameter string, where it is not terminated, and its number of characters plus one:
-   * the size of a buffer that holds it with a null character, as string_tools::StringCopy() takes
-   * it. An empty string, as `-T` has in `-T-A1`, is handed on with the length 1.
-   *
-   * After a number without a digit or an empty string, the reading goes on at the first
-   * character of the argument: `-A -M1` answers `Error=5:A` and still reads `-M1`. A string is
-   * handed on even with a leading or trailing space; it is for the derived parser to trim it.
-   *
-   * An option at the very end of the parameter string has an empty argument and is read as
-   * any other: `9 -A` answers `Error=5:A`, and `13 -S -P` hands on two empty strings. An
-   * unknown short name is answered with `Error=3`, and the reading goes on at the character
-   * behind it: `9 -X-A3` answers `Error=3:X` and reads `-A3`.
+   * What is read, and in which order, is described at msg_parameter_reader::Parse().
    */
   void Parse() {
-    StateType state{StateType::kParse};
-    char option_short_name{utl::kNullCharacter};
-    PositionType position{0u};
-
-    while (true) {
-      char const current_char{GetCharacter(position)};
-
-      /*
-       * The argument starts here, at the end of the string as well, where it is empty. The
-       * loop used to stop at the null character before it got here, and an option that
-       * ended the line was dropped: 13 -S -P forgot no network and 16 -P cleared no
-       * password.
-       */
-      if (state == StateType::kOptionArgument) {
-        position += ParseOption(option_short_name, position);
-        state = StateType::kParse;
-        continue;
-      }
-      if (current_char == utl::kNullCharacter) {
-        break;
-      }
-
-      if (state == StateType::kParse) {
-        if (current_char == kOptionStartChar) {
-          state = StateType::kOptionChar;
-        }
-      } else {
-        option_short_name = current_char;
-        state = StateType::kOptionArgument;
-      }
-      position++;
-    }
+    msg_parameter_reader::Parse(parameter_buffer_,
+                                utl::flash_span<ParameterTableElementType>{parameter_table_.get()},
+                                [this](ArgumentType const& argument) { HandleArgument(argument); });
   }
 
   /*!

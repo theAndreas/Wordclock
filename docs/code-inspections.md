@@ -62,7 +62,7 @@ write to one.
 
 ## Read and not acted on
 
-- `option_short_name` in `MsgParameterParser::parse` is assigned in `StateType::kOptionChar`
+- `option_short_name` in `Reader::Parse()` of `msg_parameter_reader.cpp` is assigned in `StateType::kOptionChar`
   before the parser enters `StateType::kOptionArgument`.
 - `words == words` in `clock_test.cpp` deliberately tests reflexivity of the overloaded
   equality operator.
