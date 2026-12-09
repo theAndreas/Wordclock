@@ -24,6 +24,7 @@
 #include "SystemError.h"
 #include "Update.h"
 #include "WebFrontend.h"
+#include "WebFrontendError.h"
 #include "WebInterface.h"
 #include "WordclockSerial.h"
 #include "utl/charconv_error.h"
@@ -347,7 +348,7 @@ void Fetch(RouteType const& route, char const* header) {
 TEST(WebTest, RegistersNothingOnAServerTheFrameworkRefuses) {
   socket_handler = RouteType{};
   server_refused = true;
-  EXPECT_TRUE((WebInterface::GetInstance().Begin() == SystemError::kRefused) &&
+  EXPECT_TRUE((WebInterface::GetInstance().Begin() == WebFrontendError::kNotStarted) &&
               (socket_handler == nullptr))
       << "a server the framework will not start is refused, with nothing registered";
   server_refused = false;

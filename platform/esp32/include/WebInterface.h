@@ -105,8 +105,8 @@ class WebInterface {
    * It then announces WEB_INTERFACE_HOSTNAME over mDNS and prints the address it is reached at,
    * or prints that mDNS is unavailable; that is not a failure, as the address still works.
    *
-   * \return Ok if the server started, or SystemError::kRefused if it did not; nothing is then
-   *         registered, the line sink is left as it was, and the clock runs on the UART alone
+   * \return Ok if the server started, or WebFrontendError::kNotStarted if it did not; nothing is
+   *         then registered, the line sink is left as it was, and the clock runs on the UART alone
    *         rather than failing to boot.
    */
   utl::Status Begin();

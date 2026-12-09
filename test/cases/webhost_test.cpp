@@ -13,6 +13,7 @@
 #include <string>  // NOLINT(build/include_order)
 #include <thread>  // NOLINT(build/include_order)
 
+#include "WebFrontendError.h"
 #include "test/check.h"
 
 #ifndef _WIN32
@@ -21,6 +22,25 @@
 #include <sys/socket.h>
 #include <unistd.h>
 #endif
+
+/*
+ * A port that is taken is told apart from a server that did not start: the port is held by the
+ * host's own first Begin(), which the second one must leave listening. Needs the port, as the
+ * case below does.
+ */
+TEST(WebHostTest, RefusesAPortThatIsTaken) {
+#ifndef _WIN32
+  WebHost& host{WebHost::GetInstance()};
+
+  if (!host.Begin().IsOk()) {
+    GTEST_SKIP() << "port " << WEB_HOST_PORT << " is taken, the web host case needs it";
+  }
+
+  EXPECT_TRUE((host.Begin() == WebFrontendError::kPortTaken) && host.IsListening())
+      << "a second Begin() finds the port taken and keeps the first listener";
+  host.End();
+#endif
+}
 
 /*
  * A connection that is opened and says nothing - what a browser does when it opens a socket
