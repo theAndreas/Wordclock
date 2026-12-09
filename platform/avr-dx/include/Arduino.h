@@ -143,11 +143,8 @@ class Print {
  */
 #define Serial SerialPort::GetInstance()  // NOLINT(readability-identifier-naming)
 
-// Here and below, a NOLINT keeps a name the Arduino core gives it: the firmware is written
-// against that API, and these are its stand-ins.
-/*! \brief A truth value, as Arduino's boolean. */
-using boolean = bool;  // NOLINT(readability-identifier-naming)
-
+// Below, a NOLINT keeps a name the Arduino core gives it: the firmware is written against that
+// API, and these are its stand-ins.
 /*!
  * \brief Brings the clock and the millisecond time base up, and enables interrupts.
  *
