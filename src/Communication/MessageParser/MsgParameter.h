@@ -40,8 +40,6 @@ class MsgParameter {
     kInt16,  /*!< A signed integer, `int16_t`. */
     kInt32,  /*!< A signed integer, `int32_t`. */
     kInt64,  /*!< A signed integer, `int64_t`. */
-    kFloat,  /*!< A floating-point number, `float`. */
-    kDouble, /*!< A floating-point number, `double`. */
   };
 
  private:

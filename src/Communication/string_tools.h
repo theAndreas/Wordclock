@@ -9,13 +9,8 @@
 #ifndef WORDCLOCK_SRC_COMMUNICATION_STRING_TOOLS_H_
 #define WORDCLOCK_SRC_COMMUNICATION_STRING_TOOLS_H_
 
-#include <errno.h>
 #include <stddef.h>
 #include <stdint.h>
-#include <stdlib.h>
-
-#include <limits>
-#include <type_traits>
 
 #include "utl/charconv.h"
 #include "utl/result.h"
@@ -146,7 +141,7 @@ bool StringAppend(utl::span<char> destination, utl::string_view text);
  *         ResultType::kNoValue if `string` does not start with a number; `value` is left as it was
  *         but for ResultType::kOk.
  */
-template <typename Integer, std::enable_if_t<std::is_integral_v<Integer>>* = nullptr>
+template <typename Integer>
 ResultType StringTo(char const* string, PositionType& position, Integer& value,
                     uint8_t base = 10u) {
   utl::string_view const text{string};
@@ -163,54 +158,6 @@ ResultType StringTo(char const* string, PositionType& position, Integer& value,
   char const* const number_end{internal::SkipNumber(text.begin(), text.end(), base)};
   position = internal::ToPosition(string, number_end);
   return (number_end == string) ? ResultType::kNoValue : ResultType::kOverflow;
-}
-
-/*!
- * \brief Converts the number at the start of `string` into the floating-point `value`.
- *
- * The number is read by strtod(), which skips leading white space and takes a sign. The
- * fourth parameter is not used: it is there so that a call with a base compiles for every
- * type of `value`.
- *
- * A number beyond the range of the type of `value` comes back as ResultType::kOverflow, with
- * `value` set to the largest or the most negative finite value of the type, by its sign;
- * `inf` counts as such a number. One too close to zero for strtod() comes back as
- * ResultType::kOverflow as well, with `value` set to 0.
- *
- * \param[in] string The string, with the number at its start.
- * \param[out] position The number of characters read, white space and sign included, or 0 if there
- *                      is no number.
- * \param[out] value The number, of a floating-point type.
- * \return ResultType::kOk if the number was stored in `value`, ResultType::kOverflow as above, or
- *         ResultType::kNoValue if `string` does not start with a number; `value` is then left as it
- *         was.
- */
-template <typename Float, std::enable_if_t<std::is_floating_point_v<Float>>* = nullptr>
-ResultType StringTo(char const* string, PositionType& position, Float& value, uint8_t = 10u) {
-  char* end{nullptr};
-  errno = 0;
-  // Utl parses no floating point, and `string` is terminated, as every message is.
-  double const value_big{strtod(string, &end)};  // NOLINT(bugprone-unsafe-functions)
-  position = internal::ToPosition(string, end);
-
-  if (string == end) {
-    return ResultType::kNoValue;
-  }
-  if (value_big > static_cast<double>(std::numeric_limits<Float>::max())) {
-    value = std::numeric_limits<Float>::max();
-    return ResultType::kOverflow;
-  }
-  if (value_big < static_cast<double>(std::numeric_limits<Float>::lowest())) {
-    value = std::numeric_limits<Float>::lowest();
-    return ResultType::kOverflow;
-  }
-  if (errno == ERANGE) {
-    // Within the range, so what strtod() reports is an underflow.
-    value = 0;
-    return ResultType::kOverflow;
-  }
-  value = static_cast<Float>(value_big);
-  return ResultType::kOk;
 }
 
 }  // namespace string_tools

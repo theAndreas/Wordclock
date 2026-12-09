@@ -45,10 +45,6 @@
 #define MSG_PARAMETER_PARSER_ARGUMENT_TYPE_INT32 0
 /*! \brief 1 reads the arguments of type MsgParameter::ArgumentTypeType::kInt64. */
 #define MSG_PARAMETER_PARSER_ARGUMENT_TYPE_INT64 0
-/*! \brief 1 reads the arguments of type MsgParameter::ArgumentTypeType::kFloat. */
-#define MSG_PARAMETER_PARSER_ARGUMENT_TYPE_FLOAT 0
-/*! \brief 1 reads the arguments of type MsgParameter::ArgumentTypeType::kDouble. */
-#define MSG_PARAMETER_PARSER_ARGUMENT_TYPE_DOUBLE 0
 /*! \brief 1 reads the arguments of type MsgParameter::ArgumentTypeType::kString. */
 #define MSG_PARAMETER_PARSER_ARGUMENT_TYPE_STRING 1
 // NOLINTEND(cppcoreguidelines-macro-usage)
@@ -277,16 +273,6 @@ class MsgParameterParser {
 #if MSG_PARAMETER_PARSER_ARGUMENT_TYPE_INT64
     if (parameter.GetArgumentType() == MsgParameter::ArgumentTypeType::kInt64) {
       return ConvertArgument<int64_t, MsgParameter::ArgumentTypeType::kInt64>(parameter, argument);
-    }
-#endif
-#if MSG_PARAMETER_PARSER_ARGUMENT_TYPE_FLOAT
-    if (parameter.GetArgumentType() == MsgParameter::ArgumentTypeType::kFloat) {
-      return ConvertArgument<float, MsgParameter::ArgumentTypeType::kFloat>(parameter, argument);
-    }
-#endif
-#if MSG_PARAMETER_PARSER_ARGUMENT_TYPE_DOUBLE
-    if (parameter.GetArgumentType() == MsgParameter::ArgumentTypeType::kDouble) {
-      return ConvertArgument<double, MsgParameter::ArgumentTypeType::kDouble>(parameter, argument);
     }
 #endif
 #if MSG_PARAMETER_PARSER_ARGUMENT_TYPE_STRING
