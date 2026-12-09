@@ -197,8 +197,8 @@ every program `Dockerfile` installs that the container does not have. It fails r
 than warns, because a missing one means the image is older than the line that installs
 it and a rebuild is the only answer. It was three `--version` calls before, which
 covered the simulator build and nothing else: a container built before `doxygen` was
-added went on passing them, and `tools/docs.py` then died with a `FileNotFoundError`
-traceback weeks later, on the first day someone edited a Doxygen block.
+added went on passing them, and `tools/docs.py`, as `make docs` was then, died with a
+`FileNotFoundError` traceback weeks later, on the first day someone edited a Doxygen block.
 
 The shared settings install `clangd` and configure it to read CMake's
 `build/host/compile_commands.json`; C/C++ Tools remains installed for debugging but

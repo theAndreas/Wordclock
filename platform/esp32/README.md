@@ -281,8 +281,8 @@ rather than at the strip. Fast edges see even 20 cm of wire as a transmission li
 330 Ω at the source absorbs the reflection instead of letting it ring at DIN; that one
 only costs wrong colours. The other can destroy something: data arriving while the strip
 has no 5 V pushes current through DIN's protection diode into the unpowered rail.
-[`../../src/Communication/MessageParser/System/MsgCmdRemoteProcedureCallParser.h`](../../src/Communication/MessageParser/System/MsgCmdRemoteProcedureCallParser.h)
-already orders `POWER_OFF` to blank the strips before cutting the supply, but a reset or
+[`../../src/Power/Power.h`](../../src/Power/Power.h) already has procedure 21, power off,
+blank the strips before it cuts the supply, but a reset or
 a watchdog keeps no such order, and the resistor is what holds in that case.
 
 Rejected on the way here: the cheap bidirectional boards are the wrong family. BSS138

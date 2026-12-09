@@ -151,11 +151,11 @@ animation."
   not have, a `\return` on a function that returns nothing, an empty command, an unknown command.
   clangd shows these in the editor as you type. A backslash meant as a char is written `\\`, or
   clang takes it for a command.
-
 - **`tools/lib/lint/doc_indent.py`**, through `make lint`, checks that the lines continuing a command
   are indented under its text.
 
-All three run in `static-analysis.yml` on every pull request.
+All three run on every pull request: `make docs` in `wordclock.yml`, clang-tidy in
+`static-analysis.yml` and `make lint` in `ci.yml`.
 
 ## Writing a block
 

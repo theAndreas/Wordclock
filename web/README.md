@@ -143,12 +143,10 @@ a browser reload.
 
 **The simulator serves them too**, which is the shortest way to see a page with a working
 clock behind it: `./build/host/bin/Wordclock` opens `http://localhost:8080/` beside its window, and
-both are the same clock. It answers everything on this page except `/update` - a host process
-has no second partition to write an image into.
-
-It answers `/update` as well, and honestly: nothing is installed, because a desktop has no
-second partition. What it stands in for is the panel's progress and its two outcomes, which is
-the part of that card nothing else reaches without a board.
+both are the same clock. It answers everything on this page, `/update` as well, and that one
+honestly: nothing is installed, because a desktop has no second partition. What it stands in for
+is the panel's progress and its two outcomes, which is the part of that card nothing else reaches
+without a board.
 
 There used to be a second way - node in front of a host build of the ESP32 backend - and it is
 gone. node did all the HTTP and the web socket there, so what it proved was about these pages

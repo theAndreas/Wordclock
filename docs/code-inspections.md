@@ -76,6 +76,8 @@ transfer and file-close errors so a failed flush cannot be mistaken for a succes
 damaged checksum.
 
 The colour-dimming test covers every pair of byte-valued colour and brightness inputs. The
-multiplication explicitly widens one operand to `uint16_t` before multiplying: on AVR,
+multiplication explicitly widens one operand to `unsigned` before multiplying: on AVR,
 multiplying two bytes otherwise uses signed 16-bit `int` and can overflow. Host tests alone
-cannot detect that target-specific overflow, because their `int` is wider.
+cannot detect that target-specific overflow, because their `int` is wider. Not to `uint16_t`:
+newlib makes that an `unsigned short` where the compiler names none, and that promotes to `int`
+again.

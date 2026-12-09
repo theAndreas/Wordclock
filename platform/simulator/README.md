@@ -175,10 +175,16 @@ platform/simulator/
 │   │   ├── SerialShim.h  the port Serial is bound to
 │   │   ├── Settings.h    stand-ins for absent hardware
 │   │   ├── Storage.h     settings store, backed by a file
+│   │   ├── System.h      the machine, which answers an error for every field
 │   │   ├── MessageBuilder.h  puts a command together, from the command catalog
-│   │   └── MessageDecoder.h  reads an answer back into names
+│   │   ├── MessageDecoder.h  reads an answer back into names
+│   │   ├── WebHost.h     the server of the two pages, on localhost
+│   │   ├── WebSocket.h   the web socket protocol, as far as the pages need it
+│   │   ├── WebTransport.h    what WebFrontend needs from that server
+│   │   └── WordclockSerial.h the port a second front end reaches
 │   ├── WordclockPlatform.h  Arduino-core shim (Serial, PROGMEM, Print, …)
 │   ├── Arduino.h         its name for Utl, which includes <Arduino.h>
+│   ├── pgmspace.h        the flash accessors by the name a core gives them
 │   └── arduino/          split Arduino helper shims (types, bits, progmem, print)
 ├── src/                  their implementations
 ├── WordclockApp.*        wxApp entry point + 10 ms task timer

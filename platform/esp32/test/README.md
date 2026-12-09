@@ -11,12 +11,11 @@ sources it compiles with the firmware's. No ESP32 toolchain: the backend is comp
 ```
 test/
 ├── run.sh      builds everything once into an object cache under .pio/, links, runs
-├── cases/      one binary each, named after what it pins down. Two more come from
-│            ../../test/, shared with the RP2350 backend - see its README for the rule
-│            that decides which of the two places a case belongs in
-├── stubs/      the framework as far as the backend touches it, plus the three
-│               translation units that define what nobody inspects
-└── console/    not a test: the firmware as a host process, with a page in front of it
+├── cases/      one binary each, named after what it pins down. Four more come from
+│               ../../test/, shared with the RP2350 backend - see its README for the rule
+│               that decides which of the two places a case belongs in
+└── stubs/      the framework as far as the backend touches it, plus the three
+                translation units that define what nobody inspects
 ```
 
 ## Why there is a second way to build this

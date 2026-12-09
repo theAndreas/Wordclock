@@ -160,8 +160,8 @@ cannot show, which is the opposite of what a debugger is for. `-g3` rather than
 `-g` so the configuration macros are visible too: most of the timing here is a
 macro derived from `F_CPU`.
 
-That image is half again as large and still fits with room to spare — a little over
-half the flash rather than a little over a third of it.
+That image is larger and still fits with room to spare: `avr-size` prints its share of the
+flash after the link, as it does for the release build.
 
 The part debugs over UPDI. On an AVR128DA48 Curiosity Nano the on-board nEDBG is
 the debugger as well as the programmer, which is what `AVR_PROGRAMMER` defaults
@@ -194,12 +194,9 @@ not fail, they wrap: the wrong bytes come back, and on a display that means wron
 pixels rather than an error.
 
 There is room, and the linker helps by putting the read-only tables at the very
-front — the fonts occupy `0xe8` to `0x1b9a`, 6.8 KiB of the total:
-
-| | |
-|---|---|
-| highest flash symbol | 43 684 |
-| ceiling for `lpm` | 65 536 |
+front, right behind the vector table. So it is not the tables that have to stay below 65 536
+but the whole image in front of the last of them, and the whole image is the share of the
+128 KiB printed above; `avr-nm -n` on the ELF says where each table ends today.
 
 Worth knowing before adding a sixth font, because nothing in the code says it. If
 the image ever does grow past the boundary, the way out is `PROGMEM_FAR` and
