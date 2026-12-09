@@ -128,14 +128,9 @@ by value: the clock's minute steps ([Clock.h](../src/Clock/Clock.h)) and the fon
 flash, and still 36 and 184 with the element returned without the union `flash_span` reads it
 through. What settles them is a read of `flash_span` into an object the caller already has.
 
-**One folder still holds more than a dozen.** The template's coding style asks for a folder to be
-split once it holds more than about a dozen files, or files of more than one module (F-13). The
-animations' effects have a folder of their own, `src/Animation/Effects/`, and so have the overlay
-parsers, `src/Communication/MessageParser/Overlay/`. `src/Communication/MessageParser/` itself still
-holds seventeen files: a parser for each command beside the dispatcher, all of one module, so a
-further cut would go by number rather than by kind. The classes of static functions are namespaces
-since the move onto the template, as C-18 asks, but the fonts and the overlay parsers, which stay
-classes as the rule allows for a template argument.
+**The fonts and the overlay parsers stay classes.** The classes of static functions are
+namespaces since the move onto the template, as C-18 asks, but these two, as the rule allows for a
+template argument.
 
 **The console is still Arduino's Serial.** `src/` reaches what a target provides through
 `WordclockPlatform.h`: a table or a text in flash (`PROGMEM`, `F()`, `memcpy_P`), the console

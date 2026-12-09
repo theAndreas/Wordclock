@@ -281,7 +281,7 @@ reach without a cable.
 ## RPC sub-commands (`command 1 -P<id>`)
 
 From
-[`MsgCmdRemoteProcedureCallParser.h`](../src/Communication/MessageParser/MsgCmdRemoteProcedureCallParser.h):
+[`MsgCmdRemoteProcedureCallParser.h`](../src/Communication/MessageParser/System/MsgCmdRemoteProcedureCallParser.h):
 
 | id | Action |
 |----|--------|
@@ -380,7 +380,7 @@ Returned in the `Error=<code>` field
 Three places have to move together:
 
 1. `RpcIdType` and the `switch` in
-   [MsgCmdRemoteProcedureCallParser.h](../src/Communication/MessageParser/MsgCmdRemoteProcedureCallParser.h)
+   [MsgCmdRemoteProcedureCallParser.h](../src/Communication/MessageParser/System/MsgCmdRemoteProcedureCallParser.h)
 2. `kRemoteProcedureValueNames` in
    [message_catalog.cpp](../src/Communication/message_catalog.cpp) — written
    beside the firmware rather than derived from it, and read positionally, so the order
