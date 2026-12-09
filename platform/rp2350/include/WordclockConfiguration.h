@@ -23,7 +23,7 @@
 #endif
 #endif
 
-// The configuration: what a build chooses, which CLAUDE.md keeps as #define.
+// The configuration: what a build chooses, which AGENTS.md keeps as #define.
 // NOLINTBEGIN(cppcoreguidelines-macro-usage)
 /*!
  * \brief The name of the network the clock joins while none is stored; empty for none.

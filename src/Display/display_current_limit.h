@@ -16,7 +16,7 @@
 
 #include "utl/limits.h"
 
-// The configuration: what a build chooses, which CLAUDE.md keeps as #define.
+// The configuration: what a build chooses, which AGENTS.md keeps as #define.
 // NOLINTBEGIN(cppcoreguidelines-macro-usage)
 /*!
  * \brief What the supply behind the strip can deliver, in milliamps, minus the margin it should

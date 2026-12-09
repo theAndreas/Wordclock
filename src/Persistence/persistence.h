@@ -32,7 +32,7 @@
 
 #include "utl/status.h"
 
-// The configuration: what a build chooses, which CLAUDE.md keeps as #define.
+// The configuration: what a build chooses, which AGENTS.md keeps as #define.
 // NOLINTBEGIN(cppcoreguidelines-macro-usage)
 /*!
  * \brief The cycle of the persistence's task, in scheduler ticks, so 200 * 10 ms = 2 s between

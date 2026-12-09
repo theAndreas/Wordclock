@@ -21,7 +21,7 @@
 #include "utl/result.h"
 #include "utl/status.h"
 
-// The configuration: what a build chooses, which CLAUDE.md keeps as #define.
+// The configuration: what a build chooses, which AGENTS.md keeps as #define.
 // NOLINTBEGIN(cppcoreguidelines-macro-usage)
 /*! \brief The scheduler ticks between two calls of Text::Task() to start with: 1, every tick. */
 #define TEXT_TASK_CYCLE_INIT_VALUE 1u

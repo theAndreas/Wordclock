@@ -17,7 +17,7 @@
 #include "utl/status.h"
 #include "utl/utility.h"
 
-// The configuration: what a build chooses, which CLAUDE.md keeps as #define.
+// The configuration: what a build chooses, which AGENTS.md keeps as #define.
 // NOLINTBEGIN(cppcoreguidelines-macro-usage)
 /*!
  * \brief Whether a new clock shows ES IST at every time, 1, or only at the full and the half hour,

@@ -27,7 +27,7 @@
 #include "WebFrontend.h"
 #include "utl/status.h"
 
-// The configuration: what a build chooses, which CLAUDE.md keeps as #define.
+// The configuration: what a build chooses, which AGENTS.md keeps as #define.
 // NOLINTBEGIN(cppcoreguidelines-macro-usage)
 /*
  * There is no client limit here, and the one that used to stand in this place was never one:

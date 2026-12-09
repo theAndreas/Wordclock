@@ -17,7 +17,7 @@
 #ifndef WORDCLOCK_SRC_VERSION_VERSION_H_
 #define WORDCLOCK_SRC_VERSION_VERSION_H_
 
-// The configuration: what a build chooses, which CLAUDE.md keeps as #define.
+// The configuration: what a build chooses, which AGENTS.md keeps as #define.
 // NOLINTBEGIN(cppcoreguidelines-macro-usage)
 #ifndef WORDCLOCK_VERSION
 /*!

@@ -17,7 +17,7 @@
 #include "utl/function_ref.h"
 #include "utl/variant.h"
 
-// The configuration: what a build chooses, which CLAUDE.md keeps as #define.
+// The configuration: what a build chooses, which AGENTS.md keeps as #define.
 // NOLINTBEGIN(cppcoreguidelines-macro-usage)
 /*! \brief 1 reads the arguments of type MsgParameter::ArgumentTypeType::kChar. */
 #define MSG_PARAMETER_PARSER_ARGUMENT_TYPE_CHAR 0

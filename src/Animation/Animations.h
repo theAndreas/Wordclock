@@ -34,7 +34,7 @@
 #include "utl/utility.h"
 #include "utl/variant.h"
 
-// The configuration: what a build chooses, which CLAUDE.md keeps as #define.
+// The configuration: what a build chooses, which AGENTS.md keeps as #define.
 // NOLINTBEGIN(cppcoreguidelines-macro-usage)
 #define ANIMATIONS_SUPPORT_TELETYPE 1       /*!< Whether Teletype is built in. */
 #define ANIMATIONS_SUPPORT_CURSOR 1         /*!< Whether Cursor is built in. */

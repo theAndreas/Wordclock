@@ -61,7 +61,7 @@ using string_view = basic_string_view<char>;  // NOLINT(readability-identifier-n
 }  // namespace utl
 /*! \endcond */
 
-// The configuration: what a build chooses, which CLAUDE.md keeps as #define.
+// The configuration: what a build chooses, which AGENTS.md keeps as #define.
 // NOLINTBEGIN(cppcoreguidelines-macro-usage)
 /*!
  * \brief The room for one answer line.

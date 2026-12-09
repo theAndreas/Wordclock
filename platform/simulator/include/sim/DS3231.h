@@ -23,7 +23,7 @@
 #include "WordclockPlatform.h"
 #include "utl/result.h"
 
-// The configuration: what a build chooses, which CLAUDE.md keeps as #define.
+// The configuration: what a build chooses, which AGENTS.md keeps as #define.
 // NOLINTBEGIN(cppcoreguidelines-macro-usage)
 /*! \brief The bus address of the chip; not used, as the simulator opens no bus. */
 #define DS3231_I2C_ADDR 0x68u

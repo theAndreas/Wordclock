@@ -13,7 +13,7 @@
 
 #include "utl/array.h"
 
-// The configuration: what a build chooses, which CLAUDE.md keeps as #define.
+// The configuration: what a build chooses, which AGENTS.md keeps as #define.
 // NOLINTBEGIN(cppcoreguidelines-macro-usage)
 /*!
  * \brief Milliseconds between two Task() calls, and thereby the unit every module's task cycle

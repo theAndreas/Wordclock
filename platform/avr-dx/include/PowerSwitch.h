@@ -28,7 +28,7 @@
 #ifndef WORDCLOCK_PLATFORM_AVR_DX_INCLUDE_POWERSWITCH_H_
 #define WORDCLOCK_PLATFORM_AVR_DX_INCLUDE_POWERSWITCH_H_
 
-// The configuration: what a build chooses, which CLAUDE.md keeps as #define.
+// The configuration: what a build chooses, which AGENTS.md keeps as #define.
 // NOLINTBEGIN(cppcoreguidelines-macro-usage)
 /*!
  * \brief 1 where the board has the switch, 0 where it has none.
