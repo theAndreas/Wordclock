@@ -33,6 +33,7 @@
 #include "Text.h"
 #include "WebFrontend.h"
 #include "test/check.h"
+#include "utl/string_view.h"
 #include "utl/utility.h"
 
 /*
@@ -638,7 +639,7 @@ TEST(CommandTest, WebCommandArrivesInLatin1) {
       "7 -TGr\xC3\xBC\xC3\x9F"
       "e 25\xC2\xB0 \xE2\x82\xAC \x80"
       "a \xC3"};
-  WebFrontend::InjectCommand(frame.data(), frame.size());
+  WebFrontend::InjectCommand(utl::string_view{frame.data(), frame.size()});
   communication.Task();
   communication.Task();
   EXPECT_EQ(std::string(overlays.GetTextText()),

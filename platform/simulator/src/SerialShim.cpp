@@ -9,6 +9,7 @@
 #include "sim/SerialShim.h"
 /* reads the firmware's answers back into readable lines */
 #include "sim/MessageDecoder.h"
+#include "utl/string_view.h"
 
 char SerialShim::read() {
   char first_char{' '};
@@ -21,6 +22,10 @@ char SerialShim::read() {
   }
 
   return first_char;
+}
+
+void SerialShim::Inject(utl::string_view text) {
+  send_buffer_ += wxString(text.data(), wxConvISO8859_1, text.size());
 }
 
 void SerialShim::SendInput() {

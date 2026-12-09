@@ -52,6 +52,7 @@
 #include "WebTransport.h"
 #include "utl/array.h"
 #include "utl/byte.h"
+#include "utl/string_view.h"
 
 /*!
  * \brief The longest command a socket frame may carry, in bytes of UTF-8 - an umlaut is two.
@@ -278,7 +279,7 @@ class WebFrontend {
    * A frame longer than WEB_FRONTEND_MAX_FRAME_LENGTH is refused whole rather than truncated. A
    * backend whose server hands over a bounded buffer has already made that impossible; one
    * whose library hands over whatever arrived has not, and this is where both end up equal. An
-   * empty frame and a null `text` are refused as well.
+   * empty frame is refused as well.
    *
    * The frame is UTF-8, as RFC 6455 has a text frame be, and the firmware's text is Latin-1, as
    * the font tables are indexed. So the characters are narrowed to Latin-1 on the way, the
@@ -290,9 +291,8 @@ class WebFrontend {
    * that a buffer without room takes none of it; what it answers is not checked.
    *
    * \param[in] text The text of the frame; it need not be terminated.
-   * \param[in] length The number of bytes of `text`.
    */
-  static void InjectCommand(char const* text, size_t length);
+  static void InjectCommand(utl::string_view text);
 
   /*!
    * \brief Has the next BroadcastFrame() send the frame, changed or not and whatever is left of the

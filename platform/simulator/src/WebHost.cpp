@@ -110,8 +110,8 @@ bool WebHost::HasClients() const {
   return false;
 }
 
-void WebHost::SendToEveryClient(bool is_binary, char const* payload, size_t length) {
-  std::string const frame = WebSocket::EncodeFrame(is_binary, payload, length);
+void WebHost::SendToEveryClient(bool is_binary, std::string_view payload) {
+  std::string const frame = WebSocket::EncodeFrame(is_binary, payload);
 
   for (int const client : clients_) {
     if (client != kInvalidSocket) {
@@ -187,7 +187,7 @@ void WebHost::ReadClient(size_t slot) {
       return;
     }
     if (opcode == WebSocket::kTextOpcode) {
-      WebFrontend::InjectCommand(payload.data(), payload.size());
+      WebFrontend::InjectCommand(utl::string_view{payload.data(), payload.size()});
     }
   }
 }
@@ -582,13 +582,13 @@ WebTransport& WebTransport::GetInstance() {
 bool WebTransport::IsListening() const { return WebHost::GetInstance().IsListening(); }
 bool WebTransport::HasClients() const { return WebHost::GetInstance().HasClients(); }
 
-void WebTransport::SendText(char const* text, size_t length) {
-  WebHost::GetInstance().SendToEveryClient(false, text, length);
+void WebTransport::SendText(utl::string_view text) {
+  WebHost::GetInstance().SendToEveryClient(false, std::string_view{text.data(), text.size()});
 }
 
 void WebTransport::SendBinary(utl::span<utl::byte const> frame) {
-  WebHost::GetInstance().SendToEveryClient(true, reinterpret_cast<char const*>(frame.data()),
-                                           frame.size());
+  WebHost::GetInstance().SendToEveryClient(
+      true, std::string_view{reinterpret_cast<char const*>(frame.data()), frame.size()});
 }
 // NOLINTEND(readability-convert-member-functions-to-static)
 
@@ -601,7 +601,7 @@ void WebTransport::SendBinary(utl::span<utl::byte const> frame) {
 WebResponseBody::WebResponseBody(int socket, char const* content_type)
     : socket_{socket}, content_type_{content_type} {}
 
-void WebResponseBody::Write(char const* data, size_t length) { collected_.append(data, length); }
+void WebResponseBody::Write(utl::string_view text) { collected_.append(text.data(), text.size()); }
 
 void WebResponseBody::Finish() {
   WebHost::SendResponse(socket_, WebHost::ResponseType{"200 OK", content_type_, collected_.data(),
