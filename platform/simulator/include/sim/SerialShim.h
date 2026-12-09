@@ -119,6 +119,8 @@ class SerialShim {
    * \param[in] output The multi-line field the firmware's output is written into.
    * \param[in] input The field a line is typed into and sent from.
    */
+  // Its one caller, the frame, names the two fields by what they are as it creates them.
+  // NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
   void Attach(wxTextCtrl* output, wxTextCtrl* input) {
     output_ = output;
     input_ = input;

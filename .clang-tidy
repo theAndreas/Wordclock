@@ -41,7 +41,6 @@ Checks: >
   -modernize-use-trailing-return-type,
   -readability-identifier-length,
   -readability-named-parameter,
-  -bugprone-easily-swappable-parameters,
   -misc-header-include-cycle,
   -misc-include-cleaner,
   -cppcoreguidelines-pro-type-reinterpret-cast,
@@ -89,9 +88,6 @@ Checks: >
 #   the context explains it, as a tag type that only picks an overload.
 #
 # Wordclock's own, for good:
-# bugprone-easily-swappable-parameters: it reports every SetPixel(uint8_t column, uint8_t row). The
-#   answer would be a type per coordinate, which is not what this firmware is; the parameters are
-#   named and the call sites are two lines from the definition.
 # cppcoreguidelines-pro-type-reinterpret-cast: a register or a buffer read as bytes is what a
 #   firmware is made of - the settings blob to and from the store, a socket's address, F()'s
 #   strings, which the cores declare as a type of their own. Over fifty findings, none of them
@@ -171,6 +167,15 @@ CheckOptions:
   readability-function-cognitive-complexity.Threshold: 15
   # A text in PROGMEM is a char array, as F() and a table of texts need one.
   modernize-avoid-c-arrays.AllowStringArrays: true
+  # FN-16 asks a type for two parameters of the same type, not for a char beside a byte, which
+  # the check counts as swappable through their implicit conversion. And the coordinates, the
+  # channels of a colour, the parts of a date and a time, a network's name and pass phrase and a
+  # bus's two pins keep their names rather than take a type each: their order is the one
+  # everybody writes them in, Arduino's WiFi.begin() and Wire's pins among them. The first names
+  # are the check's own.
+  bugprone-easily-swappable-parameters.ModelImplicitConversions: false
+  bugprone-easily-swappable-parameters.IgnoredParameterNames: >-
+    "";iterator;Iterator;begin;Begin;end;End;first;First;last;Last;lhs;LHS;rhs;RHS;column;row;red;green;blue;year;month;day;hour;minute;second;ssid;password;pin_sda;pin_scl
   # Three numbers that a name would only spell out: the bits of a byte, the base of a decimal
   # digit and the largest byte. 1 to 4 are the check's own; 0 it never reports.
   readability-magic-numbers.IgnoredIntegerValues: '1;2;3;4;8;10;255'

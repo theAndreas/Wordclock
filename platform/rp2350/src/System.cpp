@@ -129,6 +129,8 @@ utl::Status ReadStoredString(char const* key, utl::span<char> string) {
  * it only once every byte is written, which LittleFS does in one step: a write that stops part way
  * used to leave the part as the value, a password nobody had chosen.
  */
+// Every caller passes one of the k...Key constants as the key, which a swap would show.
+// NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
 utl::Status WriteStoredString(char const* key, char const* string) {
   if (!IsCredentialStoreReady()) {
     return SystemError::kNotStored;

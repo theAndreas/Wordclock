@@ -184,6 +184,8 @@ constexpr CurrentType GetCurrentAtFullBrightnessMicroAmps(uint8_t led_count, uin
  *         if the lit pixels at full brightness fit what is left of it, and else what is left times
  *         256 over their current at full brightness, rounded down.
  */
+// The count of LEDs is the configuration's at every caller, a name in capitals beside a count.
+// NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
 constexpr uint8_t ToBrightnessLimit(uint8_t led_count, uint8_t lit_pixels, uint16_t channel_sum) {
   CurrentType const available{internal::GetAvailableMicroAmps(led_count)};
   CurrentType const at_full{internal::GetLitCurrentAtFullMicroAmps(lit_pixels, channel_sum)};

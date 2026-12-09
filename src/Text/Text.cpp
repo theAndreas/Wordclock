@@ -355,6 +355,8 @@ void Text::SetCharFontHorizontal(uint8_t column, uint8_t row,
 }
 
 template <typename RowType>
+// A row on the grid and the width of a glyph, which its one caller takes from the glyph itself.
+// NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
 void Text::SetCharRow(RowType char_row, uint8_t column, uint8_t row_abs, uint8_t font_width) {
   // Only the part of the row that lies on the grid is written, so no write can fail.
   for (uint_fast8_t font_column{0u}; font_column < font_width; font_column++) {

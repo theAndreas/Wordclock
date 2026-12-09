@@ -35,6 +35,9 @@ void SetRoom(Illuminance::IlluminanceType lux) {
   Illuminance::GetInstance().Task();
 }
 
+// The lower bound before the upper, as a range is written; a case that swaps them does so on
+// purpose.
+// NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
 void SetBounds(Illuminance::IlluminanceType dark, Illuminance::IlluminanceType bright) {
   Illuminance::GetInstance().SetCalibrationValuesMinValue(dark);
   Illuminance::GetInstance().SetCalibrationValuesMaxValue(bright);
