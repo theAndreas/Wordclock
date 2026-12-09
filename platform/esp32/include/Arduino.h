@@ -87,6 +87,7 @@ inline Stream& HardwarePort() { return Serial; }
  *
  * \param[in] baud_rate The baud rate.
  */
+// NOLINTNEXTLINE(google-runtime-int): the type of the core's Serial.begin()
 inline void HardwarePortBegin(unsigned long baud_rate) {  // NOLINT(runtime/int)
   Serial.begin(baud_rate);
 }

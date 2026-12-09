@@ -1,7 +1,15 @@
-# The platform's .clang-tidy, less one check that reads wrong here:
+# The platform's .clang-tidy, less the checks that read wxWidgets wrong:
 #
-# clang-diagnostic-enum-enum-conversion: wxWidgets' sizer flags are enumerators of several
-#   enumerations, which a call takes ORed together, wxALL | wxEXPAND; that is how the library
-#   is written, and a cast on each would say nothing.
+# clang-diagnostic-enum-enum-conversion, bugprone-suspicious-enum-usage: wxWidgets' sizer and
+#   style flags are enumerators of several enumerations, which a call takes ORed together,
+#   wxALL | wxEXPAND or wxLEFT | wxTOP; that is how the library is written, and a cast on each
+#   would say nothing.
+# cppcoreguidelines-owning-memory: it wants what new hands out held as gsl::owner<>, and there
+#   is no GSL here. A wxWidgets control or sizer is made by new and deleted by the window it is
+#   given to, so the pointer kept to one is rightly not its owner; an owner<T> of our own,
+#   written for the check alone, would say nothing the code does not.
 InheritParentConfig: true
-Checks: '-clang-diagnostic-enum-enum-conversion'
+Checks: >
+  -clang-diagnostic-enum-enum-conversion,
+  -bugprone-suspicious-enum-usage,
+  -cppcoreguidelines-owning-memory

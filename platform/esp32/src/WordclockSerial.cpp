@@ -30,6 +30,7 @@
  * that detail into the interface.
  */
 // NOLINTBEGIN(readability-convert-member-functions-to-static)
+// NOLINTNEXTLINE(google-runtime-int): the type of Arduino's begin(), as in the header
 void WordclockSerial::begin(unsigned long baud_rate) {  // NOLINT(runtime/int)
   wordclock_platform::HardwarePortBegin(baud_rate);
 }
