@@ -7,7 +7,7 @@ this profile where a target decides; the ids here start with `AVR-`.
 
 ## What the target is
 
-| What | On the AVR (ATmega328P as the measure) | Consequence |
+| What | On the AVR (ATmega328P as the measure; the image is built for the AVR128DA48, whose RAM and flash its data sheet gives) | Consequence |
 |---|---|---|
 | `int` | 16 bits | Fixed widths (T-1); an overflow the host does not show |
 | RAM, flash | 2 KiB, 32 KiB | No recursion (FN-6), the cost of an entity in its block (M-6) |
@@ -17,13 +17,13 @@ this profile where a target decides; the ids here start with `AVR-`.
 | Exceptions, RTTI | None; avr-g++ has no runtime for them, a program is built with `-fno-exceptions -fno-rtti` | M-2 |
 | Heap | `malloc` exists, but fragments 2 KiB | M-1 |
 | The table of `virtual` functions | Copied from flash into RAM at start, per class | C-6 |
-| Compiler | avr-gcc of Ubuntu's gcc-avr, 14, `gnu++11` | The least standard; `[[nodiscard]]` as `WORDCLOCK_NODISCARD` (FN-10) |
+| Compiler | avr-gcc of Ubuntu's gcc-avr, 14, `gnu++17` | `[[nodiscard]]` as it is (FN-10) |
 
 ## Rules
 
 | Id | Rule | Checked by |
 |---|---|---|
-| AVR-1 | Constant text and tables lie in flash, as `PROGMEM`, and are read with `pgm_read_*`; a text as `PSTR("...")`. Flash and RAM are two address spaces: a pointer into flash read as if into RAM reads wrong data, and only SelfCheck shows it. | Review, `make self-check` |
+| AVR-1 | Constant text and tables lie in flash, as `PROGMEM`, and are read with `pgm_read_*`; a text as `PSTR("...")`. Flash and RAM are two address spaces: a pointer into flash read as if into RAM reads wrong data, and only the board shows it. | Review |
 | AVR-2 | A critical section is `ATOMIC_BLOCK(ATOMIC_RESTORESTATE)` from `<util/atomic.h>`, which restores the interrupt flag as it was. The AVR reads 8 bits in one access: a shared `uint16_t` or wider is read in one (H-6). | Review |
 | AVR-3 | Registers and bits by the names of `<avr/io.h>`: `Bit<uint8_t>::SetBits(TIMSK1, _BV(TOIE1))` (H-4, H-9). | Review |
 | AVR-4 | Time from a timer of the program's, handed to the library as its clock (H-2, H-3); a counter of milliseconds in 32 bits overflows after 49 days. | Review, a test across the overflow |
