@@ -13,46 +13,23 @@ at the end, one line and a link each. The one measurement that no header owns is
 
 ## Next
 
-### 1. A Bluetooth transport for the command set
+### 1. A first board
 
-A fourth consumer of a command set that already has three, so the parser and the
-catalog would not move at all. ednieuw's clock does this over the Nordic UART service
-with NimBLE, reachable from a phone and from a browser terminal, and the same
-single-letter commands arrive over it as over the serial line.
+No backend has driven a strip yet. Each builds, links and passes its host suite, and none of
+that says whether a WS2812 latches what was sent, so everything below this item stands on
+hardware that has not run it. It is first because nothing a running clock gains elsewhere
+counts until a clock runs. What each board has to show is in its README's gaps rather than
+repeated here:
 
-What it is *not* is first-boot provisioning — that is settled with an access point, and
-a clock already serving its console over WiFi gains nothing from a second way to do the
-same thing. Its value is the clock **already on the wall**: no cable reaches it, and a
-WiFi it can no longer join is exactly the fault that leaves no way in. Bluetooth answers
-when the network does not.
+- **AVR128DA48** ([Gaps](../platform/avr-dx/README.md#gaps)): the two pulse widths and the
+  CCL on an oscilloscope, the three faults found by reading the code confirmed, and the TCA0
+  timer's period, which has not run on hardware either.
+- **ESP32-S3** ([Gaps](../platform/esp32/README.md#gaps)): the pulse timing on a strip, the
+  BH1750 answering on its bus, SNTP arriving.
+- **Pico 2 W** ([Gaps](../platform/rp2350/README.md#gaps)): the credentials of
+  `WordclockSecrets.h` run rather than only compiled.
 
-It belongs on the platform seam rather than in the core, with the same honesty as the
-power switch: the ESP32-S3 and the Pico 2 W have a radio, the AVR128DA48 has none, and
-the simulator would have to fake one — so a backend that cannot do it says so rather
-than being compiled out.
-
-### 2. MQTT and Home Assistant discovery
-
-The one feature of the comparison projects a user would notice missing: a clock that
-dims with the rest of the house rather than on its own schedule. Both have it,
-ednieuw's over the JSON light schema.
-
-It fits the architecture better than its size suggests — another transport onto the
-existing command set, like the Bluetooth item — but it is not free the way that one is:
-it needs a broker to talk to, a reconnect policy for when the broker is the thing that
-is down, and a discovery payload that has to keep agreeing with what Home Assistant
-expects across its releases. That last part is the real cost, because it is upkeep
-rather than work. Wanted, but after the Bluetooth transport, and only if the house it
-joins actually runs a broker.
-
-### 3. Ambilight
-
-A second strip with its own colour and timer.
-
-## Waiting on a board
-
-Neither of these is settled by a build, and writing them before the hardware exists
-would be guessing at what the measurement says.
+Two changes wait on this, because a build cannot settle them:
 
 - **Feed the ESP32's RMT channel by DMA.** Today the frame is refilled from the driver's
   interrupt, so the strip's timing depends on that interrupt being served: a block holds
@@ -72,6 +49,38 @@ would be guessing at what the measurement says.
   exercised on the host against stand-ins for LittleFS and PicoOTA, on both networked
   backends. What has not happened is a loader booting into something it was sent. Until
   it does, the feature is tested and not proven.
+
+### 2. A Bluetooth transport for the command set
+
+A fourth consumer of a command set that already has three, so the parser and the
+catalog would not move at all. ednieuw's clock does this over the Nordic UART service
+with NimBLE, reachable from a phone and from a browser terminal, and the same
+single-letter commands arrive over it as over the serial line.
+
+What it is *not* is first-boot provisioning — that is settled with an access point, and
+a clock already serving its console over WiFi gains nothing from a second way to do the
+same thing. Its value is the clock **already on the wall**: no cable reaches it, and a
+WiFi it can no longer join is exactly the fault that leaves no way in. Bluetooth answers
+when the network does not.
+
+It belongs on the platform seam rather than in the core, with the same honesty as the
+power switch: the ESP32-S3 and the Pico 2 W have a radio, the AVR128DA48 has none, and
+the simulator would have to fake one — so a backend that cannot do it says so rather
+than being compiled out.
+
+### 3. MQTT and Home Assistant discovery
+
+The one feature of the comparison projects a user would notice missing: a clock that
+dims with the rest of the house rather than on its own schedule. Both have it,
+ednieuw's over the JSON light schema.
+
+It fits the architecture better than its size suggests — another transport onto the
+existing command set, like the Bluetooth item — but it is not free the way that one is:
+it needs a broker to talk to, a reconnect policy for when the broker is the thing that
+is down, and a discovery payload that has to keep agreeing with what Home Assistant
+expects across its releases. That last part is the real cost, because it is upkeep
+rather than work. Wanted, but after the Bluetooth transport, and only if the house it
+joins actually runs a broker.
 
 ## Waiting on something outside the repository
 
@@ -98,7 +107,41 @@ template argument.
 core's name and API, bound per backend to a port of its own. An interface of its own for it is
 worth taking when a second console, the Bluetooth transport above, asks for one.
 
-## An idea, not a plan
+**Code that Utl has.** "Utl before your own" in [AGENTS.md](../AGENTS.md) moves it onto Utl, or
+has it say beside it why Utl's will not do; these do neither yet:
+
+- **The AVR console's two queues** in `platform/avr-dx/src/WordclockPlatform.cpp`, a ring of a
+  head, a tail and a buffer each, between the USART's interrupts and the tick: one producer and
+  one consumer on one core, which is `utl::spsc_queue`. The receive queue of 128 fits it as it
+  is; the transmit queue of 256 is twice the most `spsc_queue` holds, so it either shrinks, if
+  the help text fits half of it, or says so.
+- **The clock chip's temperature**, a value and a `temperature_valid_` beside it, in the DS3231
+  of `platform/arduino/`, of `platform/avr-dx/` and of the simulator: `utl::optional`.
+- **Text in flash printed a byte at a time** through `pgm_read_byte()`, in the AVR's
+  `SerialPort::print()` and `Print::print()` and the simulator's `Print::print()`. Their
+  comment says no view reads flash, which `utl::flash_string_view` does; what is left of the
+  reason is that a view finds the length first, a second pass, which wants a measurement before
+  it stands.
+
+Two more, where Utl's may not do:
+
+- **The web server's input to the console** on the ESP32 and the RP2350 is a queue of its own
+  with `std::atomic` indices. On the ESP32 the producer is the web server's task, which may run
+  on the other core, and `utl::spsc_queue` is for one core, its fences the compiler's and not
+  the processor's: a reason that holds, but the comment on the indices does not name Utl's. On
+  the RP2350 the producer is the low-priority interrupt of the CYW43's async context, which
+  `spsc_queue` is made for if it runs on the tick's core; which core that is decides between
+  moving it and writing the reason down.
+- **`string_tools` reads a number twice** when it is out of range: `utl::from_chars()` gives
+  no end with its error, and the parser has to go on behind the digits, so `SkipNumber()` and
+  `SkipFloat()` find it again. Settled when Utl's error carries the end.
+
+## Ideas, not plans
+
+**Ambilight.** A second strip behind the frame, with its own colour and timer. Nothing
+asks for it yet, and it is not small: a second data line on every backend, on the AVR a
+second CCL path beside the one the letters use, and a supply sized for both. Worth planning
+when somebody builds the frame it would light.
 
 **A second language in the word tables.** The mechanism is half here already: four
 German wordings switch at runtime through `Clock::ModeType`
@@ -159,5 +202,6 @@ it happened in.
 | **One way in** — a preset for every CMake build, and a Makefile over them and everything else: `make check` is what CI runs, and the workflows call nothing but its targets | [Makefile](../Makefile), [CMakePresets.json](../CMakePresets.json) |
 | **The pins update themselves** — Dependabot for the actions, `uv.lock` and `package-lock.json`, weekly, a week after a release; what it cannot read is named there | [dependabot.yml](../.github/dependabot.yml) |
 | **The two web pages are linted** — html-validate and eslint; the first run found both pages without a doctype, in quirks mode in every browser | [.htmlvalidate.mjs](../.htmlvalidate.mjs), [eslint.config.mjs](../eslint.config.mjs) |
+| **Onto Utl** — its `Bit`, `Min` and `Max`, `all_of` and `any_of`, `from_chars`, `variant` and `flash_span` in place of the project's own, and the AVR's shims of `<limits>` and `<type_traits>` gone | *Utl before your own* in [AGENTS.md](../AGENTS.md) |
 | **Every failure says why** — Utl's `Status` and `Result` with a group of codes per module, in place of a bare ok or not ok | *Errors* in [AGENTS.md](../AGENTS.md) |
 | **Every clang-tidy check of the template weighed** — on, on with options or a `NOLINT` where a reason holds, or off in the one folder it lives in; four off for good | [.clang-tidy](../.clang-tidy) and the `.clang-tidy` of each backend |
