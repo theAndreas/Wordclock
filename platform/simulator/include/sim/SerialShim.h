@@ -26,12 +26,16 @@
  * Declared rather than included: utl/string_view.h includes one of Utl's error groups, which
  * includes Arduino.h, which includes this header before it has declared the Print the group
  * needs. Inject() only declares it, and SerialShim.cpp includes it.
+ *
+ * The names are Utl's, spelled as Utl spells them and documented there.
  */
+/*! \cond */
 namespace utl {
 template <typename CharT>
-class basic_string_view;
-using string_view = basic_string_view<char>;
+class basic_string_view;                      // NOLINT(readability-identifier-naming)
+using string_view = basic_string_view<char>;  // NOLINT(readability-identifier-naming)
 }  // namespace utl
+/*! \endcond */
 
 /*!
  * \brief The serial port of the simulator: the firmware's prints go into the window's output field,

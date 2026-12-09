@@ -389,8 +389,7 @@ esp_err_t HandleSocket(httpd_req_t* request) {
 
   // The terminator and the empty-frame case are WebFrontend's, so that a command coming off
   // a socket reaches the parser the same way on either backend.
-  WebFrontend::InjectCommand(
-      utl::string_view{reinterpret_cast<char const*>(payload.data()), frame.len});
+  WebFrontend::InjectCommand({reinterpret_cast<char const*>(payload.data()), frame.len});
 
   return ESP_OK;
 }

@@ -122,7 +122,7 @@ class WebSocket {
    * \param[in] payload The bytes to send.
    * \return The frame.
    * \warning A `payload` of 65536 bytes or more is not refused: the header then holds only its
-   * lowest 16 bits, and the frame is broken.
+   *          lowest 16 bits, and the frame is broken.
    */
   static std::string EncodeFrame(bool is_binary, std::string_view payload);
 

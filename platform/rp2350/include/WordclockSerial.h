@@ -54,13 +54,17 @@ using arduino::__FlashStringHelper;
  * which includes this one, so utl/status.h from here would reach its own error group half
  * read, and utl/string_view.h includes one. Inject() only declares them; its callers include
  * utl/status.h and utl/string_view.h themselves.
+ *
+ * The names are Utl's, spelled as Utl spells them and documented there.
  */
+/*! \cond */
 namespace utl {
 class Status;
 template <typename CharT>
-class basic_string_view;
-using string_view = basic_string_view<char>;
+class basic_string_view;                      // NOLINT(readability-identifier-naming)
+using string_view = basic_string_view<char>;  // NOLINT(readability-identifier-naming)
 }  // namespace utl
+/*! \endcond */
 
 // The configuration: what a build chooses, which CLAUDE.md keeps as #define.
 // NOLINTBEGIN(cppcoreguidelines-macro-usage)
