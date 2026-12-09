@@ -26,14 +26,14 @@ class FontChar {
 
  protected:
   /*! \brief Makes a glyph zero columns wide. */
-  constexpr FontChar() : width_{0u} {}
+  constexpr FontChar() noexcept : width_{0u} {}
 
   /*!
    * \brief Makes a glyph `width` columns wide.
    *
    * \param[in] width The width in columns.
    */
-  explicit constexpr FontChar(uint8_t width) : width_{width} {}
+  explicit constexpr FontChar(uint8_t width) noexcept : width_{width} {}
 
  public:
   /*! \brief Returns the width of the glyph in columns. */
@@ -62,11 +62,11 @@ class FontCharHorizontal : public FontChar {
    * \param[in] width The width in columns.
    * \param[in] rows The rows, from the top.
    */
-  constexpr FontCharHorizontal(uint8_t width, utl::array<RowType, RowsSize> rows)
+  constexpr FontCharHorizontal(uint8_t width, utl::array<RowType, RowsSize> rows) noexcept
       : FontChar{width}, rows_{rows} {}
 
   /*! \brief Makes an empty glyph: zero columns wide, every row cleared. */
-  constexpr FontCharHorizontal() : FontChar{0u}, rows_{} {}
+  constexpr FontCharHorizontal() noexcept : FontChar{0u}, rows_{} {}
 
   /*! \brief Returns the number of rows, RowsSize: the height of the font. */
   static constexpr uint8_t GetNumberOfRows() { return RowsSize; }
@@ -120,11 +120,11 @@ class FontCharVertical : public FontChar {
    * \param[in] width The width in columns.
    * \param[in] columns The columns, from the left.
    */
-  constexpr FontCharVertical(uint8_t width, utl::array<ColumnType, ColumnsSize> columns)
+  constexpr FontCharVertical(uint8_t width, utl::array<ColumnType, ColumnsSize> columns) noexcept
       : FontChar{width}, columns_{columns} {}
 
   /*! \brief Makes an empty glyph: zero columns wide, every column cleared. */
-  constexpr FontCharVertical() : FontChar{0}, columns_{} {}
+  constexpr FontCharVertical() noexcept : FontChar{0}, columns_{} {}
 
   /*!
    * \brief Returns the column at `index`.

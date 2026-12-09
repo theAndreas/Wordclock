@@ -44,11 +44,9 @@ Checks: >
   -bugprone-easily-swappable-parameters,
   -bugprone-std-namespace-modification,
   -bugprone-suspicious-enum-usage,
-  -cert-err58-cpp,
   -cppcoreguidelines-pro-type-union-access,
   -misc-header-include-cycle,
   -misc-include-cleaner,
-  -bugprone-throwing-static-initialization,
   -cppcoreguidelines-pro-type-reinterpret-cast,
   -google-runtime-float,
   -google-runtime-int,
@@ -107,9 +105,6 @@ Checks: >
 #   is a finding, and none lies anywhere else.
 # bugprone-suspicious-enum-usage: it reports every wxWidgets flag combination - wxLEFT | wxTOP is
 #   two enumerators of two enumerations, which is how that library is written.
-# cert-err58-cpp, bugprone-throwing-static-initialization: one check under two names. It reports
-#   the singletons and the PROGMEM tables, a static object whose constructor could throw. Nothing
-#   here throws, and the whole design is static objects.
 # cppcoreguidelines-pro-type-union-access: the AVR's 16-bit registers, which its vendor header
 #   declares as unions of the word and its two bytes, TCB0.CCMP among them.
 # cppcoreguidelines-pro-type-reinterpret-cast: a register or a buffer read as bytes is what a
