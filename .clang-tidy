@@ -93,14 +93,14 @@ Checks: >
 #   end. Every finding lies in the frameworks' headers, which the filter above does not keep out
 #   of this check.
 # misc-include-cleaner: a source leans on what its own header includes, as Google's rule allows
-#   and CLAUDE.md asks; the check wants every name's header included where it is used, which
+#   and AGENTS.md asks; the check wants every name's header included where it is used, which
 #   would put the headers of uint8_t and of utl::Status into nearly every file.
 # readability-redundant-casting: what it calls redundant is so where an int has 16 bits, as on
 #   the AVR, and needed where it has 32: int16_t arithmetic is int arithmetic on the AVR alone.
 # modernize-macro-to-enum: its fix is an unscoped enum, which coding-style.md T-7 never wants - a
 #   constant is static constexpr, a set of names an enum class. Every macro it reports,
 #   cppcoreguidelines-macro-usage reports as well, and that one is on: the configuration, which
-#   CLAUDE.md keeps as #define, stands in a NOLINTBEGIN block at the top of its header.
+#   AGENTS.md keeps as #define, stands in a NOLINTBEGIN block at the top of its header.
 WarningsAsErrors: '*'
 # clang's warnings beyond -Wall -Wextra, which tools/tidy.sh passes: what an IDE such as CLion
 # finds with its own analysis of the code, reported here by clang-tidy as clang-diagnostic-*

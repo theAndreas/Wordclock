@@ -22,7 +22,7 @@
 #include "utl/status.h"
 #include "utl/utility.h"
 
-// The configuration: what a build chooses, which CLAUDE.md keeps as #define.
+// The configuration: what a build chooses, which AGENTS.md keeps as #define.
 // NOLINTBEGIN(cppcoreguidelines-macro-usage)
 #ifndef DISPLAY_DATA_PIN
 /*!

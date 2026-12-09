@@ -14,7 +14,7 @@
 #include "Communication/error_message.h"
 #include "Message.h"
 
-// The configuration: what a build chooses, which CLAUDE.md keeps as #define.
+// The configuration: what a build chooses, which AGENTS.md keeps as #define.
 // NOLINTBEGIN(cppcoreguidelines-macro-usage)
 /*!
  * \brief The scheduler ticks between two calls of Communication::Task(), so 10 * 10 ms = 100 ms.

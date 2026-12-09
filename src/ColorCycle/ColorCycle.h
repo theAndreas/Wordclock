@@ -34,7 +34,7 @@
 
 #include "Pixel.h"
 
-// The configuration: what a build chooses, which CLAUDE.md keeps as #define.
+// The configuration: what a build chooses, which AGENTS.md keeps as #define.
 // NOLINTBEGIN(cppcoreguidelines-macro-usage)
 /*!
  * \brief Scheduler ticks per step of hue, so 100 * 10 ms is a step a second and 256 of those are a

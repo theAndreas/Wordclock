@@ -14,7 +14,7 @@
 #include "Animation.h"
 #include "utl/status.h"
 
-// The configuration: what a build chooses, which CLAUDE.md keeps as #define.
+// The configuration: what a build chooses, which AGENTS.md keeps as #define.
 // NOLINTBEGIN(cppcoreguidelines-macro-usage)
 /*!
  * \brief One less than the switches of the flicker; the display is switched off and on this many

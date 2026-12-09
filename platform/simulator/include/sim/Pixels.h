@@ -28,7 +28,7 @@
 #include "utl/result.h"
 #include "utl/status.h"
 
-// The configuration: what a build chooses, which CLAUDE.md keeps as #define.
+// The configuration: what a build chooses, which AGENTS.md keeps as #define.
 // NOLINTBEGIN(cppcoreguidelines-macro-usage)
 /*! \brief The number of LEDs of the strip. */
 #define PIXELS_NUMBER_OF_LEDS 110

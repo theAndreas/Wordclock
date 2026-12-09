@@ -14,7 +14,7 @@
 #include "Overlay.h"
 #include "utl/status.h"
 
-// The configuration: what a build chooses, which CLAUDE.md keeps as #define.
+// The configuration: what a build chooses, which AGENTS.md keeps as #define.
 // NOLINTBEGIN(cppcoreguidelines-macro-usage)
 #define OVERLAYS_SUPPORT_DATE 1 /*!< Whether the date overlay is built in. */
 /*! \brief Whether the temperature overlay is built in. */

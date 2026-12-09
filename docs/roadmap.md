@@ -159,5 +159,5 @@ it happened in.
 | **One way in** — a preset for every CMake build, and a Makefile over them and everything else: `make check` is what CI runs, and the workflows call nothing but its targets | [Makefile](../Makefile), [CMakePresets.json](../CMakePresets.json) |
 | **The pins update themselves** — Dependabot for the actions, `uv.lock` and `package-lock.json`, weekly, a week after a release; what it cannot read is named there | [dependabot.yml](../.github/dependabot.yml) |
 | **The two web pages are linted** — html-validate and eslint; the first run found both pages without a doctype, in quirks mode in every browser | [.htmlvalidate.mjs](../.htmlvalidate.mjs), [eslint.config.mjs](../eslint.config.mjs) |
-| **Every failure says why** — Utl's `Status` and `Result` with a group of codes per module, in place of a bare ok or not ok | *Errors* in [CLAUDE.md](../CLAUDE.md) |
+| **Every failure says why** — Utl's `Status` and `Result` with a group of codes per module, in place of a bare ok or not ok | *Errors* in [AGENTS.md](../AGENTS.md) |
 | **Every clang-tidy check of the template weighed** — on, on with options or a `NOLINT` where a reason holds, or off in the one folder it lives in; four off for good | [.clang-tidy](../.clang-tidy) and the `.clang-tidy` of each backend |

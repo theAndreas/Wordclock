@@ -25,7 +25,7 @@
 #include "utl/span.h"
 #include "utl/status.h"
 
-// The configuration: what a build chooses, which CLAUDE.md keeps as #define.
+// The configuration: what a build chooses, which AGENTS.md keeps as #define.
 // NOLINTBEGIN(cppcoreguidelines-macro-usage)
 /* Both are limited to 15 characters by NVS. */
 /*! \brief The NVS namespace the blob is kept in. */

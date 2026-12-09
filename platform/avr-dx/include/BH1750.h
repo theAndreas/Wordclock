@@ -25,7 +25,7 @@
 #include "utl/status.h"
 #include "utl/utility.h"
 
-// The configuration: what a build chooses, which CLAUDE.md keeps as #define.
+// The configuration: what a build chooses, which AGENTS.md keeps as #define.
 // NOLINTBEGIN(cppcoreguidelines-macro-usage)
 /* The datasheet's two addresses, selected by the ADDR pin: low is 0x23, high is 0x5C. */
 /*! \brief The bus address of the sensor with its ADDR pin low, the one the driver talks to. */

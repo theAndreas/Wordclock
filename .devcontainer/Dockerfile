@@ -25,7 +25,7 @@ FROM ${BASE_IMAGE}
 # simulator behind them, and the simulator opens a window wherever it runs.
 # imagemagick, xdotool and x11-utils are not needed to build or run the simulator.
 # They let an agent screenshot the running window to check a layout change instead of
-# having to ask; see "Screenshotting the simulator" in CLAUDE.md.
+# having to ask; see "Screenshotting the simulator" in AGENTS.md.
 # librsvg2-bin is what assets/generate_icons.sh actually rasterises with. ImageMagick does
 # not draw SVG itself - it hands the file to rsvg-convert, which is a separate package that
 # librsvg2-2 does not bring - so without this the script fails with "delegate failed" and a

@@ -32,7 +32,7 @@
 #include "utl/status.h"
 #include "utl/utility.h"
 
-// The configuration: what a build chooses, which CLAUDE.md keeps as #define.
+// The configuration: what a build chooses, which AGENTS.md keeps as #define.
 // NOLINTBEGIN(cppcoreguidelines-macro-usage)
 /*!
  * \brief 1 gives TCA0 an instance, `Timer<TimerA0>`, and an overflow ISR.

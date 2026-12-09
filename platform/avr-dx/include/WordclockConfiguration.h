@@ -13,7 +13,7 @@
 #ifndef WORDCLOCK_PLATFORM_AVR_DX_INCLUDE_WORDCLOCKCONFIGURATION_H_
 #define WORDCLOCK_PLATFORM_AVR_DX_INCLUDE_WORDCLOCKCONFIGURATION_H_
 
-// The configuration: what a build chooses, which CLAUDE.md keeps as #define.
+// The configuration: what a build chooses, which AGENTS.md keeps as #define.
 // NOLINTBEGIN(cppcoreguidelines-macro-usage)
 /*!
  * \brief The baud rate of the console on USART1.

@@ -15,7 +15,7 @@
 #include "utl/result.h"
 #include "utl/utility.h"
 
-// The configuration: what a build chooses, which CLAUDE.md keeps as #define.
+// The configuration: what a build chooses, which AGENTS.md keeps as #define.
 // NOLINTBEGIN(cppcoreguidelines-macro-usage)
 /*! \brief The number of columns of the letter grid. */
 #define DISPLAY_CHARACTERS_NUMBER_OF_COLUMNS 11u

@@ -21,7 +21,7 @@
 #include "utl/status.h"
 #include "utl/utility.h"
 
-// The configuration: what a build chooses, which CLAUDE.md keeps as #define.
+// The configuration: what a build chooses, which AGENTS.md keeps as #define.
 // NOLINTBEGIN(cppcoreguidelines-macro-usage)
 /*! \brief The bus address of the sensor; not used, as the simulator opens no bus. */
 #define BH1750_I2C_ADDR 0x76u
