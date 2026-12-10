@@ -620,7 +620,7 @@ TEST(WebTest, TakesNoCommandWhoseEndDoesNotFit) {
     static_cast<void>(port.read());
   }
 
-  std::string const waiting(WORDCLOCK_SERIAL_INJECT_BUFFER_SIZE - 1u - 5u, 'w');
+  std::string const waiting(WordclockSerial::GetInjectCapacity() - 5u, 'w');
   ASSERT_TRUE(port.Inject(utl::string_view{waiting.data(), waiting.size()}).IsOk())
       << "the buffer is filled to its last slots";
   WebFrontend::InjectCommand("3 -B7");

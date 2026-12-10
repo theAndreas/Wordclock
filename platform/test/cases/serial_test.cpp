@@ -324,7 +324,7 @@ TEST(SerialTest, RefusesAnInjectionItCannotTake) {
       << "and so is one of a length of none";
 
   /* a full buffer refuses rather than overwriting a command in flight */
-  std::string too_much(WORDCLOCK_SERIAL_INJECT_BUFFER_SIZE + 8u, 'x');
+  std::string too_much(WordclockSerial::GetInjectCapacity() + 8u, 'x');
   EXPECT_EQ(port.Inject(utl::string_view{too_much.data(), too_much.size()}),
             CommunicationError::kBufferFull)
       << "an overlong injection is refused";
@@ -337,8 +337,8 @@ TEST(SerialTest, RefusesAnInjectionItCannotTake) {
 TEST(SerialTest, TakesNoneOfARefusedInjection) {
   WordclockSerial& port{Port()};
 
-  std::string const waiting(WORDCLOCK_SERIAL_INJECT_BUFFER_SIZE / 2u, 'w');
-  std::string const refused(WORDCLOCK_SERIAL_INJECT_BUFFER_SIZE / 2u, 'x');
+  std::string const waiting(WordclockSerial::GetInjectCapacity() / 2u, 'w');
+  std::string const refused(WordclockSerial::GetInjectCapacity() - waiting.size() + 1u, 'x');
   ASSERT_TRUE(port.Inject(utl::string_view{waiting.data(), waiting.size()}).IsOk())
       << "half the buffer is filled";
   EXPECT_EQ(port.Inject(utl::string_view{refused.data(), refused.size()}),
@@ -348,12 +348,12 @@ TEST(SerialTest, TakesNoneOfARefusedInjection) {
       << "and takes none of its characters, leaving those that waited before it";
 }
 
-// What fits exactly is taken: the slot the ring keeps empty is the only one not offered.
+// What fits exactly is taken: every place the input offers is used.
 TEST(SerialTest, TakesAnInjectionThatFitsExactly) {
   WordclockSerial& port{Port()};
 
-  std::string const waiting(WORDCLOCK_SERIAL_INJECT_BUFFER_SIZE / 2u, 'w');
-  std::string const exactly(WORDCLOCK_SERIAL_INJECT_BUFFER_SIZE / 2u - 1u, 'e');
+  std::string const waiting(WordclockSerial::GetInjectCapacity() / 2u, 'w');
+  std::string const exactly(WordclockSerial::GetInjectCapacity() - waiting.size(), 'e');
   ASSERT_TRUE(port.Inject(utl::string_view{waiting.data(), waiting.size()}).IsOk())
       << "half the buffer is filled";
   EXPECT_TRUE(port.Inject(utl::string_view{exactly.data(), exactly.size()}).IsOk())

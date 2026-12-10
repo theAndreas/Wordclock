@@ -123,15 +123,8 @@ has it say beside it why Utl's will not do; these do neither yet:
   reason is that a view finds the length first, a second pass, which wants a measurement before
   it stands.
 
-Two more, where Utl's may not do:
+One more, where Utl's may not do:
 
-- **The web server's input to the console** on the ESP32 and the RP2350 is a queue of its own
-  with `std::atomic` indices. On the ESP32 the producer is the web server's task, which may run
-  on the other core, and `utl::spsc_queue` is for one core, its fences the compiler's and not
-  the processor's: a reason that holds, but the comment on the indices does not name Utl's. On
-  the RP2350 the producer is the low-priority interrupt of the CYW43's async context, which
-  `spsc_queue` is made for if it runs on the tick's core; which core that is decides between
-  moving it and writing the reason down.
 - **`string_tools` reads a number twice** when it is out of range: `utl::from_chars()` gives
   no end with its error, and the parser has to go on behind the digits, so `SkipNumber()` and
   `SkipFloat()` find it again. Settled when Utl's error carries the end.

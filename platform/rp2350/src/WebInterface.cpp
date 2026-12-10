@@ -31,10 +31,9 @@
 
 /*
  * A frame goes into the port's input with its end in one piece, all of it or none, so the input
- * has to hold the longest frame and its end beside the slot the ring keeps empty: a smaller one
- * would drop every long frame.
+ * has to hold the longest frame and its end: a smaller one would drop every long frame.
  */
-static_assert((WORDCLOCK_SERIAL_INJECT_BUFFER_SIZE - 1u) >= (WEB_FRONTEND_MAX_FRAME_LENGTH + 1u),
+static_assert(WordclockSerial::GetInjectCapacity() >= (WEB_FRONTEND_MAX_FRAME_LENGTH + 1u),
               "WebInterface: the inject buffer cannot hold the longest frame and its end");
 
 namespace {

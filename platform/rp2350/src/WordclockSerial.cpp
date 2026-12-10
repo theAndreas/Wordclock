@@ -18,9 +18,30 @@
 #include "CommunicationError.h"
 #include "utl/array.h"
 #include "utl/charconv.h"
+#include "utl/optional.h"
 #include "utl/result.h"
+#include "utl/spsc_queue.h"
 #include "utl/status.h"
 #include "utl/string_view.h"
+
+namespace {
+/*
+ * The characters injected and not read yet. Here rather than a member, as the header would have
+ * to include utl/spsc_queue.h, whose errors include Arduino.h and so the header itself.
+ *
+ * One producer - the web socket's event handler - and one consumer, the firmware's tick, on one
+ * core, which is what utl::spsc_queue is for: the handler runs from lwIP's callbacks, which
+ * arduino-pico runs in the CYW43's async context - its low-priority interrupt, or nested in a call
+ * of loop()'s into lwIP as it lets the context go - and that context belongs to the core that set
+ * it up. initVariant() sets it up on core 0 before setup(), and loop()
+ * runs on core 0 too, as this firmware has no setup1() or loop1() to start core 1. A loop1() that
+ * reads Serial, or a second injecting context, would break that and need a lock here.
+ */
+utl::spsc_queue<char, WORDCLOCK_SERIAL_INJECT_BUFFER_SIZE> injected;
+
+static_assert(decltype(injected)::capacity() == WordclockSerial::GetInjectCapacity(),
+              "WordclockSerial: the capacity it reports is the queue's");
+}  // namespace
 
 /*
  * Instance methods, though some of them read no member: they are the interface the
@@ -35,33 +56,23 @@ void WordclockSerial::begin(unsigned long baud_rate) {  // NOLINT(runtime/int)
   wordclock_platform::HardwarePortBegin(baud_rate);
 }
 
-// Written by the producer only, which is what keeps this free of a lock - see the note on
-// the indices in the header.
 utl::Status WordclockSerial::Inject(utl::string_view text) {
   if (text.empty()) {
     return CommunicationError::kNoCharacters;
   }
 
-  size_t head{inject_head_.load(std::memory_order_relaxed)};
-  size_t const tail{inject_tail_.load(std::memory_order_acquire)};
-  size_t const waiting{utl::Bit<size_t>::ReadBitGroup(head - tail, kInjectBufferSize - 1u)};
-
   /*
    * All of it or none: a part taken without the end of its command would be read together with
-   * the command after it. One slot stays empty, which is what tells a full buffer from an empty
-   * one. The reader only ever frees slots, so the room measured here is there to the end.
+   * the command after it. The reader only ever frees room, so the room measured here is there to
+   * the end, and no push below can find the queue full.
    */
-  if (text.size() > (kInjectBufferSize - 1u - waiting)) {
+  if (text.size() > (injected.capacity() - injected.size())) {
     return CommunicationError::kBufferFull;
   }
 
   for (char const character : text) {
-    inject_buffer_[head] = character;
-    head = NextIndex(head);
+    static_cast<void>(injected.push(character));
   }
-  // Published after the characters, so the reader cannot see the index move ahead of the data
-  // it points at.
-  inject_head_.store(head, std::memory_order_release);
 
   return utl::Status::Ok();
 }
@@ -73,7 +84,7 @@ int WordclockSerial::available() const {
     return from_port;
   }
 
-  return IsInjectEmpty() ? 0 : 1;
+  return injected.empty() ? 0 : 1;
 }
 
 int WordclockSerial::read() {
@@ -82,8 +93,9 @@ int WordclockSerial::read() {
   if (port.available() > 0) {
     return port.read();
   }
-  if (!IsInjectEmpty()) {
-    return static_cast<unsigned char>(ReadInjected());
+  utl::optional<char> const character{injected.pop()};
+  if (character) {
+    return static_cast<unsigned char>(*character);
   }
 
   return -1;
@@ -153,17 +165,6 @@ void WordclockSerial::println(__FlashStringHelper const* text) {
 
 void WordclockSerial::flush() { wordclock_platform::HardwarePort().flush(); }
 // NOLINTEND(readability-convert-member-functions-to-static)
-
-char WordclockSerial::ReadInjected() {
-  size_t const tail{inject_tail_.load(std::memory_order_relaxed)};
-  char const character{inject_buffer_[tail]};
-
-  // Published after the character was taken, so the producer cannot refill the slot
-  // while it is still being read.
-  inject_tail_.store(NextIndex(tail), std::memory_order_release);
-
-  return character;
-}
 
 /*
  * Collects the line the sink will be handed. A line that outgrows the buffer is flushed early

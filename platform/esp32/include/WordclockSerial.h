@@ -134,6 +134,11 @@ class WordclockSerial {
    * only its own index and reads only the other's. esp_http_server serves its handlers
    * from a single task, so the one-producer premise holds; a second injecting task
    * would break it and would need a mutex here.
+   *
+   * Not a utl::spsc_queue, which is for one core: its counts are volatile bytes and its fences
+   * the compiler's, which order nothing between two cores. The server's task runs on core 0,
+   * pinned by WebInterface's MakeServerConfig(), and loop()'s on the core Arduino runs it on, 1 on
+   * the S3, so it takes std::atomic, whose acquire and release order the processor too.
    */
   std::atomic<size_t> inject_head_{0u};
   std::atomic<size_t> inject_tail_{0u};
@@ -181,6 +186,14 @@ class WordclockSerial {
    */
   // NOLINTNEXTLINE(google-runtime-int): the type of Arduino's begin(), which it stands in for
   void begin(unsigned long baud_rate);  // NOLINT(readability-identifier-naming,runtime/int)
+
+  /*!
+   * \brief Returns the most characters the input holds, injected and not read yet.
+   *
+   * What Inject() takes at most when nothing waits.
+   */
+  // One less than the buffer: the slot the ring keeps empty tells a full buffer from an empty one.
+  static constexpr size_t GetInjectCapacity() { return kInjectBufferSize - 1u; }
 
   /*!
    * \brief Installs the function every finished output line goes to.
