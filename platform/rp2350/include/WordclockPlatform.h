@@ -3,11 +3,12 @@
 
 /*!
  * \file
- * \brief What the firmware asks of a target: tables and text in flash, the console and the Print
- *        that Utl's errors print through.
+ * \brief What the firmware asks of a target: tables and text in flash and the Print that Utl's
+ *        errors print through.
  *
- * On this backend the Arduino core provides all three. Arduino.h beside this header includes the
- * core's and binds Serial to WordclockSerial.
+ * On this backend the Arduino core provides both. Arduino.h beside this header includes the core's
+ * and binds Serial to WordclockSerial, which this backend's console, console.h, prints to and
+ * reads from.
  */
 
 #ifndef WORDCLOCK_PLATFORM_RP2350_INCLUDE_WORDCLOCKPLATFORM_H_

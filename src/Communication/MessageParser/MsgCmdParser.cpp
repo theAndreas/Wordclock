@@ -8,6 +8,7 @@
 
 #include "MsgCmdParser.h"
 
+#include "Communication/console.h"
 #include "MsgCmdAnimationParser.h"
 #include "MsgCmdClockModeParser.h"
 #include "MsgCmdColorCycleParser.h"
@@ -118,5 +119,5 @@ void MsgCmdParser::Parse() {
       break;
   }
 
-  Serial.println();
+  console::PrintLine();
 }

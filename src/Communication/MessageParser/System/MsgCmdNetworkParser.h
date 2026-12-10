@@ -142,7 +142,7 @@ class MsgCmdNetworkParser
     (void)System::GetInstance().GetNetworkSsid(stored_ssid);
 
     SendAnswerParameter(kSsidShortName, stored_ssid.data());
-    // Last field before the command parser's terminating println(), so no trailing
+    // Last field before the command parser ends the line, so no trailing
     // separator space.
     error_message::Send(status_, false);
   }

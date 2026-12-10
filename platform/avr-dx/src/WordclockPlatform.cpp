@@ -20,6 +20,7 @@
 #include <avr/interrupt.h>
 #include <avr/io.h>
 
+#include "Communication/console.h"
 #include "utl/array.h"
 #include "utl/bit.h"
 #include "utl/flash_string_view.h"
@@ -269,3 +270,28 @@ void SerialPort::flush() {
   }
 }
 // NOLINTEND(readability-convert-member-functions-to-static)
+
+// The console of console.h, bound to USART1.
+namespace console {
+
+utl::optional<char> Read() {
+  if (!Serial.available()) {
+    return utl::nullopt;
+  }
+  return static_cast<char>(Serial.read());
+}
+
+void Print(char character) { Serial.print(character); }
+
+void Print(char const* text) { Serial.print(text); }
+
+void Print(__FlashStringHelper const* text) { Serial.print(text); }
+
+void Print(int number) { Serial.print(number); }
+
+// A uint16_t is an unsigned int here, which the port prints as such.
+void Print(uint16_t number) { Serial.print(number); }
+
+void PrintLine() { Serial.println(); }
+
+}  // namespace console

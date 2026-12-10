@@ -15,11 +15,11 @@
 #include "utl/status.h"
 
 /*!
- * \brief The error answer: writes `Error=` and an error code to Serial, alone, with the short name
- *        of the option it is about, or behind the id of the call that refused.
+ * \brief The error answer: writes `Error=` and an error code to the console, alone, with the short
+ *        name of the option it is about, or behind the id of the call that refused.
  *
- * Every function writes straight to Serial. The answer takes one of three forms, CODE being the
- * number of the ErrorType, NAME the short name of the option and ID the number of the ApiType:
+ * Every function writes straight to the console. The answer takes one of three forms, CODE being
+ * the number of the ErrorType, NAME the short name of the option and ID the number of the ApiType:
  * - `Error=CODE`, from Send(ErrorType, bool) and Send(utl::Status const&, bool);
  * - `Error=CODE:NAME`, from Send(char, ErrorType, bool), Send(MsgParameter, ErrorType, bool) and
  *   CheckStatusAndSend(char, utl::Status const&, ErrorType, bool);

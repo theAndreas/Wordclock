@@ -125,7 +125,7 @@ class MsgCmdNightSwitchParser
     SendAnswerParameter(kStartMinuteShortName, night_switch.GetStartMinute());
     SendAnswerParameter(kEndHourShortName, night_switch.GetEndHour());
     SendAnswerParameter(kEndMinuteShortName, night_switch.GetEndMinute());
-    // Last field before the command parser's terminating println(), so no trailing
+    // Last field before the command parser ends the line, so no trailing
     // separator space.
     SendAnswerParameter(kBrightnessShortName, night_switch.GetNightBrightness(), false);
   }

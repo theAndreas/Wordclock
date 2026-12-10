@@ -3,11 +3,12 @@
 
 /*!
  * \file
- * \brief What the firmware asks of a target, on bare avr-libc: tables and text in flash, the
- *        console and the Print that Utl's errors print through.
+ * \brief What the firmware asks of a target, on bare avr-libc: tables and text in flash and the
+ *        Print that Utl's errors print through; and the Serial its console, console.h, is bound to.
  *
  * There is no Arduino core behind it. The seam asks for a handful of types, the flash-string
- * accessors and a Serial that can print and be read; all of that is a few dozen lines on avr-libc,
+ * accessors and a Serial that can print and be read, which the console of WordclockPlatform.cpp
+ * prints to and reads from; all of that is a few dozen lines on avr-libc,
  * and pulling in a whole Arduino core for it would cost far more than it saves. The names are the
  * Arduino core's, as the firmware and Utl are written against them; Arduino.h beside this header
  * includes it for Utl, which includes `<Arduino.h>`.

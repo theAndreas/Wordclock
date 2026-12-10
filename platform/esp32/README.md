@@ -218,9 +218,10 @@ place in the core to initialise the sensor from. Doing it lazily also retries, w
 what a sensor that is not answering yet after power-on needs.
 
 **A second front end reaches the same port.** `Communication` reads its commands one
-character at a time out of `Serial`, and every answer goes back through it, so a web
-socket needs no protocol of its own - it needs to reach that object. This platform's
-`Arduino.h` therefore includes the core's and then binds `Serial` to `WordclockSerial`,
+character at a time out of the console, `console.h`, which this backend binds to `Serial`, and
+every answer goes back through it, so a web socket needs no protocol of its own - it needs to
+reach `Serial`. This platform's `Arduino.h` therefore includes the core's and then binds `Serial`
+to `WordclockSerial`,
 which reads the UART first and injected characters second, and hands each finished line
 to a sink. Two consequences: the framework's own headers must be included **before** this
 `Arduino.h` in any platform source, or the macro reaches into them; and the core's header

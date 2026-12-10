@@ -12,10 +12,10 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include "Communication/console.h"
 #include "Communication/error_message.h"
 #include "Message.h"
 #include "Overlays.h"
-#include "WordclockPlatform.h"
 #include "utl/reference_wrapper.h"
 #include "utl/utility.h"
 
@@ -67,8 +67,8 @@ class MsgCmdParser {
   utl::reference_wrapper<Message const> incoming_message_;
 
   static void SendAnswer(CommandType command) {
-    Serial.print(utl::to_underlying(command));
-    Serial.print(kCommandParameterDelimiter);
+    console::Print(utl::to_underlying(command));
+    console::Print(kCommandParameterDelimiter);
   }
 
   static bool IsDecimalDigit(char character) { return (character >= '0') && (character <= '9'); }
@@ -143,7 +143,7 @@ class MsgCmdParser {
    * `SendAnswer()`, in this order: the errors of the options come first, as they are read, and
    * the fields of the answer behind them, as in `12 Error=3:V V=...`. CommandType::kNone is
    * answered with `Error=2`, error_message::ErrorType::kWrongCommand, and no number. Either way
-   * Serial.println() ends the line.
+   * console::PrintLine() ends the line.
    */
   void Parse();
 };

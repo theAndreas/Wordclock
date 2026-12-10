@@ -95,7 +95,7 @@ class MsgCmdClockModeParser
    */
   static void SendAnswer() {
     SendAnswerParameter(kModeOptionShortName, utl::to_underlying(Clock::GetInstance().GetMode()));
-    // Last field before the command parser's terminating println(), so no trailing
+    // Last field before the command parser ends the line, so no trailing
     // separator space.
     SendAnswerParameter(
         kShowItIsOptionShortName,

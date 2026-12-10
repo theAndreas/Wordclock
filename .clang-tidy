@@ -228,8 +228,10 @@ CheckOptions:
   # whole of it, which takes PROGMEM and memcpy_P from <avr/pgmspace.h>. A file
   # of src/ that names none of it, uint8_t alone, includes <stdint.h> instead.
   # The simulator is no target of tools/project.sh, so the check never reads
-  # with its headers, and none of them is listed.
-  misc-include-cleaner.IgnoreHeaders: '.*/cores/[^/]+/.*;.*/variants/.*;.*/avr/io[^/]*\.h;.*/avr/common\.h;.*/platform/[^/]+/include/(Arduino|WordclockPlatform)\.h;.*/avr/pgmspace\.h'
+  # with its headers, and none of them is listed. And ArduinoCore-API's api/,
+  # beside the RP2350's core rather than in it, where __FlashStringHelper of
+  # its F() is declared.
+  misc-include-cleaner.IgnoreHeaders: '.*/ArduinoCore-API/api/.*;.*/cores/[^/]+/.*;.*/variants/.*;.*/avr/io[^/]*\.h;.*/avr/common\.h;.*/platform/[^/]+/include/(Arduino|WordclockPlatform)\.h;.*/avr/pgmspace\.h'
   # Google's names (coding-style.md N-3), which readability-identifier-naming checks only once it is
   # told them; the same block in every project, so that every project names alike. Two exceptions
   # Google makes itself are general: an accessor is named like the variable it gives (group(),

@@ -8,7 +8,9 @@
 
 #include "Communication.h"
 
+#include "Communication/console.h"
 #include "MsgCmdParser.h"
+#include "utl/optional.h"
 
 void Communication::Task() {
   if (IsMessageComplete()) {
@@ -20,7 +22,7 @@ void Communication::Task() {
     if (is_message_too_long_) {
       // Outside the command parser's line framing, so it is a line of its own.
       error_message::Send(error_message::ErrorType::kMessageTooLong, false);
-      Serial.println();
+      console::PrintLine();
     } else {
       MsgCmdParser cmd_parser{incoming_message_};
       cmd_parser.Parse();
@@ -34,9 +36,8 @@ void Communication::Task() {
 }
 
 void Communication::AddMessagePart() {
-  while (Serial.available()) {
-    // get the new byte from uart
-    char const in_char{static_cast<char>(Serial.read())};
+  while (utl::optional<char> const read{console::Read()}) {
+    char const in_char{*read};
     // The end-of-message marker terminates the message but is not part of
     // it, so stop before appending it to the buffer.
     if (in_char == kEndOfMessageChar) {
