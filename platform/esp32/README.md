@@ -49,7 +49,7 @@ command instead.
 RMT driver `<driver/rmt_tx.h>`. The registry's `espressif32` does **not** provide it —
 version 7.0.1 still ships `framework-arduinoespressif32@3.20017`, which is core 2.0.17 on
 IDF 4.4, and the build fails on exactly that include. `platformio.ini` therefore pins the
-pioarduino fork of the platform, which carries core 3.3.11. Both halves of that were
+pioarduino fork of the platform, which carries core 3.x. Both halves of that were
 measured, not assumed.
 
 ### Verification status

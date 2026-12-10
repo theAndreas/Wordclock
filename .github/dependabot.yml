@@ -7,10 +7,13 @@
 # withdrawn or followed by a quick fix is usually so within days, and nothing here is urgent
 # enough to want the first hour of a new version. Security updates are not held back by it.
 #
-# What this cannot read, and so stays a pin somebody bumps by hand:
-# - the dev container's ARGs in .devcontainer/Dockerfile - the base image, which FROM takes
-#   through an ARG, gh with its checksums, and UV_VERSION, which the uv-sync action reads too;
-# - the PlatformIO platforms, which platformio.ini names by URL.
+# What this cannot read:
+# - the PlatformIO platforms and libraries, which platformio.ini names by URL: the workflow Pins
+#   moves them every week, those of PIN_FILES in tools/project.mk;
+# - grim in .devcontainer/Dockerfile, which the template moves and `copier update` brings;
+# - the dev container's other ARGs, which stay pins somebody bumps by hand: the base image, which
+#   FROM takes through an ARG, gh with its checksums, and UV_VERSION, which the uv-sync action
+#   reads too.
 version: 2
 updates:
   # The workflows and the composite actions under .github/actions, which call actions of their
