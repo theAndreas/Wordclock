@@ -108,22 +108,7 @@ core's name and API, bound per backend to a port of its own. An interface of its
 worth taking when a second console, the Bluetooth transport above, asks for one.
 
 **Code that Utl has.** "Utl before your own" in [AGENTS.md](../AGENTS.md) moves it onto Utl, or
-has it say beside it why Utl's will not do; these do neither yet:
-
-- **The AVR console's two queues** in `platform/avr-dx/src/WordclockPlatform.cpp`, a ring of a
-  head, a tail and a buffer each, between the USART's interrupts and the tick: one producer and
-  one consumer on one core, which is `utl::spsc_queue`. The receive queue of 128 fits it as it
-  is; the transmit queue of 256 is twice the most `spsc_queue` holds, so it either shrinks, if
-  the help text fits half of it, or says so.
-- **The clock chip's temperature**, a value and a `temperature_valid_` beside it, in the DS3231
-  of `platform/arduino/`, of `platform/avr-dx/` and of the simulator: `utl::optional`.
-- **Text in flash printed a byte at a time** through `pgm_read_byte()`, in the AVR's
-  `SerialPort::print()` and `Print::print()` and the simulator's `Print::print()`. Their
-  comment says no view reads flash, which `utl::flash_string_view` does; what is left of the
-  reason is that a view finds the length first, a second pass, which wants a measurement before
-  it stands.
-
-One more, where Utl's may not do:
+has it say beside it why Utl's will not do. One place does neither yet, where Utl's may not do:
 
 - **`string_tools` reads a number twice** when it is out of range: `utl::from_chars()` gives
   no end with its error, and the parser has to go on behind the digits, so `SkipNumber()` and

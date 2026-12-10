@@ -223,6 +223,5 @@ void DS3231::ReadTemperature() {
 
   if (ReadRegisters(kRegTemperatureMsb, registers).IsOk()) {
     temperature_ = ToTenths(utl::to_integer<int8_t>(registers[0u]), registers[1u]);
-    temperature_valid_ = true;
   }
 }

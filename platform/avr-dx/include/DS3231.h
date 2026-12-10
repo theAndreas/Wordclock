@@ -23,6 +23,7 @@
 #include "WordclockPlatform.h"
 #include "utl/bit.h"
 #include "utl/byte.h"
+#include "utl/optional.h"
 #include "utl/result.h"
 #include "utl/span.h"
 #include "utl/status.h"
@@ -95,10 +96,9 @@ class DS3231 {
   static constexpr uint8_t kTemperatureFractionGm{0b11u};
   static constexpr uint8_t kTemperatureFractionGp{6u};
 
-  TemperatureType temperature_{0};
   // Until the chip has answered once there is nothing to show, and the overlay stays
   // away rather than showing a zero that looks like a reading.
-  bool temperature_valid_{false};
+  utl::optional<TemperatureType> temperature_;
 
   static void StartBus();
   void ReadTemperature();
@@ -175,10 +175,7 @@ class DS3231 {
    *         there is none.
    */
   utl::Result<TemperatureType> GetTemperature() const {
-    if (!temperature_valid_) {
-      return TemperatureError::kNoReading;
-    }
-    return temperature_;
+    return temperature_.OkOr(TemperatureError::kNoReading);
   }
 
   /*!

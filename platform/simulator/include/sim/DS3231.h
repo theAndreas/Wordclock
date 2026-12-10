@@ -21,6 +21,7 @@
 
 #include "TemperatureError.h"
 #include "WordclockPlatform.h"
+#include "utl/optional.h"
 #include "utl/result.h"
 
 // The configuration: what a build chooses, which AGENTS.md keeps as #define.
@@ -54,8 +55,7 @@ class DS3231 {
  private:
   static constexpr uint8_t kTaskCycle{DS3231_TASK_CYCLE};
 
-  TemperatureType temperature_{0};
-  bool temperature_valid_{false};
+  utl::optional<TemperatureType> temperature_;
 
  public:
   /*! \brief Makes a chip that has no reading yet. */
@@ -74,10 +74,7 @@ class DS3231 {
    *         there is none.
    */
   utl::Result<TemperatureType> GetTemperature() const {
-    if (!temperature_valid_) {
-      return TemperatureError::kNoReading;
-    }
-    return temperature_;
+    return temperature_.OkOr(TemperatureError::kNoReading);
   }
 
   /*!
@@ -91,8 +88,11 @@ class DS3231 {
    * after ClearSimulatedTemperature().
    */
   void Task() {
-    temperature_ = simulated_temperature;
-    temperature_valid_ = simulated_temperature_valid;
+    if (simulated_temperature_valid) {
+      temperature_ = simulated_temperature;
+    } else {
+      temperature_ = utl::nullopt;
+    }
   }
 
   /*!
