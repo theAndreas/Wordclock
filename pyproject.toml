@@ -22,7 +22,7 @@ dev = [
     "clang-tidy==23.1.6",
     "cpplint==2.0.2",
     # What the tests reach of src/.
-    "gcovr==8.8",
+    "gcovr==8.9",
     # The shell scripts and the workflows; the binaries, shipped as wheels so that this lock pins
     # them.
     "shellcheck-py==0.11.0.1",
