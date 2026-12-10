@@ -8,7 +8,6 @@
 
 #include "PixelsError.h"
 
-// NOLINTNEXTLINE(modernize-avoid-c-arrays): the name of a group is a C array, as Utl's are
 char const kPixelsErrorGroup[] PROGMEM = "pixels";
 
 utl::ErrorTable<PixelsError> const kPixelsErrors PROGMEM{kPixelsErrorGroup};

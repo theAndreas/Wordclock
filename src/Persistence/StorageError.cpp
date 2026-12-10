@@ -8,7 +8,6 @@
 
 #include "StorageError.h"
 
-// NOLINTNEXTLINE(modernize-avoid-c-arrays): the name of a group is a C array, as Utl's are
 char const kStorageErrorGroup[] PROGMEM = "storage";
 
 utl::ErrorTable<StorageError> const kStorageErrors PROGMEM{kStorageErrorGroup};

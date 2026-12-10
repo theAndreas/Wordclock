@@ -60,7 +60,6 @@ enum class ArgumentType : uint8_t {
 /*! \brief An option of a command: its short name, label, argument type, range and names. */
 // The fields lie in the order the catalog's tables write them, which reads as a command line
 // does; where a pointer has four bytes that leaves padding, where the AVR has none.
-// NOLINTNEXTLINE(clang-analyzer-optin.performance.Padding)
 struct OptionType {
   char short_name{};          /*!< The letter behind the `-` that introduces the option. */
   char const* label{nullptr}; /*!< The name a front end shows for it. */
@@ -97,7 +96,6 @@ struct OptionType {
 
 /*! \brief A command: its number, its label and its options. */
 // The order of the tables again, as OptionType's.
-// NOLINTNEXTLINE(clang-analyzer-optin.performance.Padding)
 struct CommandType {
   uint8_t number{0u};         /*!< The number it is sent with, a MsgCmdParser::CommandType. */
   char const* label{nullptr}; /*!< The name a front end shows for it. */

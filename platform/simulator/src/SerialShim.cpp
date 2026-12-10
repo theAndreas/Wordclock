@@ -88,7 +88,7 @@ utl::optional<char> Read() {
   if (!Serial.available()) {
     return utl::nullopt;
   }
-  return static_cast<char>(Serial.read());
+  return Serial.read();
 }
 
 void Print(char character) { Serial.print(character); }

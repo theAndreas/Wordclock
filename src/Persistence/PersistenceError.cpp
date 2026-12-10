@@ -8,7 +8,6 @@
 
 #include "PersistenceError.h"
 
-// NOLINTNEXTLINE(modernize-avoid-c-arrays): the name of a group is a C array, as Utl's are
 char const kPersistenceErrorGroup[] PROGMEM = "persistence";
 
 utl::ErrorTable<PersistenceError> const kPersistenceErrors PROGMEM{kPersistenceErrorGroup};

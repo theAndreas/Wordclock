@@ -8,7 +8,6 @@
 
 #include "CommunicationError.h"
 
-// NOLINTNEXTLINE(modernize-avoid-c-arrays): the name of a group is a C array, as Utl's are
 char const kCommunicationErrorGroup[] PROGMEM = "communication";
 
 utl::ErrorTable<CommunicationError> const kCommunicationErrors PROGMEM{kCommunicationErrorGroup};

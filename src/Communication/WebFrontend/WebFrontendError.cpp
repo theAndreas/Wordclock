@@ -8,7 +8,6 @@
 
 #include "WebFrontendError.h"
 
-// NOLINTNEXTLINE(modernize-avoid-c-arrays): the name of a group is a C array, as Utl's are
 char const kWebFrontendErrorGroup[] PROGMEM = "web-frontend";
 
 utl::ErrorTable<WebFrontendError> const kWebFrontendErrors PROGMEM{kWebFrontendErrorGroup};

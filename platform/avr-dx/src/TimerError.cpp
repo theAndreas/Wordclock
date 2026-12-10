@@ -8,7 +8,6 @@
 
 #include "TimerError.h"
 
-// NOLINTNEXTLINE(modernize-avoid-c-arrays): the name of a group is a C array, as Utl's are
 char const kTimerErrorGroup[] PROGMEM = "timer";
 
 utl::ErrorTable<TimerError> const kTimerErrors PROGMEM{kTimerErrorGroup};
