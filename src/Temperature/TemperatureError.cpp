@@ -8,7 +8,6 @@
 
 #include "TemperatureError.h"
 
-// NOLINTNEXTLINE(modernize-avoid-c-arrays): the name of a group is a C array, as Utl's are
 char const kTemperatureErrorGroup[] PROGMEM = "temperature";
 
 utl::ErrorTable<TemperatureError> const kTemperatureErrors PROGMEM{kTemperatureErrorGroup};

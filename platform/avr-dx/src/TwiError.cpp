@@ -8,7 +8,6 @@
 
 #include "TwiError.h"
 
-// NOLINTNEXTLINE(modernize-avoid-c-arrays): the name of a group is a C array, as Utl's are
 char const kTwiErrorGroup[] PROGMEM = "twi";
 
 utl::ErrorTable<TwiError> const kTwiErrors PROGMEM{kTwiErrorGroup};

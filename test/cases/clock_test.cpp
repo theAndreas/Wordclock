@@ -208,8 +208,7 @@ TEST(ClockTest, WordsComparison) {
   ClockWords const words{WordsAt(10u, 15u)};
 
   // Compared with itself on purpose: the operator is what is under test.
-  EXPECT_EQ(words, words) <<  // NOLINT(misc-redundant-expression)
-      "clock words must equal themselves";
+  EXPECT_EQ(words, words) << "clock words must equal themselves";
 
   ClockWords different_it_is{words};
   different_it_is.SetShowItIs(!words.GetShowItIs());

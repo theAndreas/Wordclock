@@ -8,7 +8,6 @@
 
 #include "RealTimeClockError.h"
 
-// NOLINTNEXTLINE(modernize-avoid-c-arrays): the name of a group is a C array, as Utl's are
 char const kRealTimeClockErrorGroup[] PROGMEM = "real-time-clock";
 
 utl::ErrorTable<RealTimeClockError> const kRealTimeClockErrors PROGMEM{kRealTimeClockErrorGroup};
