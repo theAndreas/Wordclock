@@ -15,9 +15,11 @@
 
 #include <limits>
 
+#include "Communication/console.h"
 #include "CommunicationError.h"
 #include "utl/array.h"
 #include "utl/charconv.h"
+#include "utl/optional.h"
 #include "utl/result.h"
 #include "utl/status.h"
 #include "utl/string_view.h"
@@ -202,3 +204,29 @@ void WordclockSerial::FlushLine() {
     line_sink_(line_buffer_.data());
   }
 }
+
+// The console of console.h, bound to this port: the serial port and the web socket.
+namespace console {
+
+utl::optional<char> Read() {
+  if (Serial.available() <= 0) {
+    return utl::nullopt;
+  }
+  return static_cast<char>(Serial.read());
+}
+
+void Print(char character) { Serial.print(character); }
+
+void Print(char const* text) { Serial.print(text); }
+
+void Print(__FlashStringHelper const* text) { Serial.print(text); }
+
+void Print(int number) { Serial.print(number); }
+
+// An int holds every uint16_t here, and the port prints no unsigned int.
+static_assert(sizeof(int) > sizeof(uint16_t), "Console: an int holds a uint16_t");
+void Print(uint16_t number) { Serial.print(static_cast<int>(number)); }
+
+void PrintLine() { Serial.println(); }
+
+}  // namespace console

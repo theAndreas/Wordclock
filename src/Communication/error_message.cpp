@@ -3,27 +3,28 @@
 
 /*!
  * \file
- * \brief The error answer, written to Serial.
+ * \brief The error answer, written to the console.
  */
 
 #include "Communication/error_message.h"
 
+#include "Communication/console.h"
 #include "WordclockPlatform.h"
 #include "utl/utility.h"
 
 namespace error_message {
 namespace {
 
-void SendSpace() { Serial.print(' '); }
-void SendColon() { Serial.print(':'); }
-void SendEqual() { Serial.print('='); }
+void SendSpace() { console::Print(' '); }
+void SendColon() { console::Print(':'); }
+void SendEqual() { console::Print('='); }
 
 void Send(ApiType api) {
   // F() keeps the text in flash on the AVR; the ESP32's and the RP2350's cores define it as a cast.
   // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast)
-  Serial.print(F("Api"));
+  console::Print(F("Api"));
   SendEqual();
-  Serial.print(utl::to_underlying(api));
+  console::Print(utl::to_underlying(api));
 }
 
 }  // namespace
@@ -31,9 +32,9 @@ void Send(ApiType api) {
 void Send(ErrorType error, bool append_space) {
   // As above, F() is a cast on the ESP32 and the RP2350.
   // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast)
-  Serial.print(F("Error"));
+  console::Print(F("Error"));
   SendEqual();
-  Serial.print(utl::to_underlying(error));
+  console::Print(utl::to_underlying(error));
   if (append_space) {
     SendSpace();
   }
@@ -42,7 +43,7 @@ void Send(ErrorType error, bool append_space) {
 void Send(char option_short_name, ErrorType error, bool append_space) {
   Send(error, false);
   SendColon();
-  Serial.print(option_short_name);
+  console::Print(option_short_name);
   if (append_space) {
     SendSpace();
   }

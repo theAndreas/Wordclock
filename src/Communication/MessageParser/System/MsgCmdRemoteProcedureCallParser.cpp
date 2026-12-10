@@ -10,6 +10,7 @@
 
 #include "Animations.h"
 #include "Clock.h"
+#include "Communication/console.h"
 #include "Communication/error_message.h"
 #include "Display.h"
 #include "DisplayManager.h"
@@ -22,13 +23,13 @@
 
 void MsgCmdRemoteProcedureCallParser::SendAnswer() const {
   // Keep the whole response on one line, like every other command answer;
-  // the command parser adds the terminating println() afterwards.
+  // the command parser ends the line afterwards.
   // F() keeps the text in flash on the AVR; the ESP32's and the RP2350's cores define it as a cast.
   // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast)
-  Serial.print(F("RpcId="));
-  Serial.print(utl::to_underlying(rpc_id_));
-  Serial.print(' ');
-  // Last field before that terminating println(); no trailing separator space.
+  console::Print(F("RpcId="));
+  console::Print(utl::to_underlying(rpc_id_));
+  console::Print(' ');
+  // Last field before that line end; no trailing separator space.
   // An unknown RPC id reports its own code; otherwise the execution result.
   if (answer_error_ != error_message::ErrorType::kNoError) {
     error_message::Send(answer_error_, false);

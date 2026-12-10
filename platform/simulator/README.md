@@ -220,7 +220,9 @@ device's serial output and lets you send commands back: `Serial` is bound to
 for it.
 
 The core reaches all of this **by header name alone** - `#include "Pixels.h"`, never a path -
-which is what makes a backend a compile-time swap rather than a runtime one. Which names those
+which is what makes a backend a compile-time swap rather than a runtime one. The console is the
+one function set it reaches otherwise: the core's `console.h` declares it, `SerialShim.cpp`
+defines it on `SerialShim`, and the linker binds the two. Which names those
 are, and what each of them owes the core, is the contract in
 [`../avr-dx/README.md`](../avr-dx/README.md#what-a-backend-must-provide) rather than a second
 list here that would drift from it. They resolve to this backend because the include path

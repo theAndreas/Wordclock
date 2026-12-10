@@ -150,7 +150,7 @@ class MsgCmdStatusParser
     SendAnswerParameter(kTemperatureShortName, temperature_string.data());
     SendAnswerParameter(kAddressShortName, has_address ? address_string.data() : "");
     SendAnswerParameter(kLinkQualityShortName, has_link_quality ? link_quality_string.data() : "");
-    // Last field before the command parser's terminating println(), so no trailing
+    // Last field before the command parser ends the line, so no trailing
     // separator space.
     SendAnswerNumber(kFreeMemoryShortName, free_memory, false);
   }

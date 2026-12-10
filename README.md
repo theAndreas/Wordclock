@@ -80,8 +80,10 @@ The tool that generates the bitmap font tables lives in its own repository,
 The firmware core reaches the hardware **only through header names**
 (`WordclockPlatform.h`, `Pixels.h`, `RealTimeClock.h`, `BH1750.h`, `DS3231.h`, `Storage.h`, `System.h`,
 `PowerSwitch.h`, and on the backends with a web front end `WebTransport.h` and `WordclockSerial.h`),
-resolved via the include path. Each platform under `platform/` supplies those headers with its own
-implementation — a compile-time swap with no runtime cost. See
+resolved via the include path, and through the console of
+[`console.h`](src/Communication/console.h), which each platform defines beside its port for the
+linker to bind. Each platform under `platform/` supplies those headers and that console with its
+own implementation — a swap at compile and link time with no runtime cost. See
 [platform/avr-dx/README.md](platform/avr-dx/README.md) for the contract.
 
 ## Building

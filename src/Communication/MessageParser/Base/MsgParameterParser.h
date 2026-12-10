@@ -12,9 +12,9 @@
 #include <stddef.h>
 
 #include "Communication/MessageParser/Base/msg_parameter_reader.h"
+#include "Communication/console.h"
 #include "Communication/string_tools.h"
 #include "MsgParameter.h"
-#include "WordclockPlatform.h"
 #include "utl/all_any_of.h"
 #include "utl/array.h"
 #include "utl/flash_span.h"
@@ -171,8 +171,8 @@ class MsgParameterParser {
   /*!
    * \brief Sends one field of the answer, such as `A=3`, with a space behind it.
    *
-   * It writes the short name, `=` and `value` to `Serial`, and prints `value` as Serial.print()
-   * prints its type.
+   * It writes the short name, `=` and `value` to the console, and prints `value` as
+   * console::Print() prints its type.
    *
    * \tparam T The type of the value.
    * \param[in] option_short_name The short name of the option the field answers.
@@ -181,11 +181,11 @@ class MsgParameterParser {
    */
   template <typename T>
   static void SendAnswerParameter(char option_short_name, T value, bool append_space = true) {
-    Serial.print(option_short_name);
-    Serial.print(kOptionArgumentDelimiter);
-    Serial.print(value);
+    console::Print(option_short_name);
+    console::Print(kOptionArgumentDelimiter);
+    console::Print(value);
     if (append_space) {
-      Serial.print(' ');
+      console::Print(' ');
     }
   }
 };

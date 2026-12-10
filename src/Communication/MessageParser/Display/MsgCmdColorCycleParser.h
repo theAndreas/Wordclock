@@ -101,7 +101,7 @@ class MsgCmdColorCycleParser
     SendAnswerParameter(kActiveShortName,
                         static_cast<uint8_t>(color_cycle.GetIsActive() ? 1u : 0u));
     SendAnswerParameter(kSpeedShortName, color_cycle.GetTaskCycle());
-    // Last field before the command parser's terminating println(), so no trailing
+    // Last field before the command parser ends the line, so no trailing
     // separator space.
     SendAnswerParameter(kHueShortName, color_cycle.GetHue(), false);
   }

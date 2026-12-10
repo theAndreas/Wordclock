@@ -101,12 +101,6 @@ that holds until the thing that settles it arrives. None changes what a running 
 namespaces since the move onto the template, as C-18 asks, but these two, as the rule allows for a
 template argument.
 
-**The console is still Arduino's Serial.** `src/` reaches what a target provides through
-`WordclockPlatform.h`: a table or a text in flash (`PROGMEM`, `F()`), the console
-(`Serial`), and the `Print` that Utl's errors print through. The console is reached by the Arduino
-core's name and API, bound per backend to a port of its own. An interface of its own for it is
-worth taking when a second console, the Bluetooth transport above, asks for one.
-
 **Code that Utl has.** "Utl before your own" in [AGENTS.md](../AGENTS.md) moves it onto Utl, or
 has it say beside it why Utl's will not do. One place does neither yet, where Utl's may not do:
 

@@ -3,11 +3,12 @@
 
 /*!
  * \file
- * \brief What the firmware asks of a target, for the simulator: tables and text in flash, the
- *        console and the Print that Utl's errors print through.
+ * \brief What the firmware asks of a target, for the simulator: tables and text in flash and the
+ *        Print that Utl's errors print through.
  *
  * The names are the Arduino core's, as the firmware and Utl are written against them. It pulls
- * the individual pieces together; Serial is bound last because it needs SerialShim.
+ * the individual pieces together; Serial, which the simulator's console, console.h, is bound to,
+ * comes last because it needs SerialShim.
  */
 
 #ifndef WORDCLOCK_PLATFORM_SIMULATOR_INCLUDE_WORDCLOCKPLATFORM_H_

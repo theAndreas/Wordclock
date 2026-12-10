@@ -23,15 +23,16 @@
 // NOLINTEND(cppcoreguidelines-macro-usage)
 
 /*!
- * \brief The serial port's task: collects a line from Serial and hands it to MsgCmdParser.
+ * \brief The console's task: collects a line from the console and hands it to MsgCmdParser.
  *
  * A line ends with the end-of-message character, the newline, which is not part of it. Every
  * other character is added to the line, a carriage return included. The line is collected in a
  * Message, which holds MESSAGE_LENGTH - 1 characters.
  *
- * The characters come from Serial. On the ESP32 and the RP2350 that is WordclockSerial, which
- * also hands out the characters WebFrontend::InjectCommand() injected; in the simulator it is
- * SerialShim, which hands out what is typed into its window and what is injected.
+ * The characters come from the console, console.h, which each backend binds to its port. On the
+ * ESP32 and the RP2350 that is WordclockSerial, which also hands out the characters
+ * WebFrontend::InjectCommand() injected; in the simulator it is SerialShim, which hands out what is
+ * typed into its window and what is injected.
  */
 class Communication {
  public:
@@ -79,7 +80,7 @@ class Communication {
    * \brief Reads the characters the port has, or parses the line once it is complete.
    *
    * A call does one of the two. While the line is incomplete, it reads every character
-   * Serial has, up to and including the end-of-message character; the characters after that
+   * the console has, up to and including the end-of-message character; the characters after that
    * stay in the port for the call after the parse. Once the line is complete, the next call
    * has MsgCmdParser parse and answer it, empties the buffer, and reads nothing.
    *
