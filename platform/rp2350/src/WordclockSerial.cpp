@@ -66,7 +66,7 @@ utl::Status WordclockSerial::Inject(utl::string_view text) {
    * the command after it. The reader only ever frees room, so the room measured here is there to
    * the end, and no push below can find the queue full.
    */
-  if (text.size() > (injected.capacity() - injected.size())) {
+  if (text.size() > (GetInjectCapacity() - injected.size())) {
     return CommunicationError::kBufferFull;
   }
 
