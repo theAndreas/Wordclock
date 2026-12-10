@@ -93,6 +93,25 @@ TEST(StringToolsTest, UnsignedConversionRefusesANegativeNumber) {
   EXPECT_TRUE(Reads<uint8_t>("256", ResultType::kOverflow, 3u, 42u)) << "256 is beyond a uint8_t";
   EXPECT_TRUE(Reads<uint8_t>("-M1", ResultType::kNoValue, 0u, 42u))
       << "a minus without a digit is the next option here too";
+  EXPECT_TRUE(Reads<uint8_t>("-", ResultType::kNoValue, 0u, 42u)) << "nor is a minus at the end";
+  EXPECT_TRUE(Reads<uint8_t>("-300 ", ResultType::kOverflow, 4u, 42u))
+      << "and a minus before a number beyond the type ends behind its digits too";
+}
+
+// A minus before the letters of a base above 10 ends behind them as well, of either case.
+TEST(StringToolsTest, UnsignedConversionRefusesANegativeNumberOfAnyBase) {
+  uint8_t value{42u};
+  string_tools::PositionType position{0u};
+  EXPECT_TRUE((string_tools::StringTo("-fF~", position, value, 16u) == ResultType::kOverflow) &&
+              (value == 42u) && (position == 3u))
+      << "-ff is below a uint8_t in base 16, and ends before the ~";
+  EXPECT_TRUE((string_tools::StringTo("-1[", position, value, 16u) == ResultType::kOverflow) &&
+              (position == 2u))
+      << "and -1 before a char between the upper and the lower case letters";
+  position = 7u;
+  EXPECT_TRUE((string_tools::StringTo("-g", position, value, 16u) == ResultType::kNoValue) &&
+              (position == 0u))
+      << "a letter beyond the base is no digit of it";
 }
 
 // A number has one spelling, as std::from_chars() reads it; what strtol() took besides is none.

@@ -101,13 +101,6 @@ that holds until the thing that settles it arrives. None changes what a running 
 namespaces since the move onto the template, as C-18 asks, but these two, as the rule allows for a
 template argument.
 
-**Code that Utl has.** "Utl before your own" in [AGENTS.md](../AGENTS.md) moves it onto Utl, or
-has it say beside it why Utl's will not do. One place does neither yet, where Utl's may not do:
-
-- **`string_tools` reads a number twice** when it is out of range: `utl::from_chars()` gives
-  no end with its error, and the parser has to go on behind the digits, so `SkipNumber()` and
-  `SkipFloat()` find it again. Settled when Utl's error carries the end.
-
 ## Ideas, not plans
 
 **Ambilight.** A second strip behind the frame, with its own colour and timer. Nothing
