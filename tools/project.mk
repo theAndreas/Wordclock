@@ -15,6 +15,11 @@
 # `make changelog` writes the version into it, beside project() of CMakeLists.txt.
 VERSION_HEADERS += src/Version/Version.h
 
+# The platforms and libraries each PlatformIO backend names by a URL, which the workflow Pins
+# moves every week. Not the Dockerfile: its tools are the template's, or moved by hand, as uv from
+# PyPI and gh, which the template does not carry.
+PIN_FILES += platform/esp32/platformio.ini platform/rp2350/platformio.ini
+
 # Three minutes a fuzzer in CI, where the template gives one: the corpus a run leaves in the cache
 # is what the next goes on from. Set here, after the template's default and before its rules; a
 # FUZZ_SECONDS on the command line wins over both.

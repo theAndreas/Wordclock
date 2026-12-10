@@ -20,6 +20,9 @@ on:
     branches: [main]
   # release.yml runs it for the images it publishes.
   workflow_call:
+  # Started by hand as well: the action pins-pull-request starts it on the branch of its pull
+  # request, which the workflow's token opens and GitHub runs no workflow for.
+  workflow_dispatch:
 
 # Read the repository and nothing else: no job here writes to it.
 permissions:
