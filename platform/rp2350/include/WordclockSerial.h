@@ -29,9 +29,6 @@
 #include <stdint.h>
 
 #include <array>
-#include <atomic>
-
-#include "utl/bit.h"
 
 /*
  * Only ever used as a pointer, so the declaration is enough - and it has to be made here
@@ -78,14 +75,14 @@ using string_view = basic_string_view<char>;  // NOLINT(readability-identifier-n
 #define WORDCLOCK_SERIAL_LINE_LENGTH 160u
 
 /*!
- * \brief The room for injected characters not read yet; a power of two, and it holds one less.
+ * \brief The room for injected characters not read yet: a power of two, 128 at most.
  *
  * Room for a command in flight. A command is short, and Communication drains this every
  * COMMUNICATION_TASK_CYCLE ticks, up to the end of one command per call, so this only has to
- * bridge what arrives between two of those calls. Must be a power of two, which is what lets the
- * indices wrap by masking.
+ * bridge what arrives between two of those calls. The characters wait in a utl::spsc_queue,
+ * which counts them in a byte and places them by masking, hence the power of two and the 128.
  */
-#define WORDCLOCK_SERIAL_INJECT_BUFFER_SIZE 256u
+#define WORDCLOCK_SERIAL_INJECT_BUFFER_SIZE 128u
 // NOLINTEND(cppcoreguidelines-macro-usage)
 
 /*!
@@ -95,9 +92,10 @@ using string_view = basic_string_view<char>;  // NOLINT(readability-identifier-n
  * backend's server installs the sink every finished answer line goes to with SetLineSink().
  *
  * On the RP2350 it is a class of its own, which `Serial` is bound to by this platform's Arduino.h,
- * with a lock-free buffer the web socket's event handler injects into. It stands in for the core's
- * own `Serial`, wordclock_platform::HardwarePort(): it reads that port first and the injected
- * characters second, and writes to that port as it goes while it collects each line for the sink.
+ * with a queue without a lock that the web socket's event handler injects into. It stands in for
+ * the core's own `Serial`, wordclock_platform::HardwarePort(): it reads that port first and the
+ * injected characters second, and writes to that port as it goes while it collects each line for
+ * the sink.
  *
  * The writers keep one line buffer and take no lock, so they are for one context at a time:
  * loop()'s. WebInterface's callbacks, which run from lwIP's background interrupt, print nothing
@@ -115,44 +113,14 @@ class WordclockSerial {
 
  private:
   static constexpr size_t kLineLength{WORDCLOCK_SERIAL_LINE_LENGTH};
-  static constexpr size_t kInjectBufferSize{WORDCLOCK_SERIAL_INJECT_BUFFER_SIZE};
-
-  static_assert(utl::Bit<size_t>::ReadBitGroup(kInjectBufferSize, kInjectBufferSize - 1u) == 0u,
-                "WordclockSerial: the inject buffer size has to be a power of two");
 
   // std::array, not utl::array: Utl's array includes its errors, and so this header, the circle
   // above.
   std::array<char, kLineLength> line_buffer_{};
   size_t line_used_{0u};
 
-  std::array<char, kInjectBufferSize> inject_buffer_{};
-  /*
-   * One producer - the web socket's event handler - and one consumer, the firmware's tick.
-   * That is what makes two atomic indices enough and a lock unnecessary: each side writes
-   * only its own index and reads only the other's. The handler runs from lwIP's callbacks,
-   * which arduino-pico runs in one context, the low-priority interrupt of the CYW43's async
-   * context, so the one-producer premise holds; a second injecting context would break it
-   * and would need a lock here.
-   */
-  std::atomic<size_t> inject_head_{0u};
-  std::atomic<size_t> inject_tail_{0u};
-
   LineSinkType line_sink_{nullptr};
 
-  static constexpr size_t NextIndex(size_t index) {
-    return utl::Bit<size_t>::ReadBitGroup(index + 1u, kInjectBufferSize - 1u);
-  }
-
-  /*
-   * The reader's question, so the head is the index to acquire: the producer releases it after
-   * the characters it points past, and only its acquire makes them visible here. The tail is
-   * the reader's own.
-   */
-  [[nodiscard]] bool IsInjectEmpty() const {
-    return inject_tail_.load(std::memory_order_relaxed) ==
-           inject_head_.load(std::memory_order_acquire);
-  }
-  char ReadInjected();
   void AppendToLine(char character);
   void FlushLine();
 
@@ -182,6 +150,13 @@ class WordclockSerial {
   void begin(unsigned long baud_rate);  // NOLINT(readability-identifier-naming,runtime/int)
 
   /*!
+   * \brief Returns the most characters the input holds, injected and not read yet.
+   *
+   * What Inject() takes at most when nothing waits.
+   */
+  static constexpr size_t GetInjectCapacity() { return WORDCLOCK_SERIAL_INJECT_BUFFER_SIZE; }
+
+  /*!
    * \brief Installs the function every finished output line goes to.
    *
    * Whoever wants the answers registers here. Nothing is registered by default, so the firmware
@@ -196,8 +171,8 @@ class WordclockSerial {
   /*!
    * \brief Hands `text` to the port's input, as though it had been typed.
    *
-   * For the web socket's event handler, the one producer the buffer is built for; see the note
-   * on the indices. The characters go in all together or not at all. A buffer without room for
+   * For the web socket's event handler, the one producer the queue is built for; see the note
+   * on it in the source. The characters go in all together or not at all. A buffer without room for
    * all of them takes none rather than overwriting what has not been read yet, and rather than
    * keeping a part: either would splice two commands into one that parses as neither.
    *
