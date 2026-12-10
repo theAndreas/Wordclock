@@ -13,7 +13,7 @@
 #include <stdint.h>
 
 #include "utl/charconv.h"
-#include "utl/result.h"
+#include "utl/limits.h"
 #include "utl/span.h"
 #include "utl/string_view.h"
 
@@ -38,9 +38,6 @@ using LengthType = uint8_t;                     /*!< A length of a string, in ch
 /*! \brief What the conversions are built from, not part of the interface. */
 namespace internal {
 
-constexpr uint8_t kDecimalDigits{10u}; /*!< The digits of base 10, where the letters start. */
-constexpr uint8_t kNoDigit{36u};       /*!< The value of a character that is no digit. */
-
 /*!
  * \brief Returns the position of `end` in `string`.
  *
@@ -56,52 +53,32 @@ constexpr PositionType ToPosition(char const* string, char const* end) {
 }
 
 /*!
- * \brief Returns the value of a digit of any base up to 36.
+ * \brief Returns what utl::from_chars() read, as a ResultType, and sets `position` to its end.
  *
- * \param[in] character The character.
- * \return Its value, or kNoDigit for a character that is no digit.
+ * \param[in] string The start of the string read.
+ * \param[in] read What utl::from_chars() gave.
+ * \param[out] position The number of characters to the end it gave.
+ * \return ResultType::kOk, ResultType::kOverflow for a number out of range, or ResultType::kNoValue
+ *         where no number begins.
  */
-constexpr uint8_t ToDigitValue(char character) {
-  if ((character >= '0') && (character <= '9')) {
-    return static_cast<uint8_t>(character - '0');
-  }
-  if ((character >= 'a') && (character <= 'z')) {
-    return static_cast<uint8_t>(character - 'a' + kDecimalDigits);
-  }
-  if ((character >= 'A') && (character <= 'Z')) {
-    return static_cast<uint8_t>(character - 'A' + kDecimalDigits);
-  }
-  return kNoDigit;
-}
+ResultType ToResultType(char const* string, utl::from_chars_result const& read,
+                        PositionType& position);
 
 /*!
- * \brief Returns whether `character` is a digit of `base`.
+ * \brief Returns `result` of an unsigned type, but a minus before digits as a number out of range.
  *
- * \param[in] character The character.
- * \param[in] base The base, 2 to 36.
- * \return True if its value lies below `base`.
- */
-constexpr bool IsDigit(char character, uint8_t base) { return ToDigitValue(character) < base; }
-
-/*!
- * \brief Returns the end of a number, a minus and the digits of `base` that follow it.
+ * utl::from_chars() refuses the minus as no number, as the standard does; here it is one below the
+ * type, as `-1` into a `uint8_t` is, since the parser would otherwise read the minus as the next
+ * option. Its end is behind the digits that follow it.
  *
- * \param[in] string The start of the number.
- * \param[in] last The end of the string.
- * \param[in] base The base, 2 to 36.
- * \return Behind the digits, or `string` when no digit follows.
+ * \param[in] string The start of the string read, terminated.
+ * \param[in] result What ToResultType() gave for it.
+ * \param[in] base The base read in, 2 to 36.
+ * \param[in,out] position The number of characters read, set behind the digits for a minus.
+ * \return `result`, or ResultType::kOverflow for a minus before digits.
  */
-char const* SkipNumber(char const* string, char const* last, uint8_t base);
-
-/*!
- * \brief Returns the end of a floating-point number as utl::from_chars() reads one: a minus, digits
- *        with a point before, among or behind them, and an exponent that has a digit.
- *
- * \param[in] string The start of the number.
- * \param[in] last The end of the string.
- * \return Behind the number, or `string` when it holds no digit.
- */
-char const* SkipFloat(char const* string, char const* last);
+ResultType ToUnsignedResult(char const* string, ResultType result, uint8_t base,
+                            PositionType& position);
 
 }  // namespace internal
 
@@ -155,19 +132,11 @@ template <typename Integer>
 ResultType StringTo(char const* string, PositionType& position, Integer& value,
                     uint8_t base = 10u) {
   utl::string_view const text{string};
-  utl::Result<char const*> const end{utl::from_chars(text.begin(), text.end(), value, base)};
-  if (end.IsOk()) {
-    position = internal::ToPosition(string, end.value());
-    return ResultType::kOk;
-  }
-  /*
-   * from_chars() gives no end with an error, as std::from_chars() does for a number out of
-   * range; the parser needs it to go on behind the digits rather than read them as the next
-   * option. A minus for an unsigned type is refused as no number, which here is one too big.
-   */
-  char const* const number_end{internal::SkipNumber(text.begin(), text.end(), base)};
-  position = internal::ToPosition(string, number_end);
-  return (number_end == string) ? ResultType::kNoValue : ResultType::kOverflow;
+  ResultType const result{internal::ToResultType(
+      string, utl::from_chars(text.begin(), text.end(), value, base), position)};
+  return utl::numeric_limits<Integer>::is_signed
+             ? result
+             : internal::ToUnsignedResult(string, result, base, position);
 }
 
 /*!
