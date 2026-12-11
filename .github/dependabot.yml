@@ -31,19 +31,19 @@ updates:
       actions:
         patterns: ["*"]
 
-  # pyproject.toml and uv.lock. PlatformIO and Playwright each come on their own, because each
-  # moves something a build depends on - the ESP32 and RP2350 toolchains, the Chromium the web
-  # job runs - and a failure should name which. The two linters together, since a new finding
-  # from either is answered the same way.
+  # pyproject.toml and uv.lock: only the tools of Wordclock's own, which pyproject.toml marks as
+  # such. The template's tools come with `copier update`, which the template's Dependabot keeps
+  # current; a second Dependabot moving them as well wrote the same lines of uv.lock a day before
+  # the template, and the next update conflicted there. A tool added to pyproject.toml as
+  # Wordclock's own is added here too.
   - package-ecosystem: uv
     directory: /
     schedule:
       interval: weekly
     cooldown:
       default-days: 7
-    groups:
-      linters:
-        patterns: ["ruff", "actionlint-py"]
+    allow:
+      - dependency-name: playwright
 
   # package.json and package-lock.json: the web pages' linters. One pull request for all of them,
   # since eslint, its plugin, @eslint/js and globals move together, and html-validate's new
