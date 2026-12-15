@@ -1,7 +1,10 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-// The three overlays - when they may start, what they show, and how long they hold the display.
+// The date and temperature overlays - when they may start, what they show, and how long they hold
+// the display.
+
+#include "Overlays.h"
 
 #include <gtest/gtest.h>
 #include <stdint.h>
@@ -9,116 +12,26 @@
 #include <string_view>
 
 #include "Animations.h"
-#include "Clock.h"
-#include "Display.h"
-#include "DisplayManager.h"
-#include "DisplayManagerError.h"
 #include "OverlayError.h"
-#include "Overlays.h"
-#include "Pixels.h"
 #include "RealTimeClock.h"
 #include "Temperature.h"
-#include "TemperatureError.h"
 #include "Text.h"
 #include "sim/DS3231.h"
 #include "test/support/clock_face.h"
+#include "test/support/fixtures/unit/Overlay/OverlaysFixture.h"
 #include "test/support/printers.h"
-#include "utl/array.h"
-#include "utl/index_error.h"
-#include "utl/span.h"
 
-/*
- * The procedures that act now rather than at the next word change. What makes them worth
- * testing is the state they are asked for in: the display has been written to by something
- * that is not the clock, and nothing in the firmware takes it back - the latch sees the
- * same word set and leaves the letters alone, for up to five minutes.
- */
-TEST(OverlayTest, ShowNowProcedures) {
-  Clock::GetInstance().SetMode(Clock::ModeType::kWessi);
-  Animations& animations{Animations::GetInstance()};
-  animations.SetMode(Animations::ModeType::kFixed);
-  animations.SetAnimation(Animations::AnimationIdType::kNone);
-
-  DisplayManager& display_manager{DisplayManager::GetInstance()};
-  Overlays& overlays{Overlays::GetInstance()};
-  Display& display{Display::GetInstance()};
-
-  PixelBufferType const clock_face{ShowClockFace(10u, 4u)};
-
-  display.Test();
-  EXPECT_FALSE(ArePixelsEqual(ReadPixels(), clock_face))
-      << "the display test must reach the letters";
-  display_manager.Task();
-  EXPECT_FALSE(ArePixelsEqual(ReadPixels(), clock_face))
-      << "a task inside the same word set must not undo the display test";
-  EXPECT_TRUE(display_manager.RefreshClock().IsOk()) << "the clock must be refreshable";
-  EXPECT_TRUE(ArePixelsEqual(ReadPixels(), clock_face))
-      << "the refresh must put the clock face back";
-
-  animations.SetAnimation(FirstAnimation());
-  EXPECT_TRUE(DisplayManager::StartAnimation().IsOk())
-      << "the selected animation must start on demand";
-  EXPECT_EQ(animations.GetState(), Animations::StateType::kPending)
-      << "the started animation must be running";
-  EXPECT_TRUE(display_manager.AbortAnimation().IsOk()) << "a running animation must be abortable";
-  EXPECT_EQ(animations.GetState(), Animations::StateType::kIdle)
-      << "the aborted animation must be idle";
-  EXPECT_TRUE(ArePixelsEqual(ReadPixels(), clock_face)) << "the abort must put the clock face back";
-  animations.SetAnimation(Animations::AnimationIdType::kNone);
-
-  // An overlay owns the display while it shows, so both clock procedures step aside
-  // instead of drawing underneath it.
-  overlays.SetDateIsActive(true);
-  EXPECT_TRUE(overlays.ShowDateNow().IsOk()) << "an active overlay must start on demand";
-  EXPECT_EQ(overlays.GetState(), Overlays::OverlayType::StateType::kShow)
-      << "the started overlay must show";
-  EXPECT_EQ(overlays.ShowDateNow(), OverlayError::kBusy)
-      << "a second overlay must not start while one shows";
-  EXPECT_EQ(display_manager.RefreshClock(), DisplayManagerError::kOverlayShowing)
-      << "the clock must not be refreshed under an overlay";
-  EXPECT_EQ(DisplayManager::StartAnimation(), DisplayManagerError::kOverlayShowing)
-      << "no animation must start under an overlay";
-
-  // Stands in for what the overlay's text draws, which needs the scheduler this test
-  // does not run: what matters here is that the clock comes back over it.
-  display_manager.Task();
-  display.Test();
-
-  EXPECT_TRUE(overlays.Abort().IsOk()) << "a showing overlay must be abortable";
-  EXPECT_NE(overlays.GetState(), Overlays::OverlayType::StateType::kShow)
-      << "the aborted overlay must stop showing";
-  EXPECT_EQ(overlays.Abort(), OverlayError::kNoneShowing)
-      << "aborting with no overlay showing must be refused";
-
-  display_manager.Task();
-  EXPECT_TRUE(ArePixelsEqual(ReadPixels(), clock_face))
-      << "the end of an overlay must put the clock face back";
-
-  overlays.SetDateIsActive(false);
-  EXPECT_EQ(overlays.ShowDateNow(), OverlayError::kSwitchedOff)
-      << "a switched-off overlay must not be started";
-}
+namespace {
 
 /*
  * The temperature overlay shows nothing at all until a reading exists, which a clock built
- * without the chip never has. Then the string, in both forms: from the simulated reading down
- * to the lowest one the type holds, and a buffer one char short of each. How a real register
- * pair becomes a reading is checked in the ESP32 host tests, where there is a driver to read
- * it with.
+ * without the chip never has, and then the reading in its shown form, with the degree sign.
  */
-TEST(OverlayTest, TemperatureOverlayWithoutSensor) {
+TEST_F(OverlaysTest, ShowsTheTemperatureOnceThereIsAReading) {
   Overlays& overlays{Overlays::GetInstance()};
 
   DS3231::ClearSimulatedTemperature();
   Temperature::GetInstance().Task();
-
-  Temperature const& temperature{Temperature::GetInstance()};
-  utl::array<char, Temperature::kStringLength> none{{'x'}};
-  EXPECT_TRUE((temperature.GetTemperature().status() == TemperatureError::kNoReading) &&
-              (temperature.GetTemperatureString(none) == TemperatureError::kNoReading) &&
-              (none[0] == '\0'))
-      << "without a reading there is no temperature, and no string of one";
-
   overlays.SetTemperatureIsActive(true);
   EXPECT_EQ(overlays.ShowTemperatureNow(), OverlayError::kNothingToShow)
       << "an overlay with no reading must not start";
@@ -132,53 +45,6 @@ TEST(OverlayTest, TemperatureOverlayWithoutSensor) {
             "21.5\xB0"
             "C")
       << "the overlay must show the dialled-in reading";
-
-  /*
-   * The reported form must stay free of the degree sign: it travels the web socket, and
-   * a text frame carrying a raw Latin-1 byte is closed by the browser as invalid UTF-8
-   * rather than drawn. This is the one assertion standing between that and a regression.
-   */
-  utl::array<char, Temperature::kStringLength> reported{};
-  EXPECT_TRUE(Temperature::GetInstance().GetTemperatureString(reported).IsOk() &&
-              ("21.5C" == std::string_view{reported.data()}))
-      << "the reported reading must carry no degree sign";
-
-  // Below zero and below one degree: the sign and each part of the number are written apart,
-  // and each part has to end where its digits do.
-  DS3231::SetSimulatedTemperature(-5);
-  Temperature::GetInstance().Task();
-  EXPECT_TRUE(Temperature::GetInstance().GetTemperatureString(reported).IsOk() &&
-              ("-0.5C" == std::string_view{reported.data()}))
-      << "a reading below zero must keep its sign and its leading zero";
-
-  // The lowest reading the type holds, which the buffers are sized for, and whose magnitude
-  // has no twin in its own type.
-  DS3231::SetSimulatedTemperature(INT16_MIN);
-  Temperature::GetInstance().Task();
-  EXPECT_TRUE(Temperature::GetInstance().GetTemperatureString(reported).IsOk() &&
-              ("-3276.8C" == std::string_view{reported.data()}))
-      << "the lowest reading must be written whole";
-  utl::array<char, Temperature::kStringToShowLength> shown{};
-  // \260 is the degree sign, 0xB0: an octal escape ends after three digits, a hex one would take
-  // the C as a digit too.
-  EXPECT_TRUE(Temperature::GetInstance().GetTemperatureStringToShow(shown).IsOk() &&
-              ("-3276.8\260C" == std::string_view{shown.data()}))
-      << "and so must its shown form";
-
-  // One char short of what each form needs: refused, and left an empty string.
-  utl::array<char, Temperature::kStringLength - 1u> short_by_one{{'x'}};
-  EXPECT_TRUE((Temperature::GetInstance().GetTemperatureString(short_by_one) ==
-               utl::IndexError::kOutOfRange) &&
-              (short_by_one[0] == '\0'))
-      << "a buffer too short for the reading must be refused and emptied";
-  EXPECT_EQ(Temperature::GetInstance().GetTemperatureString(utl::span<char>{}),
-            utl::IndexError::kOutOfRange)
-      << "a buffer with no room at all must be refused without a write";
-  utl::array<char, Temperature::kStringToShowLength - 1u> shown_short_by_one{{'x'}};
-  EXPECT_TRUE((Temperature::GetInstance().GetTemperatureStringToShow(shown_short_by_one) ==
-               utl::IndexError::kOutOfRange) &&
-              (shown_short_by_one[0] == '\0'))
-      << "the shown form needs its degree sign's byte as well";
   EXPECT_TRUE(overlays.Abort().IsOk()) << "the overlay must end again";
 
   // Left as it was found, for a run of every case in one process: an active temperature
@@ -193,7 +59,7 @@ TEST(OverlayTest, TemperatureOverlayWithoutSensor) {
  * shows a few letters at a time. Its two ends are the shortest date and the longest, which
  * fills the buffer up to its terminator.
  */
-TEST(OverlayTest, DateOverlayWritesTheDate) {
+TEST_F(OverlaysTest, WritesTheDateWithoutLeadingZeros) {
   Overlays& overlays{Overlays::GetInstance()};
   RealTimeClock& clock{RealTimeClock::GetInstance()};
   ClockDate const before{clock.GetDate()};
@@ -222,7 +88,7 @@ TEST(OverlayTest, DateOverlayWritesTheDate) {
  * the raster is a minute count and one particular second, and the endurance is counted in
  * the same task. Driven a second at a time, the way the clock does.
  */
-TEST(OverlayTest, PeriodAndEndurance) {
+TEST_F(OverlaysTest, StartsOnItsSecondAndEndsAfterItsEndurance) {
   Overlays& overlays{Overlays::GetInstance()};
 
   /* Every fourth minute, for three seconds. */
@@ -285,43 +151,13 @@ TEST(OverlayTest, PeriodAndEndurance) {
       << "an overlay that is switched off must stay away";
 }
 
-namespace {
-
-// Starts the date overlay by its period in `minute` of 10 o'clock, if it will, and says whether
-// it did; a show it started is ended again. Overlays acts once per second, so the second before
-// is passed through first.
-bool DateOverlayStartsIn(uint8_t minute) {
-  Overlays& overlays{Overlays::GetInstance()};
-
-  SetTime(10u, minute, 29u);
-  overlays.Task();
-  SetTime(10u, minute, 30u);
-  overlays.Task();
-  bool const started{overlays.GetState() == Overlays::OverlayType::StateType::kShow};
-  overlays.Abort();
-  return started;
-}
-
-void ConfigureDateOverlayEveryMinute() {
-  Overlays& overlays{Overlays::GetInstance()};
-
-  overlays.SetDatePeriodInMinutes(1u);
-  overlays.SetDateEnduranceInSeconds(10u);
-  overlays.SetDateMonth(0u);
-  overlays.SetDateDay(0u);
-  overlays.SetDateValidInDays(0u);
-  overlays.SetDateIsActive(true);
-}
-
-}  // namespace
-
 /*
  * An overlay switched off, or reset, while it shows ends its show as Abort() would: its text
  * stops, and the next overlay starts by its period. It used to go straight to switched off,
  * leaving the text scrolling over the clock and the show timer standing, and no overlay
  * started by its period again until a "show now" had run.
  */
-TEST(OverlayTest, SwitchedOffWhileItShows) {
+TEST_F(OverlaysTest, EndsItsShowWhenSwitchedOffOrReset) {
   Overlays& overlays{Overlays::GetInstance()};
 
   ConfigureDateOverlayEveryMinute();
@@ -359,7 +195,7 @@ TEST(OverlayTest, SwitchedOffWhileItShows) {
  * draw on the same display, and an animation still running at second 30 - Fade at its default
  * speed, any at a low one - drew its pixels into the scrolling text.
  */
-TEST(OverlayTest, StartingOverlayEndsTheAnimation) {
+TEST_F(OverlaysTest, EndsARunningAnimationWhenItStarts) {
   Overlays& overlays{Overlays::GetInstance()};
   Animations& animations{Animations::GetInstance()};
 
@@ -397,7 +233,7 @@ TEST(OverlayTest, StartingOverlayEndsTheAnimation) {
  * across the end of the year as well. It used to count in both directions, and the days before
  * the date only within its month - 21 December, but not 31 December for 2 January.
  */
-TEST(OverlayTest, ValidInDaysCountsFromTheDate) {
+TEST_F(OverlaysTest, CountsTheValidDaysFromTheDate) {
   Overlays& overlays{Overlays::GetInstance()};
 
   ConfigureDateOverlayEveryMinute();
@@ -430,3 +266,5 @@ TEST(OverlayTest, ValidInDaysCountsFromTheDate) {
   overlays.SetDateValidInDays(0u);
   overlays.SetDateIsActive(false);
 }
+
+}  // namespace
