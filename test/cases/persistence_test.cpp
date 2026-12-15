@@ -8,8 +8,6 @@
 #include <gtest/gtest.h>
 
 #include <array>
-#include <fstream>
-#include <ios>
 #include <string_view>
 // Google keeps it out of production code; here it is the one portable way to make a directory.
 #include <filesystem>  // NOLINT(build/c++17)
@@ -23,54 +21,17 @@
 #include "Pixels.h"
 #include "StorageError.h"
 #include "sim/Storage.h"
+#include "test/support/fixtures/unit/Persistence/persistence_fixture.h"
 #include "test/support/printers.h"
 #include "utl/byte.h"
 #include "utl/span.h"
 
 namespace {
-
-/*
- * Reaches around Storage on purpose, which nothing else may: damaging a stored blob is
- * the one thing the store's own interface will not do, and rejecting a damaged one is
- * what has to be shown.
- */
-bool DamageStoredChecksum() {
-  std::array<utl::byte, Storage::kCapacity> blob{};
-  size_t size{0u};
-
-  {
-    std::ifstream file{STORAGE_FILE_NAME, std::ios::binary};
-    if (!file) {
-      return false;
-    }
-    // The whole file or less, so a short read is what ends it and not a failure.
-    file.read(reinterpret_cast<char*>(blob.data()), static_cast<std::streamsize>(blob.size()));
-    if (file.bad() || (file.gcount() == 0)) {
-      return false;
-    }
-    size = static_cast<size_t>(file.gcount());
-  }
-
-  /*
-   * The last byte, which is behind every field the format names - so this flip leaves
-   * magic and version intact and is caught only if the checksum really covers the whole
-   * blob rather than the fields it happens to know about.
-   */
-  blob[size - 1u] = static_cast<utl::byte>(utl::to_integer<uint8_t>(blob[size - 1u]) + 1u);
-
-  std::ofstream file{STORAGE_FILE_NAME, std::ios::binary | std::ios::trunc};
-  file.write(reinterpret_cast<char const*>(blob.data()), static_cast<std::streamsize>(size));
-  file.close();
-  return static_cast<bool>(file);
-}
-
-}  // namespace
-
 /*
  * The whole persistence path, on the store the simulator really writes to. It clears the
  * store afterwards, so that a second run starts where this one did.
  */
-TEST(PersistenceTest, SavesAndRestoresOnTheRealStore) {
+TEST_F(PersistenceTest, SavesAndRestoresOnTheRealStore) {
   Storage& storage{Storage::GetInstance()};
   Display& display{Display::GetInstance()};
   Clock& clock{Clock::GetInstance()};
@@ -145,8 +106,6 @@ TEST(PersistenceTest, SavesAndRestoresOnTheRealStore) {
   EXPECT_EQ(persistence::Load(), PersistenceError::kInvalidFormat)
       << "a blob with a wrong checksum must be refused as not of the format";
   EXPECT_EQ(display.GetColorRed(), 4u) << "a refused blob must leave the settings alone";
-
-  EXPECT_TRUE(storage.Clear().IsOk()) << "the test must leave the store as it found it";
 }
 
 /*
@@ -154,8 +113,7 @@ TEST(PersistenceTest, SavesAndRestoresOnTheRealStore) {
  * cannot do: write before the plug is pulled rather than within the next period, and get
  * a clock back to what it left the factory as without erasing its flash over USB.
  */
-TEST(PersistenceTest, SaveAndReset) {
-  Storage& storage{Storage::GetInstance()};
+TEST_F(PersistenceTest, SavesAtOnceAndResetsToTheFactorySettings) {
   Display& display{Display::GetInstance()};
   Clock& clock{Clock::GetInstance()};
 
@@ -234,6 +192,6 @@ TEST(PersistenceTest, SaveAndReset) {
   persistence::Task();
   EXPECT_EQ(persistence::Load(), StorageError::kNotFound)
       << "the task after a reset must leave the store empty";
-
-  EXPECT_TRUE(storage.Clear().IsOk()) << "the test must leave the store as it found it";
 }
+
+}  // namespace

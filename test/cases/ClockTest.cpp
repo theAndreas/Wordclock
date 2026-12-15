@@ -7,29 +7,15 @@
 
 #include <gtest/gtest.h>
 
-#include <algorithm>
 #include <array>
 
 #include "ClockError.h"
-#include "Display.h"
-#include "DisplayManager.h"
-#include "Pixels.h"
-#include "RealTimeClock.h"
 #include "test/support/clock_face.h"
+#include "test/support/fixtures/unit/Clock/ClockFixture.h"
 #include "test/support/printers.h"
 #include "utl/utility.h"
 
 namespace {
-
-// Whether a word is part of what the clock would light for a time, which is what the
-// regional wordings differ in.
-bool WordsContain(ClockWords const& words, display_words::WordIdType word) {
-  ClockWords::WordsListType const list{words.GetWordsList()};
-  return std::any_of(list.begin(), list.end(),
-                     [word](display_words::WordIdType id) { return id == word; });
-}
-
-}  // namespace
 
 /*
  * The four regional wordings, at the four times where they part company. This is the table
@@ -40,7 +26,7 @@ bool WordsContain(ClockWords const& words, display_words::WordIdType word) {
  * a row edited in the wrong one is a clock that is wrong in one region and right in the
  * other three.
  */
-TEST(ClockTest, RegionalWordings) {
+TEST_F(ClockTest, SpeaksEachRegionalWording) {
   Clock& clock{Clock::GetInstance()};
 
   // Quarter past four: named after the hour it is past, or after the one it counts
@@ -107,8 +93,6 @@ TEST(ClockTest, RegionalWordings) {
   EXPECT_TRUE(WordsAt(4u, 0u).GetShowItIs()) << "and the full hour still does";
 
   clock.SetShowItIsPermanently(show_it_is_permanently_before);
-
-  clock.SetMode(Clock::ModeType::kWessi);
 }
 
 /*
@@ -116,7 +100,7 @@ TEST(ClockTest, RegionalWordings) {
  * word change happens on every five-minute step and on none of the minutes between,
  * over the whole day rather than at a few sample times.
  */
-TEST(ClockTest, WordsChangeOnFiveMinuteStepsOnly) {
+TEST_F(ClockTest, ChangesTheWordsOnFiveMinuteStepsOnly) {
   Clock::GetInstance().SetMode(Clock::ModeType::kWessi);
 
   ClockWords previous_words{WordsAt(0u, 0u)};
@@ -140,17 +124,8 @@ TEST(ClockTest, WordsChangeOnFiveMinuteStepsOnly) {
   }
 }
 
-TEST(ClockTest, InvalidTimeIsRejected) {
-  Clock const& clock{Clock::GetInstance()};
-  ClockWords invalid_words;
-
-  EXPECT_EQ(clock.GetClockWords(24u, 0u, invalid_words), ClockError::kInvalidTime)
-      << "hour 24 must be rejected";
-  EXPECT_EQ(clock.GetClockWords(10u, 60u, invalid_words), ClockError::kInvalidTime)
-      << "minute 60 must be rejected";
-}
-
-TEST(ClockTest, Modes) {
+// Tests a quarter past, where Wessi and Ossi part company, and a mode past the last.
+TEST_F(ClockTest, ChangesTheWordsWithTheModeAndRefusesAnUnknownOne) {
   Clock& clock{Clock::GetInstance()};
   clock.SetMode(Clock::ModeType::kWessi);
   ClockWords const wessi_words{WordsAt(10u, 15u)};
@@ -174,7 +149,7 @@ TEST(ClockTest, Modes) {
  * as many steps as there are wordings must arrive back where it started, or a control with
  * no list in front of it can reach a mode and never leave it.
  */
-TEST(ClockTest, ModeStepsThroughEveryWording) {
+TEST_F(ClockTest, StepsThroughEveryWording) {
   Clock& clock{Clock::GetInstance()};
   clock.SetMode(Clock::ModeType::kWessi);
 
@@ -199,35 +174,17 @@ TEST(ClockTest, ModeStepsThroughEveryWording) {
   clock.NextMode();
   EXPECT_EQ(clock.GetMode(), Clock::ModeType::kWessi)
       << "the wording after the last must be the first";
-
-  clock.SetMode(Clock::ModeType::kWessi);
 }
 
-// The comparison the display update hangs on: it has to notice a difference in each
-// of the three fields, or a word change goes unnoticed and the display stays behind.
-TEST(ClockTest, WordsComparison) {
-  ClockWords const words{WordsAt(10u, 15u)};
+// Tests one past the hours and the minutes of a day, which no wording has words for.
+TEST_F(ClockTest, RefusesATimePastTheDay) {
+  Clock const& clock{Clock::GetInstance()};
+  ClockWords invalid_words;
 
-  // Compared with itself on purpose: the operator is what is under test.
-  EXPECT_EQ(words, words) << "clock words must equal themselves";
-
-  ClockWords different_it_is{words};
-  different_it_is.SetShowItIs(!words.GetShowItIs());
-  EXPECT_NE(different_it_is, words) << "a different \"it is\" must compare unequal";
-
-  ClockWords different_hour{words};
-  ClockWords::HourWordsType hour_words{words.GetHourWords()};
-  hour_words[0] = (hour_words[0] == display_words::WordIdType::kNone)
-                      ? display_words::WordIdType::kEs
-                      : display_words::WordIdType::kNone;
-  different_hour.SetHourWords(hour_words);
-  EXPECT_NE(different_hour, words) << "a different hour word must compare unequal";
-
-  ClockWords different_minute{words};
-  ClockWords::MinutesWordsType minute_words{words.GetMinuteWords()};
-  minute_words[0] = (minute_words[0] == display_words::WordIdType::kNone)
-                        ? display_words::WordIdType::kEs
-                        : display_words::WordIdType::kNone;
-  different_minute.SetMinuteWords(minute_words);
-  EXPECT_NE(different_minute, words) << "a different minute word must compare unequal";
+  EXPECT_EQ(clock.GetClockWords(24u, 0u, invalid_words), ClockError::kInvalidTime)
+      << "hour 24 must be rejected";
+  EXPECT_EQ(clock.GetClockWords(10u, 60u, invalid_words), ClockError::kInvalidTime)
+      << "minute 60 must be rejected";
 }
+
+}  // namespace

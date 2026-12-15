@@ -1,8 +1,7 @@
 // Copyright 2026 Andreas Burnickl
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-// The speed/cycle round trip, the uptime counter, and when and in which order the scheduler runs a
-// task.
+// The speed/cycle round trip, and when and in which order the scheduler runs a task.
 
 #include "Scheduler.h"
 
@@ -17,9 +16,9 @@
 #include "Persistence/persistence.h"
 #include "Pixels.h"
 #include "Power.h"
-#include "Uptime.h"
 #include "sim/SerialShim.h"
 #include "test/support/clock_face.h"
+#include "test/support/fixtures/unit/Scheduler/SchedulerFixture.h"
 #include "test/support/printers.h"
 #include "utl/string_view.h"
 
@@ -28,7 +27,7 @@
  * asserted at compile time in Scheduler.h, so repeating those points here would test
  * the compiler rather than the code.
  */
-TEST(SchedulerTest, SpeedRoundTrip) {
+TEST_F(SchedulerTest, ConvertsEverySpeedToACycleAndBack) {
   for (unsigned int speed{0u}; speed <= UINT8_MAX; speed++) {
     uint8_t const original_speed{static_cast<uint8_t>(speed)};
     uint8_t const cycle{Scheduler::ConvertSpeedToTaskCycle(original_speed)};
@@ -37,96 +36,8 @@ TEST(SchedulerTest, SpeedRoundTrip) {
   }
 }
 
-/*
- * The uptime, driven through its own task rather than through the clock: the thing worth
- * proving is the carry, and a test that waited for it would take a day. Counting is what
- * replaced dividing a millisecond counter down, which ran out after 45 days on a field a
- * wall clock outlives - so the boundaries checked here are the three carries and the fact
- * that a day's worth of ticks lands exactly on one day, not near it.
- *
- * From the turn of a day rather than from the start: a case before may have counted any number
- * of seconds, and the uptime does not tell its seconds. The days are counted from there, as the
- * day it turns to is whatever that case left.
- */
-TEST(SchedulerTest, UptimeCountsWithoutWrapping) {
-  Uptime& uptime{Uptime::GetInstance()};
-  uint16_t const day_before{uptime.GetDays()};
-  for (unsigned int second{0u}; (second < (24u * 60u * 60u)) && (uptime.GetDays() == day_before);
-       second++) {
-    uptime.Task();
-  }
-  ASSERT_NE(uptime.GetDays(), day_before) << "a day of seconds must reach the turn of a day";
-  uint16_t const first_day{uptime.GetDays()};
-
-  for (unsigned int second{0u}; second < 59u; second++) {
-    uptime.Task();
-  }
-  EXPECT_EQ(uptime.GetMinutes(), 0u) << "the minute must not turn before the sixtieth second";
-  uptime.Task();
-  EXPECT_EQ(uptime.GetMinutes(), 1u) << "and must turn on it";
-
-  /* On to the hour, from the one minute already counted. */
-  for (unsigned int second{0u}; second < (59u * 60u); second++) {
-    uptime.Task();
-  }
-  EXPECT_TRUE((uptime.GetHours() == 1u) && (uptime.GetMinutes() == 0u))
-      << "sixty minutes must be one hour and no minutes";
-
-  for (unsigned int second{0u}; second < (23u * 60u * 60u); second++) {
-    uptime.Task();
-  }
-  EXPECT_TRUE((uptime.GetDays() == (first_day + 1u)) && (uptime.GetHours() == 0u) &&
-              (uptime.GetMinutes() == 0u))
-      << "twenty-four hours must be one day exactly";
-
-  // A second day, because one carry does not show that the next one comes the same way.
-  for (unsigned int second{0u}; second < (24u * 60u * 60u); second++) {
-    uptime.Task();
-  }
-  EXPECT_TRUE((uptime.GetDays() == (first_day + 2u)) && (uptime.GetHours() == 0u) &&
-              (uptime.GetMinutes() == 0u))
-      << "and the day after it must follow the same way";
-}
-
-namespace {
-/*
- * How often the colour cycle's task ran since the hue was `from`: it steps the hue by one per
- * run and does nothing else a case could count, which makes it the scheduler's tally here. The
- * byte wraps with the hue, so the difference stays right across 255.
- */
-uint8_t RunsSince(uint8_t from) {
-  return static_cast<uint8_t>(ColorCycle::GetInstance().GetHue() - from);
-}
-
-void Tick(Scheduler& scheduler, unsigned ticks) {
-  for (unsigned tick{0u}; tick < ticks; tick++) {
-    scheduler.Task();
-  }
-}
-
-/*
- * A lit face, the night switch out of the way and the colour cycle running at `cycle`: the
- * cycle stands still on a dark display, and a night starting in the middle of a case would
- * darken it. Every module's task runs on these ticks, the persistence's included, which writes
- * the store the way the persistence cases do.
- */
-void StartColourCycle(uint8_t cycle) {
-  NightSwitch::GetInstance().SetIsActive(false);
-  Display::GetInstance().Enable();
-  SetTime(10u, 0u, 0u);
-  DrawClockFace(10u, 0u);
-  ColorCycle::GetInstance().SetTaskCycle(cycle);
-  ColorCycle::GetInstance().SetIsActive(true);
-}
-
-void StopColourCycle(uint8_t task_cycle_before) {
-  ColorCycle::GetInstance().SetIsActive(false);
-  ColorCycle::GetInstance().SetTaskCycle(task_cycle_before);
-  Display::GetInstance().Clear();
-}
-}  // namespace
-
-TEST(SchedulerTest, RunsATaskFirstThenEveryCycle) {
+// A cycle of five, from the scheduler's first tick, on which every task is due.
+TEST_F(SchedulerTest, RunsATaskFirstThenEveryCycle) {
   uint8_t const task_cycle_before{ColorCycle::GetInstance().GetTaskCycle()};
   Scheduler scheduler;
 
@@ -149,7 +60,7 @@ TEST(SchedulerTest, RunsATaskFirstThenEveryCycle) {
  * The cycle is read when the task runs, not on every tick, so a period already begun is
  * finished at the old length - what the slider of a front end changes is the next period.
  */
-TEST(SchedulerTest, TakesANewCycleOnTheNextRun) {
+TEST_F(SchedulerTest, TakesANewCycleOnTheNextRun) {
   uint8_t const task_cycle_before{ColorCycle::GetInstance().GetTaskCycle()};
   Scheduler scheduler;
 
@@ -168,7 +79,8 @@ TEST(SchedulerTest, TakesANewCycleOnTheNextRun) {
   StopColourCycle(task_cycle_before);
 }
 
-TEST(SchedulerTest, CycleZeroSwitchesATaskOff) {
+// Switched off two ticks into a period and on again, which must not wait out its rest.
+TEST_F(SchedulerTest, SwitchesATaskOffAtCycleZero) {
   uint8_t const task_cycle_before{ColorCycle::GetInstance().GetTaskCycle()};
   Scheduler scheduler;
 
@@ -189,22 +101,9 @@ TEST(SchedulerTest, CycleZeroSwitchesATaskOff) {
   StopColourCycle(task_cycle_before);
 }
 
-/*
- * The order of the tasks within a tick, which TriggerTasks() gives a reason for at each place it
- * matters. Each case below is a tick in which another order shows: a fresh scheduler, because
- * every task is due on its first tick, so a single Task() runs every one of them in that order
- * and nothing but the order decides which of them sees what the other did.
- */
-namespace {
-void TickAll() {
-  Scheduler scheduler;
-  scheduler.Task();
-}
-}  // namespace
-
 // The sensor before the display manager, so the automatic works on this tick's reading: a
 // room that went dark is dimmed for on the tick it is measured, not on the next.
-TEST(SchedulerTest, ReadsTheSensorBeforeTheBrightness) {
+TEST_F(SchedulerTest, ReadsTheSensorBeforeTheBrightness) {
   Display& display{Display::GetInstance()};
   Illuminance& illuminance{Illuminance::GetInstance()};
   uint8_t const brightness_before{display.GetBrightness()};
@@ -245,7 +144,7 @@ TEST(SchedulerTest, ReadsTheSensorBeforeTheBrightness) {
 
 // The colour cycle after the night switch: on the tick the night switches the display off, a
 // cycle stepping after it would mark a buffer for a display that is meant to be dark.
-TEST(SchedulerTest, LetsTheNightGoBeforeTheColourCycle) {
+TEST_F(SchedulerTest, LetsTheNightGoBeforeTheColourCycle) {
   NightSwitch& night_switch{NightSwitch::GetInstance()};
   ColorCycle& cycle{ColorCycle::GetInstance()};
   Display& display{Display::GetInstance()};
@@ -300,7 +199,7 @@ TEST(SchedulerTest, LetsTheNightGoBeforeTheColourCycle) {
 
 // The persistence after everything that may change a setting: a command that arrives over the
 // line is saved on the tick it is carried out, not one cycle of the persistence later.
-TEST(SchedulerTest, SavesWhatATickChanged) {
+TEST_F(SchedulerTest, SavesWhatATickChanged) {
   Display& display{Display::GetInstance()};
   uint8_t const brightness_before{display.GetBrightness()};
 

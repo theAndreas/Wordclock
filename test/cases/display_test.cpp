@@ -602,3 +602,80 @@ TEST(DisplayTest, InitTurnsEveryPixelOff) {
   EXPECT_TRUE(display.IsCleared()) << "the display must be dark after Init()";
   EXPECT_EQ(display.GetState(), Display::StateType::kInit) << "and initialised";
 }
+
+/*
+ * A pixel past the grid and a column past the last one, which read as dark: every reader used to
+ * come in two forms, and the second one read the buffer at whatever index it was handed. There is
+ * one form of each now, and it checks.
+ */
+TEST(DisplayTest, ReadsAPixelPastTheGridAsDark) {
+  Display const& display{Display::GetInstance()};
+
+  EXPECT_FALSE(display.GetPixel(DISPLAY_NUMBER_OF_PIXELS))
+      << "a display pixel past the last one must read as dark";
+  EXPECT_FALSE(display.GetPixel(DISPLAY_NUMBER_OF_COLUMNS, 0u))
+      << "and so must a column past the last one";
+}
+
+/*
+ * The writers lost their second form entirely: what is left answers, and a caller with nothing to
+ * do with the answer ignores it. So an index past the end changes nothing.
+ */
+TEST(DisplayTest, RefusesAWritePastTheGrid) {
+  Display& display{Display::GetInstance()};
+
+  display.Clear();
+  PixelBufferType const before{ReadPixels()};
+
+  EXPECT_EQ(display.SetPixel(DISPLAY_NUMBER_OF_PIXELS), utl::IndexError::kOutOfRange)
+      << "a display pixel past the last one must be refused";
+  EXPECT_EQ(display.SetPixel(DISPLAY_NUMBER_OF_COLUMNS, 0u), utl::IndexError::kOutOfRange)
+      << "and so must a column past the last one";
+  EXPECT_EQ(display.SetWord(display_words::WordIdType::kNumberOfWords),
+            utl::IndexError::kOutOfRange)
+      << "a word that is not in the table must be refused";
+  EXPECT_TRUE(ArePixelsEqual(before, ReadPixels()))
+      << "none of the refused writes may reach the strip";
+}
+
+// The pixels of a row and of a column, both bit orders, and a row and a column off the grid.
+TEST(DisplayTest, ReadsTheLitPixelsOfARowAndAColumn) {
+  Display& display{Display::GetInstance()};
+  constexpr uint8_t kLastColumn{DISPLAY_NUMBER_OF_COLUMNS - 1u};
+  constexpr uint8_t kLastRow{DISPLAY_NUMBER_OF_ROWS - 1u};
+
+  // Three pixels of the top row, the corners among them, and the bottom of column 3: what
+  // both bit orders have to come out of.
+  display.Clear();
+  display.SetPixel(0u, 0u);
+  display.SetPixel(3u, 0u);
+  display.SetPixel(kLastColumn, 0u);
+  display.SetPixel(3u, kLastRow);
+
+  using LineBits = utl::Bit<uint16_t>;
+  Display::PixelRowType const top_row{
+      LineBits::Combine(LineBits::ToMask(0u), LineBits::ToMask(3u), LineBits::ToMask(kLastColumn))};
+  Display::PixelColumnType const column_3{
+      LineBits::Combine(LineBits::ToMask(0u), LineBits::ToMask(kLastRow))};
+
+  EXPECT_EQ(display.GetPixelRow(0u), top_row) << "a row must read bit n for column n";
+  EXPECT_EQ(display.GetPixelRow(1u), 0u) << "and an empty row as none";
+  EXPECT_EQ(display.GetPixelColumn(3u), column_3) << "a column must read bit n for row n";
+  EXPECT_EQ(display.GetPixelColumn(kLastColumn), 1u) << "and the last column its one pixel";
+
+  // The checked form answers what the unchecked one does, and refuses what lies off the grid.
+  utl::Result<Display::PixelRowType> const row{display.GetPixelRowAt(0u)};
+  EXPECT_TRUE(row.IsOk() && (row.value() == top_row)) << "the checked form must read the same row";
+  utl::Result<Display::PixelColumnType> const column{display.GetPixelColumnAt(3u)};
+  EXPECT_TRUE(column.IsOk() && (column.value() == column_3)) << "and the same column";
+
+  EXPECT_EQ(display.GetPixelRowAt(DISPLAY_NUMBER_OF_ROWS).status(), utl::IndexError::kOutOfRange)
+      << "a row off the grid must be refused as out of range";
+  EXPECT_EQ(display.GetPixelRow(DISPLAY_NUMBER_OF_ROWS), 0u) << "and answered as dark";
+  EXPECT_EQ(display.GetPixelColumnAt(DISPLAY_NUMBER_OF_COLUMNS).status(),
+            utl::IndexError::kOutOfRange)
+      << "a column off the grid must be refused as out of range";
+  EXPECT_EQ(display.GetPixelColumn(DISPLAY_NUMBER_OF_COLUMNS), 0u) << "and answered as dark";
+
+  display.Clear();
+}
