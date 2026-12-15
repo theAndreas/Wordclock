@@ -146,12 +146,14 @@ review names, are in [docs/coding-style.md](docs/coding-style.md), with
 the template, and `copier update` keeps them current; the conventions below are Wordclock's.
 `docs/targets/avr.md` is the profile of the AVR128DA48. Wordclock departs from them here:
 
-- **TS-5:** the tests lie in `test/cases/`, a file per module, `clock_test.cpp`, not in a tree
-  that mirrors `src/`.
-- **TS-33 to TS-43:** the tests are not yet sorted into the three levels, and their fixtures and
-  helpers still lie in the test files, as the template brought the levels in
-  after the tests were written. Until the move, which `docs/roadmap.md` lists as a loose end,
-  `make unit` finds no test and `make tests` is the one that runs them.
+- **TS-5:** the tests lie in `test/cases/`, not in a tree that mirrors `src/`. A file brought
+  onto the rules already has the name TS-5 gives it, `ClockDateTest.cpp`, and its fixture lies
+  where its level wants it, `test/support/fixtures/unit/RealTimeClock/ClockDateFixture.h`; the
+  others are still a file per module, `clock_test.cpp`.
+- **TS-33 to TS-43:** the tests are not yet sorted into the three levels, and the fixtures and
+  helpers of those not yet brought onto the rules still lie in their files, as the template
+  brought the levels in after the tests were written. Until the move, which `docs/roadmap.md`
+  lists as a loose end, `make unit` finds no test and `make tests` is the one that runs them.
 - **TS-2:** no case of `test/compile_fail/` yet.
 - **F-12:** each backend keeps its headers in `platform/<backend>/include/`, apart from its
   sources, as the include path is what picks the backend.

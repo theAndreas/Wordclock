@@ -6,61 +6,22 @@
  *
  * The automatic is checked on DisplayBrightness itself rather than through the strip: what is at
  * stake is the mapping from lux to a level, and the strip only shows whether a pixel ended up lit
- * at all. The sensor is the simulator's stub, so a room is a number set from here.
+ * at all.
  *
- * None of this was covered before, and both cases below fail on the arithmetic that stood here: the
+ * None of this was covered before, and both tests below fail on the arithmetic that stood here: the
  * lower calibration bound was read nowhere, and the upper one defaulted to the sensor's 65535 lx,
  * which left every indoor clock pinned to the automatic's floor.
  */
 
-#include "Illuminance.h"
+#include "DisplayBrightness.h"
 
 #include <gtest/gtest.h>
 
-#include "DisplayBrightness.h"
+#include "Illuminance.h"
+#include "test/support/fixtures/unit/Display/DisplayBrightnessFixture.h"
 #include "test/support/printers.h"
 
 namespace {
-/*
- * The automatic's floor, which DisplayBrightness keeps to itself. Repeated here on purpose:
- * a test that read the constant from the class under test could not tell that the value
- * moved.
- */
-constexpr uint8_t kAutomaticFloor{8u};
-
-// The reading the automatic works from. task() is what carries the stub's static into the
-// driver, which is the same path the scheduler takes on hardware.
-void SetRoom(Illuminance::IlluminanceType lux) {
-  BH1750::SetSimulatedIlluminance(lux);
-  Illuminance::GetInstance().Task();
-}
-
-// The lower bound before the upper, as a range is written; a case that swaps them does so on
-// purpose.
-// NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
-void SetBounds(Illuminance::IlluminanceType dark, Illuminance::IlluminanceType bright) {
-  Illuminance::GetInstance().SetCalibrationValuesMinValue(dark);
-  Illuminance::GetInstance().SetCalibrationValuesMaxValue(bright);
-}
-
-/* A fresh DisplayBrightness each time, so nothing carries over between the rooms below. */
-uint8_t AutomaticAt(Illuminance::IlluminanceType lux, uint8_t setting) {
-  DisplayBrightness brightness;
-
-  SetRoom(lux);
-  brightness.SetBrightness(setting);
-  brightness.EnableAutomatic();
-
-  return brightness.CalcConfiguredBrightness();
-}
-
-/* The sensor is a singleton: put back, for a run of every case in one process. */
-void RestoreDefaults() {
-  Illuminance::GetInstance().ResetToDefaults();
-  BH1750::SetSimulatedIlluminance(BH1750_CALIBRATION_MAX_DEFAULT_LX_VALUE);
-}
-
-}  // namespace
 
 /*
  * The defaults, which is the state every clock is in until somebody calibrates one. A
@@ -68,9 +29,7 @@ void RestoreDefaults() {
  * - that floor is what the previous scale gave for anything short of direct sunlight, and
  * a display stuck at 8 of 255 reads as a broken sensor, not as a default.
  */
-TEST(IlluminanceTest, AutomaticDefaultsSuitARoom) {
-  RestoreDefaults();
-
+TEST_F(DisplayBrightnessTest, DimsALivingRoomOffTheFloorByDefault) {
   uint8_t const dark{AutomaticAt(0u, 255u)};
   uint8_t const living_room{AutomaticAt(100u, 255u)};
   uint8_t const bright_room{AutomaticAt(500u, 255u)};
@@ -96,8 +55,6 @@ TEST(IlluminanceTest, AutomaticDefaultsSuitARoom) {
   SetBounds(0u, BH1750::kIlluminanceMaxLxValue);
   EXPECT_EQ(AutomaticAt(100u, 255u), kAutomaticFloor)
       << "the sensor's full range is what pinned a room to the floor";
-
-  RestoreDefaults();
 }
 
 /*
@@ -105,9 +62,7 @@ TEST(IlluminanceTest, AutomaticDefaultsSuitARoom) {
  * it answered, Persistence saved it across a restart, and the brightness never moved by a
  * single step. Raising the floor under an unchanged room has to darken the display.
  */
-TEST(IlluminanceTest, AutomaticSpreadsBetweenBothBounds) {
-  RestoreDefaults();
-
+TEST_F(DisplayBrightnessTest, SpreadsTheAutomaticBetweenBothBounds) {
   SetBounds(0u, 1000u);
   uint8_t const over_a_low_floor{AutomaticAt(500u, 255u)};
 
@@ -137,6 +92,6 @@ TEST(IlluminanceTest, AutomaticSpreadsBetweenBothBounds) {
   /* A setting already below the floor is the owner's, not the automatic's to raise. */
   SetBounds(1u, 1000u);
   EXPECT_EQ(AutomaticAt(1000u, 4u), 4u) << "a setting under the floor is left where it was";
-
-  RestoreDefaults();
 }
+
+}  // namespace
