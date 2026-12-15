@@ -53,17 +53,6 @@ class SchedulerTest : public testing::Test {
     ColorCycle::GetInstance().SetTaskCycle(task_cycle_before);
     Display::GetInstance().Clear();
   }
-
-  /*
-   * One tick of a fresh scheduler, for the tests of the order of the tasks within a tick, which
-   * TriggerTasks() gives a reason for at each place it matters. Every task is due on a
-   * scheduler's first tick, so a single Task() runs every one of them in that order, and nothing
-   * but the order decides which of them sees what the other did.
-   */
-  static void TickAll() {
-    Scheduler scheduler;
-    scheduler.Task();
-  }
 };
 
 #endif  // WORDCLOCK_TEST_SUPPORT_FIXTURES_UNIT_SCHEDULER_SCHEDULERFIXTURE_H_

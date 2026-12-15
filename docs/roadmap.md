@@ -101,13 +101,6 @@ that holds until the thing that settles it arrives. None changes what a running 
 namespaces since the move onto the template, as C-18 asks, but these two, as the rule allows for a
 template argument.
 
-**Every test is a unit test, the scheduler's few that cross modules among them.** Step 2 of the
-move onto the template's levels put every file into `test/unit/`, as each tests one unit's
-interface. A few cases of `SchedulerTest.cpp`, as the one that sends a line over the serial port
-and finds it saved, show what several modules do together, which TS-34 calls a multi-unit test,
-and their lines count to the unit tests' coverage. Moving them into `test/multi_unit/` waits for
-a look at what the coverage keeps without them: its branches stand at the minimum.
-
 ## Ideas, not plans
 
 **Ambilight.** A second strip behind the frame, with its own colour and timer. Nothing
@@ -177,4 +170,4 @@ it happened in.
 | **Onto Utl** — its `Bit`, `Min` and `Max`, `all_of` and `any_of`, `from_chars`, `variant` and `flash_span` in place of the project's own, and the AVR's shims of `<limits>` and `<type_traits>` gone | *Utl before your own* in [AGENTS.md](../AGENTS.md) |
 | **Every failure says why** — Utl's `Status` and `Result` with a group of codes per module, in place of a bare ok or not ok | *Errors* in [AGENTS.md](../AGENTS.md) |
 | **Every clang-tidy check of the template weighed** — on, on with options or a `NOLINT` where a reason holds, or off in the one folder it lives in; four off for good | [.clang-tidy](../.clang-tidy) and the `.clang-tidy` of each backend |
-| **The tests in the template's levels** — a file per unit, its fixture at the same path below `test/support/fixtures/`, a comment above each test; `make unit` the quick loop, and the coverage counted on the unit tests alone | [testing.md](testing.md), [test/](../test/) |
+| **The tests in the template's levels** — a file per unit, its fixture at the same path below `test/support/fixtures/`, a comment above each test, the order of the tasks within a tick a multi-unit test; `make unit` the quick loop, and the coverage counted on the unit tests alone | [testing.md](testing.md), [test/](../test/) |

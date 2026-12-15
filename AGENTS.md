@@ -317,11 +317,12 @@ with the copyright, an SPDX line and a `\file` block. What a block holds, and ho
 
 - `src/` — the platform-independent clock, a folder per module, shared by every target.
 - `test/` — the core's tests and fuzzers, built with the simulator's backend. The tests are
-  GoogleTest's, in the levels of docs/testing.md, a program per level; all of them unit tests
-  so far. ctest runs each in a process of its own, and each program once more whole, in any
-  order with `--gtest_shuffle`. So a case sets up what it reads rather than
-  trusting the singletons to be as a fresh start or another case left them, and one that reads
-  what reaches the strip starts from `StartFromADefaultDisplay()` in `test/support/clock_face.h`.
+  GoogleTest's, in the levels of docs/testing.md, a program per level: the unit tests, and
+  the multi-unit tests of the order of the tasks within a tick. ctest runs each in a process
+  of its own, and each program once more whole, in any order with `--gtest_shuffle`. So a
+  case sets up what it reads rather than trusting the singletons to be as a fresh start or
+  another case left them, and one that reads what reaches the strip starts from
+  `StartFromADefaultDisplay()` in `test/support/clock_face.h`.
 - `extern/Utl/` — [Utl](https://github.com/theAndreas/Utl), the small standard library the
   firmware builds on, as a git submodule pinned to a release. The CMake builds and the host
   suites compile its sources with the firmware's flags and include its headers as a system's;

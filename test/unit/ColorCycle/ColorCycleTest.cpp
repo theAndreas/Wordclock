@@ -88,6 +88,17 @@ TEST_F(ColorCycleTest, WalksTheWholeWheel) {
   EXPECT_TRUE(ArePixelsSame(start, display.GetColorCycle())) << "and 256 steps must close it";
 }
 
+// A cycle switched off keeps its hue, so that switched on again it carries on from there.
+TEST_F(ColorCycleTest, StandsStillWhenSwitchedOff) {
+  ColorCycle& color_cycle{ColorCycle::GetInstance()};
+  uint8_t const hue_before{color_cycle.GetHue()};
+
+  color_cycle.Task();
+  color_cycle.Task();
+  EXPECT_EQ(color_cycle.GetHue(), hue_before) << "a cycle that is off must not step the wheel";
+  EXPECT_FALSE(Display::GetInstance().IsColorCycleActive()) << "nor paint over the chosen colour";
+}
+
 /*
  * A dark display is not a display to cycle. What this protects is not the arithmetic but the
  * supply switch: it waits for a pixel buffer that has settled, and a wheel stepping through
