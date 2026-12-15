@@ -58,7 +58,7 @@ write to one.
 
 - `option_short_name` in `Reader::Parse()` of `msg_parameter_reader.cpp` is assigned in `StateType::kOptionChar`
   before the parser enters `StateType::kOptionArgument`.
-- `words == words` in `clock_test.cpp` deliberately tests reflexivity of the overloaded
+- `words == words` in `ClockWordsTest.cpp` deliberately tests reflexivity of the overloaded
   equality operator.
 - Ignoring a return value does not make a call side-effect free. The shifts and the clock
   methods can change the display; inspect the meaning of their status result. Tests should

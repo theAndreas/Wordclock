@@ -65,5 +65,5 @@ A glyph appended by hand costs three edits, which is the path the degree sign to
 
 A shifted text substitutes the space for a byte the conversion refuses, so a
 missing branch draws a blank instead of failing. That is what the degree sign's check in
-[text_test.cpp](../test/cases/text_test.cpp) compares
+[TextTest.cpp](../test/cases/TextTest.cpp) compares
 against: the space, not an empty display.
