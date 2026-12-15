@@ -22,6 +22,8 @@
 #include "test/support/printers.h"
 #include "utl/string_view.h"
 
+namespace {
+
 /*
  * Only the round trip. That speed 1 maps to cycle 255 and speed 255 to cycle 1 is
  * asserted at compile time in Scheduler.h, so repeating those points here would test
@@ -220,3 +222,5 @@ TEST_F(SchedulerTest, SavesWhatATickChanged) {
   display.SetBrightness(brightness_before);
   TickAll();
 }
+
+}  // namespace

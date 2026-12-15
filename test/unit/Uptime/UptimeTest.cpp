@@ -9,6 +9,8 @@
 
 #include "test/support/printers.h"
 
+namespace {
+
 /*
  * The uptime, driven through its own task rather than through the clock: the thing worth
  * proving is the carry, and a test that waited for it would take a day. Counting is what
@@ -59,3 +61,5 @@ TEST(UptimeTest, CountsEachCarryWithoutWrapping) {
               (uptime.GetMinutes() == 0u))
       << "and the day after it must follow the same way";
 }
+
+}  // namespace

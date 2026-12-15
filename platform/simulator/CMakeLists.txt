@@ -215,24 +215,21 @@ target_link_libraries(Wordclock PRIVATE WordclockCore WordclockShims)
 # Tests
 # --------------------------------------------------------------------------
 if(WORDCLOCK_BUILD_TESTS)
-    # One binary out of several files, not one binary per file: the ESP32 side went that
-    # way and had to build an object cache to stop compiling the core once per executable.
+    # A program per level of test/, by add_host_tests() of cmake/checks.cmake, each linked against
+    # the core and the shims gathered into one library, as it takes one: a static one, because the
+    # objects of an OBJECT library reach only what links it directly. The core is compiled once
+    # for all of them.
     find_package(GTest REQUIRED)
     include(GoogleTest)
-    file(GLOB TEST_CASES CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/test/cases/*.cpp)
-    # The sources of test/support/ in the program, as add_host_tests() of cmake/checks.cmake puts
-    # them into each of its own.
-    file(GLOB_RECURSE TEST_SUPPORT CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/test/support/*.cpp)
-    add_executable(WordclockTests ${TEST_CASES} ${TEST_SUPPORT})
-    # The root, so that a test names its helpers as "test/support/printers.h", as Google wants an
-    # include to name the folder.
-    target_include_directories(WordclockTests PRIVATE ${CMAKE_SOURCE_DIR})
-    target_link_libraries(WordclockTests PRIVATE WordclockCore WordclockShims GTest::gtest_main)
+    add_library(WordclockTestBase STATIC
+        $<TARGET_OBJECTS:WordclockCore> $<TARGET_OBJECTS:WordclockShims>)
+    target_link_libraries(WordclockTestBase PUBLIC WordclockBuildSettings)
     # Each test a process of its own, so that none starts from what another left in the
     # singletons. The lock is for the store, the simulator's file in the working directory:
     # every test takes it, as the list does not say which of them save, so ctest -j runs them
     # one after another all the same.
-    gtest_discover_tests(WordclockTests PROPERTIES RESOURCE_LOCK simulator_storage)
+    add_host_tests(VARIANT simulator LIBRARY WordclockTestBase FEATURE cxx_std_17
+                   PROPERTIES RESOURCE_LOCK simulator_storage)
 endif()
 
 # --------------------------------------------------------------------------
