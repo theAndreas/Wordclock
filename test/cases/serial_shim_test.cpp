@@ -8,7 +8,7 @@
 #include <string_view>
 
 #include "sim/SerialShim.h"
-#include "test/check.h"
+#include "test/support/printers.h"
 
 /*
  * An answer with an umlaut, as the text overlay can hold one. The port took the firmware's

@@ -2,19 +2,19 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 /*
- * The fixtures more than one case needs.
+ * What tests of more than one file do to the display and read off it: start it as a new clock
+ * starts it, draw a clock face, read the pixels of the buffer and those that reach the strip.
  *
- * inline throughout, so every case file can include this and still link, however many
+ * inline throughout, so every test file can include this and still link, however many
  * translation units.
  */
-#ifndef WORDCLOCK_TEST_CHECK_H_
-#define WORDCLOCK_TEST_CHECK_H_
+#ifndef WORDCLOCK_TEST_SUPPORT_CLOCK_FACE_H_
+#define WORDCLOCK_TEST_SUPPORT_CLOCK_FACE_H_
 
 #include <gtest/gtest.h>
 
 #include <array>
-#include <ostream>
-#include <string>
+#include <cstddef>
 
 #include "Animations.h"
 #include "Clock.h"
@@ -23,55 +23,7 @@
 #include "DisplayManager.h"
 #include "Pixels.h"
 #include "RealTimeClock.h"
-#include "utl/error.h"
-#include "utl/status.h"
 #include "utl/utility.h"
-
-// A Print that keeps what it is given, for the printers below.
-class StringPrint final : public Print {
- public:
-  size_t write(uint8_t value) override {
-    text.push_back(static_cast<char>(value));
-    return 1u;
-  }
-
-  std::string text;
-};
-
-/*
- * GoogleTest's printers for Utl's errors, which it finds by argument-dependent lookup: a failed
- * EXPECT_EQ on a status then shows "ok" or the error as Utl prints it, group and code, where it
- * would otherwise show the object's bytes. A file whose checks compare a status or a code includes
- * this header: one that did not would instantiate GoogleTest's printer for the same type without
- * these, and the linker keeps either of the two.
- */
-namespace utl {
-
-inline void PrintTo(Status const& status, std::ostream* out) {
-  StringPrint print;
-  status.PrintTo(print);
-  *out << print.text;
-}
-
-/*
- * A code, the other side of most of those comparisons, is printed as the status it makes. Through
- * operator<<, which GoogleTest falls back to: a PrintTo template for it would tie with
- * GoogleTest's own for any type, and the call would be ambiguous. One for the codes of Utl's
- * groups here, one for the firmware's, which are declared at global scope, there.
- */
-template <typename Code>
-auto operator<<(std::ostream& out, Code code) -> decltype(GetErrorTable(code), out) {
-  PrintTo(Status{code}, &out);
-  return out;
-}
-
-}  // namespace utl
-
-template <typename Code>
-auto operator<<(std::ostream& out, Code code) -> decltype(GetErrorTable(code), out) {
-  utl::PrintTo(utl::Status{code}, &out);
-  return out;
-}
 
 inline ClockWords WordsAt(uint8_t hour, uint8_t minute) {
   ClockWords words;
@@ -201,4 +153,4 @@ inline PixelBufferType ShowClockFace(uint8_t hour, uint8_t minute) {
   return ReadPixels();
 }
 
-#endif  // WORDCLOCK_TEST_CHECK_H_
+#endif  // WORDCLOCK_TEST_SUPPORT_CLOCK_FACE_H_

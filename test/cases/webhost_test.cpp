@@ -14,7 +14,7 @@
 #include <thread>  // NOLINT(build/include_order)
 
 #include "WebFrontendError.h"
-#include "test/check.h"
+#include "test/support/printers.h"
 
 #ifndef _WIN32
 #include <arpa/inet.h>

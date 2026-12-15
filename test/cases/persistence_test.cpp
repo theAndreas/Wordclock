@@ -23,7 +23,7 @@
 #include "Pixels.h"
 #include "StorageError.h"
 #include "sim/Storage.h"
-#include "test/check.h"
+#include "test/support/printers.h"
 #include "utl/byte.h"
 #include "utl/span.h"
 

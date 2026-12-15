@@ -14,7 +14,7 @@
 #include <string>       // NOLINT(build/include_order)
 #include <string_view>  // NOLINT(build/include_order)
 
-#include "test/check.h"
+#include "test/support/printers.h"
 #include "utl/bit.h"
 #include "utl/span.h"
 

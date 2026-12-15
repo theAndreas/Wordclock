@@ -149,7 +149,7 @@ the template, and `copier update` keeps them current; the conventions below are 
 - **TS-5:** the tests lie in `test/cases/`, a file per module, `clock_test.cpp`, not in a tree
   that mirrors `src/`.
 - **TS-33 to TS-43:** the tests are not yet sorted into the three levels, and their fixtures and
-  helpers still lie in the test files and `test/check.h`, as the template brought the levels in
+  helpers still lie in the test files, as the template brought the levels in
   after the tests were written. Until the move, which `docs/roadmap.md` lists as a loose end,
   `make unit` finds no test and `make tests` is the one that runs them.
 - **TS-2:** no case of `test/compile_fail/` yet.
@@ -324,7 +324,7 @@ with the copyright, an SPDX line and a `\file` block. What a block holds, and ho
   tests are GoogleTest's. ctest runs each in a process of its own; the binary alone runs them
   all in one, in any order with `--gtest_shuffle`. So a case sets up what it reads rather than
   trusting the singletons to be as a fresh start or another case left them, and one that reads
-  what reaches the strip starts from `StartFromADefaultDisplay()` in `test/check.h`.
+  what reaches the strip starts from `StartFromADefaultDisplay()` in `test/support/clock_face.h`.
 - `extern/Utl/` — [Utl](https://github.com/theAndreas/Utl), the small standard library the
   firmware builds on, as a git submodule pinned to a release. The CMake builds and the host
   suites compile its sources with the firmware's flags and include its headers as a system's;

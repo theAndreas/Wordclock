@@ -18,7 +18,7 @@
 #include <gtest/gtest.h>
 
 #include "DisplayBrightness.h"
-#include "test/check.h"
+#include "test/support/printers.h"
 
 namespace {
 /*

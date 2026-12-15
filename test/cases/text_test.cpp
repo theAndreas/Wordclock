@@ -13,7 +13,8 @@
 #include "Display.h"
 #include "Pixels.h"
 #include "TextError.h"
-#include "test/check.h"
+#include "test/support/clock_face.h"
+#include "test/support/printers.h"
 
 /*
  * Which characters the text overlay can draw, checked through the one entry point that

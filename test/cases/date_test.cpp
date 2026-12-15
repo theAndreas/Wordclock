@@ -10,7 +10,7 @@
 #include "ClockDate.h"
 #include "ClockTime.h"
 #include "RealTimeClockError.h"
-#include "test/check.h"
+#include "test/support/printers.h"
 #include "utl/utility.h"
 
 namespace {
