@@ -4,7 +4,10 @@
 // The commands as a line arrives over the serial port or the web socket: the number picks the
 // parser, the options change the clock.
 
+#include "MsgCmdParser.h"
+
 #include <gtest/gtest.h>
+#include <stdint.h>
 
 #include <array>
 #include <string>
@@ -15,116 +18,29 @@
 #include "ColorCycle.h"
 #include "Communication.h"
 #include "Display.h"
-#include "DisplayManager.h"
 #include "Illuminance.h"
-#include "Message.h"
-#include "MsgCmdParser.h"
-#include "MsgCmdRemoteProcedureCallParser.h"
 #include "NightSwitch.h"
 #include "Overlays.h"
 #include "Persistence/persistence.h"
 #include "Pixels.h"
 #include "Power.h"
 #include "RealTimeClock.h"
-#include "Scheduler.h"
 #include "StorageError.h"
 #include "System.h"
 #include "SystemError.h"
 #include "Text.h"
 #include "WebFrontend.h"
 #include "test/support/clock_face.h"
+#include "test/support/fixtures/unit/Communication/MessageParser/MsgCmdParserFixture.h"
 #include "test/support/printers.h"
 #include "utl/string_view.h"
 #include "utl/utility.h"
 
-/*
- * What is checked is what a command changes, not what it answers. The simulator's port collects
- * no output until its window is attached, and none is here; the answers are what the host suites
- * of the two networked backends read off the socket.
- */
-
 namespace {
-using CommandType = MsgCmdParser::CommandType;
-using RpcIdType = MsgCmdRemoteProcedureCallParser::RpcIdType;
 
-/*
- * The numbers the parsers' documentation, the console and the panel give - pinned, because
- * inserting an enumerator moves every number behind it and nothing else would notice. What
- * moves is what somebody has written down. The last of each list is pinned too, which is what
- * catches an insertion anywhere before it; appending stays free.
- */
-#if OVERLAYS_SUPPORT_DATE && OVERLAYS_SUPPORT_TEMPERATURE && OVERLAYS_SUPPORT_TEXT
-static_assert(utl::to_underlying(CommandType::kRemoteProcedureCall) == 1u,
-              "command 1 is the procedure call");
-static_assert(utl::to_underlying(CommandType::kDisplayColor) == 2u,
-              "command 2 is the display colour");
-static_assert(utl::to_underlying(CommandType::kDisplayBrightness) == 3u,
-              "command 3 is the display brightness");
-static_assert(utl::to_underlying(CommandType::kDisplayPixel) == 4u,
-              "command 4 is the display pixel");
-static_assert(utl::to_underlying(CommandType::kOverlayDate) == 5u, "command 5 is the date overlay");
-static_assert(utl::to_underlying(CommandType::kOverlayTemperature) == 6u,
-              "command 6 is the temperature overlay");
-static_assert(utl::to_underlying(CommandType::kOverlayText) == 7u, "command 7 is the text overlay");
-static_assert(utl::to_underlying(CommandType::kClockMode) == 8u, "command 8 is the clock mode");
-static_assert(utl::to_underlying(CommandType::kAnimation) == 9u, "command 9 is the animation");
-static_assert(utl::to_underlying(CommandType::kTime) == 10u, "command 10 is the time");
-static_assert(utl::to_underlying(CommandType::kDate) == 11u, "command 11 is the date");
-static_assert(utl::to_underlying(CommandType::kStatus) == 12u, "command 12 is the status");
-static_assert(utl::to_underlying(CommandType::kNetwork) == 13u, "command 13 is the network");
-static_assert(utl::to_underlying(CommandType::kNightSwitch) == 14u,
-              "command 14 is the night switch");
-static_assert(utl::to_underlying(CommandType::kColorCycle) == 15u,
-              "command 15 is the colour cycle");
-static_assert(utl::to_underlying(CommandType::kConsole) == 16u,
-              "command 16 is the console, the last");
-#endif
-static_assert(utl::to_underlying(RpcIdType::kDisplayEnable) == 3u,
-              "procedure 3 switches the display on");
-static_assert(utl::to_underlying(RpcIdType::kPowerOn) == 20u, "procedure 20 asks for the supply");
-static_assert(utl::to_underlying(RpcIdType::kClockRefresh) == 22u, "procedure 22 redraws the time");
-static_assert(utl::to_underlying(RpcIdType::kNetworkReconnect) == 33u,
-              "procedure 33 joins the network again");
-static_assert(utl::to_underlying(RpcIdType::kDisplayColorReset) == 40u,
-              "procedure 40 resets the colour, the last");
-
-std::string Option(char name, unsigned value) {
-  return std::string("-") + name + std::to_string(value);
-}
-
-// The whole way a received line takes: into a Message as the port fills one, then MsgCmdParser,
-// which reads the number and hands the rest to the command's parser.
-void Send(CommandType command, std::string const& options) {
-  std::string const line = std::to_string(utl::to_underlying(command)) + " " + options;
-  Message message;
-
-  for (char const character : line) {
-    EXPECT_TRUE(message.AddChar(character).IsOk()) << "a test command must fit the message buffer";
-  }
-  MsgCmdParser(message).Parse();
-}
-
-void Call(unsigned procedure) { Send(CommandType::kRemoteProcedureCall, Option('P', procedure)); }
-
-void Call(RpcIdType procedure) { Call(static_cast<unsigned>(utl::to_underlying(procedure))); }
-
-bool IsTime(uint8_t hour, uint8_t minute, uint8_t second) {
-  ClockTime const time{RealTimeClock::GetInstance().GetTime()};
-  return (time.GetHour() == hour) && (time.GetMinute() == minute) && (time.GetSecond() == second);
-}
-
-bool IsDate(uint16_t year, uint8_t month, uint8_t day) {
-  ClockDate const date{RealTimeClock::GetInstance().GetDate()};
-  return (date.GetYear() == year) && (date.GetMonth() == month) && (date.GetDay() == day);
-}
-
-bool IsColor(Pixel color, uint8_t red, uint8_t green, uint8_t blue) {
-  return (color.GetRed() == red) && (color.GetGreen() == green) && (color.GetBlue() == blue);
-}
-
-}  // namespace
-
-TEST(CommandTest, TimeCommandSetsTheClock) {
+// Tests the options of the time command: each alone, one the clock refuses, and digits that are
+// no number, none of which may take the rest of the line along.
+TEST_F(MsgCmdParserTest, SetsTheClockOnATimeCommand) {
   ClockTime const before{RealTimeClock::GetInstance().GetTime()};
 
   SetTime(8u, 15u, 0u);
@@ -156,7 +72,9 @@ TEST(CommandTest, TimeCommandSetsTheClock) {
   RealTimeClock::GetInstance().SetTime(before);
 }
 
-TEST(CommandTest, DateCommandSetsTheCalendar) {
+// Tests the options of the date command, and the bounds of each part, past which the calendar
+// refuses it.
+TEST_F(MsgCmdParserTest, SetsTheCalendarOnADateCommand) {
   ClockDate const before{RealTimeClock::GetInstance().GetDate()};
 
   RealTimeClock::GetInstance().SetDate(ClockDate(2026u, 3u, 1u));
@@ -180,7 +98,8 @@ TEST(CommandTest, DateCommandSetsTheCalendar) {
   RealTimeClock::GetInstance().SetDate(before);
 }
 
-TEST(CommandTest, ClockModeCommandSetsTheWording) {
+// Tests the regional mode, one past the last, and whether ES IST stands at every time.
+TEST_F(MsgCmdParserTest, SetsTheWordingOnAClockModeCommand) {
   Clock& clock{Clock::GetInstance()};
   Clock::ModeType const mode_before{clock.GetMode()};
   bool const it_is_before{clock.GetShowItIsPermanently()};
@@ -201,7 +120,9 @@ TEST(CommandTest, ClockModeCommandSetsTheWording) {
   clock.SetShowItIsPermanently(it_is_before);
 }
 
-TEST(CommandTest, DisplayColorCommandRecoloursTheWords) {
+// Tests the three channels together and one alone, and that the words already lit take the colour
+// at once.
+TEST_F(MsgCmdParserTest, RecoloursTheWordsOnADisplayColorCommand) {
   Display& display{Display::GetInstance()};
   Pixel const before{display.GetColor()};
 
@@ -224,7 +145,12 @@ TEST(CommandTest, DisplayColorCommandRecoloursTheWords) {
   display.Clear();
 }
 
-TEST(CommandTest, ColorCycleCommandStartsAndStops) {
+/*
+ * Tests the cycle's speed, its start and its stop: it paints the words in its own hue while it
+ * runs, and gives them back the colour of command 2, which it leaves alone, when it stops. Its hue
+ * is read, not set.
+ */
+TEST_F(MsgCmdParserTest, StartsAndStopsTheColourCycleOnItsCommand) {
   ColorCycle& cycle{ColorCycle::GetInstance()};
   Display& display{Display::GetInstance()};
   Pixel const color_before{display.GetColor()};
@@ -259,7 +185,9 @@ TEST(CommandTest, ColorCycleCommandStartsAndStops) {
   display.Clear();
 }
 
-TEST(CommandTest, NightSwitchCommandSetsTheWindow) {
+// Tests the window's start, end and brightness, none of which switches the night on, and the
+// switch itself.
+TEST_F(MsgCmdParserTest, SetsTheNightWindowOnANightSwitchCommand) {
   NightSwitch& night_switch{NightSwitch::GetInstance()};
   ClockTime const time_before{RealTimeClock::GetInstance().GetTime()};
   bool const active_before{night_switch.GetIsActive()};
@@ -295,8 +223,9 @@ TEST(CommandTest, NightSwitchCommandSetsTheWindow) {
   RealTimeClock::GetInstance().SetTime(time_before);
 }
 
+// Tests every option of the temperature overlay's command, the ones it refuses, and its switch.
 // Without the overlay its command does not exist, and the case has nothing to send.
-TEST(CommandTest, OverlayCommandSetsTheTemperatureOverlay) {
+TEST_F(MsgCmdParserTest, SetsTheTemperatureOverlayOnItsCommand) {
 #if OVERLAYS_SUPPORT_TEMPERATURE
   Overlays& overlays{Overlays::GetInstance()};
   auto const period_before{overlays.GetTemperaturePeriodInMinutes()};
@@ -342,7 +271,9 @@ TEST(CommandTest, OverlayCommandSetsTheTemperatureOverlay) {
 #endif
 }
 
-TEST(CommandTest, ProceduresChangeTheDisplay) {
+// Tests the procedures of the display: the colour's steps and reset, the brightness's steps, and
+// the switches of the automatic, the gamma correction and the display, each on, toggled and off.
+TEST_F(MsgCmdParserTest, ChangesTheDisplayOnAProcedureCall) {
   Display& display{Display::GetInstance()};
   Pixel const color_before{display.GetColor()};
   uint8_t const brightness_before{display.GetBrightness()};
@@ -410,7 +341,9 @@ TEST(CommandTest, ProceduresChangeTheDisplay) {
   }
 }
 
-TEST(CommandTest, ProcedureSelectionsWrapAround) {
+// Tests the procedures that step through a selection, at the end where they wrap round: the
+// animations both ways, the regional modes forward.
+TEST_F(MsgCmdParserTest, WrapsASelectionRoundOnAProcedureCall) {
   Animations& animations{Animations::GetInstance()};
   Clock& clock{Clock::GetInstance()};
   Animations::AnimationIdType const animation_before{animations.GetAnimation()};
@@ -435,7 +368,9 @@ TEST(CommandTest, ProcedureSelectionsWrapAround) {
   clock.SetMode(mode_before);
 }
 
-TEST(CommandTest, UnknownProcedureRunsNothing) {
+// Tests ids that are no procedure - 0, one past the last, one that does not fit a byte - and a
+// call without an id, none of which may change the display.
+TEST_F(MsgCmdParserTest, RunsNothingOnAnUnknownProcedure) {
   Display const& display{Display::GetInstance()};
   Pixel const color_before{display.GetColor()};
   uint8_t const brightness_before{display.GetBrightness()};
@@ -454,7 +389,9 @@ TEST(CommandTest, UnknownProcedureRunsNothing) {
       << "an id that is no procedure changes nothing";
 }
 
-TEST(CommandTest, DisplayBrightnessCommandSetsTheBrightness) {
+// Tests the brightness asked for, and the automatic and the gamma correction, which leave it
+// alone.
+TEST_F(MsgCmdParserTest, SetsTheBrightnessOnADisplayBrightnessCommand) {
   Display& display{Display::GetInstance()};
   uint8_t const brightness_before{display.GetBrightness()};
   bool const automatic_before{display.GetBrightnessUseAutomatic()};
@@ -479,7 +416,9 @@ TEST(CommandTest, DisplayBrightnessCommandSetsTheBrightness) {
   display.SetBrightnessUseGammaCorrection(gamma_before);
 }
 
-TEST(CommandTest, DisplayPixelCommandWritesOnePixel) {
+// Tests one pixel lit and turned off by its index, and a write without an index, behind a
+// refused one and past the last, none of which may light a pixel.
+TEST_F(MsgCmdParserTest, WritesOnePixelOnADisplayPixelCommand) {
   Display& display{Display::GetInstance()};
 
   display.Clear();
@@ -504,7 +443,11 @@ TEST(CommandTest, DisplayPixelCommandWritesOnePixel) {
   EXPECT_TRUE(display.IsCleared()) << "an index off the display writes nothing";
 }
 
-TEST(CommandTest, AnimationCommandSelectsAndTunes) {
+/*
+ * Tests the animation's selection, mode, speed and favourites, each with what is refused: an id
+ * or a mode past the last, a speed behind a refused id, id 0 and the last favourite.
+ */
+TEST_F(MsgCmdParserTest, SelectsAndTunesAnAnimationOnItsCommand) {
   Animations& animations{Animations::GetInstance()};
   Animations::AnimationIdType const animation_before{animations.GetAnimation()};
   Animations::ModeType const mode_before{animations.GetMode()};
@@ -580,7 +523,7 @@ TEST(CommandTest, AnimationCommandSelectsAndTunes) {
  * the text command each reach their own overlay and leave the others alone - the three parsers
  * share all of their code but the accessors, which is where a copy would go wrong.
  */
-TEST(CommandTest, OverlayCommandsReachTheirOwnOverlay) {
+TEST_F(MsgCmdParserTest, SendsEachOverlayCommandToItsOwnOverlay) {
 #if OVERLAYS_SUPPORT_DATE && OVERLAYS_SUPPORT_TEMPERATURE && OVERLAYS_SUPPORT_TEXT
   Overlays& overlays{Overlays::GetInstance()};
   auto const date_period_before{overlays.GetDatePeriodInMinutes()};
@@ -629,7 +572,7 @@ TEST(CommandTest, OverlayCommandsReachTheirOwnOverlay) {
  * used to decode UTF-8 itself in the simulator and not on the hardware, so this passed here
  * while an umlaut from the page arrived on a clock as two bytes without a glyph.
  */
-TEST(CommandTest, WebCommandArrivesInLatin1) {
+TEST_F(MsgCmdParserTest, TakesAWebCommandInLatin1) {
 #if WEB_FRONTEND_SUPPORT && OVERLAYS_SUPPORT_TEXT
   Overlays& overlays{Overlays::GetInstance()};
   std::string const text_before = overlays.GetTextText();
@@ -659,7 +602,7 @@ TEST(CommandTest, WebCommandArrivesInLatin1) {
  * other one would. The restart is left out: the simulator refuses it, and a refusal is only
  * answered.
  */
-TEST(CommandTest, ProceduresReachTheirTargets) {
+TEST_F(MsgCmdParserTest, RunsEachProcedureOnItsTarget) {
   Display& display{Display::GetInstance()};
   Animations& animations{Animations::GetInstance()};
   Overlays& overlays{Overlays::GetInstance()};
@@ -713,7 +656,7 @@ TEST(CommandTest, ProceduresReachTheirTargets) {
   overlays.SetTextIsActive(text_active_before);
 #endif
   // The temperature overlay is refused while the clock chip has no reading, which the
-  // simulator's never has; the case for that is in overlay_test.cpp.
+  // simulator's never has; the case for that is OverlaysTest's.
   Call(RpcIdType::kOverlayTemperatureShow);
   EXPECT_NE(overlays.GetState(), Overlays::OverlayType::StateType::kShow)
       << "and the temperature overlay not without a reading";
@@ -732,8 +675,8 @@ TEST(CommandTest, ProceduresReachTheirTargets) {
   illuminance.SetCalibrationValuesMinValue(calibration_before.min_value);
   BH1750::SetSimulatedIlluminance(illuminance_before);
 
-  // The supply is asked for and switched over the ticks after, the order power_test.cpp
-  // checks; here the two asks only have to arrive.
+  // The supply is asked for and switched over the ticks after, the order PowerTest checks;
+  // here the two asks only have to arrive.
   if (Power::IsSwitchFitted()) {
     Call(RpcIdType::kPowerOff);
     Pixels::GetInstance().ClearDirty();
@@ -770,3 +713,5 @@ TEST(CommandTest, ProceduresReachTheirTargets) {
               (system.GetFreeMemoryInKibibytes().status() == SystemError::kUnsupported))
       << "the simulator refuses what only a board can do as unsupported";
 }
+
+}  // namespace
