@@ -101,26 +101,12 @@ that holds until the thing that settles it arrives. None changes what a running 
 namespaces since the move onto the template, as C-18 asks, but these two, as the rule allows for a
 template argument.
 
-**The tests are not yet sorted into the template's three levels.** Since v0.30.0 a test file lies
-in `test/unit/`, mirroring `src/`, `test/multi_unit/` or `test/component/`, holds its tests alone,
-and has a comment above each test (testing.md TS-33 to TS-43); `test/cases/` has none of that, and
-`house-test-file` reads only the folders of the levels, so nothing reports it. It is worth it for
-`make unit`, the quick loop the template's AGENTS.md asks for, and for a coverage that counts only
-what a unit test of its own checks. The move cannot go a module at a time: `add_host_tests()`
-fails the configuration on any test file outside the levels, so all of `test/cases/` moves in one
-change, and `house-test-file` then reports at once whatever in it does not hold the rules. So,
-in three steps:
-
-1. Done: in `test/cases/`, a pull request per group of files gave each test a comment above it
-   (TS-38) and a name as TS-7 asks, each file the name and the unit TS-5 gives it, and moved the
-   fixtures and helpers into `test/support/fixtures/`, at the path of the level each file will lie
-   in (TS-36). What several files share, and the environment that stands for the tests' own
-   `main()`, are in `test/support/`.
-2. One pull request that moves the files, split by unit and level, and puts `CMakeLists.txt` on
-   `add_host_tests()`: little more than a move, as step 1 left nothing for `make tidy` to report.
-3. The coverage, which then counts the unit tests alone: a line that only a test of several
-   modules reached shows up as missed, and wants a unit test rather than a lower
-   `COVERAGE_MINIMUM`.
+**Every test is a unit test, the scheduler's few that cross modules among them.** Step 2 of the
+move onto the template's levels put every file into `test/unit/`, as each tests one unit's
+interface. A few cases of `SchedulerTest.cpp`, as the one that sends a line over the serial port
+and finds it saved, show what several modules do together, which TS-34 calls a multi-unit test,
+and their lines count to the unit tests' coverage. Moving them into `test/multi_unit/` waits for
+a look at what the coverage keeps without them: its branches stand at the minimum.
 
 ## Ideas, not plans
 
@@ -191,3 +177,4 @@ it happened in.
 | **Onto Utl** — its `Bit`, `Min` and `Max`, `all_of` and `any_of`, `from_chars`, `variant` and `flash_span` in place of the project's own, and the AVR's shims of `<limits>` and `<type_traits>` gone | *Utl before your own* in [AGENTS.md](../AGENTS.md) |
 | **Every failure says why** — Utl's `Status` and `Result` with a group of codes per module, in place of a bare ok or not ok | *Errors* in [AGENTS.md](../AGENTS.md) |
 | **Every clang-tidy check of the template weighed** — on, on with options or a `NOLINT` where a reason holds, or off in the one folder it lives in; four off for good | [.clang-tidy](../.clang-tidy) and the `.clang-tidy` of each backend |
+| **The tests in the template's levels** — a file per unit, its fixture at the same path below `test/support/fixtures/`, a comment above each test; `make unit` the quick loop, and the coverage counted on the unit tests alone | [testing.md](testing.md), [test/](../test/) |

@@ -146,12 +146,8 @@ review names, are in [docs/coding-style.md](docs/coding-style.md), with
 the template, and `copier update` keeps them current; the conventions below are Wordclock's.
 `docs/targets/avr.md` is the profile of the AVR128DA48. Wordclock departs from them here:
 
-- **TS-5:** the tests lie in `test/cases/`, not in a tree that mirrors `src/`. Each file already
-  has the name TS-5 gives it, `ClockDateTest.cpp`, and its fixture lies where its level wants
-  it, `test/support/fixtures/unit/RealTimeClock/ClockDateFixture.h`.
-- **TS-33:** the tests are not yet sorted into the three levels, as the template brought the
-  levels in after the tests were written. Until the move, which `docs/roadmap.md` lists as a
-  loose end, `make unit` finds no test and `make tests` is the one that runs them.
+- **TS-5:** the tests of the simulator's stand-ins, its pixels, port, web host and web socket,
+  lie in `test/unit/simulator/`, after `platform/simulator/`, as their headers are not in `src/`.
 - **TS-2:** no case of `test/compile_fail/` yet.
 - **F-12:** each backend keeps its headers in `platform/<backend>/include/`, apart from its
   sources, as the include path is what picks the backend.
@@ -320,9 +316,10 @@ with the copyright, an SPDX line and a `\file` block. What a block holds, and ho
 ### Layout
 
 - `src/` — the platform-independent clock, a folder per module, shared by every target.
-- `test/` — the core's regression tests and fuzzers, built with the simulator's backend. The
-  tests are GoogleTest's. ctest runs each in a process of its own; the binary alone runs them
-  all in one, in any order with `--gtest_shuffle`. So a case sets up what it reads rather than
+- `test/` — the core's tests and fuzzers, built with the simulator's backend. The tests are
+  GoogleTest's, in the levels of docs/testing.md, a program per level; all of them unit tests
+  so far. ctest runs each in a process of its own, and each program once more whole, in any
+  order with `--gtest_shuffle`. So a case sets up what it reads rather than
   trusting the singletons to be as a fresh start or another case left them, and one that reads
   what reaches the strip starts from `StartFromADefaultDisplay()` in `test/support/clock_face.h`.
 - `extern/Utl/` — [Utl](https://github.com/theAndreas/Utl), the small standard library the
