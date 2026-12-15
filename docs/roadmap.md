@@ -104,13 +104,23 @@ template argument.
 **The tests are not yet sorted into the template's three levels.** Since v0.30.0 a test file lies
 in `test/unit/`, mirroring `src/`, `test/multi_unit/` or `test/component/`, holds its tests alone,
 and has a comment above each test (testing.md TS-33 to TS-43); `test/cases/` has none of that, and
-`house-test-file` reads only the folders of the levels, so nothing reports it. The move is by
-hand: the twenty files of `test/cases/` split by unit and level, their helpers into
-`test/support/`, `CMakeLists.txt` onto `add_host_tests()`, and then what `make tidy` names in the
-new folders. It is worth it for `make unit`, the quick loop the template's AGENTS.md asks for, and
-for a coverage that counts only what a unit test of its own checks; a line that today only a test
-of several modules reaches then shows up as missed, and wants a unit test rather than a lower
-`COVERAGE_MINIMUM`. Several pull requests, a module or a level at a time.
+`house-test-file` reads only the folders of the levels, so nothing reports it. It is worth it for
+`make unit`, the quick loop the template's AGENTS.md asks for, and for a coverage that counts only
+what a unit test of its own checks. The move cannot go a module at a time: `add_host_tests()`
+fails the configuration on any test file outside the levels, so all of `test/cases/` moves in one
+change, and `house-test-file` then reports at once whatever in it does not hold the rules. So,
+in three steps:
+
+1. In `test/cases/`, where no check reads yet, a pull request per group of files: a comment above
+   each test (TS-38), the names as TS-7 asks, and the fixtures and helpers out of the test files
+   into headers of their own, ready for `test/support/fixtures/` (TS-36). `test/check.h` goes to
+   `test/support/`, and `test/main.cpp` becomes a GoogleTest environment there, as
+   `add_host_tests()` links GoogleTest's own `main()`.
+2. One pull request that moves the files, split by unit and level, and puts `CMakeLists.txt` on
+   `add_host_tests()`: little more than a move, as step 1 left nothing for `make tidy` to report.
+3. The coverage, which then counts the unit tests alone: a line that only a test of several
+   modules reached shows up as missed, and wants a unit test rather than a lower
+   `COVERAGE_MINIMUM`.
 
 ## Ideas, not plans
 
