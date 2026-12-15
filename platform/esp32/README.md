@@ -45,7 +45,7 @@ which is where it belongs rather than as a second copy here.
 CMake refuses this platform on purpose — `-DPLATFORM=esp32` prints the PlatformIO
 command instead.
 
-**Arduino core 3.x (ESP-IDF ≥ 5.1) is required**, because `Pixels.cpp` uses the IDF 5
+**Arduino core 3.0 or later (ESP-IDF ≥ 5.1) is required**, because `Pixels.cpp` uses the IDF 5
 RMT driver `<driver/rmt_tx.h>`. The registry's `espressif32` does **not** provide it —
 version 7.0.1 still ships `framework-arduinoespressif32@3.20017`, which is core 2.0.17 on
 IDF 4.4, and the build fails on exactly that include. `platformio.ini` therefore pins the
@@ -58,8 +58,8 @@ measured, not assumed.
 warnings** from any file in this repository:
 
 ```
-RAM:     16 %  of 320 KB
-Flash:   33 %  of the 3.19 MB app slot
+RAM:     17 %  of 320 KB
+Flash:   36 %  of the 3.19 MB app slot
 ```
 
 Percentages and not byte counts, and checked rather than remembered:
@@ -169,9 +169,9 @@ percentages below are one build weighed three ways, and they are what
 
 | Board | App slot | Used |
 |---|---|---|
-| `esp32-s3-devkitc-1` (8 MB layout) | 3.19 MB | 33 % |
-| `esp32dev`, default table | 1.25 MB | 85 % |
-| `esp32dev`, `min_spiffs.csv` | 1.92 MB | 57 % |
+| `esp32-s3-devkitc-1` (8 MB layout) | 3.19 MB | 36 % |
+| `esp32dev`, default table | 1.25 MB | 92 % |
+| `esp32dev`, `min_spiffs.csv` | 1.92 MB | 61 % |
 
 So a 4 MB board is not short of flash, its default partition table is: it reserves 1.5 MB
 for a SPIFFS this firmware never mounts. The web page is compiled into the image by
