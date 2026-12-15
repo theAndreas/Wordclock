@@ -16,6 +16,8 @@
 #include "test/support/clock_face.h"
 #include "test/support/printers.h"
 
+namespace {
+
 /*
  * Which characters the text overlay can draw, checked through the one entry point that
  * says so: SetChar() refuses what it cannot map to a glyph.
@@ -26,7 +28,7 @@
  * and are refused for the wrong reason. The case is checked anyway, because it is the one
  * a port would meet.
  */
-TEST(TextTest, CharacterToGlyphMapping) {
+TEST(TextTest, DrawsEveryPrintableCharacterAndRefusesTheRest) {
   Text& text{Text::GetInstance()};
 
   for (char character{' '}; character < '\x7F'; character++) {
@@ -119,7 +121,7 @@ TEST(TextTest, CharacterToGlyphMapping) {
  * Checked against the space over a lit display rather than an empty one: on a dark display
  * drawing a blank glyph and drawing nothing at all are the same picture.
  */
-TEST(TextTest, UndrawableCharacterShiftsAsASpace) {
+TEST(TextTest, ShiftsACharacterWithoutAGlyphAsASpace) {
   Text& text{Text::GetInstance()};
   Display& display{Display::GetInstance()};
 
@@ -154,3 +156,5 @@ TEST(TextTest, UndrawableCharacterShiftsAsASpace) {
   text.Stop();
   display.Clear();
 }
+
+}  // namespace
