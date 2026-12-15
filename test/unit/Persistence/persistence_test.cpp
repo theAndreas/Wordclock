@@ -16,6 +16,7 @@
 #include "Clock.h"
 #include "Display.h"
 #include "Illuminance.h"
+#include "NightSwitch.h"
 #include "Overlays.h"
 #include "PersistenceError.h"
 #include "Pixels.h"
@@ -106,6 +107,32 @@ TEST_F(PersistenceTest, SavesAndRestoresOnTheRealStore) {
   EXPECT_EQ(persistence::Load(), PersistenceError::kInvalidFormat)
       << "a blob with a wrong checksum must be refused as not of the format";
   EXPECT_EQ(display.GetColorRed(), 4u) << "a refused blob must leave the settings alone";
+}
+
+/*
+ * The two switches that are off on a fresh clock, stored while they are on: a switch stored as
+ * off whatever its state would pass every case that leaves it at its default.
+ * - Both switched on and saved: the store must take them.
+ * - Both switched off and loaded: both must come back on.
+ */
+TEST_F(PersistenceTest, SavesTheSwitchesThatAreOn) {
+  Display& display{Display::GetInstance()};
+  NightSwitch& night_switch{NightSwitch::GetInstance()};
+  bool const automatic_before{display.GetBrightnessUseAutomatic()};
+  bool const night_before{night_switch.GetIsActive()};
+
+  display.SetBrightnessUseAutomatic(true);
+  night_switch.SetIsActive(true);
+  EXPECT_TRUE(persistence::Save().IsOk()) << "saving must write the configuration";
+
+  display.SetBrightnessUseAutomatic(false);
+  night_switch.SetIsActive(false);
+  EXPECT_TRUE(persistence::Load().IsOk()) << "what was saved must come back";
+  EXPECT_TRUE(display.GetBrightnessUseAutomatic()) << "the automatic brightness must come back on";
+  EXPECT_TRUE(night_switch.GetIsActive()) << "and so must the night switch";
+
+  display.SetBrightnessUseAutomatic(automatic_before);
+  night_switch.SetIsActive(night_before);
 }
 
 /*
