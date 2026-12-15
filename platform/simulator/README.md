@@ -243,7 +243,8 @@ in for hardware has a particular way of being wrong.
 
 - **The window shows no hue.** A lit letter is drawn dark and an unlit one light grey, so the
   colour swap in `Pixel` — red where green should have been — hid here for as long as it did.
-  A colour is checked by reading the bytes in a test, which is what `display_test.cpp` does.
+  A colour is checked by reading the bytes in a test, which is what `PixelTest.cpp` and
+  `DisplayTest.cpp` do.
 - **Nothing in the window can be driven synthetically.** Weston's X11 window manager sets no
   `_NET_ACTIVE_WINDOW`, so `xdotool click`, key mnemonics and `windowactivate` all do nothing —
   not only for menus: clicking a plain `wxButton` at its computed position does not open the
