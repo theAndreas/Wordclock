@@ -113,9 +113,9 @@ in three steps:
 
 1. In `test/cases/`, where no check reads yet, a pull request per group of files: a comment above
    each test (TS-38), the names as TS-7 asks, and the fixtures and helpers out of the test files
-   into headers of their own, ready for `test/support/fixtures/` (TS-36). `test/check.h` goes to
-   `test/support/`, and `test/main.cpp` becomes a GoogleTest environment there, as
-   `add_host_tests()` links GoogleTest's own `main()`.
+   into headers of their own, ready for `test/support/fixtures/` (TS-36). What several files
+   share, and the environment that stands for the tests' own `main()`, are in `test/support/`
+   already.
 2. One pull request that moves the files, split by unit and level, and puts `CMakeLists.txt` on
    `add_host_tests()`: little more than a move, as step 1 left nothing for `make tidy` to report.
 3. The coverage, which then counts the unit tests alone: a line that only a test of several

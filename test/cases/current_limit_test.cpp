@@ -17,7 +17,8 @@
 #include "Display/display_current_limit.h"
 #include "DisplayManager.h"
 #include "Pixels.h"
-#include "test/check.h"
+#include "test/support/clock_face.h"
+#include "test/support/printers.h"
 
 namespace {
 constexpr uint32_t kBudgetMicroAmps{static_cast<uint32_t>(DISPLAY_CURRENT_LIMIT_BUDGET_MILLI_AMPS) *

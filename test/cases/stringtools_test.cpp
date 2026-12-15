@@ -10,7 +10,7 @@
 #include <string_view>
 
 #include "Communication/string_tools.h"
-#include "test/check.h"
+#include "test/support/printers.h"
 #include "utl/array.h"
 #include "utl/span.h"
 

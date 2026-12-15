@@ -32,7 +32,8 @@
 #include "SystemError.h"
 #include "Text.h"
 #include "WebFrontend.h"
-#include "test/check.h"
+#include "test/support/clock_face.h"
+#include "test/support/printers.h"
 #include "utl/string_view.h"
 #include "utl/utility.h"
 

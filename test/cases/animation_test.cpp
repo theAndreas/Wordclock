@@ -17,7 +17,8 @@
 #include "DisplayManager.h"
 #include "Pixels.h"
 #include "RealTimeClock.h"
-#include "test/check.h"
+#include "test/support/clock_face.h"
+#include "test/support/printers.h"
 #include "utl/utility.h"
 
 /*

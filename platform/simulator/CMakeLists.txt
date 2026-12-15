@@ -220,11 +220,14 @@ if(WORDCLOCK_BUILD_TESTS)
     find_package(GTest REQUIRED)
     include(GoogleTest)
     file(GLOB TEST_CASES CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/test/cases/*.cpp)
-    add_executable(WordclockTests ${CMAKE_SOURCE_DIR}/test/main.cpp ${TEST_CASES})
-    # The root, so that a test names its helpers as "test/check.h", as Google wants an include to name
-    # the folder.
+    # The sources of test/support/ in the program, as add_host_tests() of cmake/checks.cmake puts
+    # them into each of its own.
+    file(GLOB_RECURSE TEST_SUPPORT CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/test/support/*.cpp)
+    add_executable(WordclockTests ${TEST_CASES} ${TEST_SUPPORT})
+    # The root, so that a test names its helpers as "test/support/printers.h", as Google wants an
+    # include to name the folder.
     target_include_directories(WordclockTests PRIVATE ${CMAKE_SOURCE_DIR})
-    target_link_libraries(WordclockTests PRIVATE WordclockCore WordclockShims GTest::gtest)
+    target_link_libraries(WordclockTests PRIVATE WordclockCore WordclockShims GTest::gtest_main)
     # Each test a process of its own, so that none starts from what another left in the
     # singletons. The lock is for the store, the simulator's file in the working directory:
     # every test takes it, as the list does not say which of them save, so ctest -j runs them

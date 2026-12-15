@@ -11,7 +11,8 @@
 #include "Display.h"
 #include "Pixels.h"
 #include "PowerSwitch.h"
-#include "test/check.h"
+#include "test/support/clock_face.h"
+#include "test/support/printers.h"
 
 namespace {
 /*
