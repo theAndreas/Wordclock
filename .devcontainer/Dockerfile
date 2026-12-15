@@ -116,7 +116,7 @@ RUN apt-get update && export DEBIAN_FRONTEND=noninteractive && \
 # they find none: with this one on PATH, the Vector base image's features skipped both, and its
 # ALM server failed to install. The shared feature puts this uv on PATH when the container is
 # created, if nothing has brought one by then.
-ARG UV_VERSION=0.12.0
+ARG UV_VERSION=0.13.13
 RUN python3 -m venv /opt/uv-pip && \
     /opt/uv-pip/bin/pip install --no-cache-dir "uv==${UV_VERSION}"
 
