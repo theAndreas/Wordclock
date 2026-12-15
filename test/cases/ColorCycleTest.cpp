@@ -12,71 +12,16 @@
 #include "Display/display_current_limit.h"
 #include "Pixels.h"
 #include "test/support/clock_face.h"
+#include "test/support/fixtures/unit/ColorCycle/ColorCycleFixture.h"
 #include "test/support/printers.h"
 
 namespace {
-/*
- * The colour the strip is actually carrying, read off the first lit pixel. The buffer holds
- * the colour already dimmed by the brightness, so the cases below set a brightness that
- * leaves the channels recognisable rather than comparing against exact values.
- */
-Pixel FirstLitPixel() {
-  for (uint8_t index{0u}; index < PIXELS_NUMBER_OF_PIXELS; index++) {
-    Pixel const candidate{Pixels::GetInstance().GetPixel(index)};
-
-    if ((candidate.GetRed() != 0u) || (candidate.GetGreen() != 0u) || (candidate.GetBlue() != 0u)) {
-      return candidate;
-    }
-  }
-  return Pixel(0u, 0u, 0u);
-}
-
-// One channel at full is the outside edge of the wheel, one channel dark is what keeps it from
-// being a paler white - together they are "saturated".
-bool HasChannelAtFull(Pixel pixel) {
-  return (pixel.GetRed() == 255u) || (pixel.GetGreen() == 255u) || (pixel.GetBlue() == 255u);
-}
-bool HasChannelDark(Pixel pixel) {
-  return (pixel.GetRed() == 0u) || (pixel.GetGreen() == 0u) || (pixel.GetBlue() == 0u);
-}
-
-// Whether `channel` is the strongest of the three.
-bool Leads(uint8_t channel, uint8_t other, uint8_t another) {
-  return (channel > other) && (channel > another);
-}
-
-bool ArePixelsSame(Pixel left, Pixel right) {
-  return (left.GetRed() == right.GetRed()) && (left.GetGreen() == right.GetGreen()) &&
-         (left.GetBlue() == right.GetBlue());
-}
-
-uint8_t GetMaster() { return Pixels::GetInstance().GetBrightness(); }
-
-/*
- * A lit clock face at full brightness, the cycle off, and a colour that is nobody's hue on
- * the wheel - so a pixel carrying the wheel's colour cannot be mistaken for one carrying the
- * setting.
- */
-void StartFromWhiteClockFace() {
-  Display& display{Display::GetInstance()};
-
-  ColorCycle::GetInstance().SetIsActive(false);
-  display.Enable();
-  display.SetBrightness(255u);
-  display.SetColor(255u, 255u, 255u);
-  EXPECT_TRUE(Clock::GetInstance().SetTime(10u, 5u).IsOk()) << "test clock time must be accepted";
-  EXPECT_TRUE(display.Show().IsOk()) << "the clock face must reach the strip";
-}
-
-}  // namespace
-
 // The whole point of the cycle being a level of its own: what it paints is on the strip, and
 // what somebody chose is still what the clock answers and what Persistence would store.
-TEST(ColorCycleTest, LeavesTheChosenColourAlone) {
+TEST_F(ColorCycleTest, LeavesTheChosenColourAlone) {
   Display& display{Display::GetInstance()};
   ColorCycle& color_cycle{ColorCycle::GetInstance()};
 
-  StartFromWhiteClockFace();
   // Deliberately not on the wheel: full saturation is what the cycle paints, so a colour
   // with three unequal channels cannot be one of its.
   display.SetColor(200u, 120u, 60u);
@@ -103,17 +48,14 @@ TEST(ColorCycleTest, LeavesTheChosenColourAlone) {
   // Nothing was remembered to put back: the setting was never overwritten, which is what
   // makes this work rather than a saved copy somewhere.
   EXPECT_FALSE(display.IsColorCycleActive()) << "with no cycle level left over the top";
-
-  StartFromWhiteClockFace();
 }
 
 // What the wheel is: a full round of saturated colours. Checked through the module rather
 // than against the conversion, because the property is what reaches the strip.
-TEST(ColorCycleTest, WalksTheWholeWheel) {
+TEST_F(ColorCycleTest, WalksTheWholeWheel) {
   Display const& display{Display::GetInstance()};
   ColorCycle& color_cycle{ColorCycle::GetInstance()};
 
-  StartFromWhiteClockFace();
   color_cycle.SetIsActive(true);
 
   Pixel const start{display.GetColorCycle()};
@@ -144,9 +86,6 @@ TEST(ColorCycleTest, WalksTheWholeWheel) {
   EXPECT_TRUE(red_led && green_led && blue_led)
       << "the round must pass through all three primaries";
   EXPECT_TRUE(ArePixelsSame(start, display.GetColorCycle())) << "and 256 steps must close it";
-
-  color_cycle.SetIsActive(false);
-  StartFromWhiteClockFace();
 }
 
 /*
@@ -154,11 +93,10 @@ TEST(ColorCycleTest, WalksTheWholeWheel) {
  * supply switch: it waits for a pixel buffer that has settled, and a wheel stepping through
  * the night would hold that wait open for as long as the night lasts.
  */
-TEST(ColorCycleTest, StandsStillOnADarkDisplay) {
+TEST_F(ColorCycleTest, StandsStillOnADarkDisplay) {
   Display& display{Display::GetInstance()};
   ColorCycle& color_cycle{ColorCycle::GetInstance()};
 
-  StartFromWhiteClockFace();
   color_cycle.SetIsActive(true);
   color_cycle.Task();
 
@@ -173,9 +111,6 @@ TEST(ColorCycleTest, StandsStillOnADarkDisplay) {
   color_cycle.Task();
   EXPECT_NE(color_cycle.GetHue(), hue_when_lit)
       << "and it must carry on where it left off once it is back";
-
-  color_cycle.SetIsActive(false);
-  StartFromWhiteClockFace();
 }
 
 /*
@@ -184,11 +119,9 @@ TEST(ColorCycleTest, StandsStillOnADarkDisplay) {
  * setting - so a cap taken from the setting would let a saturated hue draw against the
  * budget of whatever pale value happens to be stored underneath it.
  */
-TEST(ColorCycleTest, BudgetsTheColourItShows) {
+TEST_F(ColorCycleTest, BudgetsTheColourItShows) {
   Display& display{Display::GetInstance()};
   ColorCycle& color_cycle{ColorCycle::GetInstance()};
-
-  StartFromWhiteClockFace();
 
   /*
    * A tenth of one channel: the cheapest colour there is, and one this display draws so
@@ -233,6 +166,6 @@ TEST(ColorCycleTest, BudgetsTheColourItShows) {
 
   color_cycle.SetIsActive(false);
   EXPECT_EQ(GetMaster(), display_current_limit::kNoLimit) << "and lift again when the cycle stops";
-
-  StartFromWhiteClockFace();
 }
+
+}  // namespace

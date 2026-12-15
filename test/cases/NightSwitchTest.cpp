@@ -13,57 +13,13 @@
 #include "Power.h"
 #include "RealTimeClock.h"
 #include "test/support/clock_face.h"
+#include "test/support/fixtures/unit/NightSwitch/NightSwitchFixture.h"
 #include "test/support/printers.h"
 
 namespace {
-// One tick of the night switch at a given time. Its own task rather than the scheduler's,
-// because what is being checked is the edge and not the cycle counting that reaches it.
-void TickAt(uint8_t hour, uint8_t minute) {
-  SetTime(hour, minute, 0u);
-  NightSwitch::GetInstance().Task();
-}
-
-/*
- * A tick of both tasks, the way the scheduler runs them, with the render in between that
- * Power waits for. The cases about the supply need it: the night switch only asks, and a
- * case that ran the one task would watch a rail that never moves.
- */
-void TickBothAt(uint8_t hour, uint8_t minute) {
-  SetTime(hour, minute, 0u);
-  NightSwitch::GetInstance().Task();
-  Pixels::GetInstance().ClearDirty();
-  Power::GetInstance().Task();
-}
-
-// A lit clock face with the supply up and the sequence idle, which is where every case about
-// the supply starts.
-void StartFromRunningClock() {
-  Display& display{Display::GetInstance()};
-
-  StartFromADefaultDisplay();
-  display.SetBrightness(120u);
-  EXPECT_TRUE(Clock::GetInstance().SetTime(10u, 5u).IsOk()) << "test clock time must be accepted";
-  EXPECT_TRUE(display.Show().IsOk()) << "the clock face must reach the strip";
-  Pixels::GetInstance().ClearDirty();
-}
-
-/* The window this module was given a default for, and the one the cases below all use. */
-void UseNightWindow(uint8_t night_brightness) {
-  NightSwitch& night_switch{NightSwitch::GetInstance()};
-
-  night_switch.SetStartHour(23u);
-  night_switch.SetStartMinute(0u);
-  night_switch.SetEndHour(6u);
-  night_switch.SetEndMinute(0u);
-  night_switch.SetNightBrightness(night_brightness);
-  night_switch.SetIsActive(true);
-}
-
-}  // namespace
-
 // The window itself, including the one that crosses midnight - which is the ordinary case
 // for a clock, and the only one where the test reads the other way round.
-TEST(NightSwitchTest, NightWindowIncludesMidnight) {
+TEST_F(NightSwitchTest, TakesAWindowAcrossMidnightAsNight) {
   NightSwitch& night_switch{NightSwitch::GetInstance()};
 
   night_switch.SetStartHour(23u);
@@ -102,21 +58,11 @@ TEST(NightSwitchTest, NightWindowIncludesMidnight) {
 
 // What the window does to the display, and what it does not do to the brightness setting -
 // which is the whole reason the night dimming is its own level and not the fade.
-TEST(NightSwitchTest, DimsWithoutLosingTheSetting) {
+TEST_F(NightSwitchTest, DimsTheNightWithoutLosingTheSetting) {
   NightSwitch& night_switch{NightSwitch::GetInstance()};
-  Display& display{Display::GetInstance()};
+  Display const& display{Display::GetInstance()};
 
-  StartFromADefaultDisplay();
-  display.SetBrightness(120u);
-  EXPECT_TRUE(Clock::GetInstance().SetTime(10u, 5u).IsOk()) << "test clock time must be accepted";
-  EXPECT_TRUE(display.Show().IsOk()) << "the clock face must reach the strip";
-
-  night_switch.SetStartHour(23u);
-  night_switch.SetStartMinute(0u);
-  night_switch.SetEndHour(6u);
-  night_switch.SetEndMinute(0u);
-  night_switch.SetNightBrightness(0u);
-  night_switch.SetIsActive(true);
+  UseNightWindow(0u);
 
   TickAt(22u, 0u);
   EXPECT_TRUE(IsAnyOutputPixelLit()) << "before the window the display is on";
@@ -142,27 +88,15 @@ TEST(NightSwitchTest, DimsWithoutLosingTheSetting) {
 
   TickAt(6u, 0u);
   EXPECT_EQ(display.GetBrightnessNightLevel(), 255u) << "which morning clears again";
-
-  night_switch.SetIsActive(false);
 }
 
 // The edge, not the state. A clock switched on by hand in the small hours has to stay on,
 // or a timer is something people switch off after one night.
-TEST(NightSwitchTest, ActsOnTheCrossingOnly) {
+TEST_F(NightSwitchTest, ActsOnTheCrossingOnly) {
   NightSwitch& night_switch{NightSwitch::GetInstance()};
   Display& display{Display::GetInstance()};
 
-  StartFromADefaultDisplay();
-  display.SetBrightness(120u);
-  EXPECT_TRUE(Clock::GetInstance().SetTime(10u, 5u).IsOk()) << "test clock time must be accepted";
-  EXPECT_TRUE(display.Show().IsOk()) << "the clock face must reach the strip";
-
-  night_switch.SetStartHour(23u);
-  night_switch.SetStartMinute(0u);
-  night_switch.SetEndHour(6u);
-  night_switch.SetEndMinute(0u);
-  night_switch.SetNightBrightness(0u);
-  night_switch.SetIsActive(true);
+  UseNightWindow(0u);
 
   TickAt(22u, 0u);
   TickAt(23u, 0u);
@@ -188,13 +122,12 @@ TEST(NightSwitchTest, ActsOnTheCrossingOnly) {
 
 // The whole return on the switch: a night the display spends off is a night the strip need
 // not be powered for, and that is the one state where cutting the rail costs nothing.
-TEST(NightSwitchTest, NightWithNoBrightnessCutsTheSupply) {
+TEST_F(NightSwitchTest, CutsTheSupplyForANightWithNoBrightness) {
   NightSwitch& night_switch{NightSwitch::GetInstance()};
   Display const& display{Display::GetInstance()};
 
   EXPECT_TRUE(Power::IsSwitchFitted()) << "the simulator stands in for a board that has the switch";
 
-  StartFromRunningClock();
   UseNightWindow(0u);
 
   TickBothAt(22u, 0u);
@@ -222,10 +155,6 @@ TEST(NightSwitchTest, NightWithNoBrightnessCutsTheSupply) {
   EXPECT_TRUE(Power::IsSupplyOn())
       << "a dimmed night keeps the supply, because the strip is still lit";
   EXPECT_TRUE(IsAnyOutputPixelLit()) << "and stays lit on it";
-
-  TickBothAt(6u, 0u);
-  night_switch.SetIsActive(false);
-  StartFromRunningClock();
 }
 
 /*
@@ -233,11 +162,9 @@ TEST(NightSwitchTest, NightWithNoBrightnessCutsTheSupply) {
  * reaches the display and not the rail, so without this the switch is a switch that does
  * nothing - and a wall that stays dark is read as a fault, not as a timer working.
  */
-TEST(NightSwitchTest, DisplaySwitchedOnAtNightGetsItsSupplyBack) {
-  NightSwitch& night_switch{NightSwitch::GetInstance()};
+TEST_F(NightSwitchTest, GivesTheSupplyBackToADisplaySwitchedOnAtNight) {
   Display& display{Display::GetInstance()};
 
-  StartFromRunningClock();
   UseNightWindow(0u);
 
   TickBothAt(22u, 0u);
@@ -268,7 +195,6 @@ TEST(NightSwitchTest, DisplaySwitchedOnAtNightGetsItsSupplyBack) {
 
   TickBothAt(6u, 0u);
   EXPECT_TRUE(IsAnyOutputPixelLit()) << "and morning gives the display back as it always did";
-
-  night_switch.SetIsActive(false);
-  StartFromRunningClock();
 }
+
+}  // namespace
