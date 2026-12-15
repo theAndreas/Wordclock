@@ -100,6 +100,18 @@ inline Animations::AnimationIdType FirstAnimation() {
       utl::to_underlying(Animations::AnimationIdType::kNone) + 1u);
 }
 
+// Runs the current animation to its end, and says how many steps it took.
+inline int RunAnimationToItsEnd() {
+  Animations& animations{Animations::GetInstance()};
+  int ticks{0};
+
+  while ((animations.GetState() == Animations::StateType::kPending) && (ticks < 5000)) {
+    animations.Task(true);
+    ticks++;
+  }
+  return ticks;
+}
+
 /*
  * The display as a new clock starts it: on, its output running, the default colour and
  * brightness, gamma correction and the night's dimming as they come, no colour cycle and no
