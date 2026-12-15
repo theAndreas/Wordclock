@@ -3,12 +3,15 @@
 
 // The simulator's port speaks the firmware's Latin-1, as the hardware's ports do.
 
-#include <gtest/gtest.h>
-
-#include <string_view>
-
 #include "sim/SerialShim.h"
+
+#include <gtest/gtest.h>  // NOLINT(build/include_order)
+
+#include <string_view>  // NOLINT(build/include_order)
+
 #include "test/support/printers.h"
+
+namespace {
 
 /*
  * An answer with an umlaut, as the text overlay can hold one. The port took the firmware's
@@ -29,3 +32,5 @@ TEST(SerialShimTest, SpeaksLatin1) {
   EXPECT_EQ(SerialShim::FromFirmware('\xFC'), wxString::FromUTF8("\xC3\xBC"))
       << "a single umlaut must convert as well";
 }
+
+}  // namespace

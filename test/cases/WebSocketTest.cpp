@@ -6,76 +6,23 @@
 #include "sim/WebSocket.h"
 
 #include <gtest/gtest.h>  // NOLINT(build/include_order)
+#include <stdint.h>       // NOLINT(build/include_order)
 
 #include <array>        // NOLINT(build/include_order)
-#include <iomanip>      // NOLINT(build/include_order)
-#include <ios>          // NOLINT(build/include_order)
-#include <sstream>      // NOLINT(build/include_order)
 #include <string>       // NOLINT(build/include_order)
 #include <string_view>  // NOLINT(build/include_order)
 
+#include "test/support/fixtures/unit/simulator/WebSocketFixture.h"
 #include "test/support/printers.h"
-#include "utl/bit.h"
-#include "utl/span.h"
 
 namespace {
-std::string ToSha1Hex(std::string const& message) {
-  std::array<uint8_t, WebSocket::kSha1Length> digest{};
-  std::ostringstream text;
-
-  WebSocket::CalculateSha1(message, digest);
-  text << std::hex << std::setfill('0');
-  for (uint8_t const byte : digest) {
-    // Widened, as a uint8_t would go out as a character rather than as a number.
-    text << std::setw(2) << static_cast<unsigned>(byte);
-  }
-  return text.str();
-}
-
-std::string ToBase64(std::string const& text) {
-  return WebSocket::ConvertToBase64(
-      utl::span<uint8_t const>{reinterpret_cast<uint8_t const*>(text.data()), text.size()});
-}
-
-// A text frame as a browser sends it: final, masked, and with a mask that is not zeros,
-// which would leave a decoder that unmasks wrongly undetected.
-std::string ToClientFrame(std::string const& payload) {
-  using ByteBits = utl::Bit<uint8_t>;
-  // The flag of a masked frame, which a client's always is, in its second byte.
-  static constexpr uint8_t kMasked{0x80u};
-  std::array<uint8_t, 4u> const mask{{0x12u, 0x34u, 0x56u, 0x78u}};
-  std::string frame;
-
-  frame.push_back(static_cast<char>(0x81));
-  if (payload.size() < 126u) {
-    frame.push_back(
-        static_cast<char>(ByteBits::Combine(kMasked, static_cast<uint8_t>(payload.size()))));
-  } else {
-    frame.push_back(static_cast<char>(ByteBits::Combine(kMasked, 126u)));
-    // The high byte first; the casts keep the low byte of what they are given.
-    frame.push_back(static_cast<char>(utl::Bit<size_t>::ShiftDown(payload.size(), 8u)));
-    frame.push_back(static_cast<char>(payload.size()));
-  }
-  frame.append(reinterpret_cast<char const*>(mask.data()), mask.size());
-  for (size_t index{0u}; index < payload.size(); index++) {
-    frame.push_back(static_cast<char>(
-        ByteBits::ToggleBitGroup(static_cast<uint8_t>(payload[index]), mask[index % 4u])));
-  }
-  return frame;
-}
-
-std::string ToServerFrame(std::string const& payload) {
-  return WebSocket::EncodeFrame(false, payload);
-}
-
-}  // namespace
 
 /*
  * The examples of FIPS 180-2, appendix A, the last one two blocks long - and the RFC 4648
  * examples for base64, one for every length the last group can have. Then the example of
  * RFC 6455 section 1.3, which names its answer and so checks both together.
  */
-TEST(WebSocketTest, HashAndEncoding) {
+TEST_F(WebSocketTest, HashesAndEncodesAsTheStandardsShow) {
   EXPECT_EQ(ToSha1Hex(""), "da39a3ee5e6b4b0d3255bfef95601890afd80709")
       << "SHA-1 of the empty message";
   EXPECT_EQ(ToSha1Hex("abc"), "a9993e364706816aba3e25717850c26c9cd0d89d")
@@ -97,7 +44,7 @@ TEST(WebSocketTest, HashAndEncoding) {
 
 // Header names are case-insensitive, and a browser may put more than one space after the
 // colon.
-TEST(WebSocketTest, Handshake) {
+TEST_F(WebSocketTest, AnswersAHandshakeWithItsAcceptKey) {
   std::string answer;
 
   EXPECT_TRUE(WebSocket::GetHandshakeAnswer(
@@ -116,7 +63,7 @@ TEST(WebSocketTest, Handshake) {
 
 // 125 bytes is the longest payload whose length fits in the second byte; a display frame is
 // past it and takes the 16-bit length.
-TEST(WebSocketTest, EncodesBothLengths) {
+TEST_F(WebSocketTest, EncodesBothLengths) {
   std::string const short_frame = ToServerFrame(std::string(125u, 'x'));
   EXPECT_EQ(short_frame.size(), (2u + 125u)) << "a short frame has a two-byte header";
   EXPECT_EQ(static_cast<uint8_t>(short_frame[0]), 0x81u)
@@ -138,7 +85,15 @@ TEST(WebSocketTest, EncodesBothLengths) {
   EXPECT_EQ(static_cast<uint8_t>(binary[0]), 0x82u) << "a binary frame has the binary opcode";
 }
 
-TEST(WebSocketTest, DecodesWhatABrowserSends) {
+/*
+ * Tests the frames a browser sends, each masked:
+ * - a short one and one with the 16-bit length, which decode whole;
+ * - one arriving a byte at a time, which stays in the buffer until it is whole;
+ * - two in one read, which come out one at a time;
+ * - one announcing a 64-bit length, which is refused and dropped;
+ * - and what the encoder writes, which decodes again.
+ */
+TEST_F(WebSocketTest, DecodesWhatABrowserSends) {
   std::string payload;
   uint8_t opcode{0u};
 
@@ -186,3 +141,5 @@ TEST(WebSocketTest, DecodesWhatABrowserSends) {
               (payload == std::string(330u, 'y')))
       << "what encodeFrame() writes decodes again";
 }
+
+}  // namespace
