@@ -7,9 +7,11 @@
 
 #include <gtest/gtest.h>
 
+#include "Display.h"
 #include "test/support/printers.h"
 #include "utl/index_error.h"
 #include "utl/result.h"
+#include "utl/utility.h"
 
 namespace {
 
@@ -67,6 +69,19 @@ TEST(DisplayWordsTest, RefusesAWordNotInTheTable) {
       << "and the row";
   EXPECT_EQ(display_words::GetDisplayWordAt(kNotAWord).status(), utl::IndexError::kOutOfRange)
       << "and the word";
+}
+
+// Tests every word of the table: Display's SetWord() and ClearWord() write its letters without
+// asking whether each lies on the grid, and this is what lets them.
+TEST(DisplayWordsTest, PlacesEveryWordOnTheGrid) {
+  for (uint8_t id{utl::to_underlying(display_words::WordIdType::kEs)};
+       id < display_words::kNumberOfWords; id++) {
+    DisplayWord const word{
+        display_words::GetDisplayWord(static_cast<display_words::WordIdType>(id))};
+    EXPECT_TRUE((word.GetRow() < DISPLAY_NUMBER_OF_ROWS) &&
+                ((word.GetColumn() + word.GetLength()) <= DISPLAY_NUMBER_OF_COLUMNS))
+        << "every letter of every word must lie on the grid";
+  }
 }
 
 }  // namespace
