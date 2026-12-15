@@ -48,7 +48,8 @@ After every step:
 ```bash
 make lint      # clang-format, cpplint, shellcheck, actionlint, ruff: seconds
 make tidy      # clang-tidy, for the host and the board
-make tests     # GoogleTest on the host
+make unit      # the unit tests on the host, in seconds
+make tests     # all tests on the host
 ```
 
 `make fmt` formats the code and the Doxygen blocks in place.
@@ -147,6 +148,10 @@ the template, and `copier update` keeps them current; the conventions below are 
 
 - **TS-5:** the tests lie in `test/cases/`, a file per module, `clock_test.cpp`, not in a tree
   that mirrors `src/`.
+- **TS-33 to TS-43:** the tests are not yet sorted into the three levels, and their fixtures and
+  helpers still lie in the test files and `test/check.h`, as the template brought the levels in
+  after the tests were written. Until the move, which `docs/roadmap.md` lists as a loose end,
+  `make unit` finds no test and `make tests` is the one that runs them.
 - **TS-2:** no case of `test/compile_fail/` yet.
 - **F-12:** each backend keeps its headers in `platform/<backend>/include/`, apart from its
   sources, as the include path is what picks the backend.
