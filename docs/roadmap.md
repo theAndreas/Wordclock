@@ -101,6 +101,17 @@ that holds until the thing that settles it arrives. None changes what a running 
 namespaces since the move onto the template, as C-18 asks, but these two, as the rule allows for a
 template argument.
 
+**The tests are not yet sorted into the template's three levels.** Since v0.30.0 a test file lies
+in `test/unit/`, mirroring `src/`, `test/multi_unit/` or `test/component/`, holds its tests alone,
+and has a comment above each test (testing.md TS-33 to TS-43); `test/cases/` has none of that, and
+`house-test-file` reads only the folders of the levels, so nothing reports it. The move is by
+hand: the twenty files of `test/cases/` split by unit and level, their helpers into
+`test/support/`, `CMakeLists.txt` onto `add_host_tests()`, and then what `make tidy` names in the
+new folders. It is worth it for `make unit`, the quick loop the template's AGENTS.md asks for, and
+for a coverage that counts only what a unit test of its own checks; a line that today only a test
+of several modules reaches then shows up as missed, and wants a unit test rather than a lower
+`COVERAGE_MINIMUM`. Several pull requests, a module or a level at a time.
+
 ## Ideas, not plans
 
 **Ambilight.** A second strip behind the frame, with its own colour and timer. Nothing
