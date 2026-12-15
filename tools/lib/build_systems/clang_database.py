@@ -56,6 +56,9 @@ GCC_ONLY_FLAGS = {
     '-mdisable-hardware-atomics',
     '-mlongcalls',
     '-mtext-section-literals',
+    # Wordclock's own, until the template has it: Arduino core 4.0 for the ESP32-S3 passes this
+    # option of the Xtensa assembler's alignment, and clang stops each file at it as unknown.
+    '-mno-target-align',
 }
 
 
