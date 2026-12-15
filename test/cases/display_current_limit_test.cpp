@@ -10,57 +10,24 @@
  * brightness it had.
  */
 
+#include "Display/display_current_limit.h"
+
 #include <gtest/gtest.h>
 
-#include "Clock.h"
 #include "Display.h"
-#include "Display/display_current_limit.h"
 #include "DisplayManager.h"
 #include "Pixels.h"
 #include "test/support/clock_face.h"
+#include "test/support/fixtures/unit/Display/display_current_limit_fixture.h"
 #include "test/support/printers.h"
 
 namespace {
-constexpr uint32_t kBudgetMicroAmps{static_cast<uint32_t>(DISPLAY_CURRENT_LIMIT_BUDGET_MILLI_AMPS) *
-                                    1000u};
-constexpr uint16_t kWhiteChannelSum{display_current_limit::ToChannelSum(255u, 255u, 255u)};
-constexpr uint16_t kRedChannelSum{display_current_limit::ToChannelSum(255u, 0u, 0u)};
-
-// The master the strip is carrying, which is where the cap lives - not the setting, which
-// GetBrightness() answers and which the cap deliberately leaves alone.
-uint8_t GetMaster() { return Pixels::GetInstance().GetBrightness(); }
-
-// What the strip would draw with a given master, in microamps. The idle current does not
-// scale: a WS2812 held dark by the master still draws it.
-uint32_t ToCurrentMicroAmps(uint8_t lit_pixels, uint16_t channel_sum, uint8_t master) {
-  uint32_t const idle{display_current_limit::GetIdleCurrentMicroAmps(PIXELS_NUMBER_OF_LEDS)};
-  uint32_t const at_full{display_current_limit::GetCurrentAtFullBrightnessMicroAmps(
-      PIXELS_NUMBER_OF_LEDS, lit_pixels, channel_sum)};
-
-  return idle + ((at_full - idle) * master / 256u);
-}
-
-// White, enabled, and a clock face on the display - what every case here starts from. The
-// real-time clock shows the same time, as the task reads it there: on another time it would
-// draw that time's words instead.
-void StartFromWhiteClockFace() {
-  Display& display{Display::GetInstance()};
-
-  display.Enable();
-  display.ResetColor();
-  SetTime(10u, 4u, 0u);
-  DrawClockFace(10u, 4u);
-  DisplayManager::GetInstance().Task();
-}
-
-}  // namespace
-
 /*
  * The property the class exists for, checked as a property rather than at one point: for every
  * number of lit letters, the current at the brightness the solver allows must fit the budget,
  * and one more lit letter must never allow more brightness than the last.
  */
-TEST(CurrentLimitTest, FitsTheBudgetAtEveryLitCount) {
+TEST_F(DisplayCurrentLimitTest, FitsTheBudgetAtEveryLitCount) {
   EXPECT_EQ(display_current_limit::ToBrightnessLimit(PIXELS_NUMBER_OF_LEDS, 0u, kWhiteChannelSum),
             display_current_limit::kNoLimit)
       << "a display with nothing lit must not be held back";
@@ -86,7 +53,7 @@ TEST(CurrentLimitTest, FitsTheBudgetAtEveryLitCount) {
  * same brightness, and on this display that is the difference between fitting the budget and
  * not. A limiter that only counted letters would hold both back equally.
  */
-TEST(CurrentLimitTest, FollowsTheColour) {
+TEST_F(DisplayCurrentLimitTest, FollowsTheColour) {
   uint8_t const white_limit{display_current_limit::ToBrightnessLimit(
       PIXELS_NUMBER_OF_LEDS, PIXELS_NUMBER_OF_LEDS, kWhiteChannelSum)};
   uint8_t const red_limit{display_current_limit::ToBrightnessLimit(
@@ -97,26 +64,22 @@ TEST(CurrentLimitTest, FollowsTheColour) {
 
   Display& display{Display::GetInstance()};
 
-  StartFromWhiteClockFace();
   display.Test();
   EXPECT_EQ(GetMaster(), white_limit) << "a full white display must be capped at the white limit";
 
   display.SetColor(255u, 0u, 0u);
   EXPECT_EQ(GetMaster(), red_limit) << "and turning it red must lift the cap to the red one";
-
-  StartFromWhiteClockFace();
 }
 
 /*
  * Where the cap is applied, checked by what a restored clock face looks like. The cap rides on
  * the strip's master, so the buffer keeps the colour it was written with and a face that comes
  * back after a full display is the face that went away. Applying the cap to the colour instead
- * would leave it a fifth darker until the next task run, which is what this case would catch.
+ * would leave it a fifth darker until the next task run, which is what this test would catch.
  */
-TEST(CurrentLimitTest, LeavesTheRestoredFaceAlone) {
+TEST_F(DisplayCurrentLimitTest, LeavesTheRestoredFaceAlone) {
   Display& display{Display::GetInstance()};
 
-  StartFromWhiteClockFace();
   PixelBufferType const clock_face{ReadPixels()};
   EXPECT_EQ(GetMaster(), display_current_limit::kNoLimit)
       << "a clock face on this budget must run uncapped";
@@ -130,16 +93,13 @@ TEST(CurrentLimitTest, LeavesTheRestoredFaceAlone) {
       << "the cap must lift again once the letters go";
   EXPECT_TRUE(ArePixelsEqual(ReadPixels(), clock_face))
       << "and the face must come back exactly as it was";
-
-  StartFromWhiteClockFace();
 }
 
 // The master is also what Disable() uses, so the two must not fight over it: a task on a dark
 // display must leave it dark rather than write a cap into it.
-TEST(CurrentLimitTest, DoesNotSwitchTheDisplayOn) {
+TEST_F(DisplayCurrentLimitTest, DoesNotSwitchTheDisplayOn) {
   Display& display{Display::GetInstance()};
 
-  StartFromWhiteClockFace();
   display.Test();
   display.Disable();
   EXPECT_EQ(GetMaster(), 0u) << "a disabled display must have its master at zero";
@@ -151,6 +111,6 @@ TEST(CurrentLimitTest, DoesNotSwitchTheDisplayOn) {
   EXPECT_EQ(GetMaster(), display_current_limit::ToBrightnessLimit(
                              PIXELS_NUMBER_OF_LEDS, PIXELS_NUMBER_OF_LEDS, kWhiteChannelSum))
       << "switching back on must go through the cap rather than to full";
-
-  StartFromWhiteClockFace();
 }
+
+}  // namespace
