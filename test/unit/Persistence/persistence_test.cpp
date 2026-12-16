@@ -145,8 +145,8 @@ TEST_F(PersistenceTest, SavesTheSwitchesThatAreOn) {
 }
 
 /*!
- * Test that the favourites are stored one bit per animation, the last id's bit among them: a
- * mask narrower than the ids would drop the highest of them without a word.
+ * Test that the favourites are stored one bit per animation, the first and the last id's bit
+ * among them, so that each id the mask holds comes back as it was.
  *
  * - Every other animation taken out, the first and the last among them, and saved: the store
  *   must take the mask.
