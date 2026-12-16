@@ -13,8 +13,7 @@
 
 #include "Animation.h"
 #include "ClockWords.h"
-#include "Display.h"
-#include "utl/array.h"
+#include "LetterChange.h"
 #include "utl/status.h"
 
 /*!
@@ -33,28 +32,16 @@
  */
 class AnimationMorph : public Animation {
  private:
-  /* The steps of each half, from the brightness of the display to dark or back */
-  static constexpr uint8_t kStepsPerHalf{16u};
-  /* The brightness of a pixel lit without one of its own, as Display::SetPixel() takes it */
-  static constexpr uint8_t kLevelFull{255u};
+  /* The steps of each half, a fade of its own */
+  static constexpr uint8_t kStepsPerHalf{LetterChange::kSteps};
 
   ClockWords::WordsListType clock_words_table_{{display_words::WordIdType::kNone}};
-  /*
-   * The letters the display showed when the animation started, bit n of a row for column n.
-   * Kept rather than read back: a letter fading in is lit as well, and only this tells it from
-   * one that stays.
-   */
-  utl::array<Display::PixelRowType, DISPLAY_NUMBER_OF_ROWS> previous_rows_{};
+  LetterChange letter_change_;
   uint8_t step_{0u};
 
   void Reset();
   void ClearTimeTask();
   void SetTimeTask();
-
-  [[nodiscard]] bool WasPixelLit(uint8_t column, uint8_t row) const;
-  [[nodiscard]] bool IsPixelGoing(uint8_t column, uint8_t row) const;
-  [[nodiscard]] bool IsPixelComing(uint8_t column, uint8_t row) const;
-  static uint8_t CalcLevel(uint8_t steps_lit);
 
  public:
   /*! \brief Makes the animation, with GetState() kNone until Init(). */
