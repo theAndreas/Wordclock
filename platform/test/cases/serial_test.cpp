@@ -121,14 +121,14 @@ TEST(SerialTest, EmitsALinePerPrintln) {
   EXPECT_TRUE((lines.size() == 1u) && (lines[0] == "Error=4"))
       << "println emits exactly the collected line";
 
-  /* a newline printed as a character ends the line too - the firmware does that */
+  /* A newline printed as a character ends the line too - the firmware does that */
   lines.clear();
   port.print("Api");
   port.print('\n');
   EXPECT_TRUE((lines.size() == 1u) && (lines[0] == "Api"))
       << "a printed newline ends the line as println does";
 
-  /* and it reaches the UART unchanged, which is what an attached console sees */
+  /* And it reaches the UART unchanged, which is what an attached console sees */
   EXPECT_NE(wordclock_platform::HardwarePort().Written.find("Error=4"), std::string::npos)
       << "the same output still goes to the wire";
 }
@@ -140,10 +140,10 @@ TEST(SerialTest, ParsesAnInjectedCommandAsATypedOne) {
 
   lines.clear();
   wordclock_platform::HardwarePort().Written.clear();
-  char const* command{"3 -B255\n"}; /* terminated with kEndOfMessageChar, as on the wire */
+  char const* command{"3 -B255\n"}; /* Terminated with kEndOfMessageChar, as on the wire */
   EXPECT_TRUE(port.Inject(command).IsOk()) << "a command fits the inject buffer";
-  communication.Task(); /* reads the characters */
-  communication.Task(); /* parses the complete message */
+  communication.Task(); /* Reads the characters */
+  communication.Task(); /* Parses the complete message */
   EXPECT_FALSE(lines.empty()) << "the injected command produced an answer";
 }
 
@@ -317,13 +317,13 @@ TEST(SerialTest, RefusesALineTooLongWhole) {
 TEST(SerialTest, RefusesAnInjectionItCannotTake) {
   WordclockSerial& port{Port()};
 
-  /* nothing to inject is refused as such, and not as a full buffer */
+  /* Nothing to inject is refused as such, and not as a full buffer */
   EXPECT_EQ(port.Inject(utl::string_view{}), CommunicationError::kNoCharacters)
       << "an injection of no characters is refused";
   EXPECT_EQ(port.Inject(utl::string_view{"7\n", 0u}), CommunicationError::kNoCharacters)
       << "and so is one of a length of none";
 
-  /* a full buffer refuses rather than overwriting a command in flight */
+  /* A full buffer refuses rather than overwriting a command in flight */
   std::string too_much(WordclockSerial::GetInjectCapacity() + 8u, 'x');
   EXPECT_EQ(port.Inject(utl::string_view{too_much.data(), too_much.size()}),
             CommunicationError::kBufferFull)

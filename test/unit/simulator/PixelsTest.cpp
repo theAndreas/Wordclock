@@ -21,9 +21,9 @@
 
 namespace {
 
-/*
- * Tests the reads of a pixel one past the strip: the plain and the dimmed form answer unlit, and
- * the checked form refuses it.
+/*!
+ * Test that the reads of a pixel one past the strip answer unlit in the plain and the dimmed form,
+ * and that the checked form refuses it.
  */
 TEST(PixelsTest, ReadsAPixelPastTheStripAsUnlit) {
   Pixels const& pixels{Pixels::GetInstance()};
@@ -44,10 +44,10 @@ TEST(PixelsTest, ReadsAPixelPastTheStripAsUnlit) {
       << "the checked form must still refuse it, as out of range";
 }
 
-/*
- * Tests the writes of a pixel one past the strip, which the writers refuse: there is one form of
- * each, and a caller with nothing to do with the answer ignores it, so an index past the end
- * changes nothing.
+/*!
+ * Test that the writes of a pixel one past the strip are refused and change nothing: there is one
+ * form of each, and a caller with nothing to do with the answer ignores it, so an index past the
+ * end has to change nothing.
  */
 TEST(PixelsTest, RefusesAWritePastTheStrip) {
   Display::GetInstance().Clear();

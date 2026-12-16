@@ -58,7 +58,7 @@ utl::Status Animations::SetAnimation(AnimationIdType animation_id) {
   }
 
   animation_id_ = animation_id;
-  // the selected animation becomes the current one right away, even in a mode that selects
+  // The selected animation becomes the current one right away, even in a mode that selects
   // on its own; that mode picks again on the next word change
   SwitchCurrentAnimation(animation_id_);
   return utl::Status::Ok();
@@ -84,7 +84,7 @@ utl::Status Animations::SetFavourite(AnimationIdType animation_id, bool favourit
   if ((utl::to_underlying(animation_id) < kFirstAnimation) || !IsAnimationValid(animation_id)) {
     return AnimationError::kInvalidAnimation;
   }
-  // the last favourite may not be dropped, the selecting modes would be left
+  // The last favourite may not be dropped, the selecting modes would be left
   // with nothing to pick
   if (!favourite && IsFavourite(animation_id) && (NumberOfFavourites() <= 1u)) {
     return AnimationError::kLastFavourite;
@@ -252,7 +252,7 @@ void Animations::EmplaceAnimation(AnimationIdType animation_id) {
       break;
 #endif
     case AnimationIdType::kNumberOfAnimations:
-      // not an animation, which the callers check for; none rather than an id without its type
+      // Not an animation, which the callers check for; none rather than an id without its type
       current_animation_id_ = AnimationIdType::kNone;
       animations_.emplace<utl::monostate>();
       break;
@@ -288,7 +288,7 @@ Animations::AnimationIdType Animations::CalcRandomAnimation() {
     }
   }
 
-  /* unreachable while at least one favourite is set, which SetFavourite() enforces */
+  /* Unreachable while at least one favourite is set, which SetFavourite() enforces */
   return animation_id_;
 }
 
@@ -298,7 +298,7 @@ Animations::AnimationIdType Animations::CalcNextAnimation() const {
   // Walks on until it finds a favourite. It cannot loop forever, because at least
   // one favourite is always set and there are only that many animations to try.
   for (uint_fast8_t tries{0u}; tries < kNumberOfSelectableAnimations; tries++) {
-    /* none as the running animation means nothing ran yet, so start at the first */
+    /* None as the running animation means nothing ran yet, so start at the first */
     if ((next == utl::to_underlying(AnimationIdType::kNone)) ||
         ((next + 1u) >= kNumberOfAnimations)) {
       next = kFirstAnimation;

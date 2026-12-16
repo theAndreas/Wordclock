@@ -305,14 +305,14 @@ void Text::StringShiftTask() {
        * would read past the new one's end.
        */
       shift_.text++;  // NOLINT(cppcoreguidelines-pro-bounds-pointer-arithmetic)
-    } else {          /* otherwise task has finished */
+    } else {          /* Otherwise task has finished */
       if (state_ == StateType::kTextShift) {
         state_ = StateType::kIdle;
       }
       transformation::ShiftLeft();
     }
   } else {
-    /* go on shifting char */
+    /* Go on shifting char */
     CharShiftTask();
   }
 }

@@ -11,16 +11,21 @@
 
 namespace {
 
-/*
- * The uptime, driven through its own task rather than through the clock: the thing worth
- * proving is the carry, and a test that waited for it would take a day. Counting is what
- * replaced dividing a millisecond counter down, which ran out after 45 days on a field a
- * wall clock outlives - so the boundaries checked here are the three carries and the fact
- * that a day's worth of ticks lands exactly on one day, not near it.
+/*!
+ * Test that the uptime carries its seconds into minutes, hours and days, and that a day's worth of
+ * ticks lands exactly on one day, not near it. It is driven through its own task rather than
+ * through the clock: the thing worth proving is the carry, and a test that waited for it would
+ * take a day. Counting is what replaced dividing a millisecond counter down, which ran out after
+ * 45 days on a field a wall clock outlives.
+ * From the turn of a day rather than from the start: a case before may have counted any number of
+ * seconds, and the uptime does not tell its seconds. The days are counted from there, as the day
+ * it turns to is whatever that case left.
  *
- * From the turn of a day rather than from the start: a case before may have counted any number
- * of seconds, and the uptime does not tell its seconds. The days are counted from there, as the
- * day it turns to is whatever that case left.
+ * - Ticked to the turn of a day.
+ * - 59 seconds: no minute yet; the sixtieth: one.
+ * - On to the hour: one hour, no minutes.
+ * - On to the end of the day: the next day exactly, no hours, no minutes.
+ * - A second day, because one carry does not show that the next one comes the same way.
  */
 TEST(UptimeTest, CountsEachCarryWithoutWrapping) {
   Uptime& uptime{Uptime::GetInstance()};

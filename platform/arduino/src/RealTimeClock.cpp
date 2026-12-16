@@ -17,7 +17,7 @@
 #include <time.h>
 
 namespace {
-/* tm counts years from 1900 and months from zero, ClockDate counts neither. */
+/* `tm` counts years from 1900 and months from zero, ClockDate counts neither. */
 constexpr int kTmYearOffset{1900};
 constexpr int kTmMonthOffset{1};
 

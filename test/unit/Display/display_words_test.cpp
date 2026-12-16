@@ -15,11 +15,12 @@
 
 namespace {
 
-/*
- * Tests the readers whose checked form nothing in the firmware calls: the four of a word. They are
- * kept as the rest of the pairs are, so they are compiled and run here - over the whole table, so
- * that a form reading the wrong field of one entry shows - and against one entry by hand, so that
- * two forms reading the same wrong field cannot agree their way through.
+/*!
+ * Test that both forms of the four readers of a word, whose checked form nothing in the firmware
+ * calls, agree on every word of the table, and on ES by hand. They are kept as the rest of the
+ * pairs are, so they are compiled and run here - over the whole table, so that a form reading the
+ * wrong field of one entry shows - and against one entry by hand, so that two forms reading the
+ * same wrong field cannot agree their way through.
  */
 TEST(DisplayWordsTest, ReadsEveryWordAlikeBothWays) {
   for (uint8_t id{0u}; id < display_words::kNumberOfWords; id++) {
@@ -50,9 +51,10 @@ TEST(DisplayWordsTest, ReadsEveryWordAlikeBothWays) {
       << "ES must stand at the top left, two letters long";
 }
 
-/*
- * Tests a word that is not in the table: the plain forms answer a word of no length, which cannot
- * be mistaken for one on the display, and the checked forms refuse it.
+/*!
+ * Test that a word that is not in the table is answered by the plain forms as a word of no length,
+ * which cannot be mistaken for one on the display, and refused by the checked forms as out of
+ * range.
  */
 TEST(DisplayWordsTest, RefusesAWordNotInTheTable) {
   constexpr display_words::WordIdType kNotAWord{display_words::WordIdType::kNumberOfWords};
@@ -71,8 +73,11 @@ TEST(DisplayWordsTest, RefusesAWordNotInTheTable) {
       << "and the word";
 }
 
-// Tests every word of the table: Display's SetWord() and ClearWord() write its letters without
-// asking whether each lies on the grid, and this is what lets them.
+/*!
+ * Test that every letter of every word of the table lies on the grid: the display's `SetWord()` and
+ * `ClearWord()` write its letters without asking whether each lies on the grid, and this is what
+ * lets them.
+ */
 TEST(DisplayWordsTest, PlacesEveryWordOnTheGrid) {
   for (uint8_t id{utl::to_underlying(display_words::WordIdType::kEs)};
        id < display_words::kNumberOfWords; id++) {

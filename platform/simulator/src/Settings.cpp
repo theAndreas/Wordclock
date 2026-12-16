@@ -7,9 +7,9 @@
  */
 
 #include "sim/Settings.h"
-/* the simulated light sensor the illuminance slider feeds */
+/* The simulated light sensor the illuminance slider feeds */
 #include "sim/BH1750.h"
-/* and the simulated clock chip behind the temperature overlay */
+/* And the simulated clock chip behind the temperature overlay */
 #include "sim/DS3231.h"
 
 BEGIN_EVENT_TABLE(Settings, wxDialog)

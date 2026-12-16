@@ -15,7 +15,7 @@
 
 void AnimationMatrix::Init() {
   Animation::Init(StateType::kIdle);
-  /* a run in ModeType::kFixed starts from here without the animation being made anew */
+  /* A run in ModeType::kFixed starts from here without the animation being made anew */
   Reset();
 }
 
@@ -27,10 +27,10 @@ utl::Status AnimationMatrix::SetTime(uint8_t hour, uint8_t minute) {
   }
 
   if (return_value.IsOk()) {
-    /* derives the start frames from the time, so word changes vary the rain pattern */
+    /* Derives the start frames from the time, so word changes vary the rain pattern */
     seed_ = static_cast<uint8_t>((hour * kMinutesPerHour) + minute);
     frame_counter_ = 0u;
-    // no clear here: the previous time stays visible below the drops and is eaten
+    // No clear here: the previous time stays visible below the drops and is eaten
     // by the rain while it falls
     state_ = StateType::kSetTime;
   }
@@ -52,7 +52,7 @@ void AnimationMatrix::Reset() {
 void AnimationMatrix::SetTimeTask() {
   if (frame_counter_ < kNumberOfFrames) {
     for (uint_fast8_t column{0u}; column < DISPLAY_NUMBER_OF_COLUMNS; column++) {
-      /* before its start frame the column still shows the previous time */
+      /* Before its start frame the column still shows the previous time */
       uint8_t const start{StartFrame(static_cast<uint8_t>(column))};
       if (frame_counter_ >= start) {
         DrawColumn(static_cast<uint8_t>(column), frame_counter_ - start);
@@ -60,7 +60,7 @@ void AnimationMatrix::SetTimeTask() {
     }
     frame_counter_++;
   } else {
-    // also puts the letters back into the normal display color, which the drops
+    // Also puts the letters back into the normal display color, which the drops
     // drew over
     FinishWithClockWords(clock_words_table_);
     Reset();
@@ -68,7 +68,7 @@ void AnimationMatrix::SetTimeTask() {
 }
 
 void AnimationMatrix::DrawColumn(uint8_t column, uint8_t head) {
-  /* the head is the brightest pixel of a drop, it may already have left the display */
+  /* The head is the brightest pixel of a drop, it may already have left the display */
   if (head < DISPLAY_NUMBER_OF_ROWS) {
     Display::GetInstance().SetPixel(column, head);
   }
@@ -85,11 +85,11 @@ void AnimationMatrix::DrawColumn(uint8_t column, uint8_t head) {
 
     if (IsPixelPartOfClockWords(clock_words_table_, column, static_cast<uint8_t>(row)) &&
         (fade_step > kRevealFadeStep)) {
-      // letter of the new time, deep enough in the trail: it stays from now on
+      // Letter of the new time, deep enough in the trail: it stays from now on
       // because it is drawn without a brightness in every following frame
       Display::GetInstance().SetPixel(column, static_cast<uint8_t>(row));
     } else if (fade_step > kTrailFadeSteps) {
-      /* end of the trail, everything above the drop is dark again */
+      /* End of the trail, everything above the drop is dark again */
       Display::GetInstance().ClearPixel(column, static_cast<uint8_t>(row));
     } else {
       Display::GetInstance().SetPixel(column, static_cast<uint8_t>(row),

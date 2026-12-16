@@ -13,10 +13,11 @@
 
 namespace {
 
-/*
- * An answer with an umlaut, as the text overlay can hold one. The port took the firmware's
- * Latin-1 bytes for the locale's multibyte text, which under a UTF-8 locale left nothing of the
- * answer, and handed the line on as UTF-8, which the web front end then encoded a second time.
+/*!
+ * Test that an answer with an umlaut, as the text overlay can hold one, converts whole from the
+ * firmware's Latin-1 and back to the same bytes. The port took the firmware's Latin-1 bytes for
+ * the locale's multibyte text, which under a UTF-8 locale left nothing of the answer, and handed
+ * the line on as UTF-8, which the web front end then encoded a second time.
  */
 TEST(SerialShimTest, SpeaksLatin1) {
   char const* const answer{

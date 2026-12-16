@@ -55,17 +55,17 @@ void AnimationDrop::Reset() {
 }
 
 void AnimationDrop::ClearTimeTask() {
-  // toggle current Pixel
+  // Toggle current Pixel
   if ((row_ < DISPLAY_NUMBER_OF_ROWS) && (column_ < DISPLAY_NUMBER_OF_COLUMNS)) {
     Display::GetInstance().TogglePixel(column_, row_);
   }
-  // increment row and check for out of bounds
+  // Increment row and check for out of bounds
   if ((row_ + 1u) < DISPLAY_NUMBER_OF_ROWS) {
-    // toggle Pixel in next row
+    // Toggle Pixel in next row
     row_++;
     Display::GetInstance().TogglePixel(column_, row_);
   } else {
-    // no more active pixels available
+    // No more active pixels available
     if (!SetNextActivePixelIndex()) {
       SetStateToSetTime();
     }

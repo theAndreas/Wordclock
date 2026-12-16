@@ -15,8 +15,11 @@
 
 namespace {
 
-// Explode words on a dark display lights its first word on its first step. It used to start
-// on a word of no length, and nothing was lit until that had travelled for nothing.
+/*!
+ * Test that explode words on a dark display lights its first word on its first step, and ends on
+ * the time. It used to start on a word of no length, and nothing was lit until that had travelled
+ * for nothing.
+ */
 TEST(AnimationExplodeWordsTest, LightsItsFirstWordOnADarkDisplay) {
   Animations& animations{Animations::GetInstance()};
   PixelBufferType const target{DrawClockFace(10u, 35u)};
@@ -34,12 +37,14 @@ TEST(AnimationExplodeWordsTest, LightsItsFirstWordOnADarkDisplay) {
   animations.SetAnimation(Animations::AnimationIdType::kNone);
 }
 
-/*
- * Explode words takes a word for the pixels lit in a row from where it finds one, and used to
- * count them on by index past the end of the row, into the next. The last two pixels of the
- * centre row and the first of the row below made a word of three, which travelled with a pixel
- * of its own that had never been lit there. This case fails rather than hangs without the fix;
- * the next one hangs.
+/*!
+ * Test that explode words ends a word at the end of its row: of two pixels lit at the end of the
+ * centre row and one at the start of the row below, one step towards the centre moves the two one
+ * column left and leaves the third where it was.
+ * Explode words takes a word for the pixels lit in a row from where it finds one, and used to count
+ * them on by index past the end of the row, into the next. The last two pixels of the centre row
+ * and the first of the row below made a word of three, which travelled with a pixel of its own that
+ * had never been lit there. This case fails rather than hangs without the fix; the next one hangs.
  */
 TEST(AnimationExplodeWordsTest, TakesAWordToTheEndOfItsRow) {
   Animations& animations{Animations::GetInstance()};
@@ -72,9 +77,10 @@ TEST(AnimationExplodeWordsTest, TakesAWordToTheEndOfItsRow) {
   animations.SetAnimation(Animations::AnimationIdType::kNone);
 }
 
-/*
- * The same with every pixel lit, as the display test leaves it, and the way the fuzzer found it,
- * through the pixel command: the first word, from the start of the centre row, was 55 long. Its
+/*!
+ * Test that explode words clears a display with every pixel lit and ends on the time: the bug of
+ * the case before, with every pixel lit as the display test leaves it, and the way the fuzzer found
+ * it, through the pixel command. The first word, from the start of the centre row, was 55 long. Its
  * centre column lay below 0 and wrapped round to 234 in a byte, so it travelled to the right, and
  * from column 201 on the loop that toggles it counted a byte towards 256, which it never reaches.
  * The clock hung in that one step, and without the fix this test hangs with it.

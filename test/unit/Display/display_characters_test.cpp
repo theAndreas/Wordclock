@@ -13,11 +13,16 @@
 
 namespace {
 
-/*
- * The letter table has four entry points that all have to agree, and until now they did
- * not: two of them indexed the table transposed, which for the last column read past its
- * end. Nothing called any of them, so the simulator kept a second copy of the letters
- * instead - which is the duplication this pins down as unnecessary.
+/*!
+ * Test that the four entry points of the letter table agree on every position, which until now they
+ * did not: two of them indexed the table transposed, which for the last column read past its end.
+ * Nothing called any of them, so the simulator kept a second copy of the letters instead - which is
+ * the duplication this pins down as unnecessary.
+ *
+ * - The first, the third and the last letter of the first row, and the last letter of all: the same
+ *   by index and by column and row.
+ * - Every position: the same letter both ways, and its index back from its column and row.
+ * - A column and an index past the last: refused as out of range by the checked form.
  */
 TEST(DisplayCharactersTest, ReadsEveryLetterAlikeByIndexAndByColumnAndRow) {
   /* First row is "ESKISTLF" then U with an umlaut, "NF". */
@@ -68,8 +73,8 @@ TEST(DisplayCharactersTest, ReadsEveryLetterAlikeByIndexAndByColumnAndRow) {
       << "an index past the last one must be rejected as out of range";
 }
 
-/*
- * Tests an index past the table and a column past the plate, which read as no character: a null
+/*!
+ * Test that an index past the table and a column past the plate read as no character: a null
  * character cannot be mistaken for a letter on the display, where whatever sits past the table
  * could.
  */

@@ -17,10 +17,12 @@
 
 namespace {
 
-/*
- * The examples of FIPS 180-2, appendix A, the last one two blocks long - and the RFC 4648
- * examples for base64, one for every length the last group can have. Then the example of
- * RFC 6455 section 1.3, which names its answer and so checks both together.
+/*!
+ * Test that SHA-1, base64 and the accept key give what the standards' own examples show.
+ *
+ * - The examples of FIPS 180-2, appendix A, the last one two blocks long.
+ * - The RFC 4648 examples for base64, one for every length the last group can have.
+ * - The example of RFC 6455 section 1.3, which names its answer and so checks both together.
  */
 TEST_F(WebSocketTest, HashesAndEncodesAsTheStandardsShow) {
   EXPECT_EQ(ToSha1Hex(""), "da39a3ee5e6b4b0d3255bfef95601890afd80709")
@@ -42,8 +44,11 @@ TEST_F(WebSocketTest, HashesAndEncodesAsTheStandardsShow) {
       << "the accept key must match RFC 6455's example";
 }
 
-// Header names are case-insensitive, and a browser may put more than one space after the
-// colon.
+/*!
+ * Test that a handshake is answered with its accept key, the key found under a header name in
+ * upper case and behind more than one space after the colon: header names are case-insensitive,
+ * and a browser may put more than one space there. A request without a key is no handshake.
+ */
 TEST_F(WebSocketTest, AnswersAHandshakeWithItsAcceptKey) {
   std::string answer;
 
@@ -61,8 +66,11 @@ TEST_F(WebSocketTest, AnswersAHandshakeWithItsAcceptKey) {
       << "a request without a key is no handshake";
 }
 
-// 125 bytes is the longest payload whose length fits in the second byte; a display frame is
-// past it and takes the 16-bit length.
+/*!
+ * Test that a frame of 125 bytes carries its length in the second byte and one of 330 in the
+ * 16-bit length: 125 bytes is the longest payload whose length fits in the second byte, and a
+ * display frame is past it. A binary frame has the binary opcode.
+ */
 TEST_F(WebSocketTest, EncodesBothLengths) {
   std::string const short_frame = ToServerFrame(std::string(125u, 'x'));
   EXPECT_EQ(short_frame.size(), (2u + 125u)) << "a short frame has a two-byte header";
@@ -85,13 +93,14 @@ TEST_F(WebSocketTest, EncodesBothLengths) {
   EXPECT_EQ(static_cast<uint8_t>(binary[0]), 0x82u) << "a binary frame has the binary opcode";
 }
 
-/*
- * Tests the frames a browser sends, each masked:
- * - a short one and one with the 16-bit length, which decode whole;
- * - one arriving a byte at a time, which stays in the buffer until it is whole;
- * - two in one read, which come out one at a time;
- * - one announcing a 64-bit length, which is refused and dropped;
- * - and what the encoder writes, which decodes again.
+/*!
+ * Test that the frames a browser sends, each masked, decode as they arrive.
+ *
+ * - A short one and one with the 16-bit length: each decodes whole.
+ * - One arriving a byte at a time: it stays in the buffer until it is whole.
+ * - Two in one read: they come out one at a time.
+ * - One announcing a 64-bit length: refused and dropped.
+ * - What the encoder writes: it decodes again.
  */
 TEST_F(WebSocketTest, DecodesWhatABrowserSends) {
   std::string payload;

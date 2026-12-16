@@ -22,11 +22,11 @@
 
 class UpdateClass {
  public:
-  /* what the case sets */
+  /* What the case sets */
   bool RefuseBegin{false};
   char const* Error{"none"};
 
-  /* what the case reads */
+  /* What the case reads */
   bool Begun{false};
   bool Ended{false};
   bool Aborted{false};

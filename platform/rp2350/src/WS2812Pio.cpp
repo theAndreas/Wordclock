@@ -47,16 +47,16 @@ namespace {
  * the header asserts against.
  */
 constexpr auto kInstructions{utl::make_array(
-    // out x, 1 side 0 [8]: opcode 011, side 0 + delay 8 -> 01000, destination X 001,
+    // `out x, 1 side 0 [8]`: opcode 011, side 0 + delay 8 -> 01000, destination X 001,
     // bit count 1 -> 00001.
     uint16_t{0x6821u},
-    // jmp !x, 3 side 1 [7]: opcode 000, side 1 + delay 7 -> 10111, condition !X 001,
+    // `jmp !x, 3 side 1 [7]`: opcode 000, side 1 + delay 7 -> 10111, condition !X 001,
     // address 3 -> 00011.
     uint16_t{0x1723u},
-    // jmp 0 side 1 [7]: opcode 000, side 1 + delay 7 -> 10111, condition always 000,
+    // `jmp 0 side 1 [7]`: opcode 000, side 1 + delay 7 -> 10111, condition always 000,
     // address 0 -> 00000.
     uint16_t{0x1700u},
-    // nop side 0 [7], which is mov y, y: opcode 101, side 0 + delay 7 -> 00111,
+    // `nop side 0 [7]`, which is `mov y, y`: opcode 101, side 0 + delay 7 -> 00111,
     // destination Y 010, operation none 00, source Y 010.
     uint16_t{0xA742u})};
 

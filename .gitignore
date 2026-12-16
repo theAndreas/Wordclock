@@ -33,12 +33,6 @@ devcontainer-lock.json
 # exists on one machine.
 /.claude/worktrees/
 
-# Personal Claude Code permission grants. Only the .local. tier: a committed
-# .claude/settings.json holds project conventions and stays tracked, whereas these
-# grants authorize pushing and closing pull requests as whoever is logged in here,
-# which is not something a fresh clone should inherit without deciding it.
-/.claude/settings.local.json
-
 # The embed script is imported directly when its comment stripping is being checked, and
 # CPython leaves this behind whenever that happens.
 __pycache__/
@@ -62,10 +56,15 @@ __pycache__/
 node_modules/
 
 # What grim install writes from grimoire.lock into each agent client's folder; the lock is what is
-# kept. A skill or an agent of the project's own beside them is not ignored.
+# kept. A skill, an agent or a rule of the project's own beside them is not ignored.
 /.grimoire/
 /.agents/skills/implementation-loop/
 /.claude/skills/implementation-loop/
 /.claude/agents/fresh-reviewer.md
+/.claude/rules/no-ai-attribution.md
 /.codex/agents/fresh-reviewer.toml
 /.opencode/agents/fresh-reviewer.md
+/.opencode/skills/implementation-loop/
+/.opencode/rules/no-ai-attribution.md
+# Where grim arms a hook for Claude Code, and what Claude Code grants for this clone alone.
+/.claude/settings.local.json

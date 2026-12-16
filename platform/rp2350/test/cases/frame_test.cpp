@@ -121,7 +121,7 @@ TEST(FrameTest, PutsWhatIsDrawnOnTheWire) {
 
   p.ClearPixels();
   p.SetPixel(0u, 10u, 20u, 30u);  // Red=10, Green=20, Blue=30
-  p.SetPixel(12u, 1u, 2u, 3u);    // row 1, column 1 -> word 12
+  p.SetPixel(12u, 1u, 2u, 3u);    // Row 1, column 1 -> word 12
   p.Render();
 
   EXPECT_EQ(captured_count, 110u) << "frame is one word per LED";

@@ -445,7 +445,7 @@ void RegisterRoutes() {
   for (uint_fast8_t index{0u}; index < WebFrontend::GetNumberOfAssets(); index++) {
     WebFrontend::AssetType const& asset{WebFrontend::GetAsset(static_cast<uint8_t>(index))};
 
-    // httpd's user_ctx is a plain void*, and HandleAsset reads it back as the const it is.
+    // `httpd`'s user_ctx is a plain void*, and HandleAsset reads it back as the const it is.
     asset_uris[index] =
         httpd_uri_t{asset.path, HTTP_GET, HandleAsset,
                     // NOLINTNEXTLINE(cppcoreguidelines-pro-type-const-cast)

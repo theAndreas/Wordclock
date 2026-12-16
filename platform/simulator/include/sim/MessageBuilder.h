@@ -37,8 +37,8 @@
  * A dialog rather than a frame, so the compositor centres it over the main window. Shown with
  * Show(), not ShowModal(), so the input field it writes to stays reachable. Closing it hides it.
  */
-// wx deletes a window through wxWindow*, so the destructor is virtual, and it is not public, so
-// that nothing deletes the window but wx itself, after Destroy().
+// wxWidgets deletes a window through wxWindow*, so the destructor is virtual, and it is not public,
+// so that nothing deletes the window but wx itself, after Destroy().
 // NOLINTNEXTLINE(cppcoreguidelines-virtual-class-destructor)
 class MessageBuilder : public wxDialog {
  private:

@@ -158,13 +158,13 @@ class Display {
    */
   bool enabled_{true};
   /*
-   * brightness the pixels on the display were last written with. Zero rather than the
+   * Brightness the pixels on the display were last written with. Zero rather than the
    * initial brightness, so the first task establishes a defined state; the display is
    * still empty then, which makes that first pass free.
    */
   uint8_t applied_brightness_{0u};
   /*
-   * master the strip was last handed. Full, because that is where Pixels starts - and
+   * Master the strip was last handed. Full, because that is where Pixels starts - and
    * because writing it marks the frame dirty, so this exists to write it only when the cap
    * has actually moved rather than on every task run.
    */
@@ -186,7 +186,7 @@ class Display {
   // written once instead of as a #if in every entry point that takes a column.
   static uint8_t ToIndex(uint8_t column, uint8_t row) {
 #if DISPLAY_LED_STRIPE_SERPENTINE
-    /* if led stripe is snake or serpentine the odd row: count from right to left */
+    /* If led stripe is snake or serpentine the odd row: count from right to left */
     return TransformToSerpentine(column, row);
 #else
     return ColumnAndRowToIndex(column, row);
@@ -1049,8 +1049,8 @@ class Display {
    *
    * \param[in] column The column, counted from 0.
    * \param[in] row The row, counted from 0.
-   * \return row * DISPLAY_NUMBER_OF_COLUMNS + column. It is not checked: a column past the last one
-   *         gives the index of a pixel in a later row.
+   * \return `row * DISPLAY_NUMBER_OF_COLUMNS + column`. It is not checked: a column past the last
+   *         one gives the index of a pixel in a later row.
    */
   static uint8_t ColumnAndRowToIndex(uint8_t column, uint8_t row) {
     return static_cast<uint8_t>((row * DISPLAY_NUMBER_OF_COLUMNS) + column);
