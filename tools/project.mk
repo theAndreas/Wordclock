@@ -90,7 +90,7 @@ tidy-host-suites: ## The names in both backends' host tests, by clang-tidy
 	done
 
 # Every size the documentation states, against the images the template's `make examples` built
-# last, into build/targets/: one flag per target, see AGENTS.md "Sizes in prose".
+# last, into build/targets/: one flag per target, see docs/sizes-in-prose.md.
 documented-sizes: ## The sizes the documentation states, against the images of make examples
 	python3 tools/documented_image_sizes.py \
 	    --elf build/targets/avr128da48/default/programs/Wordclock.elf \

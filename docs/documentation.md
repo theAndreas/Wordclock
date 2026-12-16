@@ -94,7 +94,8 @@ the paragraphs after the brief.
 - Names in backticks: parameters as `column`, entities as `display_words`. Doxygen links an entity
   by its name; write `Display::SetPixel()` to link a member.
 - A size that describes the code as it is now needs a check in
-  `tools/documented_image_sizes.py`, as any other size in this repository does; see AGENTS.md.
+  `tools/documented_image_sizes.py`, as any other size in this repository does; see
+  [sizes-in-prose.md](sizes-in-prose.md).
 
 ### What is documented
 
@@ -104,8 +105,8 @@ the paragraphs after the brief.
 - **A private member, a private method or a function local to a `.cpp`** has no Doxygen block.
   Where there is something to say, a `//` or `/* */` comment says it at the definition. Two
   reasons, and both matter: a helper earns its own name precisely because that name carries the
-  meaning a comment would otherwise have to (see AGENTS.md), so a `\brief` would only say it
-  again; and `EXTRACT_PRIVATE` is `NO` in the `Doxyfile`, so Doxygen never reads a block there -
+  meaning a comment would otherwise have to (see [conventions.md](conventions.md)), so a `\brief`
+  would only say it again; and `EXTRACT_PRIVATE` is `NO` in the `Doxyfile`, so Doxygen never reads a block there -
   `make docs` would not check it, and a `\param` naming a parameter that has since been
   renamed would never be caught. An unchecked block is worse than a plain comment, because it
   looks checked.

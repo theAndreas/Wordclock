@@ -35,6 +35,10 @@ Pi Pico 2 W und AVR128DA48 — und im Simulator auf dem PC, ganz ohne Hardware.
 The firmware, the three hardware backends, the simulator and the build
 instructions are on GitHub: [theAndreas/Wordclock](https://github.com/theAndreas/Wordclock).
 How its comments are written, and checked, is [Documenting the code](documentation.md).
+How it is written beyond the template's rules is [Wordclock's conventions](conventions.md);
+[Sizes in prose](sizes-in-prose.md) says how a size is written so that it stays true, and
+[Looking at the web pages and the simulator](looking-at-the-ui.md) how a change to what the
+clock shows is checked by looking at it.
 The rules it is written by come from the template it is made from:
 [Writing the code](coding-style.md), [Testing the code](testing.md),
 [MISRA C++:2023](misra.md) and the profile of the [AVR](targets/avr.md).

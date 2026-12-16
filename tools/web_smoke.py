@@ -2,9 +2,9 @@
 """Loads the two pages a clock serves in a real browser, against the simulator, and checks them.
 
 The panel at / and the console at /console were checked by hand until now, by somebody running
-Playwright the way AGENTS.md describes. The bugs that turned up that way were found by measuring
-rather than by looking - a card wider than the phone, a page that scrolls sideways at 390 px - so
-what is measured there is measured here, on every pull request:
+Playwright the way docs/looking-at-the-ui.md describes. The bugs that turned up that way were
+found by measuring rather than by looking - a card wider than the phone, a page that scrolls
+sideways at 390 px - so what is measured there is measured here, on every pull request:
 
 - each page at a phone's width and at a desktop's, the one in the dark scheme and the other in
   the light one, loads, receives its first frame and logs no error to the console;
@@ -40,7 +40,8 @@ from playwright.sync_api import sync_playwright
 URL = 'http://localhost:8080'
 START_SECONDS = 30
 # The first load after the server starts can miss even a long wait on the selector, and every
-# load after it be instant - AGENTS.md's note on driving the pages. One retry, not a loop.
+# load after it be instant - docs/looking-at-the-ui.md's note on driving the pages. One retry,
+# not a loop.
 LOAD_ATTEMPTS = 2
 # Every field fills from the catalog and a round of answers over the socket after the plate has
 # appeared, so a check made the moment it appears reads defaults.
