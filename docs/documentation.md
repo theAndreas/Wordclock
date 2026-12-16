@@ -11,14 +11,36 @@ is a firmware, and the reader of a block is the next person who calls or changes
 ## Two kinds of comment
 
 - **A Doxygen block `/*! ... */`** documents an entity for whoever uses it: what it is, how to use
-  it, what it costs. It stands right above the declaration, in the header.
+  it, what it costs. It stands right above the declaration, in the header. A test's comment is
+  such a block too, in the one form of testing.md TS-38, though Doxygen does not read `test/`.
 - **A comment on the implementation** explains it to the next person who changes it: why it is
   written this way, which alternative was rejected and why.
   - One or two lines, it is a `//` comment.
-  - Three lines or more, or more than one paragraph, it is a block `/* ... */`, each line
-    starting with ` * `, without the `!` that would make it Doxygen's.
+  - Three lines or more, or more than one paragraph, it is a block in the form of a Doxygen
+    block (see [The block](#the-block)) but the `!` that would make it Doxygen's: `/*` on a
+    line of its own, each further line starting with ` * `, and ` */` on a line of its own, so
+    that a file has one form of block. A banner of stars, `/****`, keeps its own form.
 
 A comment says what the code cannot say for itself. It does not repeat the code.
+
+Every comment starts with a capital letter, a `//` line as a block, one behind code as one above
+it, and so does the text after each command of a block, `\brief`, `\param` and the others, so
+that a file reads alike: `// The chain is empty until Init().`, not `// the chain is empty`. A
+comment that goes on over several `//` lines, each in the column of the first, starts once. It
+starts in lower case only with what is no word of prose:
+
+- a name of the code as it is written, `count_`, `digitalWrite()`, `kMask`, and a letter alone
+  but `a`, as `x` names a variable;
+- a word in backticks, as a name of the code or of a tool that reads as a word is written,
+  `` `index` ``, `` `cpplint` ``;
+- a word of C++ such as `true`, `constexpr` or `bool`;
+- a directive to a tool as the tool reads it, `// clang-format off`, `// cppcheck-suppress`;
+- the name of a parameter left unused, `int /* count */)`;
+- `// namespace demo` or `// extern "C"` behind the brace that closes it, as cpplint asks.
+
+`tools/lint.sh` checks it with `tools/lib/lint/comment_case.py`, and `--fix` makes the first letter
+a capital. The script takes every word with more in it than letters for a name, so a word with a
+hyphen, `non-zero`, passes it as well.
 
 ### Where a comment on the implementation stands
 
@@ -55,6 +77,10 @@ the line it is for.
 - Commands start with a backslash, `\brief`, never with `@`.
 - One space between a command, its direction and its name, `\param[in] column`; nothing is aligned
   in columns.
+- No other form: Doxygen reads `///`, `//!` and `/**` as well, but `make lint` reports them,
+  with the template's `tools/lib/lint/doc_form.py`, as it does a block of more than one line whose
+  `/*!` or `*/` is not on a line of its own, a line of a block without its `*`, a `/*!` behind
+  code, a `/*!<` on a line of its own, and a command written with `@`.
 - A line that continues a command starts where the text after the command starts, as the
   `\return` above does. `make fmt` indents it so, after clang-format; `make lint` fails where a
   line is not indented so. Both run the template's `tools/lib/lint/doc_indent.py`.
@@ -117,7 +143,8 @@ the paragraphs after the brief.
   in their parameters share one text the same way.
 - **A class that every backend implements**, such as `Pixels` or `System`, is documented in each
   backend, as each says how it does it on its hardware.
-- **Tests and the stubs of the host tests** keep plain comments.
+- **Tests and the stubs of the host tests** keep plain comments; only a test itself has its block
+  of testing.md TS-38.
 
 ### A file
 
@@ -153,8 +180,14 @@ animation."
   clang takes it for a command.
 - **`tools/lib/lint/doc_indent.py`**, through `make lint`, checks that the lines continuing a command
   are indented under its text.
+- **`tools/lib/lint/comment_case.py`**, through `make lint`, finds a comment that starts in lower
+  case with a word of prose; `make fmt` makes it a capital.
+- **`tools/lib/lint/doc_form.py`**, through `make lint`, finds a Doxygen comment in another form
+  than the two of [The block](#the-block), and a block on the implementation of more than one
+  line whose `/*` or `*/` is not on a line of its own, or with a line without its `*`, but a
+  banner of stars; it changes nothing, as `///` lines become a block by hand.
 
-All three run on every pull request: `make docs` in `wordclock.yml`, clang-tidy in
+All of them run on every pull request: `make docs` in `wordclock.yml`, clang-tidy in
 `static-analysis.yml` and `make lint` in `ci.yml`.
 
 ## Writing a block

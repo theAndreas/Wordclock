@@ -9,7 +9,8 @@
 #   CHECK_WARNINGS     the warnings, for target_compile_options(); errors only where
 #                      CMAKE_COMPILE_WARNING_AS_ERROR is on, as the ci- presets set it
 #   CHECK_INSTRUMENT   --coverage, or the sanitizers, for the compile and the link options
-#   add_host_tests(VARIANT name LIBRARY target FEATURE feature [PROPERTIES prop value...])
+#   add_host_tests(VARIANT name LIBRARY target FEATURE feature [NO_PRETTY_VALUES]
+#                  [PROPERTIES prop value...])
 #   add_compile_fail_tests(DIRECTORY dir STANDARDS std... INCLUDES dir...)
 #   add_compile_warn_tests(DIRECTORY dir STANDARDS std... INCLUDES dir...)
 #   add_fuzzers(DIRECTORY dir LIBRARY target)
@@ -103,13 +104,26 @@ endif()
 # more as a whole, <VARIANT>/<level>/shuffled, labelled shuffled as well, its tests in a random
 # order and twice: CTest runs each test in a process of its own, which never shows one that
 # passes only after another or leaves behind what trips the next (TS-17); the order it took is
-# the seed in its output. PROPERTIES go to each test, the single ones and the run as a whole,
-# as a RESOURCE_LOCK where tests share what only one may hold. The programs of the unit tests
-# are dependencies of the target unit_tests, which `make unit` builds alone. A test file anywhere
-# else below test/ but the cases of what must not compile or must warn and the fuzzers fails the
-# configuration, as no program would build it and it would pass unseen.
+# the seed in its output. The presets sanitize run the programs as a whole alone and leave out the
+# single tests by their names, a / and the level before a name with a dot, so a program registered
+# otherwise, which has no run as a whole, takes no such prefix: each process registers every test
+# of its program before it runs its one, which under the sanitizers took most of the run. By the
+# name, not by a second label, as CMake's versions differ in how gtest_discover_tests() hands on a
+# list. PROPERTIES go to each test, the single ones and the run as a whole,
+# as a RESOURCE_LOCK where tests share what only one may hold. NO_PRETTY_VALUES, the option of
+# gtest_discover_tests(), names a case of a parameterized test in CTest as the test names it
+# (TS-14), .../Suite.Test/Umlaut; without it CMake puts the value as GoogleTest prints it in place
+# of the name, for a struct its bytes, the addresses its pointers hold among them, which may
+# change with every build. The programs of the unit tests are dependencies of the target
+# unit_tests, which `make unit` builds alone. A test file anywhere else below test/ but the cases
+# of what must not compile or must warn and the fuzzers fails the configuration, as no program
+# would build it and it would pass unseen.
 function(add_host_tests)
-  cmake_parse_arguments(PARSE_ARGV 0 arg "" "VARIANT;LIBRARY;FEATURE" "PROPERTIES")
+  cmake_parse_arguments(PARSE_ARGV 0 arg "NO_PRETTY_VALUES" "VARIANT;LIBRARY;FEATURE" "PROPERTIES")
+  set(names)
+  if(arg_NO_PRETTY_VALUES)
+    set(names NO_PRETTY_VALUES)
+  endif()
   set(root ${CMAKE_SOURCE_DIR}/test)
   file(GLOB_RECURSE tests RELATIVE ${root} CONFIGURE_DEPENDS ${root}/*Test.cpp ${root}/*_test.cpp)
   list(FILTER tests EXCLUDE REGEX "^(compile_fail|compile_warn|fuzz)/")
@@ -142,7 +156,7 @@ function(add_host_tests)
     if(level STREQUAL "unit")
       add_dependencies(unit_tests ${program})
     endif()
-    gtest_discover_tests(${program} TEST_PREFIX ${arg_VARIANT}/${level}/
+    gtest_discover_tests(${program} TEST_PREFIX ${arg_VARIANT}/${level}/ ${names}
                          PROPERTIES LABELS ${level} ${arg_PROPERTIES})
     set(shuffled ${arg_VARIANT}/${level}/shuffled)
     add_test(NAME ${shuffled} COMMAND ${program} --gtest_shuffle --gtest_repeat=2)
