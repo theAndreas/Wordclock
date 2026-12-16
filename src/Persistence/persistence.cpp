@@ -128,8 +128,9 @@ constexpr uint16_t kSettingsMagic{0x5743u};
  *   4  the night switch
  *   5  the colour cycle
  *   6  the favourites in 32 bits, room for more than fifteen animations
+ *   7  the morph animation, a speed more
  */
-constexpr uint8_t kSettingsVersion{6u};
+constexpr uint8_t kSettingsVersion{7u};
 
 static_assert(sizeof(SettingsType) <= Storage::kCapacity,
               "Persistence: the settings no longer fit the store, please raise STORAGE_CAPACITY on "
@@ -443,12 +444,12 @@ void Task() {
   /*
    * The padding is what makes this defined, and both sides are zero-initialised for
    * exactly that reason - see the struct's own comment. Comparing member by member is
-   * what the check asks for, and is the copy that would fall behind the next setting
-   * somebody adds.
+   * what bugprone-suspicious-memory-comparison asks for whenever the struct ends in
+   * padding, and is the copy that would fall behind the next setting somebody adds.
    */
   // memcmp(), which MISRA bans, for the same reason: it is the bytes that are compared, as
   // Write() stores them.
-  // NOLINTNEXTLINE(bugprone-unsafe-functions)
+  // NOLINTNEXTLINE(bugprone-unsafe-functions,bugprone-suspicious-memory-comparison,cert-exp42-c,cert-flp37-c)
   if (memcmp(&current, &last_saved, sizeof(current)) == 0) {
     return;
   }

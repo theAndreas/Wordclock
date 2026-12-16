@@ -5,7 +5,7 @@
  * \file
  * \brief Walks the display's colour round the wheel while the words stand still.
  *
- * Every one of the fifteen animations is a transition: something happens because the words changed,
+ * Every one of the animations is a transition: something happens because the words changed,
  * and it is over. This is the other kind, and the clock had none - the display stands still for
  * five minutes at a time, and this is what happens during those five minutes.
  *
