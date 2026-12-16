@@ -16,7 +16,7 @@
 
 void AnimationCollapse::Init() {
   Animation::Init(StateType::kIdle);
-  /* a run in ModeType::kFixed starts from here without the animation being made anew */
+  /* A run in ModeType::kFixed starts from here without the animation being made anew */
   Reset();
 }
 
@@ -30,7 +30,7 @@ utl::Status AnimationCollapse::SetTime(uint8_t hour, uint8_t minute) {
   if (return_value.IsOk()) {
     step_ = 0u;
     direction_ = static_cast<DirectionType>(SelectByTime(hour, minute, kNumberOfDirections));
-    // the previous time is on the display and is what collapses first. An empty
+    // The previous time is on the display and is what collapses first. An empty
     // display simply finishes that phase on its first task.
     state_ = StateType::kClearTime;
   }
@@ -63,7 +63,7 @@ void AnimationCollapse::ClearTimeTask() {
     }
   }
 
-  /* nothing moved any more, so every row is a solid block at the edge of the direction */
+  /* Nothing moved any more, so every row is a solid block at the edge of the direction */
   if (!moved) {
     step_ = 0u;
     expand_steps_ = CalcExpandSteps();
@@ -120,7 +120,7 @@ void AnimationCollapse::SetTimeTask() {
     }
   }
 
-  /* the last step draws the letters exactly in place, only then it is done */
+  /* The last step draws the letters exactly in place, only then it is done */
   if (step_ < expand_steps_) {
     step_++;
   } else {
@@ -197,7 +197,7 @@ uint8_t AnimationCollapse::CalcExpandSteps() const {
     longest_way = utl::Max(longest_way, CalcLongestWayOfRow(static_cast<uint8_t>(row)));
   }
 
-  // never zero: CalcColumn() divides by it, and a picture that needs no movement at
+  // Never zero: CalcColumn() divides by it, and a picture that needs no movement at
   // all is then drawn once and done
   if (longest_way == 0u) {
     return 1u;

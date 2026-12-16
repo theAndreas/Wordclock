@@ -161,9 +161,9 @@ RUN cd /opt/wordclock-tools && \
     chown -R vscode:vscode /opt/wordclock-env && \
     apt-get clean && rm -rf /var/lib/apt/lists/*
 
-# grim installs the skills and agents grimoire.toml declares, the reviewer AGENTS.md asks for
-# among them, for every agent client: tools/setup.sh runs it. Pinned with its published
-# checksum, as the tools above; the static build, as it runs on any base image.
+# grim installs the skills, agents, rules and hooks grimoire.toml declares, the reviewer
+# AGENTS.md asks for among them, for every agent client: tools/setup.sh runs it. Pinned with its
+# published checksum, as the tools above; the static build, as it runs on any base image.
 # pin: release grimoire-rs/grimoire amd64=grimoire-x86_64-unknown-linux-musl.tar.gz arm64=grimoire-aarch64-unknown-linux-musl.tar.gz
 ARG GRIM_VERSION=0.17.1
 ARG GRIM_SHA256_AMD64=e2b5fa8f4d02af27a729c993e7ebc9e72477729b318fcb47736c514d906163c5

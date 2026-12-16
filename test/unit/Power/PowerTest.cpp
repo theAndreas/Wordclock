@@ -14,8 +14,15 @@
 #include "test/support/printers.h"
 
 namespace {
-// The point of the whole module: the port must not drop while the blanked frame is still on
-// its way, or the strip is left holding a frame with no supply to latch it.
+/*!
+ * Test that the supply is cut only once the blanked frame is out: the point of the whole module.
+ * The port must not drop while the blanked frame is still on its way, or the strip is left holding
+ * a frame with no supply to latch it.
+ *
+ * - The ask to switch off: the strip dark, the supply still on, the data line not gated.
+ * - A task before the frame was rendered: the supply kept.
+ * - Rendered, then a task: the supply off, the data line gated.
+ */
 TEST_F(PowerTest, CutsTheSupplyOnlyOnceTheBlankedFrameIsOut) {
   Power& power{Power::GetInstance()};
   Display const& display{Display::GetInstance()};
@@ -41,8 +48,15 @@ TEST_F(PowerTest, CutsTheSupplyOnlyOnceTheBlankedFrameIsOut) {
   EXPECT_TRUE(display.IsOutputSuspended()) << "and the data line must be gated behind it";
 }
 
-// Switching on is the same order backwards, and the reason is the same diode: the strip
-// wants its rail before the first frame arrives, not with it.
+/*!
+ * Test that switching on returns the supply before the data line: the same order as switching off,
+ * backwards, and for the same diode, as the strip wants its rail before the first frame arrives,
+ * not with it.
+ *
+ * - Down first, all the way: the supply off, the data line gated.
+ * - The ask to switch on: the supply on, the data line still gated, nothing put out.
+ * - The next task: the data line released, the display lit, the sequence idle, a redraw asked for.
+ */
 TEST_F(PowerTest, ReturnsTheSupplyBeforeTheDataLine) {
   Power& power{Power::GetInstance()};
   Display const& display{Display::GetInstance()};
@@ -71,8 +85,12 @@ TEST_F(PowerTest, ReturnsTheSupplyBeforeTheDataLine) {
       << "coming back must ask for a redraw, not assume the strip kept the frame";
 }
 
-// The two pairs of ids are not each other. Ids 3 and 4 darken a powered strip; these cut
-// its supply. Collapsing them would lose the only one that saves any current.
+/*!
+ * Test that disabling the display darkens the strip and leaves its supply on and its data line
+ * free, and that enabling it lights it again. The two pairs of ids are not each other: ids 3 and
+ * 4 darken a powered strip, the power ids cut its supply. Collapsing them would lose the only one
+ * that saves any current.
+ */
 TEST_F(PowerTest, KeepsTheSupplyWhenTheDisplayIsDisabled) {
   Display& display{Display::GetInstance()};
 
@@ -85,8 +103,15 @@ TEST_F(PowerTest, KeepsTheSupplyWhenTheDisplayIsDisabled) {
   EXPECT_TRUE(IsAnyOutputPixelLit()) << "and it must come back without the supply having moved";
 }
 
-// Asking twice, and changing one's mind halfway. The states in between are the ones a
-// caller cannot see, so they are the ones that have to behave.
+/*!
+ * Test that an ask for what is already the case is honoured, and that an ask is revocable
+ * halfway, in either direction. The states in between are the ones a caller cannot see, so they
+ * are the ones that have to behave.
+ *
+ * - On while on: honoured, no sequence started.
+ * - Off, then on while blanking: straight back on, powered and lit.
+ * - Off to the end, on, then off while settling: the port down again, the line still gated.
+ */
 TEST_F(PowerTest, HonoursARepeatedAskAndRevokesOneHalfway) {
   Power& power{Power::GetInstance()};
   Display const& display{Display::GetInstance()};

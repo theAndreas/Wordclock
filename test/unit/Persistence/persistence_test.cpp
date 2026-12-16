@@ -28,9 +28,15 @@
 #include "utl/span.h"
 
 namespace {
-/*
- * The whole persistence path, on the store the simulator really writes to. It clears the
- * store afterwards, so that a second run starts where this one did.
+/*!
+ * Test that the whole persistence path works on the store the simulator really writes to. It
+ * clears the store afterwards, so that a second run starts where this one did.
+ *
+ * - An empty store: nothing is restored.
+ * - A blob of no bytes or of too many, and a store that will not open: refused.
+ * - The settings saved, set away and loaded: every one comes back.
+ * - Nothing changed since: nothing is written.
+ * - A damaged checksum: the blob is refused and the settings are left alone.
  */
 TEST_F(PersistenceTest, SavesAndRestoresOnTheRealStore) {
   Storage& storage{Storage::GetInstance()};
@@ -109,9 +115,10 @@ TEST_F(PersistenceTest, SavesAndRestoresOnTheRealStore) {
   EXPECT_EQ(display.GetColorRed(), 4u) << "a refused blob must leave the settings alone";
 }
 
-/*
- * The two switches that are off on a fresh clock, stored while they are on: a switch stored as
- * off whatever its state would pass every case that leaves it at its default.
+/*!
+ * Test that the two switches that are off on a fresh clock are stored while they are on: a
+ * switch stored as off whatever its state would pass every case that leaves it at its default.
+ *
  * - Both switched on and saved: the store must take them.
  * - Both switched off and loaded: both must come back on.
  */
@@ -135,10 +142,15 @@ TEST_F(PersistenceTest, SavesTheSwitchesThatAreOn) {
   night_switch.SetIsActive(night_before);
 }
 
-/*
- * The two procedures that reach the store directly. What they are for is what Task()
- * cannot do: write before the plug is pulled rather than within the next period, and get
- * a clock back to what it left the factory as without erasing its flash over USB.
+/*!
+ * Test that the two procedures that reach the store directly save at once and reset to the
+ * factory settings. What they are for is what Task() cannot do: write before the plug is pulled
+ * rather than within the next period, and get a clock back to what it left the factory as
+ * without erasing its flash over USB.
+ *
+ * - The settings saved, changed and loaded: what was saved comes back.
+ * - The overlays saved, changed and loaded: every one comes back, the text whole.
+ * - A reset: every setting is back at its default, and the next task leaves the store empty.
  */
 TEST_F(PersistenceTest, SavesAtOnceAndResetsToTheFactorySettings) {
   Display& display{Display::GetInstance()};

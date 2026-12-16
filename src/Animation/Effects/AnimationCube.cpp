@@ -95,24 +95,24 @@ void AnimationCube::ClearBorderPixelsWithoutClockPixels() {
   for (uint_fast8_t column{border_.column_start}; column <= border_.column_end; column++) {
     if (!IsPixelPartOfClockWords(clock_words_table_, static_cast<uint8_t>(column),
                                  border_.row_start)) {
-      // clear border top
+      // Clear border top
       Display::GetInstance().ClearPixel(static_cast<uint8_t>(column), border_.row_start);
     }
     if (!IsPixelPartOfClockWords(clock_words_table_, static_cast<uint8_t>(column),
                                  border_.row_end)) {
-      // clear border bottom
+      // Clear border bottom
       Display::GetInstance().ClearPixel(static_cast<uint8_t>(column), border_.row_end);
     }
   }
   for (uint_fast8_t row{border_.row_start}; row <= border_.row_end; row++) {
     if (!IsPixelPartOfClockWords(clock_words_table_, border_.column_start,
                                  static_cast<uint8_t>(row))) {
-      // clear border left
+      // Clear border left
       Display::GetInstance().ClearPixel(border_.column_start, static_cast<uint8_t>(row));
     }
     if (!IsPixelPartOfClockWords(clock_words_table_, border_.column_end,
                                  static_cast<uint8_t>(row))) {
-      // clear border right
+      // Clear border right
       Display::GetInstance().ClearPixel(border_.column_end, static_cast<uint8_t>(row));
     }
   }
@@ -120,15 +120,15 @@ void AnimationCube::ClearBorderPixelsWithoutClockPixels() {
 
 void AnimationCube::WriteBorderPixels(bool value) const {
   for (uint_fast8_t column{border_.column_start}; column <= border_.column_end; column++) {
-    // set border top
+    // Set border top
     Display::GetInstance().WritePixel(static_cast<uint8_t>(column), border_.row_start, value);
-    // set border bottom
+    // Set border bottom
     Display::GetInstance().WritePixel(static_cast<uint8_t>(column), border_.row_end, value);
   }
   for (uint_fast8_t row{border_.row_start}; row <= border_.row_end; row++) {
-    // set border left
+    // Set border left
     Display::GetInstance().WritePixel(border_.column_start, static_cast<uint8_t>(row), value);
-    // set border right
+    // Set border right
     Display::GetInstance().WritePixel(border_.column_end, static_cast<uint8_t>(row), value);
   }
 }

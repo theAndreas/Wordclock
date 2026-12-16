@@ -78,7 +78,7 @@ void Scheduler::TriggerSensorTasks() {
 
 // The commands among them, which write pixels as the animations and the overlays do.
 void Scheduler::TriggerDrawingTasks() {
-  /* after the sensor, so the brightness automatic works on a fresh reading */
+  /* After the sensor, so the brightness automatic works on a fresh reading */
   if (IsDue(TaskIdType::kDisplayManager, DisplayManager::GetInstance().GetTaskCycle())) {
     DisplayManager::GetInstance().Task();
   }
@@ -97,7 +97,7 @@ void Scheduler::TriggerDrawingTasks() {
 }
 
 void Scheduler::TriggerHousekeepingTasks() {
-  // after what draws, so what it compares against the store is a settled state rather than
+  // After what draws, so what it compares against the store is a settled state rather than
   // one from the middle of this tick's pass
   if (IsDue(TaskIdType::kPersistence, persistence::GetTaskCycle())) {
     persistence::Task();

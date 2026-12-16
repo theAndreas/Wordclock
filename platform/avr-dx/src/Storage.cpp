@@ -60,7 +60,7 @@ utl::Status Storage::Write(utl::span<utl::byte const> blob) {
     return StorageError::kInvalidBlob;
   }
 
-  // update rather than write: it leaves bytes that already match untouched, and the
+  // Update rather than write: it leaves bytes that already match untouched, and the
   // settings are saved on every change.
   eeprom_update_block(blob.data(), ToEepromAddress(kDataAddress), blob.size());
   eeprom_update_byte(ToEepromAddress(kLengthAddress), static_cast<uint8_t>(blob.size()));

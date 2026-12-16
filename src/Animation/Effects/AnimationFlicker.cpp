@@ -87,7 +87,7 @@ void AnimationFlicker::ClearTimeTask() {
 }
 
 void AnimationFlicker::SetTimeTask() {
-  /* before Reset(), which clears Hour and Minute */
+  /* Before Reset(), which clears Hour and Minute */
   FinishWithTime(hour_, minute_);
   Reset();
 }

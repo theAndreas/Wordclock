@@ -12,8 +12,10 @@
 
 namespace {
 
-// Tests a snake in automatic storage, whose destructor the long-lived animation pool does not
-// call during a normal firmware run.
+/*!
+ * Test that a fresh snake starts idle: a snake in automatic storage, whose destructor the
+ * long-lived animation pool does not call during a normal firmware run.
+ */
 TEST(AnimationSnakeTest, StartsIdle) {
   AnimationSnake snake;
   snake.Init();

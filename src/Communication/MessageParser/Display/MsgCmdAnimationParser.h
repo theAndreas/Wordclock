@@ -136,7 +136,7 @@ class MsgCmdAnimationParser
   }
 
   static void SendAnswerFavourite(bool append_space) {
-    /* the flag of the selected animation, not of the one a mode is running */
+    /* The flag of the selected animation, not of the one a mode is running */
     AnimationIdType const animation{Animations::GetInstance().GetAnimation()};
     uint8_t const favourite{
         static_cast<uint8_t>(Animations::GetInstance().IsFavourite(animation) ? 1u : 0u)};
@@ -168,7 +168,7 @@ class MsgCmdAnimationParser
    */
   explicit MsgCmdAnimationParser(char const* parameter)
       : MsgParameterParser{kParameterTable, parameter},
-        // preloaded with the current settings, so a command may set single options
+        // Preloaded with the current settings, so a command may set single options
         // without resetting the others
         animation_id_{Animations::GetInstance().GetAnimation()},
         mode_{Animations::GetInstance().GetMode()},
@@ -198,7 +198,7 @@ class MsgCmdAnimationParser
    * with `Error=4:<option>`.
    */
   void Process() const {
-    /* the animation first, since -F and -S address the one it selects */
+    /* The animation first, since -F and -S address the one it selects */
     if (animation_given_) {
       SetAnimation();
     }

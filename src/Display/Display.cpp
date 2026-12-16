@@ -20,7 +20,7 @@ void Display::Init() {
 }
 
 void Display::SetBrightness(uint8_t brightness) {
-  /* only the wish is stored here, what reaches the LEDs is CalcBrightness() */
+  /* Only the wish is stored here, what reaches the LEDs is CalcBrightness() */
   brightness_.SetBrightness(brightness);
   ApplyBrightness();
 }
@@ -75,7 +75,7 @@ void Display::ApplyColor() {
   color_.DimmColors(applied_brightness_);
 #endif
 
-  /* the pixels already on the display still carry the previous color */
+  /* The pixels already on the display still carry the previous color */
   for (IndexType index{0}; index < DISPLAY_NUMBER_OF_PIXELS; index++) {
     if (GetPixel(index)) {
       SetPixel(index);
@@ -247,7 +247,7 @@ utl::Status Display::SetPixel(uint8_t column, uint8_t row) {
 }
 
 Pixel Display::GetColorDimmed(uint8_t brightness) const {
-  // the display color stays the only color, the brightness just dimms it. It comes
+  // The display color stays the only color, the brightness just dimms it. It comes
   // on top of the display brightness, which is already part of the color here.
   Pixel pixel_color{GetColorToWrite()};
   pixel_color.DimmPixel(brightness);

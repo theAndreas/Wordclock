@@ -7,7 +7,7 @@ through.
 
 | File | What it is |
 |---|---|
-| `setup.sh` | `make setup`: the submodules a clone left empty, the skills and agents of `grimoire.lock` where grim is, what each target needs, as its pinned Arduino core, and what `prepare()` of `project.sh` builds |
+| `setup.sh` | `make setup`: the submodules a clone left empty, the skills, agents, rules and hooks of `grimoire.lock` where grim is, what each target needs, as its pinned Arduino core, and what `prepare()` of `project.sh` builds |
 | `lint.sh` | `make lint` and `make fmt`: clang-format, cpplint, the Doxygen indent, shellcheck, actionlint, ruff, and that every source is ASCII |
 | `compile_examples.sh` | `make examples`: every example for each target and variant; the table of flash and RAM |
 | `documented_sizes.py` | `make sizes`: the README's table against the last `make examples` |
@@ -49,6 +49,8 @@ paths may change with the template.
 | `build_systems/clang_database.py` | The compilation database of a target's build, rewritten for clang-tidy: the target, the version of GCC and its include folders, and none of the flags clang does not know |
 | `build_systems/sketch_database.py` | The database of one example of a library built by PlatformIO, written for each source of the library and its examples, before `clang_database.py` |
 | `lint/doc_indent.py` | For `lint.sh`: the Doxygen blocks indented and wrapped to the `ColumnLimit`, after clang-format |
+| `lint/comment_case.py` | For `lint.sh`: each comment of a C++ source starts with a capital letter, unless with a name of the code |
+| `lint/doc_form.py` | For `lint.sh`: each Doxygen comment is a block `/*! ... */` or `/*!< ... */` as `docs/documentation.md` writes it, not `///`, `//!` or `/**`, and a block of more than one line, Doxygen's or not, has its opening and its end on lines of their own and a `*` at the start of each line between |
 | `lint/cpplint_house.py` | For `lint.sh`: cpplint, with the NOLINT of a check of our own, `house-*` |
 | `tidy/tidy_module.sh` | For `tidy.sh`: builds the clang-tidy module in `tidy/tidy_module/`, the checks of our own |
 | `tidy/tidy_cache.py` | For `tidy.sh`: clang-tidy is called through it, and it skips a file that passed before on the same input |

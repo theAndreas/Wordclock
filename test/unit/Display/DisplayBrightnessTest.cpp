@@ -23,11 +23,16 @@
 
 namespace {
 
-/*
- * The defaults, which is the state every clock is in until somebody calibrates one. A
- * living room has to arrive at a level somebody would call dimmed rather than at the floor
- * - that floor is what the previous scale gave for anything short of direct sunlight, and
- * a display stuck at 8 of 255 reads as a broken sensor, not as a default.
+/*!
+ * Test that the defaults, the state every clock is in until somebody calibrates one, take a living
+ * room to a level somebody would call dimmed rather than to the floor. That floor is what the
+ * previous scale gave for anything short of direct sunlight, and a display stuck at 8 of 255 reads
+ * as a broken sensor, not as a default.
+ *
+ * - A dark room, a living room, a bright room and the calibrated maximum: rising from the floor to
+ *   the setting, the living room clearly off the floor.
+ * - Above the sensor's upper bound: the setting still.
+ * - Bounds at the sensor's full range, the old default: the living room back on the floor.
  */
 TEST_F(DisplayBrightnessTest, DimsALivingRoomOffTheFloorByDefault) {
   uint8_t const dark{AutomaticAt(0u, 255u)};
@@ -57,10 +62,15 @@ TEST_F(DisplayBrightnessTest, DimsALivingRoomOffTheFloorByDefault) {
       << "the sensor's full range is what pinned a room to the floor";
 }
 
-/*
- * Both bounds, because the lower one used to be decoration: the procedure that calibrates
- * it answered, Persistence saved it across a restart, and the brightness never moved by a
- * single step. Raising the floor under an unchanged room has to darken the display.
+/*!
+ * Test that the automatic spreads between both bounds, the lower one too, because it used to be
+ * decoration: the procedure that calibrates it answered, Persistence saved it across a restart, and
+ * the brightness never moved by a single step.
+ *
+ * - The floor raised under an unchanged room: the display darker.
+ * - At and below the lower bound: the floor; at the upper bound: the full setting.
+ * - Bounds in the wrong order, and a span of nothing: the setting left alone.
+ * - A setting below the floor: left where it was.
  */
 TEST_F(DisplayBrightnessTest, SpreadsTheAutomaticBetweenBothBounds) {
   SetBounds(0u, 1000u);

@@ -18,13 +18,14 @@
 
 namespace {
 
-/*
- * The roll animation is what reaches the vertical shifts in the firmware, and which of its four
- * directions a word change takes is decided by the time. A single time - all the case for every
- * animation uses - is a single direction, so this one goes through the five-minute steps of
- * twelve hours and checks every step of every roll against the frame it should show. Which
- * direction a roll took is read off the frames rather than computed: the case is about the
- * rolling, and it should not break when the choice of direction is made differently.
+/*!
+ * Test that the roll goes right, left, down and up on the word changes of twelve hours, and that
+ * every step of every roll shows the frame it should. The roll animation is what reaches the
+ * vertical shifts in the firmware, and which of its four directions a word change takes is decided
+ * by the time. A single time - all the case for every animation uses - is a single direction, so
+ * this one goes through the five-minute steps of twelve hours. Which direction a roll took is read
+ * off the frames rather than computed: the case is about the rolling, and it should not break when
+ * the choice of direction is made differently.
  */
 TEST_F(AnimationRollTest, RollsEveryWay) {
 #if ANIMATIONS_SUPPORT_ROLL

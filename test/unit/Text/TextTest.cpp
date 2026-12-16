@@ -18,15 +18,22 @@
 
 namespace {
 
-/*
- * Which characters the text overlay can draw, checked through the one entry point that
- * says so: SetChar() refuses what it cannot map to a glyph.
- * The font tables hold 103 entries - ASCII 0x20 to 0x7F, then the six umlauts and the
- * degree sign - and the conversion used to check only the lower bound. Where char is unsigned,
- * which is what AVR makes it, every other Latin-1 byte passed that check and indexed past the end
- * of the table. The host cannot show that: char is signed here, so those bytes come out negative
- * and are refused for the wrong reason. The case is checked anyway, because it is the one
- * a port would meet.
+/*!
+ * Test that the text overlay draws the characters its font tables hold and refuses the rest,
+ * checked through the one entry point that says so: `SetChar()` refuses what it cannot map to a
+ * glyph. The font tables hold 103 entries - ASCII 0x20 to 0x7F, then the six umlauts and the degree
+ * sign - and the conversion used to check only the lower bound. Where char is unsigned, which is
+ * what AVR makes it, every other Latin-1 byte passed that check and indexed past the end of the
+ * table. The host cannot show that: char is signed here, so those bytes come out negative and are
+ * refused for the wrong reason. The case is checked anyway, because it is the one a port would
+ * meet.
+ *
+ * - Every printable ASCII character and every umlaut: drawn.
+ * - A control character, the last one below the space and a Latin-1 byte that is none of the seven:
+ *   refused for having no glyph.
+ * - A font past the last: refused as not built in.
+ * - The degree sign in every font: drawn, and not as the space.
+ * - A letter in every font: a width, and drawn.
  */
 TEST(TextTest, DrawsEveryPrintableCharacterAndRefusesTheRest) {
   Text& text{Text::GetInstance()};
@@ -110,16 +117,15 @@ TEST(TextTest, DrawsEveryPrintableCharacterAndRefusesTheRest) {
   Display::GetInstance().Clear();
 }
 
-/*
- * The scrolling path draws every character, including the ones SetChar() refuses. It used
- * to reach a second entry point that substituted the space silently; there is one entry
- * point now, so the substitution is where the scrolling task can be read to make it -
- * and it has to keep happening, because the space is the blank glyph and drawing it is
- * what clears the cells the previous shift step wrote. Leaving the character out would
- * smear those pixels along the display for as long as the text runs.
- *
- * Checked against the space over a lit display rather than an empty one: on a dark display
- * drawing a blank glyph and drawing nothing at all are the same picture.
+/*!
+ * Test that the scrolling path draws every character, including the ones `SetChar()` refuses, which
+ * it shifts through as the space. It used to reach a second entry point that substituted the space
+ * silently; there is one entry point now, so the substitution is where the scrolling task can be
+ * read to make it - and it has to keep happening, because the space is the blank glyph and drawing
+ * it is what clears the cells the previous shift step wrote. Leaving the character out would smear
+ * those pixels along the display for as long as the text runs. Checked against the space over a lit
+ * display rather than an empty one: on a dark display drawing a blank glyph and drawing nothing at
+ * all are the same picture.
  */
 TEST(TextTest, ShiftsACharacterWithoutAGlyphAsASpace) {
   Text& text{Text::GetInstance()};

@@ -38,8 +38,10 @@
 
 namespace {
 
-// Tests the options of the time command: each alone, one the clock refuses, and digits that are
-// no number, none of which may take the rest of the line along.
+/*!
+ * Test that each option of the time command sets its part of the time, and that one the clock
+ * refuses and digits that are no number are dropped without taking the rest of the line along.
+ */
 TEST_F(MsgCmdParserTest, SetsTheClockOnATimeCommand) {
   ClockTime const before{RealTimeClock::GetInstance().GetTime()};
 
@@ -72,8 +74,10 @@ TEST_F(MsgCmdParserTest, SetsTheClockOnATimeCommand) {
   RealTimeClock::GetInstance().SetTime(before);
 }
 
-// Tests the options of the date command, and the bounds of each part, past which the calendar
-// refuses it.
+/*!
+ * Test that each option of the date command sets its part of the date, and that the calendar
+ * refuses each part past its bounds.
+ */
 TEST_F(MsgCmdParserTest, SetsTheCalendarOnADateCommand) {
   ClockDate const before{RealTimeClock::GetInstance().GetDate()};
 
@@ -98,7 +102,10 @@ TEST_F(MsgCmdParserTest, SetsTheCalendarOnADateCommand) {
   RealTimeClock::GetInstance().SetDate(before);
 }
 
-// Tests the regional mode, one past the last, and whether ES IST stands at every time.
+/*!
+ * Test that the clock mode command selects the regional mode but refuses one past the last, and
+ * switches whether ES IST stands at every time.
+ */
 TEST_F(MsgCmdParserTest, SetsTheWordingOnAClockModeCommand) {
   Clock& clock{Clock::GetInstance()};
   Clock::ModeType const mode_before{clock.GetMode()};
@@ -120,8 +127,10 @@ TEST_F(MsgCmdParserTest, SetsTheWordingOnAClockModeCommand) {
   clock.SetShowItIsPermanently(it_is_before);
 }
 
-// Tests the three channels together and one alone, and that the words already lit take the colour
-// at once.
+/*!
+ * Test that the colour command sets the three channels together or one alone, and that the words
+ * already lit take the colour at once.
+ */
 TEST_F(MsgCmdParserTest, RecoloursTheWordsOnADisplayColorCommand) {
   Display& display{Display::GetInstance()};
   Pixel const before{display.GetColor()};
@@ -145,10 +154,10 @@ TEST_F(MsgCmdParserTest, RecoloursTheWordsOnADisplayColorCommand) {
   display.Clear();
 }
 
-/*
- * Tests the cycle's speed, its start and its stop: it paints the words in its own hue while it
- * runs, and gives them back the colour of command 2, which it leaves alone, when it stops. Its hue
- * is read, not set.
+/*!
+ * Test that the colour cycle's command sets its speed, starts it and stops it: it paints the
+ * words in its own hue while it runs, and gives them back the colour of command 2, which it
+ * leaves alone, when it stops. Its hue is read, not set.
  */
 TEST_F(MsgCmdParserTest, StartsAndStopsTheColourCycleOnItsCommand) {
   ColorCycle& cycle{ColorCycle::GetInstance()};
@@ -185,8 +194,10 @@ TEST_F(MsgCmdParserTest, StartsAndStopsTheColourCycleOnItsCommand) {
   display.Clear();
 }
 
-// Tests the window's start, end and brightness, none of which switches the night on, and the
-// switch itself.
+/*!
+ * Test that the night switch command sets the window's start, end and brightness, none of which
+ * switches the night on, and that the switch itself turns it on and off.
+ */
 TEST_F(MsgCmdParserTest, SetsTheNightWindowOnANightSwitchCommand) {
   NightSwitch& night_switch{NightSwitch::GetInstance()};
   ClockTime const time_before{RealTimeClock::GetInstance().GetTime()};
@@ -223,8 +234,11 @@ TEST_F(MsgCmdParserTest, SetsTheNightWindowOnANightSwitchCommand) {
   RealTimeClock::GetInstance().SetTime(time_before);
 }
 
-// Tests every option of the temperature overlay's command, the ones it refuses, and its switch.
-// Without the overlay its command does not exist, and the case has nothing to send.
+/*!
+ * Test that every option of the temperature overlay's command sets its value, that the values it
+ * refuses leave the one before, and that its switch turns it on and off. Without the overlay its
+ * command does not exist, and the case has nothing to send.
+ */
 TEST_F(MsgCmdParserTest, SetsTheTemperatureOverlayOnItsCommand) {
 #if OVERLAYS_SUPPORT_TEMPERATURE
   Overlays& overlays{Overlays::GetInstance()};
@@ -271,8 +285,11 @@ TEST_F(MsgCmdParserTest, SetsTheTemperatureOverlayOnItsCommand) {
 #endif
 }
 
-// Tests the procedures of the display: the colour's steps and reset, the brightness's steps, and
-// the switches of the automatic, the gamma correction and the display, each on, toggled and off.
+/*!
+ * Test that the procedures of the display take effect: the colour's steps and reset, the
+ * brightness's steps, and the switches of the automatic, the gamma correction and the display,
+ * each on, toggled and off.
+ */
 TEST_F(MsgCmdParserTest, ChangesTheDisplayOnAProcedureCall) {
   Display& display{Display::GetInstance()};
   Pixel const color_before{display.GetColor()};
@@ -341,8 +358,10 @@ TEST_F(MsgCmdParserTest, ChangesTheDisplayOnAProcedureCall) {
   }
 }
 
-// Tests the procedures that step through a selection, at the end where they wrap round: the
-// animations both ways, the regional modes forward.
+/*!
+ * Test that the procedures that step through a selection wrap round at its end: the animations
+ * both ways, the regional modes forward.
+ */
 TEST_F(MsgCmdParserTest, WrapsASelectionRoundOnAProcedureCall) {
   Animations& animations{Animations::GetInstance()};
   Clock& clock{Clock::GetInstance()};
@@ -368,8 +387,10 @@ TEST_F(MsgCmdParserTest, WrapsASelectionRoundOnAProcedureCall) {
   clock.SetMode(mode_before);
 }
 
-// Tests ids that are no procedure - 0, one past the last, one that does not fit a byte - and a
-// call without an id, none of which may change the display.
+/*!
+ * Test that ids that are no procedure - 0, one past the last, one that does not fit a byte - and
+ * a call without an id leave the display unchanged.
+ */
 TEST_F(MsgCmdParserTest, RunsNothingOnAnUnknownProcedure) {
   Display const& display{Display::GetInstance()};
   Pixel const color_before{display.GetColor()};
@@ -389,8 +410,10 @@ TEST_F(MsgCmdParserTest, RunsNothingOnAnUnknownProcedure) {
       << "an id that is no procedure changes nothing";
 }
 
-// Tests the brightness asked for, and the automatic and the gamma correction, which leave it
-// alone.
+/*!
+ * Test that the brightness command sets the brightness asked for, and switches the automatic and
+ * the gamma correction, which leave it alone.
+ */
 TEST_F(MsgCmdParserTest, SetsTheBrightnessOnADisplayBrightnessCommand) {
   Display& display{Display::GetInstance()};
   uint8_t const brightness_before{display.GetBrightness()};
@@ -416,8 +439,10 @@ TEST_F(MsgCmdParserTest, SetsTheBrightnessOnADisplayBrightnessCommand) {
   display.SetBrightnessUseGammaCorrection(gamma_before);
 }
 
-// Tests one pixel lit and turned off by its index, and a write without an index, behind a
-// refused one and past the last, none of which may light a pixel.
+/*!
+ * Test that the pixel command lights and turns off one pixel by its index, and that a write
+ * without an index, behind a refused one or past the last lights no pixel.
+ */
 TEST_F(MsgCmdParserTest, WritesOnePixelOnADisplayPixelCommand) {
   Display& display{Display::GetInstance()};
 
@@ -443,9 +468,10 @@ TEST_F(MsgCmdParserTest, WritesOnePixelOnADisplayPixelCommand) {
   EXPECT_TRUE(display.IsCleared()) << "an index off the display writes nothing";
 }
 
-/*
- * Tests the animation's selection, mode, speed and favourites, each with what is refused: an id
- * or a mode past the last, a speed behind a refused id, id 0 and the last favourite.
+/*!
+ * Test that the animation command sets the animation's selection, mode, speed and favourites, and
+ * refuses for each what it must: an id or a mode past the last, a speed behind a refused id, id 0
+ * as a favourite and taking out the last favourite.
  */
 TEST_F(MsgCmdParserTest, SelectsAndTunesAnAnimationOnItsCommand) {
   Animations& animations{Animations::GetInstance()};
@@ -518,10 +544,10 @@ TEST_F(MsgCmdParserTest, SelectsAndTunesAnAnimationOnItsCommand) {
   animations.SetAnimation(animation_before);
 }
 
-/*
- * The options themselves are the temperature overlay's case. These two check that the date and
- * the text command each reach their own overlay and leave the others alone - the three parsers
- * share all of their code but the accessors, which is where a copy would go wrong.
+/*!
+ * Test that the date and the text command each reach their own overlay and leave the others
+ * alone: the three parsers share all of their code but the accessors, which is where a copy
+ * would go wrong. The options themselves are the temperature overlay's case.
  */
 TEST_F(MsgCmdParserTest, SendsEachOverlayCommandToItsOwnOverlay) {
 #if OVERLAYS_SUPPORT_DATE && OVERLAYS_SUPPORT_TEMPERATURE && OVERLAYS_SUPPORT_TEXT
@@ -562,14 +588,13 @@ TEST_F(MsgCmdParserTest, SendsEachOverlayCommandToItsOwnOverlay) {
 #endif
 }
 
-/*
- * A text from the web socket, which is UTF-8, reaches the overlay in the firmware's Latin-1: the
- * three letters the fonts carry beyond ASCII as their one byte each, a euro sign, which Latin-1
- * has no byte for, as a question mark, and a stray continuation and a cut-off sequence each as one
- * question mark too, without taking the letters after them along.
- *
- * Through WebFrontend::InjectCommand() and the port, the way a browser's frame goes. The port
- * used to decode UTF-8 itself in the simulator and not on the hardware, so this passed here
+/*!
+ * Test that a text from the web socket, which is UTF-8, reaches the overlay in the firmware's
+ * Latin-1: the three letters the fonts carry beyond ASCII as their one byte each, a euro sign,
+ * which Latin-1 has no byte for, as a question mark, and a stray continuation and a cut-off
+ * sequence each as one question mark too, without taking the letters after them along.
+ * It goes through WebFrontend::InjectCommand() and the port, the way a browser's frame goes. The
+ * port used to decode UTF-8 itself in the simulator and not on the hardware, so this passed here
  * while an umlaut from the page arrived on a clock as two bytes without a glyph.
  */
 TEST_F(MsgCmdParserTest, TakesAWebCommandInLatin1) {
@@ -595,12 +620,11 @@ TEST_F(MsgCmdParserTest, TakesAWebCommandInLatin1) {
 #endif
 }
 
-/*
- * The procedures whose targets have cases of their own - the overlays, the animations, the
- * supply, the store - reached through the command line rather than called. What is checked is
- * that each id runs its own procedure, so each is read by the effect that procedure has and no
- * other one would. The restart is left out: the simulator refuses it, and a refusal is only
- * answered.
+/*!
+ * Test that each id runs its own procedure, for the procedures whose targets have cases of their
+ * own - the overlays, the animations, the supply, the store - reached through the command line
+ * rather than called. Each is read by the effect that procedure has and no other one would. The
+ * restart is left out: the simulator refuses it, and a refusal is only answered.
  */
 TEST_F(MsgCmdParserTest, RunsEachProcedureOnItsTarget) {
   Display& display{Display::GetInstance()};

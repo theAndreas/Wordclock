@@ -37,6 +37,9 @@ and where a decision is not yours to make, or the rules leave it open, ask rathe
 2. **Small steps.** One concern per change; what you find on the way is a note in your answer,
    not a change of its own.
    A commit holds one concern, and its message says what changed and why.
+   Neither a commit nor a pull request, a review, an issue or a release names an AI agent as
+   author or helper: no co-author trailer, no "Generated with" line, no agent's git identity
+   (`no-ai-attribution`, which `grimoire.toml` declares).
    A pull request's description says what changes for whoever runs the clock, why, and how it
    was checked; not the code: no function names, no walk through the files, no snippets. The
    diff shows those. "Delivering a change" below says how long and what goes on a branch.
@@ -52,7 +55,7 @@ make unit      # the unit tests on the host, in seconds
 make tests     # all tests on the host
 ```
 
-`make fmt` formats the code and the Doxygen blocks in place.
+`make fmt` formats the code, the Doxygen blocks and the capital of each comment in place.
 
 ## Never
 
@@ -132,7 +135,10 @@ it, so that the note is given its id and reason or is taken out.
 ## The project's own notes
 
 <!-- What an agent has to know of this project beyond the template: its design, its terms, what
-     not to touch. The template wrote this section once; an update keeps what is added here. -->
+     not to touch. The template wrote this section once; an update keeps what is added here.
+     Every session and every review loads this file whole, so it keeps what most tasks need, the
+     exceptions to a rule by its id, and a table of which document to read when; a longer note
+     lies in a document of its own in docs/. -->
 
 ### Code conventions
 

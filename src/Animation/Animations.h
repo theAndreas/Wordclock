@@ -221,16 +221,16 @@ class Animations {
   // behind it
   static constexpr uint8_t kFirstAnimation{utl::to_underlying(AnimationIdType::kNone) + 1u};
   static constexpr uint8_t kNumberOfSelectableAnimations{kNumberOfAnimations - kFirstAnimation};
-  /* odd factor of the hash in CalcRandomAnimation(), see there */
+  /* Odd factor of the hash in CalcRandomAnimation(), see there */
   static constexpr uint8_t kRandomHashFactor{181u};
-  /* half the bits of random_state_, whose high byte is folded onto its low one first */
+  /* Half the bits of random_state_, whose high byte is folded onto its low one first */
   static constexpr uint8_t kStateHalfBits{8u};
 
   static_assert(kNumberOfAnimations <= utl::numeric_limits<uint16_t>::digits,
                 "Animations: too many animations for the favourites bit mask, please widen it");
 
   /*
-   * one bit per animation id, bit 0 of AnimationIdType::kNone stays unused.
+   * One bit per animation id, bit 0 of AnimationIdType::kNone stays unused.
    * Made in 32 bits rather than 16: there are sixteen animations, and the mask of bit
    * sixteen does not fit a uint16_t - in an int as wide, on every AVR, it came out empty
    * and silently left no animation a favourite.
@@ -240,12 +240,12 @@ class Animations {
       utl::Bit<uint32_t>::Invert(utl::Bit<uint32_t>::ToMask(kFirstAnimation) - 1u)))};
 
   utl::array<uint8_t, kNumberOfAnimations> task_cycles_{};
-  /* what the user selected, used as it is in ModeType::kFixed */
+  /* What the user selected, used as it is in ModeType::kFixed */
   AnimationIdType animation_id_{AnimationIdType::kNone};
-  /* what is really running, equal to animation_id_ unless a mode selected something */
+  /* What is really running, equal to animation_id_ unless a mode selected something */
   AnimationIdType current_animation_id_{AnimationIdType::kNone};
   ModeType mode_{ModeType::kFixed};
-  /* animations the selecting modes may pick, all of them until told otherwise */
+  /* Animations the selecting modes may pick, all of them until told otherwise */
   utl::Bit<uint16_t> favourites_{kAllFavourites};
   uint16_t random_state_{0u};
   AnimationsType animations_;

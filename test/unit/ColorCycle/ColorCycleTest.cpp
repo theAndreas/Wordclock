@@ -16,8 +16,15 @@
 #include "test/support/printers.h"
 
 namespace {
-// The whole point of the cycle being a level of its own: what it paints is on the strip, and
-// what somebody chose is still what the clock answers and what Persistence would store.
+/*!
+ * Test that the cycle changes what the strip carries and leaves the chosen colour alone: the whole
+ * point of the cycle being a level of its own. What it paints is on the strip, and what somebody
+ * chose is still what the clock answers and what Persistence would store.
+ *
+ * - Switched on: another colour on the strip, the setting unchanged.
+ * - A step of the wheel: another colour again, the setting still unchanged.
+ * - Switched off: the chosen colour back, and no cycle level left over the top.
+ */
 TEST_F(ColorCycleTest, LeavesTheChosenColourAlone) {
   Display& display{Display::GetInstance()};
   ColorCycle& color_cycle{ColorCycle::GetInstance()};
@@ -50,8 +57,11 @@ TEST_F(ColorCycleTest, LeavesTheChosenColourAlone) {
   EXPECT_FALSE(display.IsColorCycleActive()) << "with no cycle level left over the top";
 }
 
-// What the wheel is: a full round of saturated colours. Checked through the module rather
-// than against the conversion, because the property is what reaches the strip.
+/*!
+ * Test that the wheel is a full round of saturated colours: in 256 steps every colour has a channel
+ * at full and one at zero, the round passes all three primaries, and it closes. Checked through the
+ * module rather than against the conversion, because the property is what reaches the strip.
+ */
 TEST_F(ColorCycleTest, WalksTheWholeWheel) {
   Display const& display{Display::GetInstance()};
   ColorCycle& color_cycle{ColorCycle::GetInstance()};
@@ -88,7 +98,10 @@ TEST_F(ColorCycleTest, WalksTheWholeWheel) {
   EXPECT_TRUE(ArePixelsSame(start, display.GetColorCycle())) << "and 256 steps must close it";
 }
 
-// A cycle switched off keeps its hue, so that switched on again it carries on from there.
+/*!
+ * Test that a cycle switched off keeps its hue, so that switched on again it carries on from there,
+ * and paints nothing over the chosen colour.
+ */
 TEST_F(ColorCycleTest, StandsStillWhenSwitchedOff) {
   ColorCycle& color_cycle{ColorCycle::GetInstance()};
   uint8_t const hue_before{color_cycle.GetHue()};
@@ -99,10 +112,11 @@ TEST_F(ColorCycleTest, StandsStillWhenSwitchedOff) {
   EXPECT_FALSE(Display::GetInstance().IsColorCycleActive()) << "nor paint over the chosen colour";
 }
 
-/*
- * A dark display is not a display to cycle. What this protects is not the arithmetic but the
- * supply switch: it waits for a pixel buffer that has settled, and a wheel stepping through
- * the night would hold that wait open for as long as the night lasts.
+/*!
+ * Test that the cycle stands still on a dark display, which is not a display to cycle, and carries
+ * on where it left off once the display is back. What this protects is not the arithmetic but the
+ * supply switch: it waits for a pixel buffer that has settled, and a wheel stepping through the
+ * night would hold that wait open for as long as the night lasts.
  */
 TEST_F(ColorCycleTest, StandsStillOnADarkDisplay) {
   Display& display{Display::GetInstance()};
@@ -124,11 +138,16 @@ TEST_F(ColorCycleTest, StandsStillOnADarkDisplay) {
       << "and it must carry on where it left off once it is back";
 }
 
-/*
- * The one place where getting this wrong is not cosmetic. The supply cap is computed from a
- * colour, and with the cycle running the colour on the strip is not the colour in the
- * setting - so a cap taken from the setting would let a saturated hue draw against the
- * budget of whatever pale value happens to be stored underneath it.
+/*!
+ * Test that the supply cap follows the colour the cycle shows, not the colour in the setting: the
+ * one place where getting this wrong is not cosmetic. The cap is computed from a colour, and with
+ * the cycle running the colour on the strip is not the colour in the setting - so a cap taken from
+ * the setting would let a saturated hue draw against the budget of whatever pale value happens to
+ * be stored underneath it.
+ *
+ * - A tenth of one channel set, every pixel lit: uncapped.
+ * - The cycle stepped to two channels near full: capped by that colour.
+ * - The cycle stopped: uncapped again.
  */
 TEST_F(ColorCycleTest, BudgetsTheColourItShows) {
   Display& display{Display::GetInstance()};

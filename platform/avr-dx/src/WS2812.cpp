@@ -46,7 +46,7 @@ constexpr uint16_t ToCycles(uint16_t nanoseconds) {
 constexpr uint16_t kZeroPulseCycles{ToCycles(kZeroPulseDurationNs)};
 constexpr uint16_t kOnePulseCycles{ToCycles(kOnePulseDurationNs)};
 
-// out = IN0 ? IN2 : IN1, with IN0 the data line and IN1/IN2 the two one-shots. Written out
+// `out = IN0 ? IN2 : IN1`, with IN0 the data line and IN1/IN2 the two one-shots. Written out
 // rather than left as a bare 0xE4 so the table can be checked against the wiring below.
 constexpr uint8_t kLutTruthTable{0xE4u};
 

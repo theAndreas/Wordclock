@@ -16,7 +16,7 @@
 
 void AnimationRoll::Init() {
   Animation::Init(StateType::kIdle);
-  /* a run in ModeType::kFixed starts from here without the animation being made anew */
+  /* A run in ModeType::kFixed starts from here without the animation being made anew */
   Reset();
 }
 
@@ -30,7 +30,7 @@ utl::Status AnimationRoll::SetTime(uint8_t hour, uint8_t minute) {
   if (return_value.IsOk()) {
     direction_ = CalcDirection(hour, minute);
     step_ = 0u;
-    // no clear phase: the previous time is still on the display and rolls out
+    // No clear phase: the previous time is still on the display and rolls out
     // while the new one rolls in behind it
     state_ = StateType::kSetTime;
   }
@@ -58,7 +58,7 @@ void AnimationRoll::SetTimeTask() {
     }
     step_++;
   } else {
-    /* the new time has reached its place, nothing left to shift */
+    /* The new time has reached its place, nothing left to shift */
     FinishWithClockWords(clock_words_table_);
     Reset();
   }
@@ -90,7 +90,7 @@ void AnimationRoll::RollHorizontal() {
 }
 
 void AnimationRoll::RollVertical() {
-  /* same as RollHorizontal(), with rows instead of columns */
+  /* Same as RollHorizontal(), with rows instead of columns */
   if (direction_ == DirectionType::kDown) {
     transformation::ShiftDown();
     for (uint_fast8_t column{0u}; column < DISPLAY_NUMBER_OF_COLUMNS; column++) {

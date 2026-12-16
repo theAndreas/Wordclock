@@ -9,8 +9,10 @@
  */
 #ifndef WORDCLOCK_PLATFORM_ESP32_TEST_STUBS_PGMSPACE_H_
 #define WORDCLOCK_PLATFORM_ESP32_TEST_STUBS_PGMSPACE_H_
-/* A system's header, as the core's is to the libraries that include it: its macros are C casts,
- * which -Wold-style-cast would report wherever Utl's headers expand them. */
+/*
+ * A system's header, as the core's is to the libraries that include it: its macros are C casts,
+ * which -Wold-style-cast would report wherever Utl's headers expand them.
+ */
 #pragma GCC system_header
 /* Under the framework's names, because it stands in for the framework's header. */
 // NOLINTBEGIN(readability-identifier-naming, cppcoreguidelines-macro-usage)
@@ -32,9 +34,11 @@
     typeof(addr) _addr = (addr); \
     *(const uint32_t*)(_addr);   \
   })
-/* const void* where the core gives void*: the core's cast drops the const of a table of
+/*
+ * const void* where the core gives void*: the core's cast drops the const of a table of
  * pointers to text, which clang reports under -Wcast-qual when make host-clang compiles Utl's
- * sources here, and GCC, which builds the image, does not. */
+ * sources here, and GCC, which builds the image, does not.
+ */
 #define pgm_read_ptr(addr)        \
   ({                              \
     typeof(addr) _addr = (addr);  \

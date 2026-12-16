@@ -16,8 +16,14 @@
 
 namespace {
 
-// Tests every shift, of the whole grid and of a row or a column, with and without rotating,
-// and a row and a column off the grid.
+/*!
+ * Test that every shift, of the whole grid and of a row or a column, with and without rotating,
+ * moves every pixel by one, and that a row and a column off the grid are refused.
+ *
+ * - The whole grid, in each direction: every pixel one row or column further.
+ * - A row or a column on its own, in each direction: that line moved, the rest as it was.
+ * - A row and a column off the grid: refused, nothing moved.
+ */
 TEST_F(TransformationTest, MovesEveryPixelByOneOnAShift) {
   GridType const pattern{Pattern()};
 

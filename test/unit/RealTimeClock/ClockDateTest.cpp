@@ -13,19 +13,22 @@
 
 namespace {
 
-/*
- * Tests every date of the years the clock holds, rather than a few, because the formula used to
- * add the year to the day in a byte: the sum wrapped, and two dates out of three came out wrong -
- * but not 14 August 2026, the one date the DS3231 test writes, which is how it went unnoticed.
+/*!
+ * Test that every date of the years the clock holds, from 2000 to 2099, falls on its weekday.
+ * Every date rather than a few, because the formula used to add the year to the day in a byte:
+ * the sum wrapped, and two dates out of three came out wrong - but not 14 August 2026, the one
+ * date the DS3231 test writes, which is how it went unnoticed.
  */
 TEST_F(ClockDateTest, GivesEveryDateItsWeekday) {
   EXPECT_EQ(CountDatesOffTheirWeekday(), 0u) << "every date from 2000 to 2099 falls on its weekday";
 }
 
-/*
- * Tests one past the range of each field, refused under the code that tells a date from a time:
- * the time command and the DS3231 driver report either, and a caller acting on the answer has
- * only the code to go by.
+/*!
+ * Test that one past the range of each field is refused under the code that tells a date from a
+ * time, and the field kept: the time command and the DS3231 driver report either, and a caller
+ * acting on the answer has only the code to go by.
+ *
+ * - A year of 2100, a month of 13, a day of 32: each `kInvalidDate`, and 14 August 2026 kept.
  */
 TEST_F(ClockDateTest, RefusesAFieldPastItsRangeAndKeepsIt) {
   ClockDate date{2026u, 8u, 14u};

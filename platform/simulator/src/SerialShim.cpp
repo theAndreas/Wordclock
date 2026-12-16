@@ -9,7 +9,7 @@
 #include "sim/SerialShim.h"
 
 #include "Communication/console.h"
-/* reads the firmware's answers back into readable lines */
+/* Reads the firmware's answers back into readable lines */
 #include "sim/MessageDecoder.h"
 #include "utl/optional.h"
 #include "utl/string_view.h"

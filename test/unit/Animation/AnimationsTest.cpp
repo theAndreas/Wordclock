@@ -24,14 +24,14 @@
 
 namespace {
 
-/*
- * The one promise every animation makes, and the one that is easy to break: whatever it
- * does in between, the display it leaves behind is the new time and nothing else.
- * Animation::FinishWithClockWords() exists because that was got wrong once - an animation
- * that places letters itself can leave a pixel of the previous time lit, and on a word
- * clock that is a word nobody notices is wrong.
- * The second promise is that they end at all. Both are checked for every animation there
- * is, so an added one is covered by being added to the enumeration.
+/*!
+ * Test that every animation comes to an end, and leaves the new time on the display and nothing
+ * else. Those are the promises every animation makes, and the second is the one that is easy to
+ * break: whatever it does in between, the display it leaves behind is the new time.
+ * Animation::FinishWithClockWords() exists because that was got wrong once - an animation that
+ * places letters itself can leave a pixel of the previous time lit, and on a word clock that is a
+ * word nobody notices is wrong. Both are checked for every animation there is, so an added one is
+ * covered by being added to the enumeration.
  */
 TEST(AnimationsTest, EndsEveryAnimationOnTheNewTime) {
   // A generous bound rather than a tight one: what it is here for is a runaway, not a
@@ -71,11 +71,15 @@ TEST(AnimationsTest, EndsEveryAnimationOnTheNewTime) {
   animations.SetAnimation(Animations::AnimationIdType::kNone);
 }
 
-/*
- * Stepping the selection, which is the only way a control with no list reaches an
- * animation. Three things have to hold, and the third is why this does not reuse the walk
- * ModeType::kSequence already had: that one visits the favourites only, and a knob has to reach
- * an animation that is not one.
+/*!
+ * Test that stepping the selection, which is the only way a control with no list reaches an
+ * animation, reaches every animation, steps back the same way, and reaches one that is no
+ * favourite. The third is why this does not reuse the walk ModeType::kSequence already had: that
+ * one visits the favourites only, and a knob has to reach an animation that is not one.
+ *
+ * - Forward once per animation from "none": every one, "none" among them, and back on "none".
+ * - Back from "none": the last animation; forward again: "none".
+ * - Forward from "none" with the first animation no favourite: that animation.
  */
 TEST(AnimationsTest, StepsThroughEveryAnimation) {
   Animations& animations{Animations::GetInstance()};
@@ -123,13 +127,13 @@ TEST(AnimationsTest, StepsThroughEveryAnimation) {
   animations.SetAnimation(Animations::AnimationIdType::kNone);
 }
 
-/*
- * A second run in mode kFixed, with no SetAnimation() between the two, against the same
- * transition run fresh. The facade used to initialise only when a selecting mode picked, so in
- * kFixed an animation kept the counters of its last run: Shift, Wipe, Squeeze and Explode words
- * took half their steps from the second word change on, which is every word change but the
- * first on a clock that has one animation selected. EndsEveryAnimationOnTheNewTime selects before
- * every run.
+/*!
+ * Test that a second run in mode kFixed, with no SetAnimation() between the two, takes the steps of
+ * the same transition run fresh and ends on the time. The facade used to initialise only when a
+ * selecting mode picked, so in kFixed an animation kept the counters of its last run: Shift, Wipe,
+ * Squeeze and Explode words took half their steps from the second word change on, which is every
+ * word change but the first on a clock that has one animation selected.
+ * EndsEveryAnimationOnTheNewTime selects before every run.
  */
 TEST(AnimationsTest, RunsEveryTimeAsTheFirstInFixedMode) {
   Animations& animations{Animations::GetInstance()};
@@ -158,8 +162,11 @@ TEST(AnimationsTest, RunsEveryTimeAsTheFirstInFixedMode) {
   animations.SetAnimation(Animations::AnimationIdType::kNone);
 }
 
-// Every animation reports a start from idle as one: Drop and Shift reported an error, which RPC
-// 23 hands on as a failure for an animation that runs.
+/*!
+ * Test that every animation reports a start from idle as one, and has nothing left to show once it
+ * has ended. Drop and Shift reported an error, which RPC 23 hands on as a failure for an animation
+ * that runs.
+ */
 TEST(AnimationsTest, ReportsTheStartOfEveryAnimation) {
   Animations& animations{Animations::GetInstance()};
   animations.SetMode(Animations::ModeType::kFixed);
@@ -175,9 +182,14 @@ TEST(AnimationsTest, ReportsTheStartOfEveryAnimation) {
   animations.SetAnimation(Animations::AnimationIdType::kNone);
 }
 
-/*
- * What the setters refuse, and with which code: a refusal under another code would pass every
- * check of the settings, which each refusal leaves as they were.
+/*!
+ * Test that the setters refuse what they cannot take, each with its code, and leave the settings as
+ * they were: a refusal under another code would pass every check of the settings.
+ *
+ * - An id past the last, to select or to give a speed: kInvalidAnimation.
+ * - A mode past the last: kInvalidMode.
+ * - "None" as a favourite: kInvalidAnimation.
+ * - The last favourite taken out: kLastFavourite.
  */
 TEST(AnimationsTest, RefusesEachBadSettingWithItsCode) {
   Animations& animations{Animations::GetInstance()};
@@ -231,9 +243,10 @@ TEST(AnimationsTest, RefusesEachBadSettingWithItsCode) {
   animations.SetAnimation(Animations::AnimationIdType::kNone);
 }
 
-/*
- * Modes 1 and 2 animate with animation 0 selected, which is how a clock comes: -A and -M are
- * independent. DisplayManager asked for the selection alone and drew the time without one.
+/*!
+ * Test that modes 1 and 2 animate a word change with animation 0 selected, which is how a clock
+ * comes: -A and -M are independent. DisplayManager asked for the selection alone and drew the time
+ * without one.
  */
 TEST(AnimationsTest, AnimatesInASelectingModeWithNothingSelected) {
   Animations& animations{Animations::GetInstance()};
@@ -249,9 +262,10 @@ TEST(AnimationsTest, AnimatesInASelectingModeWithNothingSelected) {
   animations.SetMode(Animations::ModeType::kFixed);
 }
 
-/*
- * Leaving a fade half way through puts the display's brightness back. The facade overwrote the
- * running fade with the new animation, and only the fade's own Init() clears the fade level.
+/*!
+ * Test that leaving a fade half way through puts the display's brightness back. The facade
+ * overwrote the running fade with the new animation, and only the fade's own Init() clears the fade
+ * level.
  */
 TEST(AnimationsTest, UndimsTheDisplayWhenAFadeIsLeft) {
   Animations& animations{Animations::GetInstance()};
@@ -279,9 +293,10 @@ TEST(AnimationsTest, UndimsTheDisplayWhenAFadeIsLeft) {
       << "leaving a running fade must put the brightness back";
 }
 
-/*
- * Leaving a flicker half way switches the display back on: only the flicker's own Init() knows
- * that it switched the display off, so it runs before the next animation is made in its place.
+/*!
+ * Test that leaving a flicker half way switches the display back on: only the flicker's own Init()
+ * knows that it switched the display off, so it runs before the next animation is made in its
+ * place.
  */
 TEST(AnimationsTest, SwitchesTheDisplayOnAgainWhenAFlickerIsLeft) {
   Display& display{Display::GetInstance()};
@@ -305,9 +320,10 @@ TEST(AnimationsTest, SwitchesTheDisplayOnAgainWhenAFlickerIsLeft) {
       << "leaving a flicker half way must switch the display back on";
 }
 
-/*
- * A word change during a fade or a flicker runs it on and ends it on the newer time, as every
- * other animation does. The two started over, a fade halfway down coming back up from full.
+/*!
+ * Test that a word change during a fade or a flicker, refused as busy, runs it on in the steps of a
+ * fresh run and ends it on the newer time, as every other animation does. The two started over, a
+ * fade halfway down coming back up from full.
  */
 TEST(AnimationsTest, RunsAFadeOrFlickerOnThroughAWordChange) {
   Animations& animations{Animations::GetInstance()};

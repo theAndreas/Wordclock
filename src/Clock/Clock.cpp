@@ -274,7 +274,7 @@ utl::Status Clock::GetClockWords(uint8_t hour, uint8_t minute, ClockWords& clock
   clock_words.SetShowItIs(show_it_is_permanently_ || CalculateItIs(minute));
   MinuteTableElementType const minutes_table_element{GetMinutesTableElement(minute)};
   hour = Transform24hTo12hFormat(hour);
-  // correct the hour offset from the minutes and take care of overflow
+  // Correct the hour offset from the minutes and take care of overflow
   hour = static_cast<uint8_t>((hour + minutes_table_element.hour_offset) % kNumberOfHours);
 
   clock_words.SetHourWords(GetHoursTableElement(minutes_table_element.hour_mode, hour));
@@ -320,7 +320,7 @@ utl::Status Clock::SetTime(uint8_t hour, uint8_t minute) const {
 
 bool Clock::CalculateItIs(uint8_t minute) {
   uint8_t const minute_steps{static_cast<uint8_t>(minute / kMinuteStepInMinutes)};
-  // show "it is" only to full and half hour
+  // Show "it is" only to full and half hour
   return (minute_steps == 0u) || (minute_steps == (kNumberOfMinuteSteps / 2u));
 }
 

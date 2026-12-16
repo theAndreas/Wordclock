@@ -19,11 +19,16 @@
 
 namespace {
 
-/*
- * The string, in both forms: none until a reading exists, which a clock built without the chip
- * never has; then from the simulated reading down to the lowest one the type holds, and a buffer
- * one char short of each. How a real register pair becomes a reading is checked in the ESP32
- * host tests, where there is a driver to read it with.
+/*!
+ * Test that the temperature is written as a string in both forms, the reported and the shown, and
+ * that a buffer one char short of each is refused. How a real register pair becomes a reading is
+ * checked in the ESP32 host tests, where there is a driver to read it with.
+ *
+ * - No reading, which a clock built without the chip never has: no temperature, and no string.
+ * - The simulated reading: the reported form, with no degree sign.
+ * - Below zero and below one degree: the sign and the leading zero kept.
+ * - The lowest reading the type holds: written whole, in both forms.
+ * - A buffer one char short of each form, and one with no room: refused, and left empty.
  */
 TEST(TemperatureTest, WritesAReadingInBothFormsAndRefusesAShortBuffer) {
   Temperature& temperature{Temperature::GetInstance()};

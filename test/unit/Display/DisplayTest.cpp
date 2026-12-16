@@ -21,10 +21,14 @@
 
 namespace {
 
-/*
- * Switching the display off and on again, seen where it happens: the output rather than
- * the buffer. disable() leaves every colour in the buffer where it was and takes the
- * brightness to zero, so a check on the buffer alone would call a dark clock lit.
+/*!
+ * Test that switching the display off and on again darkens and lights it where it happens: at the
+ * output rather than in the buffer. `Disable()` leaves every colour in the buffer where it was and
+ * takes the brightness to zero, so a check on the buffer alone would call a dark clock lit.
+ *
+ * - On at a brightness of 120, a clock face shown: something lit at the output.
+ * - Disable: nothing lit at the output, the buffer as it was.
+ * - Enable: lit again, at the brightness of 120 rather than full.
  */
 TEST_F(DisplayTest, SwitchesOffAndOnAgainAtTheOutput) {
   Display& display{Display::GetInstance()};
@@ -50,11 +54,15 @@ TEST_F(DisplayTest, SwitchesOffAndOnAgainAtTheOutput) {
       << "and must come back on the brightness that was set, not on full";
 }
 
-/*
- * What "one further" means for a switch: the other one. The toggle is the whole of what a
- * button on the case can send, so it has to agree with the enable and disable a phone
- * sends - a toggle that only tracked its own calls would drift apart from ids 3 and 4 the
- * first time both were used.
+/*!
+ * Test that a toggle takes the display one further from the state it is in, whoever set it, which
+ * for a switch means the other one. The toggle is the whole of what a button on the case can
+ * send, so it has to agree with the enable and disable a phone sends - a toggle that only tracked
+ * its own calls would drift apart from ids 3 and 4 the first time both were used.
+ *
+ * - Enable, then toggle: off, at the strip as well as in the flag.
+ * - Toggle again: on, something lit.
+ * - Disable, then toggle: on, something lit.
  */
 TEST_F(DisplayTest, TogglesFromTheStateItIsIn) {
   Display& display{Display::GetInstance()};
@@ -84,10 +92,13 @@ TEST_F(DisplayTest, TogglesFromTheStateItIsIn) {
   display.SetBrightness(brightness_before);
 }
 
-/*
- * The two settings that are a yes or a no, turned round by a control that cannot read
- * them. Both go through the setters that apply what they set, so this also says that a
- * toggle does not need a task to take effect.
+/*!
+ * Test that a toggle turns round each of the two brightness settings that are a yes or a no, for a
+ * control that cannot read them. Both go through the setters that apply what they set, so this also
+ * says that a toggle does not need a task to take effect.
+ *
+ * - The automatic, off: a toggle switches it on, the next one off again.
+ * - The gamma correction, off: the same.
  */
 TEST_F(DisplayTest, InvertsABrightnessSwitchOnAToggle) {
   Display& display{Display::GetInstance()};
@@ -107,12 +118,17 @@ TEST_F(DisplayTest, InvertsABrightnessSwitchOnAToggle) {
       << "and the next one must switch it off again";
 }
 
-/*
- * What the colour reset needs to be worth having, and what it did not have: a colour that
- * reaches the strip. The pixels carry the colour already dimmed by the brightness, and that
- * dimmed copy used to be recomputed only when the brightness moved - so every colour change,
- * the reset and the six increment procedures alike, stayed invisible until something else
+/*!
+ * Test that a colour change reaches the strip, which is what the colour reset needs to be worth
+ * having, and what it did not have. The pixels carry the colour already dimmed by the brightness,
+ * and that dimmed copy used to be recomputed only when the brightness moved - so every colour
+ * change, the reset and the six increment procedures alike, stayed invisible until something else
  * happened to touch the brightness. A redraw did not help: it wrote the same stale copy.
+ *
+ * - White at a brightness of 200, a clock face drawn: some letters lit.
+ * - Red, with no brightness change: the lit letters change, with nothing but the rounding left in
+ *   green and blue.
+ * - The colour reset: white again, on the strip and in all three channels of the setting.
  */
 TEST_F(DisplayTest, SendsAColourChangeToTheStrip) {
   Display& display{Display::GetInstance()};
@@ -157,10 +173,15 @@ TEST_F(DisplayTest, SendsAColourChangeToTheStrip) {
   display.SetBrightness(brightness_before);
 }
 
-/*
- * Tests the clearing of one word and of all words, which nothing in the firmware calls: it is
- * kept, as the rest of the display's interface is, so it is run here. Beside the words, a letter
- * of no word is lit, which a clear of all words must leave alone.
+/*!
+ * Test that a word is cleared alone and all words together, while a letter of no word stays lit.
+ * Nothing in the firmware calls either: they are kept, as the rest of the display's interface is,
+ * so they are run here.
+ *
+ * - ES, IST and the first letter of no word lit.
+ * - Clear ES: every letter of it dark, IST whole.
+ * - Clear a word past the table, and no word: the first refused, nothing turned off.
+ * - Clear all words: IST dark, the letter of no word still lit.
  */
 TEST_F(DisplayTest, ClearsOneWordOrAll) {
   Display& display{Display::GetInstance()};
@@ -202,8 +223,15 @@ TEST_F(DisplayTest, ClearsOneWordOrAll) {
   display.Clear();
 }
 
-// Tests a row and a column written whole, which nothing in the firmware calls either, with a
-// pixel beside each that the write must leave alone.
+/*!
+ * Test that a row and a column are written whole, lit where their bits are set and dark elsewhere,
+ * with a pixel beside each that the write must leave alone. Nothing in the firmware calls either.
+ *
+ * - A row written over a pixel its bits leave dark: that pixel dark, the bits above the grid
+ *   unread, the row above as it was.
+ * - A column written: its bits read back, the columns beside it dark.
+ * - A row and a column off the grid: refused, nothing written.
+ */
 TEST_F(DisplayTest, WritesARowAndAColumn) {
   Display& display{Display::GetInstance()};
   using LineBits = utl::Bit<uint16_t>;
@@ -245,7 +273,14 @@ TEST_F(DisplayTest, WritesARowAndAColumn) {
   display.Clear();
 }
 
-// Tests a pixel toggled and read by its index, there and back, and an index past the last.
+/*!
+ * Test that a pixel is toggled and read by its index, there and back, and that an index past the
+ * last is refused as out of range.
+ *
+ * - Toggle a dark pixel: lit, and read back as lit by its index.
+ * - Toggle it again: dark, and read back as dark.
+ * - Toggle and read past the last pixel: refused as out of range, nothing toggled.
+ */
 TEST_F(DisplayTest, TogglesAndReadsAPixelByItsIndex) {
   Display& display{Display::GetInstance()};
   // Row 2, column 1: the index counts row by row.
@@ -267,7 +302,9 @@ TEST_F(DisplayTest, TogglesAndReadsAPixelByItsIndex) {
       << "and refused as out of range when read";
 }
 
-// Tests a display with a word lit, which Init() must leave dark.
+/*!
+ * Test that `Init()` turns off a word that was lit and leaves the display initialised.
+ */
 TEST_F(DisplayTest, TurnsEveryPixelOffOnInit) {
   Display& display{Display::GetInstance()};
 
@@ -277,8 +314,8 @@ TEST_F(DisplayTest, TurnsEveryPixelOffOnInit) {
   EXPECT_EQ(display.GetState(), Display::StateType::kInit) << "and initialised";
 }
 
-/*
- * A pixel past the grid and a column past the last one, which read as dark: every reader used to
+/*!
+ * Test that a pixel past the grid and a column past the last one read as dark. Every reader used to
  * come in two forms, and the second one read the buffer at whatever index it was handed. There is
  * one form of each now, and it checks.
  */
@@ -291,9 +328,10 @@ TEST_F(DisplayTest, ReadsAPixelPastTheGridAsDark) {
       << "and so must a column past the last one";
 }
 
-/*
- * The writers lost their second form entirely: what is left answers, and a caller with nothing to
- * do with the answer ignores it. So an index past the end changes nothing.
+/*!
+ * Test that a write past the grid, of a pixel, of a column or of a word not in the table, is
+ * refused as out of range and changes nothing. The writers lost their second form entirely: what is
+ * left answers, and a caller with nothing to do with the answer ignores it.
  */
 TEST_F(DisplayTest, RefusesAWritePastTheGrid) {
   Display& display{Display::GetInstance()};
@@ -312,7 +350,15 @@ TEST_F(DisplayTest, RefusesAWritePastTheGrid) {
       << "none of the refused writes may reach the strip";
 }
 
-// The pixels of a row and of a column, both bit orders, and a row and a column off the grid.
+/*!
+ * Test that the lit pixels of a row and of a column read back as bits, in both bit orders, and that
+ * a row and a column off the grid are refused by the checked form and read as dark by the other.
+ *
+ * - Three pixels of the top row and the bottom of column 3 lit: bit n for column n in the row, bit
+ *   n for row n in the column, an empty row as none.
+ * - The checked forms: the same row and column.
+ * - A row and a column off the grid: refused as out of range, and dark unchecked.
+ */
 TEST_F(DisplayTest, ReadsTheLitPixelsOfARowAndAColumn) {
   Display& display{Display::GetInstance()};
   constexpr uint8_t kLastColumn{DISPLAY_NUMBER_OF_COLUMNS - 1u};

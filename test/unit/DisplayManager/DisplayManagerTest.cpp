@@ -19,11 +19,15 @@
 
 namespace {
 
-/*
- * The latch itself: the display is redrawn when the word set changes and left alone
- * when it does not. Pixels::IsDirty() is what makes "left alone" observable at all - the
- * buffer staying equal would not tell a skipped redraw from one that rewrote the same
- * words.
+/*!
+ * Test that the latch redraws the display when the word set changes and leaves it alone when it
+ * does not. `Pixels::IsDirty()` is what makes "left alone" observable at all - the buffer staying
+ * equal would not tell a skipped redraw from one that rewrote the same words.
+ *
+ * - A task on a new word set: redrawn, some letters lit.
+ * - A task later in the same five-minute step: not redrawn, the letters as they were.
+ * - A task on the next step: redrawn, the letters changed.
+ * - A task at the end of that step: not redrawn, the letters as they were.
  */
 TEST(DisplayManagerTest, RedrawsOnAWordChangeOnly) {
   Clock::GetInstance().SetMode(Clock::ModeType::kWessi);
@@ -69,11 +73,18 @@ TEST(DisplayManagerTest, RedrawsOnAWordChangeOnly) {
       << "the rest of the step must leave the letters as they were";
 }
 
-/*
- * The procedures that act now rather than at the next word change. What makes them worth
- * testing is the state they are asked for in: the display has been written to by something
- * that is not the clock, and nothing in the firmware takes it back - the latch sees the
- * same word set and leaves the letters alone, for up to five minutes.
+/*!
+ * Test that the procedures that act now rather than at the next word change do so, unless an
+ * overlay shows. What makes them worth testing is the state they are asked for in: the display has
+ * been written to by something that is not the clock, and nothing in the firmware takes it back -
+ * the latch sees the same word set and leaves the letters alone, for up to five minutes.
+ *
+ * - The display test over a clock face and a task: the test still shown; a refresh: the clock face
+ *   back.
+ * - An animation started, then aborted: running, then idle, the clock face back.
+ * - An overlay showing: a second overlay, a refresh and an animation refused.
+ * - The overlay aborted and a task: the clock face back; a second abort refused.
+ * - The overlay switched off: refused to start.
  */
 TEST(DisplayManagerTest, ActsAtOnceOnAProcedureUnlessAnOverlayShows) {
   Clock::GetInstance().SetMode(Clock::ModeType::kWessi);
