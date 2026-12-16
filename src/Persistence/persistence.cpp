@@ -445,7 +445,9 @@ void Task() {
    * The padding is what makes this defined, and both sides are zero-initialised for
    * exactly that reason - see the struct's own comment. Comparing member by member is
    * what bugprone-suspicious-memory-comparison asks for whenever the struct ends in
-   * padding, and is the copy that would fall behind the next setting somebody adds.
+   * padding, and is the copy that would fall behind the next setting somebody adds;
+   * cert-exp42-c and cert-flp37-c are that check under the names of CERT's rules, and each
+   * reports it on its own.
    */
   // memcmp(), which MISRA bans, for the same reason: it is the bytes that are compared, as
   // Write() stores them.
