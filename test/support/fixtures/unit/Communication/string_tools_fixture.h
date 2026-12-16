@@ -12,6 +12,8 @@
 
 class StringToolsTest : public testing::Test {
  protected:
+  using ResultType = string_tools::ResultType;
+
   /*
    * Reads `text` into a fresh value and reports whether the result, the characters read and the
    * value are the ones expected. The value starts at 42, so that a conversion that leaves it alone

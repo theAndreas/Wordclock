@@ -16,8 +16,6 @@
 #include "utl/array.h"
 #include "utl/span.h"
 
-using string_tools::ResultType;
-
 namespace {
 
 // A size of 0 has no room for the terminator, and used to write it before the buffer.
