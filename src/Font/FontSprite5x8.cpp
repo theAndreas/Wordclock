@@ -17,7 +17,7 @@
  * FontCreator generated all but the degree sign, which was appended by hand; see docs/fonts.md.
  */
 FontSprite5x8::FontTableType const FontSprite5x8::kFontTable PROGMEM{
-    FontTableElementType(3, {0b00000000, 0b00000000, 0b00000000, 0b00000000, 0b00000000}),  // space
+    FontTableElementType(3, {0b00000000, 0b00000000, 0b00000000, 0b00000000, 0b00000000}),  // Space
     FontTableElementType(1, {0b01011111, 0b00000000, 0b00000000, 0b00000000, 0b00000000}),  // !
     FontTableElementType(3, {0b00000011, 0b00000000, 0b00000011, 0b00000000, 0b00000000}),  // "
     FontTableElementType(5, {0b00010100, 0b00111110, 0b00010100, 0b00111110, 0b00010100}),  // #
@@ -83,7 +83,7 @@ FontSprite5x8::FontTableType const FontSprite5x8::kFontTable PROGMEM{
     FontTableElementType(3, {0b00000010, 0b00000001, 0b00000010, 0b00000000, 0b00000000}),  // ^
     FontTableElementType(4, {0b01000000, 0b01000000, 0b01000000, 0b01000000, 0b00000000}),  // _
     FontTableElementType(2, {0b00000001, 0b00000010, 0b00000000, 0b00000000, 0b00000000}),  // `
-    FontTableElementType(4, {0b00100000, 0b01010100, 0b01010100, 0b01111000, 0b00000000}),  // a
+    FontTableElementType(4, {0b00100000, 0b01010100, 0b01010100, 0b01111000, 0b00000000}),  // A
     FontTableElementType(4, {0b01111111, 0b01000100, 0b01000100, 0b00111000, 0b00000000}),  // b
     FontTableElementType(4, {0b00111000, 0b01000100, 0b01000100, 0b00101000, 0b00000000}),  // c
     FontTableElementType(4, {0b00111000, 0b01000100, 0b01000100, 0b01111111, 0b00000000}),  // d
@@ -117,9 +117,9 @@ FontSprite5x8::FontTableType const FontSprite5x8::kFontTable PROGMEM{
     FontTableElementType(4, {0b01111100, 0b00010011, 0b00010011, 0b01111100, 0b00000000}),  // Ae
     FontTableElementType(4, {0b00111100, 0b01000011, 0b01000011, 0b00111100, 0b00000000}),  // Oe
     FontTableElementType(4, {0b00111110, 0b01000001, 0b01000001, 0b00111110, 0b00000000}),  // Ue
-    FontTableElementType(4, {0b00100000, 0b01010110, 0b01010110, 0b01111000, 0b00000000}),  // ae
-    FontTableElementType(4, {0b00111000, 0b01000110, 0b01000110, 0b00111000, 0b00000000}),  // oe
-    FontTableElementType(4, {0b00111100, 0b01000010, 0b01000010, 0b01111100, 0b00000000}),  // ue
+    FontTableElementType(4, {0b00100000, 0b01010110, 0b01010110, 0b01111000, 0b00000000}),  // Ae
+    FontTableElementType(4, {0b00111000, 0b01000110, 0b01000110, 0b00111000, 0b00000000}),  // Oe
+    FontTableElementType(4, {0b00111100, 0b01000010, 0b01000010, 0b01111100, 0b00000000}),  // Ue
     /*
      * The degree sign, Latin-1 0xB0, drawn by hand rather than regenerated: FontCreator
      * rasterises the Windows faces this table came from, so producing one new glyph with it would

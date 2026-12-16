@@ -80,7 +80,7 @@ class MessageDecoder {
   struct ValueNamesType {
     // Not redundant for GCC, as at message_catalog::OptionType::value_names.
     utl::span<char const* const> names{};  // NOLINT(readability-redundant-member-init)
-    uint16_t minimum{0u};                  // the value the first name is of
+    uint16_t minimum{0u};                  // The value the first name is of
   };
   static wxString DescribeValue(char const* label, wxString const& value,
                                 ValueNamesType const& value_names);

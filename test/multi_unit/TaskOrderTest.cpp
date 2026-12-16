@@ -85,7 +85,7 @@ TEST_F(TaskOrderTest, LetsTheNightGoBeforeTheColourCycle) {
   night_switch.SetStartMinute(0u);
   night_switch.SetEndHour(6u);
   night_switch.SetEndMinute(0u);
-  night_switch.SetNightBrightness(0u);  // the night switches the display off
+  night_switch.SetNightBrightness(0u);  // The night switches the display off
   cycle.SetTaskCycle(1u);
   cycle.SetIsActive(true);
 

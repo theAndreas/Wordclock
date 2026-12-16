@@ -325,7 +325,7 @@ class BH1750 {
 
  private:
   /*
-   * a bright room by default, so switching the automatic on does not darken the
+   * A bright room by default, so switching the automatic on does not darken the
    * display before anything was dialled in - the calibrated maximum rather than the
    * sensor's, which is the top of the slider's range in Settings
    */

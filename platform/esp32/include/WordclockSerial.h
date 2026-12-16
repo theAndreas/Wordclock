@@ -221,7 +221,7 @@ class WordclockSerial {
    */
   utl::Status Inject(utl::string_view text);
 
-  // the interface Communication uses
+  // The interface Communication uses
   /*!
    * \brief Returns the characters waiting on the core's port, or 1 while only injected ones wait.
    */

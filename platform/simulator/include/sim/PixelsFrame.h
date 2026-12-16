@@ -32,8 +32,8 @@
  * A lit letter is drawn in a grey between the unlit letter colour and black, by the brightness of
  * its pixel; the hue is not shown. Its menu opens Settings and MessageBuilder.
  */
-// wx deletes a window through wxWindow*, so the destructor is virtual, and it is not public, so
-// that nothing deletes the window but wx itself, after Destroy().
+// wxWidgets deletes a window through wxWindow*, so the destructor is virtual, and it is not public,
+// so that nothing deletes the window but wx itself, after Destroy().
 // NOLINTNEXTLINE(cppcoreguidelines-virtual-class-destructor)
 class PixelsFrame : public wxFrame {
  public:

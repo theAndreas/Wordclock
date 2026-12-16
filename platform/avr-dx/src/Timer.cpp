@@ -107,11 +107,13 @@ template <typename TimerTraits>
 utl::Status Timer<TimerTraits>::SetPeriod(uint32_t microseconds) {
   utl::Status return_value{TimerError::kInvalidPeriod};
 
-  /* was request out of bounds? An out of range period is refused and changes nothing */
+  /* Was request out of bounds? An out of range period is refused and changes nothing */
   if ((microseconds > 0u) && (microseconds < kMaxPeriod)) {
     return_value = utl::Status::Ok();
-    /* calculate timer cycles to reach timer period, counter runs backwards after TOP, interrupt is
-     * at BOTTOM so divide microseconds by 2 */
+    /*
+     * Calculate timer cycles to reach timer period, counter runs backwards after TOP, interrupt is
+     * at BOTTOM so divide microseconds by 2
+     */
     uint32_t timer_cycles{(kCyclesPerMicrosecond / 2u) * microseconds};
     clock_select_bit_group_ = ToClockSelect(timer_cycles);
     timer_cycles =
@@ -164,7 +166,7 @@ utl::Status Timer<TimerTraits>::Start() {
 
 template <typename TimerTraits>
 void Timer<TimerTraits>::Stop() {
-  /* before Init() the timer is not this class's to stop */
+  /* Before Init() the timer is not this class's to stop */
   if (StateType::kNone != state_) {
     SetRunning(false);
     if (StateType::kRunning == state_) {
@@ -220,14 +222,14 @@ utl::Result<uint32_t> Timer<TimerTraits>::Read() {
     uint32_t top_value{0u};
     TimerCountDirection direction{TimerCountDirection::kUp};
 
-    // counter and direction have to come from the same instant, or a turn at TOP in between
+    // Counter and direction have to come from the same instant, or a turn at TOP in between
     // reads as a whole period too much
     ATOMIC_BLOCK(ATOMIC_RESTORESTATE) {
       counter_value = GetTimer().CNT;
       top_value = GetTimer().PER;
       direction = GetCountingDirection();
     }
-    /* if counter counting down, add top value to current value */
+    /* If counter counting down, add top value to current value */
     if (direction == TimerCountDirection::kDown) {
       counter_value = (top_value - counter_value) + top_value;
     }
@@ -318,7 +320,7 @@ utl::Status Timer<TimerTraits>::EnablePwmChannel(TimerChannelType channel, uint1
 template <typename TimerTraits>
 void Timer<TimerTraits>::DisablePwmChannel(TimerChannelType channel) {
   utl::Bit<uint8_t>::ClearBits(GetTimer().CTRLB, ToChannelEnableMask(channel));
-  /* the pin stays an output, it now shows its PORT.OUT value instead of the waveform */
+  /* The pin stays an output, it now shows its PORT.OUT value instead of the waveform */
 }
 
 /*

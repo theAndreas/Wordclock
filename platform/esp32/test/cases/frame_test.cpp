@@ -57,7 +57,7 @@ TEST(FrameTest, PutsWhatIsDrawnOnTheWire) {
 
   p.ClearPixels();
   p.SetPixel(0u, 10u, 20u, 30u);  // Red=10, Green=20, Blue=30
-  p.SetPixel(12u, 1u, 2u, 3u);    // row 1, column 1 -> byte offset 36
+  p.SetPixel(12u, 1u, 2u, 3u);    // Row 1, column 1 -> byte offset 36
   p.Render();
 
   EXPECT_EQ(captured_size, 330u) << "frame is 110 * 3 bytes";

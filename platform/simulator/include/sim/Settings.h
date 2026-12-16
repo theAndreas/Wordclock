@@ -31,8 +31,8 @@
  * dropped wherever the compositor pleases, see the constructor. Shown with Show(), not ShowModal(),
  * so it does not block the main window. Closing it hides it.
  */
-// wx deletes a window through wxWindow*, so the destructor is virtual, and it is not public, so
-// that nothing deletes the window but wx itself, after Destroy().
+// wxWidgets deletes a window through wxWindow*, so the destructor is virtual, and it is not public,
+// so that nothing deletes the window but wx itself, after Destroy().
 // NOLINTNEXTLINE(cppcoreguidelines-virtual-class-destructor)
 class Settings : public wxDialog {
  private:
