@@ -11,10 +11,15 @@
 
 namespace {
 
-/*
- * The curve's ends, its shape and a value from each end of the shift range. The middle
- * ones are what the construction gives directly: one stored value, shifted once per
- * doubling below the top.
+/*!
+ * Test that the curve rises from off to full one doubling at a time, checked at its ends, by its
+ * shape and at a value from each end of the shift range. The middle ones are what the construction
+ * gives directly: one stored value, shifted once per doubling below the top.
+ *
+ * - The settings 0, 1 and 255: unchanged.
+ * - Every step: never falling.
+ * - The settings 31 and 32, 128 and 254: where the first doubling ends and the second begins, half,
+ *   and the top of the stored doubling unshifted.
  */
 TEST(GammaCorrectionTest, RisesFromOffToFullOneDoublingAtATime) {
   EXPECT_EQ(gamma_correction::Correct(0u), 0u)

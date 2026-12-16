@@ -11,12 +11,13 @@
 
 namespace {
 
-/*
- * Guards a swap that this simulator cannot show: Pixel keeps its channels in the WS2812
- * wire order rather than in argument order, so a constructor that filled the raw array
- * positionally put red where GetRed() does not look. Every colour built that way so far
- * was grey or black, which hides it, and the window renders brightness rather than hue,
- * which hides it again - it would first have appeared on the strip.
+/*!
+ * Test that each channel lands where its getter reads, set by the constructor, by `SetPixel()` or
+ * channel by channel. It guards a swap that this simulator cannot show: `Pixel` keeps its channels
+ * in the WS2812 wire order rather than in argument order, so a constructor that filled the raw
+ * array positionally put red where `GetRed()` does not look. Every colour built that way so far was
+ * grey or black, which hides it, and the window renders brightness rather than hue, which hides it
+ * again - it would first have appeared on the strip.
  */
 TEST(PixelTest, PlacesEachChannelWhereItsGetterReads) {
   Pixel const color{10u, 20u, 30u};

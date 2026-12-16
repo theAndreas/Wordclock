@@ -13,8 +13,16 @@
 
 namespace {
 
-// Only where the colour does the dimming: where the strip does it, DisplayColor keeps no
-// dimmed copy, and what this would check is the strip's master.
+/*!
+ * Test that the colour's dimming scales every channel at every brightness, never to 0 for a lit
+ * one, and keeps the configured colour. It runs only where the colour does the dimming: where the
+ * strip does it, `DisplayColor` keeps no dimmed copy, and what this would check is the strip's
+ * master.
+ *
+ * - Every grey at every brightness: each channel scaled, a lit one to 1 at least.
+ * - A pure red at the lowest brightness: its red at the minimum, and at any brightness no green or
+ *   blue gained.
+ */
 TEST(DisplayColorTest, DimsEveryChannelWithoutDarkeningALitOne) {
 #if DISPLAY_COLOR_SUPPORT_DIMMING
   // What dimming makes of a channel at a brightness: the scaled value, but never 0 for a

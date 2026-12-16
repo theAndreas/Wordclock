@@ -17,14 +17,18 @@
 
 namespace {
 
-/*
- * The four regional wordings, at the four times where they part company. This is the table
- * in docs/serial-commands.md, asserted rather than described: the modes differ in how the
- * quarters are said and in whether twenty past is counted from the hour or from the half
- * hour, and in nothing else.
- * What makes it worth pinning is that all four share one pair of tables, indexed by mode -
- * a row edited in the wrong one is a clock that is wrong in one region and right in the
- * other three.
+/*!
+ * Test that the four regional wordings, at the four times where they part company, differ in how
+ * the quarters are said and in whether twenty past is counted from the hour or from the half hour,
+ * and in nothing else. This is the table in docs/serial-commands.md, asserted rather than
+ * described.
+ * What makes it worth pinning is that all four share one pair of tables, indexed by mode - a row
+ * edited in the wrong one is a clock that is wrong in one region and right in the other three.
+ *
+ * - Quarter past four and quarter to five: the quarters, said after the hour or towards the next.
+ * - Twenty past four and twenty to five: counted from the hour or from the half hour.
+ * - The full and the half hour say "it is" either way; the times between only when it is set
+ *   permanently, both answers of that setting asked.
  */
 TEST_F(ClockTest, SpeaksEachRegionalWording) {
   Clock& clock{Clock::GetInstance()};
@@ -95,10 +99,10 @@ TEST_F(ClockTest, SpeaksEachRegionalWording) {
   clock.SetShowItIsPermanently(show_it_is_permanently_before);
 }
 
-/*
- * The premise of driving the display off the word set instead of off the minute: a
- * word change happens on every five-minute step and on none of the minutes between,
- * over the whole day rather than at a few sample times.
+/*!
+ * Test that the words change on every five-minute step and on none of the minutes between, over
+ * the whole day rather than at a few sample times: the premise of driving the display off the word
+ * set instead of off the minute.
  */
 TEST_F(ClockTest, ChangesTheWordsOnFiveMinuteStepsOnly) {
   Clock::GetInstance().SetMode(Clock::ModeType::kWessi);
@@ -124,7 +128,14 @@ TEST_F(ClockTest, ChangesTheWordsOnFiveMinuteStepsOnly) {
   }
 }
 
-// Tests a quarter past, where Wessi and Ossi part company, and a mode past the last.
+/*!
+ * Test that a change of the mode changes the words at a quarter past, where Wessi and Ossi part
+ * company, and that a mode past the last is refused and the wording kept.
+ *
+ * - Wessi, then Ossi: other words.
+ * - Back to Wessi: the same words as before.
+ * - A mode past the last: `kInvalidMode`, and the mode is still Wessi.
+ */
 TEST_F(ClockTest, ChangesTheWordsWithTheModeAndRefusesAnUnknownOne) {
   Clock& clock{Clock::GetInstance()};
   clock.SetMode(Clock::ModeType::kWessi);
@@ -144,10 +155,13 @@ TEST_F(ClockTest, ChangesTheWordsWithTheModeAndRefusesAnUnknownOne) {
       << "a mode past the last must be rejected, and the wording kept";
 }
 
-/*
- * One wording further, which is all a knob can ask for. The round has to close: a walk of
- * as many steps as there are wordings must arrive back where it started, or a control with
- * no list in front of it can reach a mode and never leave it.
+/*!
+ * Test that a step goes one wording further, which is all a knob can ask for, and that the round
+ * closes: a walk of as many steps as there are wordings reaches each and arrives back where it
+ * started, or a control with no list in front of it can reach a mode and never leave it.
+ *
+ * - From Wessi, one step per wording: every wording seen, and Wessi again at the end.
+ * - A step from the last, Schwaben: the first, Wessi.
  */
 TEST_F(ClockTest, StepsThroughEveryWording) {
   Clock& clock{Clock::GetInstance()};
@@ -176,7 +190,10 @@ TEST_F(ClockTest, StepsThroughEveryWording) {
       << "the wording after the last must be the first";
 }
 
-// Tests one past the hours and the minutes of a day, which no wording has words for.
+/*!
+ * Test that one past the hours and one past the minutes of a day, which no wording has words for,
+ * are each refused as an invalid time.
+ */
 TEST_F(ClockTest, RefusesATimePastTheDay) {
   Clock const& clock{Clock::GetInstance()};
   ClockWords invalid_words;

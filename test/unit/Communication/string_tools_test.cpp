@@ -18,7 +18,10 @@
 
 namespace {
 
-// A size of 0 has no room for the terminator, and used to write it before the buffer.
+/*!
+ * Test that a copy is cut to what fits and terminated, and that a copy into a size of 0 writes
+ * nothing: it has no room for the terminator, and used to write it before the buffer.
+ */
 TEST_F(StringToolsTest, CopiesWhatFitsAndNothingIntoNoRoom) {
   utl::array<char, 4u> buffer{"xyz"};
   string_tools::StringCopy(utl::span<char>{&buffer[1], 0u}, "abc");
@@ -28,7 +31,10 @@ TEST_F(StringToolsTest, CopiesWhatFitsAndNothingIntoNoRoom) {
   EXPECT_EQ(std::string_view{buffer.data()}, "abc") << "a copy is cut to the buffer and terminated";
 }
 
-// An append that does not fit keeps what does and says so, which is what ends a chain of them.
+/*!
+ * Test that an append that does not fit keeps what does and says so, which is what ends a chain
+ * of them, and that a full buffer, one of size 0 and one without a terminator take nothing.
+ */
 TEST_F(StringToolsTest, AppendsWhatFitsAndSaysWhenItCuts) {
   utl::array<char, 6u> buffer{"ab"};
   EXPECT_TRUE(string_tools::StringAppend(buffer, "cd")) << "an append that fits is whole";
@@ -48,7 +54,10 @@ TEST_F(StringToolsTest, AppendsWhatFitsAndSaysWhenItCuts) {
   EXPECT_EQ(unterminated[2], 'c') << "a buffer without a terminator is left as it was";
 }
 
-// The digits of a base above 10 are letters, of either case, and are skipped as digits too.
+/*!
+ * Test that the digits of a base above 10 are read as letters of either case, and are skipped
+ * as digits too when the number is beyond its type.
+ */
 TEST_F(StringToolsTest, ReadsAnIntegerInABaseAboveTen) {
   uint8_t value{42u};
   string_tools::PositionType position{0u};
@@ -64,10 +73,10 @@ TEST_F(StringToolsTest, ReadsAnIntegerInABaseAboveTen) {
       << "g is no digit of base 16";
 }
 
-/*
- * A number beyond its type is refused, with the value left as it was and the position behind its
- * digits, so that the parser goes on behind them: a digit read as the start of the next option
- * would be answered as an unknown one.
+/*!
+ * Test that a signed number beyond its type is refused, with the value left as it was and the
+ * position behind its digits, so that the parser goes on behind them: a digit read as the start
+ * of the next option would be answered as an unknown one.
  */
 TEST_F(StringToolsTest, ReadsASignedNumberWithinItsTypeOnly) {
   EXPECT_TRUE(Reads<int8_t>("127", ResultType::kOk, 3u, 127)) << "127 fits an int8_t";
@@ -87,7 +96,10 @@ TEST_F(StringToolsTest, ReadsASignedNumberWithinItsTypeOnly) {
   EXPECT_TRUE(Reads<int8_t>("", ResultType::kNoValue, 0u, 42)) << "and an empty string holds none";
 }
 
-// A minus is no part of an unsigned number, and such a number is below the type, not missing.
+/*!
+ * Test that a minus before an unsigned number makes it below the type, not missing: a minus is
+ * no part of an unsigned number.
+ */
 TEST_F(StringToolsTest, RefusesANegativeNumberAsUnsigned) {
   EXPECT_TRUE(Reads<uint32_t>("-1", ResultType::kOverflow, 2u, 42u)) << "-1 is below a uint32_t";
   EXPECT_TRUE(Reads<uint8_t>("-0", ResultType::kOverflow, 2u, 42u)) << "and -0 below a uint8_t";
@@ -100,7 +112,10 @@ TEST_F(StringToolsTest, RefusesANegativeNumberAsUnsigned) {
       << "and a minus before a number beyond the type ends behind its digits too";
 }
 
-// A minus before the letters of a base above 10 ends behind them as well, of either case.
+/*!
+ * Test that a minus before the letters of a base above 10 is refused as unsigned, and that the
+ * read ends behind those letters, of either case, as it does behind digits.
+ */
 TEST_F(StringToolsTest, RefusesANegativeNumberOfAnyBaseAsUnsigned) {
   uint8_t value{42u};
   string_tools::PositionType position{0u};
@@ -116,7 +131,10 @@ TEST_F(StringToolsTest, RefusesANegativeNumberOfAnyBaseAsUnsigned) {
       << "a letter beyond the base is no digit of it";
 }
 
-// A number has one spelling, as std::from_chars() reads it; what strtol() took besides is none.
+/*!
+ * Test that an integer is read from its digits alone: a number has one spelling, as
+ * std::from_chars() reads it, and what strtol() took besides is none.
+ */
 TEST_F(StringToolsTest, ReadsAnIntegerFromItsDigitsOnly) {
   EXPECT_TRUE(Reads<uint8_t>(" 5", ResultType::kNoValue, 0u, 42u))
       << "a space before the digits is not";
@@ -124,10 +142,11 @@ TEST_F(StringToolsTest, ReadsAnIntegerFromItsDigitsOnly) {
   EXPECT_TRUE(Reads<int8_t>(" -5", ResultType::kNoValue, 0u, 42)) << "nor a space before a minus";
 }
 
-/*
- * A float has one spelling too, as utl::from_chars() reads it, and a number beyond a float is
- * refused as an integer beyond its type is: the value left as it was, the position behind the
- * number, its exponent included, so that a minus in the exponent is not read as the next option.
+/*!
+ * Test that a float is read in its one spelling, as utl::from_chars() reads it, and that a
+ * number beyond a float is refused as an integer beyond its type is: the value left as it was,
+ * the position behind the number, its exponent included, so that a minus in the exponent is not
+ * read as the next option.
  */
 TEST_F(StringToolsTest, ReadsAFloatWithinItsTypeOnly) {
   EXPECT_TRUE(Reads<float>("1.5", ResultType::kOk, 3u, 1.5f)) << "1.5 fits a float";
@@ -141,7 +160,10 @@ TEST_F(StringToolsTest, ReadsAFloatWithinItsTypeOnly) {
       << "digits behind the point alone are a number";
 }
 
-// The ends of a float: what lies on them is read, what lies beyond them is refused.
+/*!
+ * Test that a number on the ends of a float is read and one beyond them is refused, at the top,
+ * at the bottom and next to zero.
+ */
 TEST_F(StringToolsTest, ReadsAFloatUpToItsEnds) {
   EXPECT_TRUE(
       Reads<float>("3.40282347e38", ResultType::kOk, 13u, std::numeric_limits<float>::max()))
@@ -157,7 +179,10 @@ TEST_F(StringToolsTest, ReadsAFloatUpToItsEnds) {
       << "1e-50 is too close to zero, and skipped up to the next option";
 }
 
-// The end of a number beyond a float, as the parser goes on behind it, however it is spelled.
+/*!
+ * Test that a number beyond a float is skipped whole, however it is spelled, as the parser goes
+ * on behind it.
+ */
 TEST_F(StringToolsTest, SkipsAFloatBeyondItsTypeWhole) {
   std::string const digits(41, '9');
   EXPECT_TRUE(Reads<float>(digits.c_str(), ResultType::kOverflow, 41u, 42.0f))
@@ -174,7 +199,9 @@ TEST_F(StringToolsTest, SkipsAFloatBeyondItsTypeWhole) {
   EXPECT_TRUE(Reads<float>("1e+39-M", ResultType::kOverflow, 5u, 42.0f)) << "a plus in it";
 }
 
-// What strtod() took besides a number's one spelling is none.
+/*!
+ * Test that a float is read from its one spelling only: what strtod() took besides is none.
+ */
 TEST_F(StringToolsTest, ReadsAFloatFromItsOneSpellingOnly) {
   EXPECT_TRUE(Reads<float>(" 1.5", ResultType::kNoValue, 0u, 42.0f)) << "a space before it is not";
   EXPECT_TRUE(Reads<float>("+1.5", ResultType::kNoValue, 0u, 42.0f)) << "nor is a plus";

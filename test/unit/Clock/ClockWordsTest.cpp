@@ -13,8 +13,14 @@
 
 namespace {
 
-// The comparison the display update hangs on: it has to notice a difference in each
-// of the three fields, or a word change goes unnoticed and the display stays behind.
+/*!
+ * Test that clock words equal themselves and compare unequal on a change in any one of the three
+ * fields. The display update hangs on this comparison: a difference it misses is a word change
+ * that goes unnoticed, and the display stays behind.
+ *
+ * - The same words: equal.
+ * - Another "it is", another hour word, another minute word: each unequal.
+ */
 TEST(ClockWordsTest, ComparesUnequalOnAChangeInAnyField) {
   ClockWords const words{WordsAt(10u, 15u)};
 

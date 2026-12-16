@@ -23,9 +23,12 @@
 
 namespace {
 
-/*
- * The temperature overlay shows nothing at all until a reading exists, which a clock built
- * without the chip never has, and then the reading in its shown form, with the degree sign.
+/*!
+ * Test that the temperature overlay shows nothing at all until a reading exists, which a clock
+ * built without the chip never has, and then the reading in its shown form, with the degree sign.
+ *
+ * - No reading: kNothingToShow.
+ * - A reading of 21.5 degrees: it starts, and shows "21.5" with the degree sign and "C".
  */
 TEST_F(OverlaysTest, ShowsTheTemperatureOnceThereIsAReading) {
   Overlays& overlays{Overlays::GetInstance()};
@@ -54,10 +57,13 @@ TEST_F(OverlaysTest, ShowsTheTemperatureOnceThereIsAReading) {
   Temperature::GetInstance().Task();
 }
 
-/*
- * The date as the overlay writes it, read back rather than off the display: a scrolling text
- * shows a few letters at a time. Its two ends are the shortest date and the longest, which
- * fills the buffer up to its terminator.
+/*!
+ * Test that the date overlay writes the date without leading zeros, read back rather than off the
+ * display: a scrolling text shows a few letters at a time. Its two ends are the shortest date and
+ * the longest, which fills the buffer up to its terminator.
+ *
+ * - 1 March 2026: "1.3.2026".
+ * - 31 December 2099: "31.12.2099", whole.
  */
 TEST_F(OverlaysTest, WritesTheDateWithoutLeadingZeros) {
   Overlays& overlays{Overlays::GetInstance()};
@@ -83,10 +89,17 @@ TEST_F(OverlaysTest, WritesTheDateWithoutLeadingZeros) {
   clock.SetDate(before);
 }
 
-/*
- * When an overlay shows and for how long, which is the part of it no display can reveal:
- * the raster is a minute count and one particular second, and the endurance is counted in
- * the same task. Driven a second at a time, the way the clock does.
+/*!
+ * Test that an overlay starts on its second of a minute its raster covers and ends by itself after
+ * exactly its endurance, which is the part of it no display can reveal: the raster is a minute
+ * count and one particular second, and the endurance is counted in the same task. Driven a second
+ * at a time, the way the clock does.
+ *
+ * - A period or an endurance of 0, or a font past the last: refused, and the setting kept.
+ * - Every fourth minute for three seconds, minute 8: not at second 29, shown at 30.
+ * - A second at a time on: it ends by itself after three seconds, not one longer.
+ * - Minute 9, which the raster does not cover: not shown.
+ * - Switched off, minute 12: not shown.
  */
 TEST_F(OverlaysTest, StartsOnItsSecondAndEndsAfterItsEndurance) {
   Overlays& overlays{Overlays::GetInstance()};
@@ -151,11 +164,14 @@ TEST_F(OverlaysTest, StartsOnItsSecondAndEndsAfterItsEndurance) {
       << "an overlay that is switched off must stay away";
 }
 
-/*
- * An overlay switched off, or reset, while it shows ends its show as Abort() would: its text
- * stops, and the next overlay starts by its period. It used to go straight to switched off,
- * leaving the text scrolling over the clock and the show timer standing, and no overlay
- * started by its period again until a "show now" had run.
+/*!
+ * Test that an overlay switched off, or reset, while it shows ends its show as Abort() would: its
+ * text stops, and the next overlay starts by its period. It used to go straight to switched off,
+ * leaving the text scrolling over the clock and the show timer standing, and no overlay started by
+ * its period again until a "show now" had run.
+ *
+ * - Switched off while it shows: its text stops; switched on, the next minute starts it.
+ * - Reset while it shows: its text stops; set up again, the next minute starts it.
  */
 TEST_F(OverlaysTest, EndsItsShowWhenSwitchedOffOrReset) {
   Overlays& overlays{Overlays::GetInstance()};
@@ -190,9 +206,9 @@ TEST_F(OverlaysTest, EndsItsShowWhenSwitchedOffOrReset) {
   overlays.SetDateIsActive(false);
 }
 
-/*
- * An overlay that starts ends a running animation, by its period and by "show now" alike. Both
- * draw on the same display, and an animation still running at second 30 - Fade at its default
+/*!
+ * Test that an overlay that starts ends a running animation, by its period and by "show now" alike.
+ * Both draw on the same display, and an animation still running at second 30 - Fade at its default
  * speed, any at a low one - drew its pixels into the scrolling text.
  */
 TEST_F(OverlaysTest, EndsARunningAnimationWhenItStarts) {
@@ -228,10 +244,14 @@ TEST_F(OverlaysTest, EndsARunningAnimationWhenItStarts) {
   overlays.SetDateIsActive(false);
 }
 
-/*
- * Valid-in-days counts from the date on: 24 December and three days is 24 to 27 December, and
- * across the end of the year as well. It used to count in both directions, and the days before
+/*!
+ * Test that valid-in-days counts from the date on: 24 December and three days is 24 to 27 December,
+ * and across the end of the year as well. It used to count in both directions, and the days before
  * the date only within its month - 21 December, but not 31 December for 2 January.
+ *
+ * - 24 December and three days: not on the 21st, on the 24th and the 27th, not on the 28th.
+ * - 30 December and five days: on 3 January.
+ * - 2 January and five days: not on 31 December before it.
  */
 TEST_F(OverlaysTest, CountsTheValidDaysFromTheDate) {
   Overlays& overlays{Overlays::GetInstance()};

@@ -25,10 +25,10 @@
 
 namespace {
 
-/*
- * A port that is taken is told apart from a server that did not start: the port is held by the
- * host's own first Begin(), which the second one must leave listening. Needs the port, as the
- * case below does.
+/*!
+ * Test that a port that is taken is told apart from a server that did not start: the port is held
+ * by the host's own first `Begin()`, which the second one must leave listening. Needs the port, as
+ * the case below does.
  */
 TEST_F(WebHostTest, RefusesAPortThatIsTaken) {
 #ifndef _WIN32
@@ -44,14 +44,13 @@ TEST_F(WebHostTest, RefusesAPortThatIsTaken) {
 #endif
 }
 
-/*
- * A connection that is opened and says nothing - what a browser does when it opens a socket
- * ahead of a request - must cost the tick a moment and not stop it. It used to stop it until
- * the browser closed the socket, and the window and every other client with it.
- *
- * Closed from a second thread after a few seconds, so that a host which does wait for it
- * ends this case late and failed rather than never. Needs the port, so a simulator left
- * open next to the tests skips the case rather than failing it.
+/*!
+ * Test that a connection that is opened and says nothing - what a browser does when it opens a
+ * socket ahead of a request - costs the tick a moment and does not stop it. It used to stop it
+ * until the browser closed the socket, and the window and every other client with it.
+ * Closed from a second thread after a few seconds, so that a host which does wait for it ends this
+ * case late and failed rather than never. Needs the port, so a simulator left open next to the
+ * tests skips the case rather than failing it.
  */
 TEST_F(WebHostTest, OutlastsAnIdleConnection) {
 #ifndef _WIN32
@@ -96,10 +95,10 @@ TEST_F(WebHostTest, OutlastsAnIdleConnection) {
 #endif
 }
 
-/*
- * The length an upload announces is read behind the blanks HTTP allows before it, a tab among
- * them, and one without digits counts as none - so the upload is not drained, and its request is
- * answered as any other that has no route. Needs the port, as the case above.
+/*!
+ * Test that the length an upload announces is read behind the blanks HTTP allows before it, a tab
+ * among them, and that one without digits counts as none - so the upload is not drained, and its
+ * request is answered as any other that has no route. Needs the port, as the case above.
  */
 TEST_F(WebHostTest, ReadsTheAnnouncedLength) {
 #ifndef _WIN32

@@ -23,8 +23,14 @@
 
 namespace {
 
-// The sensor before the display manager, so the automatic works on this tick's reading: a
-// room that went dark is dimmed for on the tick it is measured, not on the next.
+/*!
+ * Test that the sensor is read before the display manager, so the automatic works on this
+ * tick's reading: a room that went dark is dimmed for on the tick it is measured, not on the
+ * next.
+ *
+ * - Full light on a lit clock face: the reference.
+ * - Dark, one tick: dimmed already, and the next tick changes nothing more.
+ */
 TEST_F(TaskOrderTest, ReadsTheSensorBeforeTheBrightness) {
   Display& display{Display::GetInstance()};
   Illuminance& illuminance{Illuminance::GetInstance()};
@@ -64,8 +70,14 @@ TEST_F(TaskOrderTest, ReadsTheSensorBeforeTheBrightness) {
   TickAll();
 }
 
-// The colour cycle after the night switch: on the tick the night switches the display off, a
-// cycle stepping after it would mark a buffer for a display that is meant to be dark.
+/*!
+ * Test that the colour cycle runs after the night switch, and so does not step on the tick the
+ * night switches the display off: a cycle stepping after it would mark a buffer for a display
+ * that is meant to be dark.
+ *
+ * - The minute before the night: the display stays on.
+ * - The night's first minute: the display goes off and the hue stays where it was.
+ */
 TEST_F(TaskOrderTest, LetsTheNightGoBeforeTheColourCycle) {
   NightSwitch& night_switch{NightSwitch::GetInstance()};
   ColorCycle& cycle{ColorCycle::GetInstance()};
@@ -119,8 +131,14 @@ TEST_F(TaskOrderTest, LetsTheNightGoBeforeTheColourCycle) {
       << "the case must leave the supply and the display on";
 }
 
-// The persistence after everything that may change a setting: a command that arrives over the
-// line is saved on the tick it is carried out, not one cycle of the persistence later.
+/*!
+ * Test that the persistence runs after everything that may change a setting, so a command that
+ * arrives over the line is saved on the tick it is carried out, not one cycle of the persistence
+ * later.
+ *
+ * - The command's line, read on one tick and carried out on the next: the brightness is set.
+ * - Another brightness, then a load: the store gives back the command's.
+ */
 TEST_F(TaskOrderTest, SavesWhatATickChanged) {
   Display& display{Display::GetInstance()};
   uint8_t const brightness_before{display.GetBrightness()};

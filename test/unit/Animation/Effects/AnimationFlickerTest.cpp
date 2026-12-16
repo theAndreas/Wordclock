@@ -16,11 +16,12 @@
 
 namespace {
 
-/*
- * The flicker makes its effect by switching the display off and on, and it used to end on
- * an off: the toggle happens before the decision to stop, so the last one always darkened.
- * Asked at the output rather than at the buffer, which is where it hid - the words are in
- * the buffer either way, and every existing check looked there.
+/*!
+ * Test that a finished flicker leaves the display switched on, asked at the output rather than at
+ * the buffer, which is where the bug hid - the words are in the buffer either way, and every
+ * existing check looked there. The flicker makes its effect by switching the display off and on,
+ * and it used to end on an off: the toggle happens before the decision to stop, so the last one
+ * always darkened.
  */
 TEST(AnimationFlickerTest, LeavesTheDisplayOnWhenItEnds) {
   Display& display{Display::GetInstance()};
@@ -43,10 +44,13 @@ TEST(AnimationFlickerTest, LeavesTheDisplayOnWhenItEnds) {
   animations.SetAnimation(Animations::AnimationIdType::kNone);
 }
 
-/*
- * A display switched off - by hand, or by the night switch - stays off through the flicker.
- * Its Init() and every other step switched the display on, and Init() runs whenever it is
+/*!
+ * Test that a display switched off - by hand, or by the night switch - stays off through the
+ * flicker. Its Init() and every other step switched the display on, and Init() runs whenever it is
  * selected or picked; at night the night switch then gave the supply back as well.
+ *
+ * - Select the flicker with the display off: still off.
+ * - Run it to its end: never on.
  */
 TEST(AnimationFlickerTest, LeavesADarkDisplayDark) {
   Display& display{Display::GetInstance()};

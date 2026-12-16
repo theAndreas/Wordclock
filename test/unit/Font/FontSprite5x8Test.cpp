@@ -12,7 +12,9 @@
 
 namespace {
 
-// Tests every glyph of the table, which must read back, as a refused read could hide a short table.
+/*!
+ * Test that every glyph of the table reads back, as a refused read could hide a short table.
+ */
 TEST(FontSprite5x8Test, ReadsEveryGlyphOfItsTable) {
   FontSprite5x8::FontCharType glyph;
 
@@ -22,8 +24,10 @@ TEST(FontSprite5x8Test, ReadsEveryGlyphOfItsTable) {
   }
 }
 
-// Tests a glyph past the table, refused with the glyph read before left standing: the space, 3
-// columns wide.
+/*!
+ * Test that a glyph past the table is refused as out of range, with the glyph read before left
+ * standing: the space, 3 columns wide.
+ */
 TEST(FontSprite5x8Test, RefusesAGlyphPastTheTable) {
   FontSprite5x8::FontCharType glyph;
 

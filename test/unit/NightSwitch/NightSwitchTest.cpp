@@ -17,8 +17,15 @@
 #include "test/support/printers.h"
 
 namespace {
-// The window itself, including the one that crosses midnight - which is the ordinary case
-// for a clock, and the only one where the test reads the other way round.
+/*!
+ * Test that a night window holds from its start minute to the minute before its end, including one
+ * that crosses midnight - which is the ordinary case for a clock, and the only one where the test
+ * reads the other way round.
+ *
+ * - 23:00 to 6:30: night at 23:00, 2:00 and 6:29; day at 22:59, 6:30 and noon.
+ * - 1:00 to 5:00, inside one day and not its own inverse: night at 3:00, day at 23:00.
+ * - Both ends the same minute, which is nothing configured: never night.
+ */
 TEST_F(NightSwitchTest, TakesAWindowAcrossMidnightAsNight) {
   NightSwitch& night_switch{NightSwitch::GetInstance()};
 
@@ -56,8 +63,13 @@ TEST_F(NightSwitchTest, TakesAWindowAcrossMidnightAsNight) {
   EXPECT_FALSE(night_switch.IsNight()) << "an empty window is never night";
 }
 
-// What the window does to the display, and what it does not do to the brightness setting -
-// which is the whole reason the night dimming is its own level and not the fade.
+/*!
+ * Test that the night window switches the display off or dims it, and does not touch the brightness
+ * setting - which is the whole reason the night dimming is its own level and not the fade.
+ *
+ * - A night brightness of 0: dark in the window, lit again in the morning at the setting.
+ * - A night brightness of 16: still lit, the setting untouched, the night level 16 until morning.
+ */
 TEST_F(NightSwitchTest, DimsTheNightWithoutLosingTheSetting) {
   NightSwitch& night_switch{NightSwitch::GetInstance()};
   Display const& display{Display::GetInstance()};
@@ -90,8 +102,13 @@ TEST_F(NightSwitchTest, DimsTheNightWithoutLosingTheSetting) {
   EXPECT_EQ(display.GetBrightnessNightLevel(), 255u) << "which morning clears again";
 }
 
-// The edge, not the state. A clock switched on by hand in the small hours has to stay on,
-// or a timer is something people switch off after one night.
+/*!
+ * Test that the timer acts on the edge, not the state: a clock switched on by hand in the small
+ * hours has to stay on, or a timer is something people switch off after one night.
+ *
+ * - The window starts: off; switched on by hand, it stays on to the window's end and past it.
+ * - The next night: off; the whole timer switched off: the display handed back, on.
+ */
 TEST_F(NightSwitchTest, ActsOnTheCrossingOnly) {
   NightSwitch& night_switch{NightSwitch::GetInstance()};
   Display& display{Display::GetInstance()};
@@ -120,8 +137,16 @@ TEST_F(NightSwitchTest, ActsOnTheCrossingOnly) {
   EXPECT_TRUE(IsAnyOutputPixelLit()) << "switching the timer off gives the display back";
 }
 
-// The whole return on the switch: a night the display spends off is a night the strip need
-// not be powered for, and that is the one state where cutting the rail costs nothing.
+/*!
+ * Test that a night with a brightness of 0 cuts the strip's supply and gates its data line, and
+ * that morning gives both back: the whole return on the switch. A night the display spends off is
+ * a night the strip need not be powered for, and that is the one state where cutting the rail
+ * costs nothing.
+ *
+ * - A night brightness of 0: the supply off and the line gated from the window's start to its end.
+ * - Morning: both back, and the face lit at the brightness that was set.
+ * - A night brightness of 16: the supply kept, as cutting it would take the dimming with it.
+ */
 TEST_F(NightSwitchTest, CutsTheSupplyForANightWithNoBrightness) {
   NightSwitch& night_switch{NightSwitch::GetInstance()};
   Display const& display{Display::GetInstance()};
@@ -157,10 +182,15 @@ TEST_F(NightSwitchTest, CutsTheSupplyForANightWithNoBrightness) {
   EXPECT_TRUE(IsAnyOutputPixelLit()) << "and stays lit on it";
 }
 
-/*
- * The one thing the crossing rule cannot answer on its own. Switching the clock on by hand
- * reaches the display and not the rail, so without this the switch is a switch that does
- * nothing - and a wall that stays dark is read as a fault, not as a timer working.
+/*!
+ * Test that a display switched on by hand at night gets the strip's supply back on the next tick:
+ * the one thing the crossing rule cannot answer on its own. Switching the clock on by hand reaches
+ * the display and not the rail, so without this the switch is a switch that does nothing - and a
+ * wall that stays dark is read as a fault, not as a timer working.
+ *
+ * - Switched on by hand at night: the display on, the supply still off.
+ * - The next tick: the supply and the line back, the face lit, and so until the window ends.
+ * - Switched off by hand again: the supply kept until the next edge.
  */
 TEST_F(NightSwitchTest, GivesTheSupplyBackToADisplaySwitchedOnAtNight) {
   Display& display{Display::GetInstance()};

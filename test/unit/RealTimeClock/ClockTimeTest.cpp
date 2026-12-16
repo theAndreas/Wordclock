@@ -12,10 +12,12 @@
 
 namespace {
 
-/*
- * Tests one past the range of each field, refused under the code that tells a time from a date:
- * the time command and the DS3231 driver report either, and a caller acting on the answer has
- * only the code to go by.
+/*!
+ * Test that one past the range of each field is refused under the code that tells a time from a
+ * date, and the field kept: the time command and the DS3231 driver report either, and a caller
+ * acting on the answer has only the code to go by.
+ *
+ * - An hour of 24, a minute of 60, a second of 60: each `kInvalidTime`, and 9:41:07 kept.
  */
 TEST(ClockTimeTest, RefusesAFieldPastItsRangeAndKeepsIt) {
   ClockTime time{9u, 41u, 7u};

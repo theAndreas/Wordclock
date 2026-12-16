@@ -16,13 +16,17 @@
 
 namespace {
 
-/*
- * The fade's own promise, which the display it leaves behind cannot show: that it dims on
- * the way. It used to count a brightness nobody applied - the variable went down and up
- * and reached no pixel - so the animation was a pause with a hard change at the end of it.
- * The other half of this is what it must not touch: the brightness setting, which is what
- * Persistence writes to the store. A fade that dimmed by turning the setting down would
- * save its own half-way value as what the user asked for.
+/*!
+ * Test that the fade dims the display on the way, comes back to full brightness, and leaves the
+ * brightness setting alone. The dimming is the fade's own promise, which the display it leaves
+ * behind cannot show. It used to count a brightness nobody applied - the variable went down and up
+ * and reached no pixel - so the animation was a pause with a hard change at the end of it. The
+ * other half of this is what it must not touch: the brightness setting, which is what Persistence
+ * writes to the store. A fade that dimmed by turning the setting down would save its own half-way
+ * value as what the user asked for.
+ *
+ * - 64 steps in: less light at the output than before.
+ * - At its end: the new time at full brightness, and the setting as it was.
  */
 TEST(AnimationFadeTest, DimsOnTheWayAndComesBack) {
   Animations& animations{Animations::GetInstance()};

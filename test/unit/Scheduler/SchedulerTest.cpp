@@ -14,10 +14,10 @@
 
 namespace {
 
-/*
- * Only the round trip. That speed 1 maps to cycle 255 and speed 255 to cycle 1 is
- * asserted at compile time in Scheduler.h, so repeating those points here would test
- * the compiler rather than the code.
+/*!
+ * Test that every speed converts to a task cycle and back to itself; only the round trip. That
+ * speed 1 maps to cycle 255 and speed 255 to cycle 1 is asserted at compile time in Scheduler.h,
+ * so repeating those points here would test the compiler rather than the code.
  */
 TEST_F(SchedulerTest, ConvertsEverySpeedToACycleAndBack) {
   for (unsigned int speed{0u}; speed <= UINT8_MAX; speed++) {
@@ -28,7 +28,15 @@ TEST_F(SchedulerTest, ConvertsEverySpeedToACycleAndBack) {
   }
 }
 
-// A cycle of five, from the scheduler's first tick, on which every task is due.
+/*!
+ * Test that a task with a cycle of five runs on the scheduler's first tick, on which every task
+ * is due, and then on every fifth tick.
+ *
+ * - The first tick: one run.
+ * - Four ticks more: still one.
+ * - The fifth tick after the first: two.
+ * - Ten ticks more: four.
+ */
 TEST_F(SchedulerTest, RunsATaskFirstThenEveryCycle) {
   uint8_t const task_cycle_before{ColorCycle::GetInstance().GetTaskCycle()};
   Scheduler scheduler;
@@ -48,9 +56,15 @@ TEST_F(SchedulerTest, RunsATaskFirstThenEveryCycle) {
   StopColourCycle(task_cycle_before);
 }
 
-/*
- * The cycle is read when the task runs, not on every tick, so a period already begun is
- * finished at the old length - what the slider of a front end changes is the next period.
+/*!
+ * Test that a new cycle takes effect on the next run: the cycle is read when the task runs, not on
+ * every tick, so a period already begun is finished at the old length - what the slider of a front
+ * end changes is the next period.
+ *
+ * - A cycle of five, run on the first tick, then shortened to two.
+ * - Four ticks more: no run, the period of five is not cut short.
+ * - The fifth tick: the run that ends it.
+ * - Four ticks more: two runs, at the new cycle of two.
  */
 TEST_F(SchedulerTest, TakesANewCycleOnTheNextRun) {
   uint8_t const task_cycle_before{ColorCycle::GetInstance().GetTaskCycle()};
@@ -71,7 +85,14 @@ TEST_F(SchedulerTest, TakesANewCycleOnTheNextRun) {
   StopColourCycle(task_cycle_before);
 }
 
-// Switched off two ticks into a period and on again, which must not wait out its rest.
+/*!
+ * Test that a cycle of zero switches a task off, and that a task switched off two ticks into a
+ * period and on again runs on the very next tick rather than waiting out the rest of the period.
+ *
+ * - A cycle of five, run on the first tick, then set to zero.
+ * - Twenty ticks: no run.
+ * - A cycle of five again, then one tick: a run.
+ */
 TEST_F(SchedulerTest, SwitchesATaskOffAtCycleZero) {
   uint8_t const task_cycle_before{ColorCycle::GetInstance().GetTaskCycle()};
   Scheduler scheduler;

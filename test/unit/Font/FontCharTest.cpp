@@ -13,10 +13,14 @@
 
 namespace {
 
-/*
- * Tests a glyph's row and column, read the checked way: a row or column past the glyph is refused
- * with the index error, so a caller cannot miss that it read nothing. The unchecked row reads the
- * same bytes, for the text that walks the rows up to the font's height.
+/*!
+ * Test that a row or a column past a glyph, read the checked way, is refused with the index error,
+ * so a caller cannot miss that it read nothing. The unchecked row reads the same bytes, for the
+ * text that walks the rows up to the font's height.
+ *
+ * - A glyph of rows: a row read back, a row past it refused, the unchecked row the same as the
+ *   checked one.
+ * - A glyph of columns: a column read back, a column past it refused.
  */
 TEST(FontCharTest, RefusesARowOrAColumnPastTheGlyph) {
   using Glyph = FontCharHorizontal<uint16_t, 3u>;

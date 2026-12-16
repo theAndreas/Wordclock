@@ -22,10 +22,14 @@
 #include "test/support/printers.h"
 
 namespace {
-/*
- * The property the class exists for, checked as a property rather than at one point: for every
- * number of lit letters, the current at the brightness the solver allows must fit the budget,
- * and one more lit letter must never allow more brightness than the last.
+/*!
+ * Test that for every number of lit letters the current at the brightness the solver allows fits
+ * the budget, and one more lit letter never allows more brightness than the last. It is the
+ * property the class exists for, checked as a property rather than at one point.
+ *
+ * - Nothing lit: no limit.
+ * - Every letter lit white: held back, or this budget leaves nothing to test.
+ * - Every count from none to all: inside the budget, the limit never rising.
  */
 TEST_F(DisplayCurrentLimitTest, FitsTheBudgetAtEveryLitCount) {
   EXPECT_EQ(display_current_limit::ToBrightnessLimit(PIXELS_NUMBER_OF_LEDS, 0u, kWhiteChannelSum),
@@ -48,10 +52,14 @@ TEST_F(DisplayCurrentLimitTest, FitsTheBudgetAtEveryLitCount) {
   }
 }
 
-/*
- * The colour decides as much as the count does: red asks a third of what white asks at the
- * same brightness, and on this display that is the difference between fitting the budget and
- * not. A limiter that only counted letters would hold both back equally.
+/*!
+ * Test that the limit follows the colour, which decides as much as the count does: red asks a third
+ * of what white asks at the same brightness, and on this display that is the difference between
+ * fitting the budget and not. A limiter that only counted letters would hold both back equally.
+ *
+ * - Every letter lit: white held back harder than red.
+ * - The display test, in white: capped at the white limit.
+ * - Turned red: the cap lifted to the red one.
  */
 TEST_F(DisplayCurrentLimitTest, FollowsTheColour) {
   uint8_t const white_limit{display_current_limit::ToBrightnessLimit(
@@ -71,11 +79,15 @@ TEST_F(DisplayCurrentLimitTest, FollowsTheColour) {
   EXPECT_EQ(GetMaster(), red_limit) << "and turning it red must lift the cap to the red one";
 }
 
-/*
- * Where the cap is applied, checked by what a restored clock face looks like. The cap rides on
- * the strip's master, so the buffer keeps the colour it was written with and a face that comes
- * back after a full display is the face that went away. Applying the cap to the colour instead
- * would leave it a fifth darker until the next task run, which is what this test would catch.
+/*!
+ * Test that a clock face that comes back after a full display is the face that went away, which
+ * shows where the cap is applied. The cap rides on the strip's master, so the buffer keeps the
+ * colour it was written with. Applying the cap to the colour instead would leave it a fifth darker
+ * until the next task run, which is what this test would catch.
+ *
+ * - A clock face: uncapped.
+ * - The display test: capped.
+ * - The clock face drawn again and a task run: uncapped, the face exactly as it was.
  */
 TEST_F(DisplayCurrentLimitTest, LeavesTheRestoredFaceAlone) {
   Display& display{Display::GetInstance()};
@@ -95,8 +107,14 @@ TEST_F(DisplayCurrentLimitTest, LeavesTheRestoredFaceAlone) {
       << "and the face must come back exactly as it was";
 }
 
-// The master is also what Disable() uses, so the two must not fight over it: a task on a dark
-// display must leave it dark rather than write a cap into it.
+/*!
+ * Test that a task on a dark display leaves it dark rather than write a cap into its master. The
+ * master is also what `Disable()` uses, so the two must not fight over it.
+ *
+ * - The display test, then disable: the master at zero.
+ * - A task: the master still at zero.
+ * - Enable: the master at the cap rather than at full.
+ */
 TEST_F(DisplayCurrentLimitTest, DoesNotSwitchTheDisplayOn) {
   Display& display{Display::GetInstance()};
 
