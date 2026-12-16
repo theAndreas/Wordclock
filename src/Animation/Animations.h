@@ -226,18 +226,18 @@ class Animations {
   /* Half the bits of random_state_, whose high byte is folded onto its low one first */
   static constexpr uint8_t kStateHalfBits{8u};
 
-  static_assert(kNumberOfAnimations <= utl::numeric_limits<uint16_t>::digits,
+  /*
+   * Strictly less: the mask of all favourites is made from the bit one above the last id, and
+   * that bit has to fit the mask too. At sixteen ids in a uint16_t it did not, and on every AVR,
+   * where an int is as wide, the mask came out empty and silently left no animation a favourite.
+   */
+  static_assert(kNumberOfAnimations < utl::numeric_limits<uint32_t>::digits,
                 "Animations: too many animations for the favourites bit mask, please widen it");
 
-  /*
-   * One bit per animation id, bit 0 of AnimationIdType::kNone stays unused.
-   * Made in 32 bits rather than 16: there are sixteen animations, and the mask of bit
-   * sixteen does not fit a uint16_t - in an int as wide, on every AVR, it came out empty
-   * and silently left no animation a favourite.
-   */
-  static constexpr uint16_t kAllFavourites{static_cast<uint16_t>(utl::Bit<uint32_t>::ReadBitGroup(
+  /* One bit per animation id, bit 0 of AnimationIdType::kNone stays unused */
+  static constexpr uint32_t kAllFavourites{utl::Bit<uint32_t>::ReadBitGroup(
       utl::Bit<uint32_t>::ToMask(kNumberOfAnimations) - 1u,
-      utl::Bit<uint32_t>::Invert(utl::Bit<uint32_t>::ToMask(kFirstAnimation) - 1u)))};
+      utl::Bit<uint32_t>::Invert(utl::Bit<uint32_t>::ToMask(kFirstAnimation) - 1u))};
 
   utl::array<uint8_t, kNumberOfAnimations> task_cycles_{};
   /* What the user selected, used as it is in ModeType::kFixed */
@@ -246,7 +246,7 @@ class Animations {
   AnimationIdType current_animation_id_{AnimationIdType::kNone};
   ModeType mode_{ModeType::kFixed};
   /* Animations the selecting modes may pick, all of them until told otherwise */
-  utl::Bit<uint16_t> favourites_{kAllFavourites};
+  utl::Bit<uint32_t> favourites_{kAllFavourites};
   uint16_t random_state_{0u};
   AnimationsType animations_;
 
