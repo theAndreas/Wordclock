@@ -48,7 +48,7 @@
 #define PLATFORM_SERIAL_USART USART1
 /*! \brief The port of the console's pins. */
 #define PLATFORM_SERIAL_PORT PORTC
-// The configuration: what a build chooses, which AGENTS.md keeps as #define.
+// The configuration: what a build chooses, which docs/conventions.md keeps as #define.
 // NOLINTBEGIN(cppcoreguidelines-macro-usage)
 #define PLATFORM_SERIAL_PIN_TXD 0u /*!< The pin of TXD, PC0. */
 

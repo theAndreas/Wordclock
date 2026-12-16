@@ -40,8 +40,8 @@ __pycache__/
 # image's /opt/wordclock-env. No trailing slash, which would match the directory and not the link.
 .venv
 
-# Logs a run leaves in the working tree - the screenshot recipe in AGENTS.md writes run.log, and
-# a clang-tidy log was once committed by accident.
+# Logs a run leaves in the working tree - the screenshot recipe in docs/looking-at-the-ui.md
+# writes run.log, and a clang-tidy log was once committed by accident.
 *.log
 
 # CLion writes a whole project directory here, and all of it but one file is derivable from
