@@ -107,10 +107,9 @@ template argument.
 it, and nothing asks for any of them yet. Each is an effect of its own, built when it is wanted;
 what it costs in flash and RAM is measured when it is built:
 
-- *Words in reading order:* the old words go one after the other from the top left, then the new
-  ones come the same way. Teletype does it letter by letter, and for the new words only.
 - *Fireworks, a rainbow wave through ColorCycle's hues, a heartbeat of two pulses:* show pieces
-  rather than transitions.
+  rather than transitions, built only once it is clear when they run, as at midnight on New
+  Year's Day or on a button of the web page.
 
 **Ambilight.** A second strip behind the frame, with its own colour and timer. Nothing
 asks for it yet, and it is not small: a second data line on every backend, on the AVR a
