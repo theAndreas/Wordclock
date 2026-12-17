@@ -134,8 +134,9 @@ constexpr uint16_t kSettingsMagic{0x5743u};
  *   9  the dissolve animation, a speed more
  *  10  the ripple animation, a speed more
  *  11  the spiral animation, a speed more
+ *  12  the reels animation, a speed more
  */
-constexpr uint8_t kSettingsVersion{11u};
+constexpr uint8_t kSettingsVersion{12u};
 
 static_assert(sizeof(SettingsType) <= Storage::kCapacity,
               "Persistence: the settings no longer fit the store, please raise STORAGE_CAPACITY on "

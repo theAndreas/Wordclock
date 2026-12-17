@@ -173,6 +173,7 @@ numbers, these shift if an animation is disabled through its
 | 18 | Dissolve | The letters the two times differ in turn from the previous time to the new one one at a time, scattered over the display in an order that changes with the time |
 | 19 | Ripple | A lit ring travels out from the centre of the display; inside it the new time stands, outside it the previous one |
 | 20 | Spiral | A short trail winds from the top left corner clockwise along the edge to the centre; a letter of the previous time goes out as its tail passes, and the new letters stay lit behind it |
+| 21 | Reels | Each column turns down like the reel of a slot machine, the previous time going round, and the reels stop from left to right on the new time |
 
 ### Animation mode (`command 9 -M<mode>`)
 
@@ -183,8 +184,8 @@ to it.
 | mode | Meaning |
 |------|---------|
 | 0 | Fixed — always the animation selected with `-A` |
-| 1 | Random — draws one of the animations 1–20 on each word change |
-| 2 | Sequence — runs the animations 1–20 in order, one on each word change |
+| 1 | Random — draws one of the animations 1–21 on each word change |
+| 2 | Sequence — runs the animations 1–21 in order, one on each word change |
 
 A mode only selects while no animation is running: a word change during a running
 animation does not start another one, and the running animation ends on the newer
