@@ -56,6 +56,11 @@ inline bool ArePixelsEqual(PixelBufferType const& left, PixelBufferType const& r
   return true;
 }
 
+inline bool IsPixelLit(PixelBufferType const& pixels, uint8_t index) {
+  return (pixels[index].GetRed() != 0u) || (pixels[index].GetGreen() != 0u) ||
+         (pixels[index].GetBlue() != 0u);
+}
+
 inline bool IsAnyPixelLit(PixelBufferType const& pixels) {
   for (uint8_t index{0u}; index < PIXELS_NUMBER_OF_PIXELS; index++) {
     if ((pixels[index].GetRed() != 0u) || (pixels[index].GetGreen() != 0u) ||

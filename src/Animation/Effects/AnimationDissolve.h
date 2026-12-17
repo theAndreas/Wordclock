@@ -79,7 +79,6 @@ class AnimationDissolve : public Animation {
 
   void Reset();
   void SetTimeTask();
-  [[nodiscard]] bool TurnPixel(Display::IndexType index) const;
   [[nodiscard]] Display::IndexType ToIndex(uint8_t position) const;
 };
 

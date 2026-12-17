@@ -109,8 +109,6 @@ what it costs in flash and RAM is measured when it is built:
 
 - *Words in reading order:* the old words go one after the other from the top left, then the new
   ones come the same way. Teletype does it letter by letter, and for the new words only.
-- *Ripple:* a ring travels out from the centre and leaves the new time behind it. Wipe is
-  diagonal and Cube rectangular; nothing is round yet.
 - *Spiral:* a point winds from the edge to the centre, Snake on another path.
 - *Reels:* each column rolls like a reel, and the columns stop one after the other; Roll with a
   delay per column.

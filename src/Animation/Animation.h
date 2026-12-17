@@ -150,6 +150,21 @@ class Animation {
    */
   static uint8_t HashTime(uint8_t hour, uint8_t minute);
 
+  /*!
+   * \brief Makes the pixel at `index` show the new time: lit if a word of `clock_words_table`
+   *        covers it, dark otherwise.
+   *
+   * For the animations that turn the display to the new time pixel by pixel. It writes the
+   * pixels of Display and leaves showing them to Show().
+   *
+   * \param[in] clock_words_table The words of the new time, as Clock::GetClockWords() returns them.
+   * \param[in] index The index of the pixel, row * DISPLAY_NUMBER_OF_COLUMNS + column.
+   * \return True if the pixel had to change; false if it showed the new time already, or if `index`
+   *         lies off the grid, and nothing is written then.
+   */
+  static bool TurnPixelToClockWords(ClockWords::WordsListType const& clock_words_table,
+                                    uint8_t index);
+
  public:
   /*! \brief Makes an animation in the state StateType::kNone, before its `Init()`. */
   constexpr Animation() = default;

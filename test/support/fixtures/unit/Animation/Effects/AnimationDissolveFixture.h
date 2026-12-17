@@ -26,19 +26,13 @@ class AnimationDissolveTest : public testing::Test {
   // end it.
   static constexpr std::size_t kMostSteps{static_cast<std::size_t>(PIXELS_NUMBER_OF_PIXELS) + 1u};
 
-  // Whether the pixel at `index` is lit in `pixels`.
-  static bool IsLit(PixelBufferType const& pixels, uint8_t index) {
-    return (pixels[index].GetRed() != 0u) || (pixels[index].GetGreen() != 0u) ||
-           (pixels[index].GetBlue() != 0u);
-  }
-
   // The indices of the pixels lit in one of `left` and `right` and not in the other.
   static std::vector<uint8_t> DifferingPixels(PixelBufferType const& left,
                                               PixelBufferType const& right) {
     std::vector<uint8_t> indices;
 
     for (uint8_t index{0u}; index < PIXELS_NUMBER_OF_PIXELS; index++) {
-      if (IsLit(left, index) != IsLit(right, index)) {
+      if (IsPixelLit(left, index) != IsPixelLit(right, index)) {
         indices.push_back(index);
       }
     }
