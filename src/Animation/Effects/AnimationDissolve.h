@@ -14,6 +14,7 @@
 #include "Animation.h"
 #include "ClockWords.h"
 #include "Display.h"
+#include "utl/bit.h"
 #include "utl/status.h"
 
 /*!
@@ -66,7 +67,7 @@ class AnimationDissolve : public Animation {
 
  private:
   /* The positions of the order, every value of a hash: those past the last pixel are passed over */
-  static constexpr uint16_t kNumberOfPositions{1u << kHashBits};
+  static constexpr uint16_t kNumberOfPositions{utl::Bit<uint16_t>::ToMask(kHashBits)};
   /* The odd factor of the hash in ToIndex() */
   static constexpr uint8_t kOrderHashFactor{181u};
 

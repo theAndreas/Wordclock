@@ -47,7 +47,7 @@ uint8_t Animation::HashTime(uint8_t hour, uint8_t minute) {
    * the values in a fixed order; two multiplications with an xor fold in between
    * scatter them as a random generator would.
    */
-  uint8_t hash{static_cast<uint8_t>(((hour * kMinutesPerHour) + minute) * kSelectHashFactor)};
+  uint8_t const hash{static_cast<uint8_t>(((hour * kMinutesPerHour) + minute) * kSelectHashFactor)};
   return static_cast<uint8_t>(FoldHash(hash) * kSelectHashFactor);
 }
 

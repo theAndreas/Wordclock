@@ -12,6 +12,7 @@
 #include "Clock.h"
 #include "Display.h"
 #include "Display/display_words.h"
+#include "utl/bit.h"
 
 void AnimationDissolve::Init() {
   Animation::Init(StateType::kIdle);
@@ -87,7 +88,7 @@ Display::IndexType AnimationDissolve::ToIndex(uint8_t position) const {
    * position, the order of the next minute would be this one moved on by a step.
    */
   auto hash{static_cast<uint8_t>(position * kOrderHashFactor)};
-  hash = FoldHash(static_cast<uint8_t>(hash ^ seed_));
+  hash = FoldHash(utl::Bit<uint8_t>::ToggleBitGroup(hash, seed_));
 
   return static_cast<Display::IndexType>(hash * kOrderHashFactor);
 }
