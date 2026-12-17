@@ -8,4 +8,4 @@ own reader and answer printer.
   ends before the spaces in front of the next option, so `7 -THallo -A1` shows `Hallo` rather
   than `Hallo ` with a blank column scrolling behind it; the network's name and pass phrase were
   cut so already.
-- **Flash:** 740 bytes more on the AVR, as Utl's reader is a general one; the RAM is the same.
+- **Flash:** 692 bytes more on the AVR, as Utl's reader is a general one; the RAM is the same.
