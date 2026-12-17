@@ -66,9 +66,9 @@ bool Animation::TurnPixelToClockWords(ClockWords::WordsListType const& clock_wor
 
   // The index lies on the grid, so neither write can fail.
   if (is_part_of_clock_words) {
-    (void)display.SetPixel(index);
+    static_cast<void>(display.SetPixel(index));
   } else {
-    (void)display.ClearPixel(index);
+    static_cast<void>(display.ClearPixel(index));
   }
   return true;
 }
@@ -82,7 +82,7 @@ void Animation::FinishWithClockWords(ClockWords::WordsListType const& clock_word
 // The time was checked when the animation took it, by its Init().
 void Animation::FinishWithTime(uint8_t hour, uint8_t minute) {
   Display::GetInstance().Clear();
-  (void)Clock::GetInstance().SetTime(hour, minute);
+  static_cast<void>(Clock::GetInstance().SetTime(hour, minute));
   state_ = StateType::kIdle;
 }
 

@@ -126,7 +126,7 @@ class MsgCmdNetworkParser
 
     // An empty name is a clock with no network, which is the state the access point
     // stands in for - the same empty field the status command answers with.
-    (void)System::GetInstance().GetNetworkSsid(stored_ssid);
+    static_cast<void>(System::GetInstance().GetNetworkSsid(stored_ssid));
 
     answer.PrintField(kSsidShortName, stored_ssid.data());
     error_message::Send(answer, status_);

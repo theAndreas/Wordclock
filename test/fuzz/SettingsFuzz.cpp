@@ -136,22 +136,23 @@ BlobType ToAcceptedBlob(uint8_t const* data, size_t size) {
   return blob;
 }
 
+// What an overlay answers is not read: the fuzzer looks for a crash, not for an error.
 void ShowEveryOverlay() {
   Overlays& overlays{Overlays::GetInstance()};
 #if OVERLAYS_SUPPORT_DATE
-  (void)overlays.ShowDateNow();
+  static_cast<void>(overlays.ShowDateNow());
   RunTicks(kTicksPerOverlay);
-  (void)overlays.Abort();
+  static_cast<void>(overlays.Abort());
 #endif
 #if OVERLAYS_SUPPORT_TEMPERATURE
-  (void)overlays.ShowTemperatureNow();
+  static_cast<void>(overlays.ShowTemperatureNow());
   RunTicks(kTicksPerOverlay);
-  (void)overlays.Abort();
+  static_cast<void>(overlays.Abort());
 #endif
 #if OVERLAYS_SUPPORT_TEXT
-  (void)overlays.ShowTextNow();
+  static_cast<void>(overlays.ShowTextNow());
   RunTicks(kTicksPerOverlay);
-  (void)overlays.Abort();
+  static_cast<void>(overlays.Abort());
 #endif
 }
 }  // namespace

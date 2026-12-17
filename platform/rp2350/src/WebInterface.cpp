@@ -303,9 +303,9 @@ void SendUpdateResult(AsyncWebServerRequest* request, bool ok, char const* reaso
     utl::string_view const text{reason};
     utl::string_view const bounded{
         text.data(), (text.size() < kRefusalReasonLength) ? text.size() : kRefusalReasonLength};
-    (void)(string_tools::StringAppend(answer, R"({"ok":false,"error":")") &&
-           string_tools::StringAppend(answer, bounded) &&
-           string_tools::StringAppend(answer, R"("})"));
+    static_cast<void>(string_tools::StringAppend(answer, R"({"ok":false,"error":")") &&
+                      string_tools::StringAppend(answer, bounded) &&
+                      string_tools::StringAppend(answer, R"("})"));
     ReportUpdateRefusal(reason);
   }
 

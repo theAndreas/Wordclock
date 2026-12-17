@@ -60,7 +60,7 @@ class OverlayTemperature : public Overlay<OverlayTemperature> {
   // Without a reading the string is left empty, and the overlay shows nothing; the buffer is
   // kStringToShowLength, so it is never too short.
   void SetTemperatureString() {
-    (void)Temperature::GetInstance().GetTemperatureStringToShow(temperature_string_);
+    static_cast<void>(Temperature::GetInstance().GetTemperatureStringToShow(temperature_string_));
   }
 
  public:

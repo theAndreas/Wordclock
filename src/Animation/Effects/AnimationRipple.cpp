@@ -66,12 +66,14 @@ bool AnimationRipple::DrawPixel(uint8_t column, uint8_t row, RingType ring) cons
   unsigned const distance{DistanceSquared(column, row)};
 
   if (distance < ring.inner) {
-    (void)TurnPixelToClockWords(clock_words_table_, Display::ColumnAndRowToIndex(column, row));
+    // Inside the ring every pixel shows the new time, whether it had to change or not.
+    static_cast<void>(
+        TurnPixelToClockWords(clock_words_table_, Display::ColumnAndRowToIndex(column, row)));
     return false;
   }
   if (distance < ring.outer) {
     // On the grid, as the caller walks it: the write cannot fail.
-    (void)Display::GetInstance().SetPixel(column, row);
+    static_cast<void>(Display::GetInstance().SetPixel(column, row));
   }
   return true;
 }

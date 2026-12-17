@@ -137,7 +137,7 @@ class MsgCmdStatusParser
      * the temperature is not kept.
      */
     // cppcheck-suppress-begin uninitvar
-    (void)Temperature::GetInstance().GetTemperatureString(temperature_string);
+    static_cast<void>(Temperature::GetInstance().GetTemperatureString(temperature_string));
     utl::Result<uint16_t> const free_memory{system.GetFreeMemoryInKibibytes()};
     bool const has_address{system.GetNetworkAddress(address_string).IsOk()};
     bool const has_link_quality{system.GetLinkQuality(link_quality_string).IsOk()};

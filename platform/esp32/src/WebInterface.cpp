@@ -204,8 +204,9 @@ esp_err_t SendUpdateResult(httpd_req_t* request, bool ok, char const* reason) {
     utl::string_view const text{reason};
     utl::string_view const bounded{text.data(),
                                    (text.size() < kReasonLength) ? text.size() : kReasonLength};
-    (void)(string_tools::StringAppend(body, R"({"ok":false,"error":")") &&
-           string_tools::StringAppend(body, bounded) && string_tools::StringAppend(body, R"("})"));
+    static_cast<void>(string_tools::StringAppend(body, R"({"ok":false,"error":")") &&
+                      string_tools::StringAppend(body, bounded) &&
+                      string_tools::StringAppend(body, R"("})"));
     Serial.print(F("Web: update refused - "));
     Serial.println(reason);
   }

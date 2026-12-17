@@ -82,9 +82,9 @@ void BuildCredentialPath(char const* key, utl::span<char> path) {
   // The namespace and the keys are this file's own constants, and the assertion beside
   // kCredentialPathLength holds the longest pair to it, so the appends are whole.
   path[0u] = utl::kNullCharacter;
-  (void)(string_tools::StringAppend(path, "/") &&
-         string_tools::StringAppend(path, kNetworkNamespace) &&
-         string_tools::StringAppend(path, "/") && string_tools::StringAppend(path, key));
+  static_cast<void>(string_tools::StringAppend(path, "/") &&
+                    string_tools::StringAppend(path, kNetworkNamespace) &&
+                    string_tools::StringAppend(path, "/") && string_tools::StringAppend(path, key));
 }
 
 // Reads one stored string into a buffer that has room for it, terminator included. An
@@ -142,7 +142,7 @@ utl::Status WriteStoredString(char const* key, char const* string) {
   BuildCredentialPath(key, path);
   // kStagedPathLength holds a path and the suffix.
   string_tools::StringCopy(staged, path.data());
-  (void)string_tools::StringAppend(staged, kStagedSuffix);
+  static_cast<void>(string_tools::StringAppend(staged, kStagedSuffix));
 
   File stored{LittleFS.open(staged.data(), "w")};
   if (!stored) {
@@ -303,9 +303,9 @@ void System::StartNetwork() {
    * to be replaced by the compiled-in one.
    */
   if (ReadStoredString(kSsidKey, ssid).IsOk()) {
-    (void)ReadStoredString(kPasswordKey, password);
+    static_cast<void>(ReadStoredString(kPasswordKey, password));
   } else if (GetNetworkSsid(ssid).IsOk()) {
-    (void)CopyIfItFits(WORDCLOCK_WIFI_PASSWORD, password);
+    static_cast<void>(CopyIfItFits(WORDCLOCK_WIFI_PASSWORD, password));
   } else {
     access_point_open_ = true;
     WiFi.mode(WIFI_AP);
