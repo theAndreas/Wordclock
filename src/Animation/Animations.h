@@ -24,6 +24,7 @@
 #include "AnimationFlicker.h"
 #include "AnimationMatrix.h"
 #include "AnimationMorph.h"
+#include "AnimationReading.h"
 #include "AnimationReels.h"
 #include "AnimationRipple.h"
 #include "AnimationRoll.h"
@@ -62,6 +63,7 @@
 #define ANIMATIONS_SUPPORT_RIPPLE 1         /*!< Whether Ripple is built in. */
 #define ANIMATIONS_SUPPORT_SPIRAL 1         /*!< Whether Spiral is built in. */
 #define ANIMATIONS_SUPPORT_REELS 1          /*!< Whether Reels is built in. */
+#define ANIMATIONS_SUPPORT_READING 1        /*!< Whether Reading is built in. */
 
 /*!
  * \brief The task cycle every animation starts with, in scheduler ticks: the speed 246 of the
@@ -163,6 +165,9 @@ class Animations {
 #if ANIMATIONS_SUPPORT_REELS
     kReels, /*!< Reels, AnimationReels. */
 #endif
+#if ANIMATIONS_SUPPORT_READING
+    kReading, /*!< Reading, AnimationReading. */
+#endif
     kNumberOfAnimations /*!< The number of ids, kNone included; not an animation. */
   };
 
@@ -258,6 +263,9 @@ class Animations {
 #endif
 #if ANIMATIONS_SUPPORT_REELS
       , AnimationReels
+#endif
+#if ANIMATIONS_SUPPORT_READING
+      , AnimationReading
 #endif
       >;
   // clang-format on
