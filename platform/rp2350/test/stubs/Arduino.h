@@ -33,8 +33,9 @@ class __FlashStringHelper;
 using arduino::__FlashStringHelper;
 
 /*
- * The core's Print, the part Utl prints its errors through: its sources are compiled into the
- * suite as into the image. In namespace arduino as the core's, and Stream derives from it.
+ * The core's Print, the part Utl prints its errors and the answers to commands through: its
+ * sources are compiled into the suite as into the image. In namespace arduino as the core's, and
+ * Stream derives from it.
  */
 namespace arduino {
 class Print {
@@ -49,6 +50,17 @@ class Print {
     return count;
   }
   size_t print(char c) { return write(static_cast<uint8_t>(c)); }
+  size_t print(unsigned int number) {
+    size_t count{0};
+    for (char const digit : std::to_string(number)) {
+      count += write(static_cast<uint8_t>(digit));
+    }
+    return count;
+  }
+  size_t println() {
+    size_t const count{print('\r')};
+    return count + print('\n');
+  }
 };
 }  // namespace arduino
 using arduino::Print;
