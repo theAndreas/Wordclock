@@ -33,10 +33,11 @@ TEST_F(AnimationReelsTest, TurnsTheReelsAndStopsThemFromLeftToRight) {
   reels.Init();
 
   StartFromADefaultDisplay();
-  (void)DrawClockFace(10u, 40u);
+  // The faces are read back by column below, so the pixels they return are not needed.
+  static_cast<void>(DrawClockFace(10u, 40u));
   ColumnsType const target{ReadColumns()};
   PixelBufferType const target_pixels{ReadPixels()};
-  (void)DrawClockFace(10u, 35u);
+  static_cast<void>(DrawClockFace(10u, 35u));
   ColumnsType const previous{ReadColumns()};
   ASSERT_TRUE(reels.SetTime(10u, 40u).IsOk()) << "a valid time must start the reels";
 
@@ -75,7 +76,8 @@ TEST_F(AnimationReelsTest, RunsAsAnAnimationToTheNewTime) {
 
   StartFromADefaultDisplay();
   PixelBufferType const target{DrawClockFace(10u, 40u)};
-  (void)DrawClockFace(10u, 35u);
+  // The face the reels start from: only the end is compared.
+  static_cast<void>(DrawClockFace(10u, 35u));
 
   animations.SetAnimation(Animations::AnimationIdType::kReels);
   animations.SetTime(10u, 40u);
