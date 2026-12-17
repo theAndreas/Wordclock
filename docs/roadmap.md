@@ -122,12 +122,6 @@ what it costs in flash and RAM is measured when it is built:
 - *Fireworks, a rainbow wave through ColorCycle's hues, a heartbeat of two pulses:* show pieces
   rather than transitions.
 
-The favourites have room for thirty animations since #355 widened their mask to 32 bits: `kNone`
-takes a bit, and the mask of all favourites is made from the bit above the last id. Past that,
-the mask becomes a `utl::bitset` of Utl, kept in bytes: it grows with the ids, shifts no more
-than a byte on the AVR, and leaves no padding in the stored settings. That move changes the
-stored settings' format once more.
-
 **Ambilight.** A second strip behind the frame, with its own colour and timer. Nothing
 asks for it yet, and it is not small: a second data line on every backend, on the AVR a
 second CCL path beside the one the letters use, and a supply sized for both. Worth planning
