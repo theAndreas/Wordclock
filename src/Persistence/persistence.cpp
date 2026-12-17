@@ -131,8 +131,9 @@ constexpr uint16_t kSettingsMagic{0x5743u};
  *   6  the favourites in 32 bits, room for more than fifteen animations
  *   7  the morph animation, a speed more
  *   8  the crossfade animation, a speed more
+ *   9  the dissolve animation, a speed more
  */
-constexpr uint8_t kSettingsVersion{8u};
+constexpr uint8_t kSettingsVersion{9u};
 
 static_assert(sizeof(SettingsType) <= Storage::kCapacity,
               "Persistence: the settings no longer fit the store, please raise STORAGE_CAPACITY on "

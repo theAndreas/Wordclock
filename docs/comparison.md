@@ -52,7 +52,7 @@ faces chosen by `#define`. Nothing here should move towards it.
 
 Worth writing down, because it is what the roadmap's items must not break.
 
-- Seventeen transition animations with three selection modes, a speed per animation and a
+- Eighteen transition animations with three selection modes, a speed per animation and a
   favourite flag ([Animations.h](../src/Animation/Animations.h)).
 - Four German regional wordings switchable at runtime
   ([Clock.h](../src/Clock/Clock.h)).

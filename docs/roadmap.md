@@ -112,8 +112,6 @@ what it costs in flash and RAM is measured when it is built:
 - *Ripple:* a ring travels out from the centre and leaves the new time behind it. Wipe is
   diagonal and Cube rectangular; nothing is round yet.
 - *Spiral:* a point winds from the edge to the centre, Snake on another path.
-- *Dissolve:* the pixels turn from old to new one at a time in a scattered order, which a hash
-  gives without storing it, as it gives the Matrix's start delays.
 - *Reels:* each column rolls like a reel, and the columns stop one after the other; Roll with a
   delay per column.
 - *Fireworks, a rainbow wave through ColorCycle's hues, a heartbeat of two pulses:* show pieces
