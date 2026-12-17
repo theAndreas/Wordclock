@@ -52,30 +52,12 @@ void AnimationDissolve::SetTimeTask() {
   while (!is_turned && (position_ < kNumberOfPositions)) {
     Display::IndexType const index{ToIndex(static_cast<uint8_t>(position_))};
     position_++;
-    is_turned = Display::IsIndexValid(index) && TurnPixel(index);
+    is_turned = TurnPixelToClockWords(clock_words_table_, index);
   }
 
   if (!is_turned) {
     FinishWithClockWords(clock_words_table_);
   }
-}
-
-// Whether the pixel at index had to turn to show the new time, which it then does. The caller
-// checked that the index lies on the grid, so the writes cannot fail.
-bool AnimationDissolve::TurnPixel(Display::IndexType index) const {
-  Display& display{Display::GetInstance()};
-  bool const is_lit{display.GetPixel(index)};
-  bool const is_part_of_new_time{IsPixelPartOfClockWords(clock_words_table_, index)};
-
-  if (is_lit == is_part_of_new_time) {
-    return false;
-  }
-  if (is_part_of_new_time) {
-    (void)display.SetPixel(index);
-  } else {
-    (void)display.ClearPixel(index);
-  }
-  return true;
 }
 
 Display::IndexType AnimationDissolve::ToIndex(uint8_t position) const {

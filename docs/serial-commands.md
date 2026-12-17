@@ -171,6 +171,7 @@ numbers, these shift if an animation is disabled through its
 | 16 | Morph | The letters both times share stay lit; those of the previous time alone fade out, then those of the new time alone fade in |
 | 17 | Crossfade | The letters both times share stay lit; those of the previous time alone fade out while those of the new time alone fade in |
 | 18 | Dissolve | The letters the two times differ in turn from the previous time to the new one one at a time, scattered over the display in an order that changes with the time |
+| 19 | Ripple | A lit ring travels out from the centre of the display; inside it the new time stands, outside it the previous one |
 
 ### Animation mode (`command 9 -M<mode>`)
 
@@ -181,8 +182,8 @@ to it.
 | mode | Meaning |
 |------|---------|
 | 0 | Fixed — always the animation selected with `-A` |
-| 1 | Random — draws one of the animations 1–18 on each word change |
-| 2 | Sequence — runs the animations 1–18 in order, one on each word change |
+| 1 | Random — draws one of the animations 1–19 on each word change |
+| 2 | Sequence — runs the animations 1–19 in order, one on each word change |
 
 A mode only selects while no animation is running: a word change during a running
 animation does not start another one, and the running animation ends on the newer

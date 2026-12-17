@@ -124,8 +124,8 @@ printed after every link rather than asked for, because the flash budget is the
 reason this part was chosen at all — currently, of 128 KiB flash and 16 KiB RAM:
 
 ```
-Program:   38166 bytes (29%)
-Data:       1371 bytes (8%)
+Program:   38540 bytes (29%)
+Data:       1373 bytes (8%)
 ```
 
 That is what the toolchain in the dev container prints, and it is a sample rather than a

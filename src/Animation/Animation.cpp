@@ -51,6 +51,28 @@ uint8_t Animation::HashTime(uint8_t hour, uint8_t minute) {
   return static_cast<uint8_t>(FoldHash(hash) * kSelectHashFactor);
 }
 
+bool Animation::TurnPixelToClockWords(ClockWords::WordsListType const& clock_words_table,
+                                      uint8_t index) {
+  if (!Display::IsIndexValid(index)) {
+    return false;
+  }
+
+  Display& display{Display::GetInstance()};
+  bool const is_lit{display.GetPixel(index)};
+  bool const is_part_of_clock_words{IsPixelPartOfClockWords(clock_words_table, index)};
+  if (is_lit == is_part_of_clock_words) {
+    return false;
+  }
+
+  // The index lies on the grid, so neither write can fail.
+  if (is_part_of_clock_words) {
+    (void)display.SetPixel(index);
+  } else {
+    (void)display.ClearPixel(index);
+  }
+  return true;
+}
+
 void Animation::FinishWithClockWords(ClockWords::WordsListType const& clock_words_table) {
   Display::GetInstance().Clear();
   Clock::SetTime(clock_words_table);
