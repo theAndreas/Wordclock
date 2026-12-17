@@ -37,7 +37,7 @@ unsigned DistanceSquared(uint8_t index) {
   return static_cast<unsigned>((dx * dx) + (dy * dy));
 }
 
-// How far from the centre a pixel is, as the pixels of a display take it: the largest distance.
+// The largest square of a distance from the centre over every pixel of the display.
 unsigned LargestDistanceSquared() {
   unsigned largest{0u};
   for (uint8_t index{0u}; index < PIXELS_NUMBER_OF_PIXELS; index++) {
