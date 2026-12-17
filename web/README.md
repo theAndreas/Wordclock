@@ -51,7 +51,7 @@ Three things the panel had to be shaped by rather than shape:
 
 - **Command 9 answers the speed and the favourite of the *selected* animation only.** So the
   animation card is a list to pick from with those two below it, belonging to whatever is
-  picked - a column of twenty sliders would have been nineteen guesses.
+  picked - a column of twenty-one sliders would have been twenty guesses.
 - **A window is two times to a reader and four numbers to the protocol.** The night card shows
   two `<input type="time">` and takes the four `-H -M -E -N` apart itself, which is the side of
   that difference the page should carry. The time card is a third of them, on command 4, so the
