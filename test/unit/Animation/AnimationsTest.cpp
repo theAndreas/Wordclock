@@ -265,6 +265,42 @@ TEST(AnimationsTest, MakesEveryAnimationAFavouriteAgainOnReset) {
 }
 
 /*!
+ * Test that mode 2 runs the favourites in turn, one per word change: from nothing run yet the first
+ * favourite, then the next favourite past every animation that is not one, and from the last
+ * animation round to the first again. The two favourites are the first and the last id, so the walk
+ * passes both ends.
+ */
+TEST(AnimationsTest, RunsTheFavouritesInTurnInSequenceMode) {
+  Animations& animations{Animations::GetInstance()};
+  Animations::AnimationIdType const first{FirstAnimation()};
+  auto const last{static_cast<Animations::AnimationIdType>(Animations::kNumberOfAnimations - 1u)};
+
+  animations.ResetToDefaults();
+  for (uint8_t id{1u}; id < Animations::kNumberOfAnimations; id++) {
+    auto const animation{static_cast<Animations::AnimationIdType>(id)};
+    if ((animation != first) && (animation != last)) {
+      animations.SetFavourite(animation, false);
+    }
+  }
+  animations.SetMode(Animations::ModeType::kSequence);
+
+  animations.SetTime(10u, 35u);
+  EXPECT_EQ(animations.GetCurrentAnimation(), first)
+      << "with nothing run yet, the first favourite must run";
+  RunAnimationToItsEnd();
+  animations.SetTime(10u, 40u);
+  EXPECT_EQ(animations.GetCurrentAnimation(), last)
+      << "the next favourite must run, past every animation that is not one";
+  RunAnimationToItsEnd();
+  animations.SetTime(10u, 45u);
+  EXPECT_EQ(animations.GetCurrentAnimation(), first)
+      << "after the last animation, the walk must go round to the first";
+  RunAnimationToItsEnd();
+
+  animations.ResetToDefaults();
+}
+
+/*!
  * Test that modes 1 and 2 animate a word change with animation 0 selected, which is how a clock
  * comes: -A and -M are independent. DisplayManager asked for the selection alone and drew the time
  * without one.
