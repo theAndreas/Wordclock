@@ -206,25 +206,27 @@ TEST_F(PersistenceTest, SavesAtOnceAndResetsToTheFactorySettings) {
    */
   Overlays& overlays{Overlays::GetInstance()};
 
+  // The setters that answer a status are given values they take; what is saved is checked below.
   overlays.SetTextText("Herzlichen Glueckwunsch", 24u);
-  (void)overlays.SetTextPeriodInMinutes(17u);
-  (void)overlays.SetTextEnduranceInSeconds(9u);
+  static_cast<void>(overlays.SetTextPeriodInMinutes(17u));
+  static_cast<void>(overlays.SetTextEnduranceInSeconds(9u));
   overlays.SetTextMonth(7u);
   overlays.SetTextDay(23u);
   overlays.SetTextValidInDays(3u);
   overlays.SetTextSpeed(4u);
-  (void)overlays.SetTextFont(Text::FontType::kFont5x8);
+  static_cast<void>(overlays.SetTextFont(Text::FontType::kFont5x8));
   overlays.SetTextIsActive(true);
-  (void)overlays.SetDatePeriodInMinutes(5u);
+  static_cast<void>(overlays.SetDatePeriodInMinutes(5u));
   overlays.SetDateIsActive(true);
 
   EXPECT_TRUE(persistence::Save().IsOk()) << "saving must write the overlays too";
 
   overlays.SetTextText("x", 2u);
-  (void)overlays.SetTextPeriodInMinutes(1u);
+  // Values the setters take, as above.
+  static_cast<void>(overlays.SetTextPeriodInMinutes(1u));
   overlays.SetTextMonth(0u);
   overlays.SetTextSpeed(1u);
-  (void)overlays.SetTextFont(Text::FontType::kFont10x10);
+  static_cast<void>(overlays.SetTextFont(Text::FontType::kFont10x10));
   overlays.SetTextIsActive(false);
   overlays.SetDateIsActive(false);
 

@@ -22,7 +22,7 @@ bool DisplayManager::IsOverlayShowing() {
 // The time is the real time clock's, a ClockTime, which holds only a valid one.
 void DisplayManager::ShowClock(HourType hour, MinuteType minute) {
   Display::GetInstance().Clear();
-  (void)Clock::GetInstance().SetTime(hour, minute);
+  static_cast<void>(Clock::GetInstance().SetTime(hour, minute));
   Display::GetInstance().Show();
 }
 

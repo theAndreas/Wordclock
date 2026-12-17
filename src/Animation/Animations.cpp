@@ -30,7 +30,7 @@ void Animations::Task(bool show) {
     TaskOfCurrentAnimation();
     // An animation is running here, and Display::Show() is Ok on every backend.
     if (show) {
-      (void)ShowOfCurrentAnimation();
+      static_cast<void>(ShowOfCurrentAnimation());
     }
   }
 }

@@ -231,7 +231,7 @@ void RealTimeClock::WriteChip() {
   ClockDateTime utc;
   ToDateTimeUtc(time(nullptr), utc);
 
-  (void)chip_.SetDateTime(utc);
+  static_cast<void>(chip_.SetDateTime(utc));
   hour_written_to_chip_ = date_time_.GetTimeHour();
 }
 

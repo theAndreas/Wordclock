@@ -29,7 +29,7 @@ void RealTimeClock::ReadChip() {
  * this.
  */
 void RealTimeClock::WriteChip() {
-  (void)chip_.SetDateTime(date_time_);
+  static_cast<void>(chip_.SetDateTime(date_time_));
 
   /*
    * Restarted, so the value just written is not read back over in the same second - the

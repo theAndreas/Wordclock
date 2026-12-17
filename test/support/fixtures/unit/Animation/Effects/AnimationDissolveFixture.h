@@ -48,7 +48,8 @@ class AnimationDissolveTest : public testing::Test {
   static std::vector<uint8_t> DissolveOrder(uint8_t hour, uint8_t minute) {
     AnimationDissolve dissolve;
     dissolve.Init();
-    (void)DrawClockFace(hour, static_cast<uint8_t>(minute - kMinutesBefore));
+    // The face the dissolve starts from, read step by step below rather than kept.
+    static_cast<void>(DrawClockFace(hour, static_cast<uint8_t>(minute - kMinutesBefore)));
 
     EXPECT_TRUE(dissolve.SetTime(hour, minute).IsOk()) << "a valid time must start it";
     std::vector<uint8_t> order;

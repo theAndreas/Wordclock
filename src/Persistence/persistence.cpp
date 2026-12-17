@@ -262,9 +262,9 @@ void ApplyOverlays(SettingsType const& settings) {
   overlays.SetDateDay(date.day);
   overlays.SetDateValidInDays(date.valid_in_days);
   overlays.SetDateSpeed(date.speed);
-  (void)overlays.SetDatePeriodInMinutes(date.period_in_minutes);
-  (void)overlays.SetDateEnduranceInSeconds(date.endurance_in_seconds);
-  (void)overlays.SetDateFont(static_cast<Text::FontType>(date.font));
+  static_cast<void>(overlays.SetDatePeriodInMinutes(date.period_in_minutes));
+  static_cast<void>(overlays.SetDateEnduranceInSeconds(date.endurance_in_seconds));
+  static_cast<void>(overlays.SetDateFont(static_cast<Text::FontType>(date.font)));
   overlays.SetDateIsActive(date.is_active != 0u);
 #endif
 #if OVERLAYS_SUPPORT_TEMPERATURE
@@ -273,9 +273,9 @@ void ApplyOverlays(SettingsType const& settings) {
   overlays.SetTemperatureDay(temperature.day);
   overlays.SetTemperatureValidInDays(temperature.valid_in_days);
   overlays.SetTemperatureSpeed(temperature.speed);
-  (void)overlays.SetTemperaturePeriodInMinutes(temperature.period_in_minutes);
-  (void)overlays.SetTemperatureEnduranceInSeconds(temperature.endurance_in_seconds);
-  (void)overlays.SetTemperatureFont(static_cast<Text::FontType>(temperature.font));
+  static_cast<void>(overlays.SetTemperaturePeriodInMinutes(temperature.period_in_minutes));
+  static_cast<void>(overlays.SetTemperatureEnduranceInSeconds(temperature.endurance_in_seconds));
+  static_cast<void>(overlays.SetTemperatureFont(static_cast<Text::FontType>(temperature.font)));
   overlays.SetTemperatureIsActive(temperature.is_active != 0u);
 #endif
 #if OVERLAYS_SUPPORT_TEXT
@@ -284,9 +284,9 @@ void ApplyOverlays(SettingsType const& settings) {
   overlays.SetTextDay(text.day);
   overlays.SetTextValidInDays(text.valid_in_days);
   overlays.SetTextSpeed(text.speed);
-  (void)overlays.SetTextPeriodInMinutes(text.period_in_minutes);
-  (void)overlays.SetTextEnduranceInSeconds(text.endurance_in_seconds);
-  (void)overlays.SetTextFont(static_cast<Text::FontType>(text.font));
+  static_cast<void>(overlays.SetTextPeriodInMinutes(text.period_in_minutes));
+  static_cast<void>(overlays.SetTextEnduranceInSeconds(text.endurance_in_seconds));
+  static_cast<void>(overlays.SetTextFont(static_cast<Text::FontType>(text.font)));
 
   // The text before the switch, so an overlay that comes back active comes back with
   // what it is meant to show rather than with the previous run's text for one period.
@@ -443,7 +443,7 @@ utl::Status Load() {
     Apply(settings);
   } else {
     // The reason Load() answers is the read's; a store that cannot be cleared either adds nothing.
-    (void)Storage::GetInstance().Clear();
+    static_cast<void>(Storage::GetInstance().Clear());
   }
 
   last_saved = Gather();

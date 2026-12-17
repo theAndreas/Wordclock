@@ -45,7 +45,8 @@ TEST_F(AnimationDissolveTest, TurnsEachChangingPixelOnceAndEndsOnTheNewTime) {
   std::sort(order.begin(), order.end());
   EXPECT_EQ(order, changing) << "every differing pixel must be turned once, and no other";
 
-  (void)DrawClockFace(10u, 35u);
+  // The face the dissolve starts from: only the end is compared.
+  static_cast<void>(DrawClockFace(10u, 35u));
   animations.SetAnimation(Animations::AnimationIdType::kDissolve);
   animations.SetTime(10u, 40u);
   EXPECT_EQ(RunAnimationToItsEnd(), static_cast<int>(changing.size()) + 1)

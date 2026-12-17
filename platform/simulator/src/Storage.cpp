@@ -75,7 +75,7 @@ utl::Status Storage::Write(utl::span<utl::byte const> blob) {
 utl::Status Storage::Clear() {
   // A file that is not there is cleared already; remove() answers false for it, not an error.
   std::error_code error{};
-  (void)std::filesystem::remove(STORAGE_FILE_NAME, error);
+  static_cast<void>(std::filesystem::remove(STORAGE_FILE_NAME, error));
   if (error) {
     return StorageError::kNotRemoved;
   }

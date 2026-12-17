@@ -76,7 +76,8 @@ TEST_F(AnimationRippleTest, RunsAsAnAnimationToTheNewTime) {
 
   StartFromADefaultDisplay();
   PixelBufferType const target{DrawClockFace(10u, 40u)};
-  (void)DrawClockFace(10u, 35u);
+  // The face the ripple starts from: only the end is compared.
+  static_cast<void>(DrawClockFace(10u, 35u));
 
   animations.SetAnimation(Animations::AnimationIdType::kRipple);
   animations.SetTime(10u, 40u);

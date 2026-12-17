@@ -43,10 +43,11 @@ inline ClockDateTime GetFixedDateTime() {
   return date_time;
 }
 
+// Each puts back what it can; one with nothing to abort answers so, which changes nothing here.
 inline void StartFromANewClock() {
-  (void)Overlays::GetInstance().Abort();
-  (void)DisplayManager::GetInstance().AbortAnimation();
-  (void)persistence::Reset();
+  static_cast<void>(Overlays::GetInstance().Abort());
+  static_cast<void>(DisplayManager::GetInstance().AbortAnimation());
+  static_cast<void>(persistence::Reset());
   RealTimeClock::GetInstance().SetDateTime(GetFixedDateTime());
 }
 

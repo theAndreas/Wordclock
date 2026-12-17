@@ -310,8 +310,8 @@ TEST(AnimationsTest, AnimatesInASelectingModeWithNothingSelected) {
 
   StartFromADefaultDisplay();
   // The latch on a quarter to eight first, so that ten to eight is a word change whatever a case
-  // before, or this one in an earlier repeat, left in it.
-  (void)ShowClockFace(7u, 45u);
+  // before, or this one in an earlier repeat, left in it. Its pixels are not read.
+  static_cast<void>(ShowClockFace(7u, 45u));
   animations.SetMode(Animations::ModeType::kRandom);
   SetTime(7u, 50u, 0u);
   DisplayManager::GetInstance().Task();

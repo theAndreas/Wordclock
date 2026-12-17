@@ -260,9 +260,9 @@ void System::StartNetwork() {
   // The pass phrase from where the name came from: a stored one, which may be empty for an
   // open network, beside a stored name; the compiled-in one beside the compiled-in name.
   if (ReadStoredSsid(ssid)) {
-    (void)ReadStoredString(kPasswordKey, password);
+    static_cast<void>(ReadStoredString(kPasswordKey, password));
   } else if (GetNetworkSsid(ssid).IsOk()) {
-    (void)CopyIfItFits(WORDCLOCK_WIFI_PASSWORD, password);
+    static_cast<void>(CopyIfItFits(WORDCLOCK_WIFI_PASSWORD, password));
   } else {
     // Arduino's WiFi object, as the core writes it; the host suite's stand-in is an object too.
     WiFi.mode(WIFI_AP);  // NOLINT(readability-static-accessed-through-instance)
