@@ -1,0 +1,18 @@
+# What a call through a pointer never reaches in the firmware, for tools/lib/stack/avr_stack.py,
+# which takes such a call to reach every function whose address the program takes. Each rule is
+# a fact of this firmware, and its reason says why it holds; one that does not makes make stack's
+# bound a lower one. Names as avr-c++filt prints them, * for any text; a template names its
+# return type first.
+
+[[never]]
+caller = "* utl::function_ref<*>::Call*"
+callee = "* utl::function_ref<*>::Call*"
+reason = """A trampoline of function_ref calls what it was made of, and the firmware makes \
+its function_refs, through Utl's command module, of console::Print, the writer of an answer, \
+and of the lambdas of MsgParameterParser that take an option: of none of another function_ref."""
+
+[[never]]
+caller = "utl::function_ref<void (char)>::operator()*"
+callee = "* utl::function_ref<void (utl::OptionArgument const&)>::Call*"
+reason = """A function_ref calls a trampoline of its own signature, which the one of an option \
+is not: the writer of an answer takes a char."""
