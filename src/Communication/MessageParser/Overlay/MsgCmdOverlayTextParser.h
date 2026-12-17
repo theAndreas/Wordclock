@@ -13,6 +13,7 @@
 
 #include "MsgCmdOverlayParser.h"
 #include "Overlays.h"
+#include "utl/command/command_answer.h"
 #include "utl/status.h"
 
 /*!
@@ -159,20 +160,10 @@ class MsgCmdOverlayTextParser : public MsgCmdOverlayParser<MsgCmdOverlayTextPars
   /*!
    * \brief Sends the `T` field of the answer: the text of the text overlay.
    *
-   * \param[in] append_space True to send a space after the field.
+   * \param[in,out] answer The answer of the command.
    */
-  static void SendAnswerText(bool append_space) {
-    SendAnswerParameter(kTextOptionShortName, GetText(), append_space);
-  }
-
-  /*!
-   * \brief Sends the `S` field of the answer, and is not called: MsgCmdOverlayParser sends the `S`
-   *        field itself.
-   *
-   * \param[in] append_space True to send a space after the field.
-   */
-  static void SendAnswerSpeed(bool append_space) {
-    SendAnswerParameter(kSpeedOptionShortName, GetSpeed(), append_space);
+  static void SendAnswerText(utl::CommandAnswer& answer) {
+    answer.PrintField(kTextOptionShortName, GetText());
   }
 };
 

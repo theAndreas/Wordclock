@@ -13,6 +13,7 @@
 #include "MsgParameterParser.h"
 #include "RealTimeClock.h"
 #include "WordclockPlatform.h"
+#include "utl/command/command_answer.h"
 #include "utl/status.h"
 
 /*! \brief The number of options in the parameter table of the time command. */
@@ -60,43 +61,33 @@ class MsgCmdTimeParser
       ParameterTableElementType(kMinuteOptionShortName, MsgParameter::ArgumentTypeType::kUint8),
       ParameterTableElementType(kSecondOptionShortName, MsgParameter::ArgumentTypeType::kUint8)};
 
-  void HandleParameter(char parameter_short_name, uint8_t argument) {
+  void HandleParameter(utl::CommandAnswer& answer, char parameter_short_name, uint8_t argument) {
     if (parameter_short_name == kHourOptionShortName) {
-      SetHour(argument);
+      SetHour(answer, argument);
     }
     if (parameter_short_name == kMinuteOptionShortName) {
-      SetMinute(argument);
+      SetMinute(answer, argument);
     }
     if (parameter_short_name == kSecondOptionShortName) {
-      SetSecond(argument);
+      SetSecond(answer, argument);
     }
   }
 
-  void SendAnswerHour(bool append_space) const {
-    SendAnswerParameter(kHourOptionShortName, time_.GetHour(), append_space);
-  }
-  void SendAnswerMinute(bool append_space) const {
-    SendAnswerParameter(kMinuteOptionShortName, time_.GetMinute(), append_space);
-  }
-  void SendAnswerSecond(bool append_space) const {
-    SendAnswerParameter(kSecondOptionShortName, time_.GetSecond(), append_space);
-  }
-
-  void SetHour(HourType hour) {
+  void SetHour(utl::CommandAnswer& answer, HourType hour) {
     utl::Status const status{time_.SetHour(hour)};
-    error_message::CheckStatusAndSend(kHourOptionShortName, status,
+    error_message::CheckStatusAndSend(answer, kHourOptionShortName, status,
                                       error_message::ErrorType::kValueOutOfBounds);
   }
 
-  void SetMinute(MinuteType minute) {
+  void SetMinute(utl::CommandAnswer& answer, MinuteType minute) {
     utl::Status const status{time_.SetMinute(minute)};
-    error_message::CheckStatusAndSend(kMinuteOptionShortName, status,
+    error_message::CheckStatusAndSend(answer, kMinuteOptionShortName, status,
                                       error_message::ErrorType::kValueOutOfBounds);
   }
 
-  void SetSecond(SecondType second) {
+  void SetSecond(utl::CommandAnswer& answer, SecondType second) {
     utl::Status const status{time_.SetSecond(second)};
-    error_message::CheckStatusAndSend(kSecondOptionShortName, status,
+    error_message::CheckStatusAndSend(answer, kSecondOptionShortName, status,
                                       error_message::ErrorType::kValueOutOfBounds);
   }
 
@@ -119,12 +110,14 @@ class MsgCmdTimeParser
    * \brief Sends the answer: the fields that follow the command number.
    *
    * It sends `H=<hour> M=<minute> S=<second>`: the time of the real-time clock, as Process() has
-   * read it back. A space follows each field but the last; MsgCmdParser ends the line.
+   * read it back. MsgCmdParser ends the line.
+   *
+   * \param[in,out] answer The answer of the command.
    */
-  void SendAnswer() const {
-    SendAnswerHour(true);
-    SendAnswerMinute(true);
-    SendAnswerSecond(false);
+  void SendAnswer(utl::CommandAnswer& answer) const {
+    answer.PrintField(kHourOptionShortName, time_.GetHour());
+    answer.PrintField(kMinuteOptionShortName, time_.GetMinute());
+    answer.PrintField(kSecondOptionShortName, time_.GetSecond());
   }
 
   /*!
@@ -133,7 +126,7 @@ class MsgCmdTimeParser
    * It writes the time to the real-time clock, and reads it back for the answer. It writes even
    * when the command carried no option, the time the parser was made with.
    */
-  void Process() {
+  void Process(utl::CommandAnswer& /*answer*/) {
     RealTimeClock::GetInstance().SetTime(time_);
     time_ = RealTimeClock::GetInstance().GetTime();
   }

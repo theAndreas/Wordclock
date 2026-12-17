@@ -12,11 +12,11 @@
 #include <stddef.h>
 
 #include "Communication/MessageParser/Base/msg_parameter_reader.h"
-#include "Communication/console.h"
 #include "Communication/string_tools.h"
 #include "MsgParameter.h"
 #include "utl/all_any_of.h"
 #include "utl/array.h"
+#include "utl/command/command_answer.h"
 #include "utl/flash_span.h"
 #include "utl/reference_wrapper.h"
 #include "utl/type_traits.h"
@@ -32,15 +32,19 @@
  * friend, hands its table and the parameter string to the constructor, and provides a hook for
  * each kind of option its table names, which is not virtual. The overlay parsers share one
  * `Derived`, MsgCmdOverlayParser, which provides the hooks for them.
- * - `HandleParameter(char, T)` takes the short name and the value of each number that was read
- *   without error, `T` being the type its table entry names.
- * - `HandleParameter(char, const char*, LengthType)` takes the short name of each string, a
- *   pointer to its first character and its length; see msg_parameter_reader::Parse().
+ * - `HandleParameter(utl::CommandAnswer&, char, T)` takes the short name and the value of each
+ *   number that was read without error, `T` being the type its table entry names.
+ * - `HandleParameter(utl::CommandAnswer&, char, const char*, LengthType)` takes the short name of
+ *   each string, a pointer to its first character and its length; see
+ *   msg_parameter_reader::Parse().
+ *
+ * Each takes the command's answer first, for an error of a value it cannot take, which stands in
+ * the line where its option was read; a hook that refuses none leaves it unnamed.
  *
  * A parser also offers a public constructor that takes the parameter string, `Process()`, which
- * carries out what the options asked for, and `SendAnswer()`, which sends the fields of the
- * answer, mostly through SendAnswerParameter(). MsgCmdParser makes the parser and calls Parse(),
- * `Process()` and `SendAnswer()`, in this order.
+ * carries out what the options asked for, and `SendAnswer()`, which prints the fields of the
+ * answer. MsgCmdParser makes the parser and calls Parse(), `Process()` and `SendAnswer()`, in this
+ * order, each with the command's utl::CommandAnswer.
  *
  * \tparam Derived The command parser that derives from this class.
  * \tparam ParameterTableSize The number of options in the parameter table.
@@ -63,9 +67,6 @@ class MsgParameterParser {
   using LengthType = string_tools::LengthType;
 
  protected:
-  /*! \brief The character between the short name and the value of an answer field, `=`. */
-  static constexpr char kOptionArgumentDelimiter{'='};
-
   /*!
    * \brief Makes a parser that reads `parameter` by `parameter_table`.
    *
@@ -119,30 +120,30 @@ class MsgParameterParser {
    * error rather than a quiet truncation.
    */
   template <ArgumentTypeType Type, typename T>
-  void HandleNumber(ArgumentType const& argument) {
+  void HandleNumber(ArgumentType const& argument, utl::CommandAnswer& answer) {
     if constexpr (IsArgumentTypeDeclared(Type)) {
       if (T const* const value{argument.value.template get_if<T>()}) {
-        Underlying().HandleParameter(argument.parameter.GetOptionShortName(), *value);
+        Underlying().HandleParameter(answer, argument.parameter.GetOptionShortName(), *value);
       }
     }
   }
 
   // Every type, whether switched on or not: msg_parameter_reader hands on none it does not read.
-  void HandleArgument(ArgumentType const& argument) {
-    HandleNumber<ArgumentTypeType::kChar, char>(argument);
-    HandleNumber<ArgumentTypeType::kUint8, uint8_t>(argument);
-    HandleNumber<ArgumentTypeType::kUint16, uint16_t>(argument);
-    HandleNumber<ArgumentTypeType::kUint32, uint32_t>(argument);
-    HandleNumber<ArgumentTypeType::kUint64, uint64_t>(argument);
-    HandleNumber<ArgumentTypeType::kInt8, int8_t>(argument);
-    HandleNumber<ArgumentTypeType::kInt16, int16_t>(argument);
-    HandleNumber<ArgumentTypeType::kInt32, int32_t>(argument);
-    HandleNumber<ArgumentTypeType::kInt64, int64_t>(argument);
-    HandleNumber<ArgumentTypeType::kFloat, float>(argument);
+  void HandleArgument(ArgumentType const& argument, utl::CommandAnswer& answer) {
+    HandleNumber<ArgumentTypeType::kChar, char>(argument, answer);
+    HandleNumber<ArgumentTypeType::kUint8, uint8_t>(argument, answer);
+    HandleNumber<ArgumentTypeType::kUint16, uint16_t>(argument, answer);
+    HandleNumber<ArgumentTypeType::kUint32, uint32_t>(argument, answer);
+    HandleNumber<ArgumentTypeType::kUint64, uint64_t>(argument, answer);
+    HandleNumber<ArgumentTypeType::kInt8, int8_t>(argument, answer);
+    HandleNumber<ArgumentTypeType::kInt16, int16_t>(argument, answer);
+    HandleNumber<ArgumentTypeType::kInt32, int32_t>(argument, answer);
+    HandleNumber<ArgumentTypeType::kInt64, int64_t>(argument, answer);
+    HandleNumber<ArgumentTypeType::kFloat, float>(argument, answer);
     if constexpr (IsArgumentTypeDeclared(ArgumentTypeType::kString)) {
       if (msg_parameter_reader::StringArgument const* const string{
               argument.value.template get_if<msg_parameter_reader::StringArgument>()}) {
-        Underlying().HandleParameter(argument.parameter.GetOptionShortName(), string->text,
+        Underlying().HandleParameter(answer, argument.parameter.GetOptionShortName(), string->text,
                                      string->length);
       }
     }
@@ -161,32 +162,14 @@ class MsgParameterParser {
    *        others to the derived parser's `HandleParameter()`.
    *
    * What is read, and in which order, is described at msg_parameter_reader::Parse().
-   */
-  void Parse() {
-    msg_parameter_reader::Parse(parameter_buffer_,
-                                utl::flash_span<ParameterTableElementType>{parameter_table_.get()},
-                                [this](ArgumentType const& argument) { HandleArgument(argument); });
-  }
-
-  /*!
-   * \brief Sends one field of the answer, such as `A=3`, with a space behind it.
    *
-   * It writes the short name, `=` and `value` to the console, and prints `value` as
-   * console::Print() prints its type.
-   *
-   * \tparam T The type of the value.
-   * \param[in] option_short_name The short name of the option the field answers.
-   * \param[in] value The value.
-   * \param[in] append_space False to leave out the space, for the last field before the line ends.
+   * \param[in,out] answer The answer of the command, which takes the errors.
    */
-  template <typename T>
-  static void SendAnswerParameter(char option_short_name, T value, bool append_space = true) {
-    console::Print(option_short_name);
-    console::Print(kOptionArgumentDelimiter);
-    console::Print(value);
-    if (append_space) {
-      console::Print(' ');
-    }
+  void Parse(utl::CommandAnswer& answer) {
+    msg_parameter_reader::Parse(
+        parameter_buffer_, utl::flash_span<ParameterTableElementType>{parameter_table_.get()},
+        [this, &answer](ArgumentType const& argument) { HandleArgument(argument, answer); },
+        answer);
   }
 };
 

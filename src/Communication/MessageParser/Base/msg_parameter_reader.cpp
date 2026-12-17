@@ -17,7 +17,9 @@
 
 #include "Communication.h"
 #include "Communication/error_message.h"
+#include "utl/command/command_answer.h"
 #include "utl/null_character.h"
+#include "utl/reference_wrapper.h"
 
 namespace msg_parameter_reader {
 namespace {
@@ -32,20 +34,25 @@ bool IsEndOfStringReached(char character) {
          ((character == Communication::GetEndOfMessageChar()) || (character == kOptionStartChar));
 }
 
-void HandleConvertResult(MsgParameter parameter, string_tools::ResultType result) {
+void HandleConvertResult(utl::CommandAnswer& answer, MsgParameter parameter,
+                         string_tools::ResultType result) {
   if (result == string_tools::ResultType::kNoValue) {
-    error_message::Send(parameter, error_message::ErrorType::kNoValueGiven);
+    error_message::Send(answer, parameter, error_message::ErrorType::kNoValueGiven);
   }
   if (result == string_tools::ResultType::kOverflow) {
-    error_message::Send(parameter, error_message::ErrorType::kValueOutOfBounds);
+    error_message::Send(answer, parameter, error_message::ErrorType::kValueOutOfBounds);
   }
 }
 
 // One reading of a parameter string, so that what every step needs is not handed down each.
 class Reader {
  public:
-  Reader(char const* parameter, utl::flash_span<MsgParameter> parameter_table, HandlerType handler)
-      : parameter_{parameter}, parameter_table_{parameter_table}, handler_{handler} {}
+  Reader(char const* parameter, utl::flash_span<MsgParameter> parameter_table, HandlerType handler,
+         utl::CommandAnswer& answer)
+      : parameter_{parameter},
+        parameter_table_{parameter_table},
+        handler_{handler},
+        answer_{answer} {}
 
   void Parse() {
     StateType state{StateType::kParse};
@@ -88,6 +95,7 @@ class Reader {
   char const* parameter_;
   utl::flash_span<MsgParameter> parameter_table_;
   HandlerType handler_;
+  utl::reference_wrapper<utl::CommandAnswer> answer_;
 
   /*
    * The parameter string is read by position up to its terminator, through these two alone. A
@@ -123,7 +131,8 @@ class Reader {
     if (FindParameter(option_short_name, parameter)) {
       return ParseArgument(parameter, GetArgument(position));
     }
-    error_message::Send(option_short_name, error_message::ErrorType::kParameterUnknown);
+    error_message::Send(answer_.get(), option_short_name,
+                        error_message::ErrorType::kParameterUnknown);
     return 0u;
   }
 
@@ -198,7 +207,7 @@ class Reader {
     PositionType position{0u};
     string_tools::ResultType const result{string_tools::StringTo(
         argument, position, read.value.template emplace<T>(), kArgumentNumberBase)};
-    HandleConvertResult(parameter, result);
+    HandleConvertResult(answer_.get(), parameter, result);
     if (result == string_tools::ResultType::kOk) {
       handler_(read);
     }
@@ -222,8 +231,8 @@ class Reader {
 }  // namespace
 
 void Parse(char const* parameter, utl::flash_span<MsgParameter> parameter_table,
-           HandlerType handler) {
-  Reader{parameter, parameter_table, handler}.Parse();
+           HandlerType handler, utl::CommandAnswer& answer) {
+  Reader{parameter, parameter_table, handler, answer}.Parse();
 }
 
 }  // namespace msg_parameter_reader

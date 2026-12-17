@@ -30,6 +30,7 @@
 #include "System.h"
 #include "WordclockPlatform.h"
 #include "utl/array.h"
+#include "utl/command/command_answer.h"
 #include "utl/null_character.h"
 #include "utl/span.h"
 #include "utl/status.h"
@@ -83,7 +84,8 @@ class MsgCmdNetworkParser
   bool password_given_{false};
   utl::Status status_{};
 
-  void HandleParameter(char parameter_short_name, char const* argument, PositionType length) {
+  void HandleParameter(utl::CommandAnswer& /*answer*/, char parameter_short_name,
+                       char const* argument, PositionType length) {
     if (parameter_short_name == kSsidShortName) {
       string_tools::StringCopy(utl::span<char>{ssid_.data(), Minimum(length, ssid_.size())},
                                argument);
@@ -131,20 +133,19 @@ class MsgCmdNetworkParser
    *
    * It sends `S=<name> Error=<error>`: it names the network and says whether there is one, and
    * never the pass phrase. `S` is the name System has stored, empty for a clock with no network.
-   * `Error` is 0, or 8 if the command was refused. A space follows each field but the last;
-   * MsgCmdParser ends the line.
+   * `Error` is 0, or 8 if the command was refused. MsgCmdParser ends the line.
+   *
+   * \param[in,out] answer The answer of the command.
    */
-  void SendAnswer() const {
+  void SendAnswer(utl::CommandAnswer& answer) const {
     utl::array<char, System::kSsidStringLength> stored_ssid{};
 
     // An empty name is a clock with no network, which is the state the access point
     // stands in for - the same empty field the status command answers with.
     (void)System::GetInstance().GetNetworkSsid(stored_ssid);
 
-    SendAnswerParameter(kSsidShortName, stored_ssid.data());
-    // Last field before the command parser ends the line, so no trailing
-    // separator space.
-    error_message::Send(status_, false);
+    answer.PrintField(kSsidShortName, stored_ssid.data());
+    error_message::Send(answer, status_);
   }
 
   /*!
@@ -158,7 +159,7 @@ class MsgCmdNetworkParser
    * both of those are a clock that goes quiet. So one alone is refused, and the stored pair is
    * left as it was. Without either it does nothing.
    */
-  void Process() {
+  void Process(utl::CommandAnswer& /*answer*/) {
     if (!ssid_given_ && !password_given_) {
       return;
     }

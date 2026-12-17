@@ -13,6 +13,7 @@
 
 #include "MsgCmdOverlayParser.h"
 #include "Overlays.h"
+#include "utl/command/command_answer.h"
 #include "utl/status.h"
 
 /*!
@@ -146,16 +147,9 @@ class MsgCmdOverlayDateParser : public MsgCmdOverlayParser<MsgCmdOverlayDatePars
   /*!
    * \brief Sends nothing: the answer of the date overlay command has no `T` field.
    *
-   * \param[in] append_space Not used.
+   * \param[in,out] answer Not used.
    */
-  static void SendAnswerText([[maybe_unused]] bool append_space) {}
-
-  /*!
-   * \brief Sends nothing, and is not called: MsgCmdOverlayParser sends the `S` field itself.
-   *
-   * \param[in] append_space Not used.
-   */
-  static void SendAnswerSpeedText([[maybe_unused]] bool append_space) {}
+  static void SendAnswerText([[maybe_unused]] utl::CommandAnswer& answer) {}
 };
 
 #endif  // WORDCLOCK_SRC_COMMUNICATION_MESSAGEPARSER_OVERLAY_MSGCMDOVERLAYDATEPARSER_H_

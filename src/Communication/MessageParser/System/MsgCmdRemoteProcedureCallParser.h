@@ -12,6 +12,7 @@
 #include "Communication/error_message.h"
 #include "MsgParameterParser.h"
 #include "WordclockPlatform.h"
+#include "utl/command/command_answer.h"
 #include "utl/status.h"
 
 /*! \brief The number of options in the parameter table of the remote procedure call command. */
@@ -186,7 +187,8 @@ class MsgCmdRemoteProcedureCallParser
   static constexpr ParameterTableType kParameterTable PROGMEM{
       ParameterTableElementType(kRemoteProcedureShortName, MsgParameter::ArgumentTypeType::kUint8)};
 
-  void HandleParameter(char parameter_short_name, uint8_t argument) {
+  void HandleParameter(utl::CommandAnswer& /*answer*/, char parameter_short_name,
+                       uint8_t argument) {
     if (parameter_short_name == kRemoteProcedureShortName) {
       rpc_id_ = static_cast<RpcIdType>(argument);
     }
@@ -206,9 +208,11 @@ class MsgCmdRemoteProcedureCallParser
    * \brief Sends the answer: the fields that follow the command number.
    *
    * It sends `RpcId=<id> Error=<error>`: the id of `-P`, and how the procedure went, as the class
-   * describes. A space follows each field but the last; MsgCmdParser ends the line.
+   * describes. MsgCmdParser ends the line.
+   *
+   * \param[in,out] answer The answer of the command.
    */
-  void SendAnswer() const;
+  void SendAnswer(utl::CommandAnswer& answer) const;
 
   /*!
    * \brief Completes the command once Parse() has read its options.
@@ -216,7 +220,7 @@ class MsgCmdRemoteProcedureCallParser
    * It runs the procedure of `-P`, and keeps for SendAnswer() whether it was carried out. An id
    * that is not a procedure runs nothing.
    */
-  void Process();
+  void Process(utl::CommandAnswer& /*answer*/);
 };
 
 #endif  // WORDCLOCK_SRC_COMMUNICATION_MESSAGEPARSER_SYSTEM_MSGCMDREMOTEPROCEDURECALLPARSER_H_

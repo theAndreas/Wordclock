@@ -13,6 +13,7 @@
 
 #include "Communication/string_tools.h"
 #include "MsgParameter.h"
+#include "utl/command/command_answer.h"
 #include "utl/flash_span.h"
 #include "utl/function_ref.h"
 #include "utl/variant.h"
@@ -132,9 +133,10 @@ using HandlerType = utl::function_ref<void(Argument const&)>;
  * \param[in] parameter The parameter string, terminated by a null character.
  * \param[in] parameter_table The parameter table of the command, which lies in flash on the AVR.
  * \param[in] handler What takes each option that was read.
+ * \param[in,out] answer The answer of the command, which takes the errors.
  */
 void Parse(char const* parameter, utl::flash_span<MsgParameter> parameter_table,
-           HandlerType handler);
+           HandlerType handler, utl::CommandAnswer& answer);
 
 }  // namespace msg_parameter_reader
 

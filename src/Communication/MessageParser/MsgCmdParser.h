@@ -12,7 +12,6 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#include "Communication/console.h"
 #include "Communication/error_message.h"
 #include "Message.h"
 #include "Overlays.h"
@@ -65,11 +64,6 @@ class MsgCmdParser {
  private:
   static char const kCommandParameterDelimiter{' '};
   utl::reference_wrapper<Message const> incoming_message_;
-
-  static void SendAnswer(CommandType command) {
-    console::Print(utl::to_underlying(command));
-    console::Print(kCommandParameterDelimiter);
-  }
 
   static bool IsDecimalDigit(char character) { return (character >= '0') && (character <= '9'); }
   static uint8_t ToDigitValue(char character) { return static_cast<uint8_t>(character - '0'); }
@@ -138,11 +132,11 @@ class MsgCmdParser {
    * from its first space on, the space included. A message without a space has an empty one:
    * `9-A3` is command 9 without an option, as `9` is.
    *
-   * A command is answered with its number and a space. Then its parser is made from the
-   * parameter string and run through MsgParameterParser::Parse(), `Process()` and
-   * `SendAnswer()`, in this order: the errors of the options come first, as they are read, and
-   * the fields of the answer behind them, as in `12 Error=3:V V=...`. CommandType::kNone is
-   * answered with `Error=2`, error_message::ErrorType::kWrongCommand, and no number. Either way
+   * A command is answered with its number. Then its parser is made from the parameter string
+   * and run through MsgParameterParser::Parse(), `Process()` and `SendAnswer()`, in this order:
+   * the errors of the options come first, as they are read, and the fields of the answer behind
+   * them, as in `12 Error=3:V V=...`, each part apart by a space. CommandType::kNone is answered
+   * with `Error=2`, error_message::ErrorType::kWrongCommand, and no number. Either way
    * console::PrintLine() ends the line.
    */
   void Parse();

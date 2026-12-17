@@ -29,6 +29,7 @@
 #include "System.h"
 #include "WordclockPlatform.h"
 #include "utl/array.h"
+#include "utl/command/command_answer.h"
 #include "utl/null_character.h"
 #include "utl/span.h"
 #include "utl/string_view.h"
@@ -80,7 +81,8 @@ class MsgCmdConsoleParser
    * Copied with its length rather than read to the end of the line, as it was: the argument is
    * not terminated in the parameter string, and 16 -Psecret -A1 stored "secret -A1".
    */
-  void HandleParameter(char parameter_short_name, char const* argument, PositionType length) {
+  void HandleParameter(utl::CommandAnswer& /*answer*/, char parameter_short_name,
+                       char const* argument, PositionType length) {
     if (parameter_short_name == kPasswordShortName) {
       string_tools::StringCopy(utl::span<char>{password_.data(), Minimum(length, password_.size())},
                                argument);
@@ -113,13 +115,13 @@ class MsgCmdConsoleParser
   /*!
    * \brief Sends the answer: the fields that follow the command number.
    *
-   * It sends `A=<0|1>`: whether a password is set, and never which one. A space follows each
-   * field but the last; MsgCmdParser ends the line.
+   * It sends `A=<0|1>`: whether a password is set, and never which one. MsgCmdParser ends the
+   * line.
+   *
+   * \param[in,out] answer The answer of the command.
    */
-  static void SendAnswer() {
-    SendAnswerParameter(kProtectedShortName,
-                        static_cast<uint8_t>(System::GetInstance().IsConsoleProtected() ? 1u : 0u),
-                        false);
+  static void SendAnswer(utl::CommandAnswer& answer) {
+    answer.PrintField(kProtectedShortName, uint8_t{System::GetInstance().IsConsoleProtected()});
   }
 
   /*!
@@ -128,7 +130,7 @@ class MsgCmdConsoleParser
    * It stores the password of `-P`, the empty one of `16 -P` included, which clears it. Without
    * `-P` nothing is stored, so `16` alone only asks.
    */
-  void Process() const {
+  void Process(utl::CommandAnswer& /*answer*/) const {
     if (password_given_) {
       System::GetInstance().SetConsolePassword(password_.data());
     }

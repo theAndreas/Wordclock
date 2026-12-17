@@ -14,6 +14,7 @@
 #include "MsgParameterParser.h"
 #include "Scheduler.h"
 #include "WordclockPlatform.h"
+#include "utl/command/command_answer.h"
 #include "utl/status.h"
 #include "utl/utility.h"
 
@@ -87,7 +88,8 @@ class MsgCmdAnimationParser
       ParameterTableElementType(kSpeedOptionShortName, MsgParameter::ArgumentTypeType::kUint8),
       ParameterTableElementType(kFavouriteOptionShortName, MsgParameter::ArgumentTypeType::kUint8)};
 
-  void HandleParameter(char parameter_short_name, uint8_t argument) {
+  void HandleParameter(utl::CommandAnswer& /*answer*/, char parameter_short_name,
+                       uint8_t argument) {
     if (parameter_short_name == kAnimationOptionShortName) {
       animation_id_ = static_cast<Animations::AnimationIdType>(argument);
       animation_given_ = true;
@@ -106,53 +108,28 @@ class MsgCmdAnimationParser
     }
   }
 
-  static void SendAnswerAnimation(bool append_space) {
-    SendAnswerParameter(kAnimationOptionShortName,
-                        utl::to_underlying(Animations::GetInstance().GetAnimation()), append_space);
-  }
-
-  static void SendAnswerMode(bool append_space) {
-    SendAnswerParameter(kModeOptionShortName,
-                        utl::to_underlying(Animations::GetInstance().GetMode()), append_space);
-  }
-
-  static void SendAnswerSpeed(bool append_space) {
-    AnimationIdType const animation{Animations::GetInstance().GetAnimation()};
-    uint8_t const task_cycle{Animations::GetInstance().GetTaskCycle(animation)};
-    SendAnswerParameter(kSpeedOptionShortName, Scheduler::ConvertTaskCycleToSpeed(task_cycle),
-                        append_space);
-  }
-
-  void SetAnimation() const {
+  void SetAnimation(utl::CommandAnswer& answer) const {
     utl::Status const status{Animations::GetInstance().SetAnimation(animation_id_)};
-    error_message::CheckStatusAndSend(kAnimationOptionShortName, status,
+    error_message::CheckStatusAndSend(answer, kAnimationOptionShortName, status,
                                       error_message::ErrorType::kValueOutOfBounds);
   }
 
-  void SetMode() const {
+  void SetMode(utl::CommandAnswer& answer) const {
     utl::Status const status{Animations::GetInstance().SetMode(mode_)};
-    error_message::CheckStatusAndSend(kModeOptionShortName, status,
+    error_message::CheckStatusAndSend(answer, kModeOptionShortName, status,
                                       error_message::ErrorType::kValueOutOfBounds);
   }
 
-  static void SendAnswerFavourite(bool append_space) {
-    /* The flag of the selected animation, not of the one a mode is running */
-    AnimationIdType const animation{Animations::GetInstance().GetAnimation()};
-    uint8_t const favourite{
-        static_cast<uint8_t>(Animations::GetInstance().IsFavourite(animation) ? 1u : 0u)};
-    SendAnswerParameter(kFavouriteOptionShortName, favourite, append_space);
-  }
-
-  void SetFavourite() const {
+  void SetFavourite(utl::CommandAnswer& answer) const {
     utl::Status const status{Animations::GetInstance().SetFavourite(animation_id_, favourite_)};
-    error_message::CheckStatusAndSend(kFavouriteOptionShortName, status,
+    error_message::CheckStatusAndSend(answer, kFavouriteOptionShortName, status,
                                       error_message::ErrorType::kValueOutOfBounds);
   }
 
-  void SetClockTaskCycle() const {
+  void SetClockTaskCycle(utl::CommandAnswer& answer) const {
     utl::Status const status{Animations::GetInstance().SetTaskCycle(
         animation_id_, Scheduler::ConvertSpeedToTaskCycle(speed_))};
-    error_message::CheckStatusAndSend(kSpeedOptionShortName, status,
+    error_message::CheckStatusAndSend(answer, kSpeedOptionShortName, status,
                                       error_message::ErrorType::kValueOutOfBounds);
   }
 
@@ -180,14 +157,20 @@ class MsgCmdAnimationParser
    * \brief Sends the answer: the fields that follow the command number.
    *
    * It sends `A=<id> M=<mode> F=<0|1> S=<speed>`: the selected animation, the mode, and whether
-   * the selected animation is a favourite and at which speed it runs. A space follows each field
-   * but the last; MsgCmdParser ends the line.
+   * the selected animation is a favourite and at which speed it runs: of the selected animation,
+   * not of the one a mode is running. MsgCmdParser ends the line.
+   *
+   * \param[in,out] answer The answer of the command.
    */
-  static void SendAnswer() {
-    SendAnswerAnimation(true);
-    SendAnswerMode(true);
-    SendAnswerFavourite(true);
-    SendAnswerSpeed(false);
+  static void SendAnswer(utl::CommandAnswer& answer) {
+    Animations const& animations{Animations::GetInstance()};
+    AnimationIdType const animation{animations.GetAnimation()};
+    uint8_t const task_cycle{animations.GetTaskCycle(animation)};
+
+    answer.PrintField(kAnimationOptionShortName, utl::to_underlying(animation));
+    answer.PrintField(kModeOptionShortName, utl::to_underlying(animations.GetMode()));
+    answer.PrintField(kFavouriteOptionShortName, uint8_t{animations.IsFavourite(animation)});
+    answer.PrintField(kSpeedOptionShortName, Scheduler::ConvertTaskCycleToSpeed(task_cycle));
   }
 
   /*!
@@ -196,20 +179,22 @@ class MsgCmdAnimationParser
    * It applies the options the command carried: `-A` first, as `-F` and `-S` address the
    * animation it selects, then `-M`, `-F` and `-S`. Each one that Animations refuses is answered
    * with `Error=4:<option>`.
+   *
+   * \param[in,out] answer The answer of the command, which takes the refusals.
    */
-  void Process() const {
+  void Process(utl::CommandAnswer& answer) const {
     /* The animation first, since -F and -S address the one it selects */
     if (animation_given_) {
-      SetAnimation();
+      SetAnimation(answer);
     }
     if (mode_given_) {
-      SetMode();
+      SetMode(answer);
     }
     if (favourite_given_) {
-      SetFavourite();
+      SetFavourite(answer);
     }
     if (speed_given_) {
-      SetClockTaskCycle();
+      SetClockTaskCycle(answer);
     }
   }
 };
