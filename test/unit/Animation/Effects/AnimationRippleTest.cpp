@@ -8,43 +8,16 @@
 #include <gtest/gtest.h>
 #include <stdint.h>
 
-#include <algorithm>
-
 #include "Animation.h"
 #include "AnimationError.h"
 #include "Animations.h"
 #include "ClockError.h"
 #include "Display.h"
 #include "test/support/clock_face.h"
+#include "test/support/fixtures/unit/Animation/Effects/AnimationRippleFixture.h"
 #include "test/support/printers.h"
 
 namespace {
-
-// Whether the pixel at `index` is lit in `pixels`.
-bool IsLit(PixelBufferType const& pixels, uint8_t index) {
-  return (pixels[index].GetRed() != 0u) || (pixels[index].GetGreen() != 0u) ||
-         (pixels[index].GetBlue() != 0u);
-}
-
-// The square of the distance of a pixel from the centre of the display, in half pixels.
-unsigned DistanceSquared(uint8_t index) {
-  int const columns{static_cast<int>(DISPLAY_NUMBER_OF_COLUMNS)};
-  int const rows{static_cast<int>(DISPLAY_NUMBER_OF_ROWS)};
-  int const column{index % columns};
-  int const row{index / columns};
-  int const dx{(2 * column) - (columns - 1)};
-  int const dy{(2 * row) - (rows - 1)};
-  return static_cast<unsigned>((dx * dx) + (dy * dy));
-}
-
-// The largest square of a distance from the centre over every pixel of the display.
-unsigned LargestDistanceSquared() {
-  unsigned largest{0u};
-  for (uint8_t index{0u}; index < PIXELS_NUMBER_OF_PIXELS; index++) {
-    largest = std::max(largest, DistanceSquared(index));
-  }
-  return largest;
-}
 
 /*!
  * Test that after each step the display shows the new time inside the ring, the ring lit, and the
@@ -56,7 +29,7 @@ unsigned LargestDistanceSquared() {
  * - The pixels beyond the ring still show the previous time.
  * - The step after the ring has passed the corners ends it, on the new time.
  */
-TEST(AnimationRippleTest, LeavesTheNewTimeInsideARingThatTravelsOut) {
+TEST_F(AnimationRippleTest, LeavesTheNewTimeInsideARingThatTravelsOut) {
   AnimationRipple ripple;
   ripple.Init();
 
@@ -72,17 +45,17 @@ TEST(AnimationRippleTest, LeavesTheNewTimeInsideARingThatTravelsOut) {
         << "step " << step << " must leave the ring on the display";
     PixelBufferType const now{ReadPixels()};
     unsigned const inner{step * step};
-    unsigned const outer{(step + 2u) * (step + 2u)};
+    unsigned const outer{(step + kRingWidth) * (step + kRingWidth)};
     for (uint8_t index{0u}; index < PIXELS_NUMBER_OF_PIXELS; index++) {
       unsigned const distance{DistanceSquared(index)};
       if (distance < inner) {
-        EXPECT_EQ(IsLit(now, index), IsLit(target, index))
+        EXPECT_EQ(IsPixelLit(now, index), IsPixelLit(target, index))
             << "step " << step << ", pixel " << +index << " inside must show the new time";
       } else if (distance < outer) {
-        EXPECT_TRUE(IsLit(now, index))
+        EXPECT_TRUE(IsPixelLit(now, index))
             << "step " << step << ", pixel " << +index << " of the ring must be lit";
       } else {
-        EXPECT_EQ(IsLit(now, index), IsLit(previous, index))
+        EXPECT_EQ(IsPixelLit(now, index), IsPixelLit(previous, index))
             << "step " << step << ", pixel " << +index << " outside must show the previous time";
       }
     }
@@ -98,7 +71,7 @@ TEST(AnimationRippleTest, LeavesTheNewTimeInsideARingThatTravelsOut) {
 /*!
  * Test that Animations runs the ripple, as animation of its own, to the new time.
  */
-TEST(AnimationRippleTest, RunsAsAnAnimationToTheNewTime) {
+TEST_F(AnimationRippleTest, RunsAsAnAnimationToTheNewTime) {
   Animations& animations{Animations::GetInstance()};
 
   StartFromADefaultDisplay();
@@ -122,7 +95,7 @@ TEST(AnimationRippleTest, RunsAsAnAnimationToTheNewTime) {
  * - An invalid time: kInvalidTime, and the ripple stays idle.
  * - A newer time while it runs: kBusy, and it ends on the newer time all the same.
  */
-TEST(AnimationRippleTest, RefusesAnInvalidTimeAndEndsOnTheNewest) {
+TEST_F(AnimationRippleTest, RefusesAnInvalidTimeAndEndsOnTheNewest) {
   AnimationRipple ripple;
   ripple.Init();
 

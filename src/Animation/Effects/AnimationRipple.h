@@ -63,6 +63,12 @@ class AnimationRipple : public Animation {
   void Task();
 
  private:
+  /* The squares of the inner and the outer radius of the ring, in half pixels */
+  struct RingType {
+    unsigned inner;
+    unsigned outer;
+  };
+
   /* The width of the ring, in half pixels: one pixel, so that the ring is closed */
   static constexpr uint8_t kRingWidth{2u};
 
@@ -72,6 +78,8 @@ class AnimationRipple : public Animation {
 
   void Reset();
   void SetTimeTask();
+  [[nodiscard]] bool DrawPixel(uint8_t column, uint8_t row, RingType ring) const;
+  static RingType ToRing(uint8_t radius);
   static unsigned DistanceSquared(uint8_t column, uint8_t row);
 };
 

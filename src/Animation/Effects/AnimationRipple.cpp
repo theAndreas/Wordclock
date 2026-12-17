@@ -44,31 +44,14 @@ void AnimationRipple::Reset() {
 }
 
 void AnimationRipple::SetTimeTask() {
-  /*
-   * Compared as squares, so that no root is taken: a pixel lies inside the ring if the square of
-   * its distance is below the square of the inner radius.
-   */
-  unsigned const inner{static_cast<unsigned>(radius_) * radius_};
-  unsigned const outer_radius{static_cast<unsigned>(radius_) + kRingWidth};
-  unsigned const outer{outer_radius * outer_radius};
+  RingType const ring{ToRing(radius_)};
   bool is_any_outside{false};
 
   for (uint_fast8_t row{0u}; row < DISPLAY_NUMBER_OF_ROWS; row++) {
     for (uint_fast8_t column{0u}; column < DISPLAY_NUMBER_OF_COLUMNS; column++) {
-      auto const column_index{static_cast<uint8_t>(column)};
-      auto const row_index{static_cast<uint8_t>(row)};
-      unsigned const distance{DistanceSquared(column_index, row_index)};
-
-      if (distance < inner) {
-        (void)TurnPixelToClockWords(clock_words_table_,
-                                    Display::ColumnAndRowToIndex(column_index, row_index));
-      } else {
-        is_any_outside = true;
-        if (distance < outer) {
-          // On the grid, as the loops walk it: the write cannot fail.
-          (void)Display::GetInstance().SetPixel(column_index, row_index);
-        }
-      }
+      bool const is_outside{
+          DrawPixel(static_cast<uint8_t>(column), static_cast<uint8_t>(row), ring)};
+      is_any_outside = is_any_outside || is_outside;
     }
   }
 
@@ -77,6 +60,29 @@ void AnimationRipple::SetTimeTask() {
   } else {
     FinishWithClockWords(clock_words_table_);
   }
+}
+
+bool AnimationRipple::DrawPixel(uint8_t column, uint8_t row, RingType ring) const {
+  unsigned const distance{DistanceSquared(column, row)};
+
+  if (distance < ring.inner) {
+    (void)TurnPixelToClockWords(clock_words_table_, Display::ColumnAndRowToIndex(column, row));
+    return false;
+  }
+  if (distance < ring.outer) {
+    // On the grid, as the caller walks it: the write cannot fail.
+    (void)Display::GetInstance().SetPixel(column, row);
+  }
+  return true;
+}
+
+AnimationRipple::RingType AnimationRipple::ToRing(uint8_t radius) {
+  /*
+   * Squares, so that no root is taken: a pixel lies inside the ring if the square of its distance
+   * is below the square of the inner radius.
+   */
+  unsigned const outer_radius{static_cast<unsigned>(radius) + kRingWidth};
+  return RingType{static_cast<unsigned>(radius) * radius, outer_radius * outer_radius};
 }
 
 unsigned AnimationRipple::DistanceSquared(uint8_t column, uint8_t row) {
