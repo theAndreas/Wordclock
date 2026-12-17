@@ -16,6 +16,7 @@
 #include "AnimationCrossfade.h"
 #include "AnimationCube.h"
 #include "AnimationCursor.h"
+#include "AnimationDissolve.h"
 #include "AnimationDrop.h"
 #include "AnimationExplodePixels.h"
 #include "AnimationExplodeWords.h"
@@ -54,6 +55,7 @@
 #define ANIMATIONS_SUPPORT_COLLAPSE 1       /*!< Whether Collapse is built in. */
 #define ANIMATIONS_SUPPORT_MORPH 1          /*!< Whether Morph is built in. */
 #define ANIMATIONS_SUPPORT_CROSSFADE 1      /*!< Whether Crossfade is built in. */
+#define ANIMATIONS_SUPPORT_DISSOLVE 1       /*!< Whether Dissolve is built in. */
 
 /*!
  * \brief The task cycle every animation starts with, in scheduler ticks: the speed 246 of the
@@ -143,6 +145,9 @@ class Animations {
 #if ANIMATIONS_SUPPORT_CROSSFADE
     kCrossfade, /*!< Crossfade, AnimationCrossfade. */
 #endif
+#if ANIMATIONS_SUPPORT_DISSOLVE
+    kDissolve, /*!< Dissolve, AnimationDissolve. */
+#endif
     kNumberOfAnimations /*!< The number of ids, kNone included; not an animation. */
   };
 
@@ -226,6 +231,9 @@ class Animations {
 #endif
 #if ANIMATIONS_SUPPORT_CROSSFADE
       , AnimationCrossfade
+#endif
+#if ANIMATIONS_SUPPORT_DISSOLVE
+      , AnimationDissolve
 #endif
       >;
   // clang-format on

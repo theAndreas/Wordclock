@@ -37,16 +37,18 @@ bool Animation::IsPixelPartOfClockWords(ClockWords::WordsListType const clock_wo
 }
 
 uint8_t Animation::SelectByTime(uint8_t hour, uint8_t minute, uint8_t number_of_values) {
+  return ScaleHash(HashTime(hour, minute), number_of_values);
+}
+
+uint8_t Animation::HashTime(uint8_t hour, uint8_t minute) {
   /*
    * Lets an animation vary from minute to minute without keeping a random generator
    * of its own. A plain modulo of the minute would not do, because it walks through
    * the values in a fixed order; two multiplications with an xor fold in between
    * scatter them as a random generator would.
    */
-  uint8_t hash{static_cast<uint8_t>(((hour * kMinutesPerHour) + minute) * kSelectHashFactor)};
-  hash = static_cast<uint8_t>(FoldHash(hash) * kSelectHashFactor);
-
-  return ScaleHash(hash, number_of_values);
+  uint8_t const hash{static_cast<uint8_t>(((hour * kMinutesPerHour) + minute) * kSelectHashFactor)};
+  return static_cast<uint8_t>(FoldHash(hash) * kSelectHashFactor);
 }
 
 void Animation::FinishWithClockWords(ClockWords::WordsListType const& clock_words_table) {

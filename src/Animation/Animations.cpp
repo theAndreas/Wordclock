@@ -261,6 +261,11 @@ void Animations::EmplaceAnimation(AnimationIdType animation_id) {
       animations_.emplace<AnimationCrossfade>();
       break;
 #endif
+#if ANIMATIONS_SUPPORT_DISSOLVE
+    case AnimationIdType::kDissolve:
+      animations_.emplace<AnimationDissolve>();
+      break;
+#endif
     case AnimationIdType::kNumberOfAnimations:
       // Not an animation, which the callers check for; none rather than an id without its type
       current_animation_id_ = AnimationIdType::kNone;

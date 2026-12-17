@@ -138,6 +138,18 @@ class Animation {
    */
   static uint8_t SelectByTime(uint8_t hour, uint8_t minute, uint8_t number_of_values);
 
+  /*!
+   * \brief Returns a hash of `hour` and `minute`, from 0 to 255, the one SelectByTime() scales.
+   *
+   * For an animation that needs the whole byte rather than a value below a number, such as a
+   * seed to vary an order of its own.
+   *
+   * \param[in] hour The hour.
+   * \param[in] minute The minute.
+   * \return The hash.
+   */
+  static uint8_t HashTime(uint8_t hour, uint8_t minute);
+
  public:
   /*! \brief Makes an animation in the state StateType::kNone, before its `Init()`. */
   constexpr Animation() = default;
