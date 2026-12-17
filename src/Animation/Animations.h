@@ -28,8 +28,7 @@
 #include "AnimationTeletype.h"
 #include "AnimationWipe.h"
 #include "utl/array.h"
-#include "utl/bit.h"
-#include "utl/limits.h"
+#include "utl/bitset.h"
 #include "utl/status.h"
 #include "utl/utility.h"
 #include "utl/variant.h"
@@ -226,18 +225,14 @@ class Animations {
   /* Half the bits of random_state_, whose high byte is folded onto its low one first */
   static constexpr uint8_t kStateHalfBits{8u};
 
-  static_assert(kNumberOfAnimations <= utl::numeric_limits<uint16_t>::digits,
-                "Animations: too many animations for the favourites bit mask, please widen it");
+  /* One bit per animation id */
+  using FavouritesType = utl::bitset<kNumberOfAnimations>;
 
-  /*
-   * One bit per animation id, bit 0 of AnimationIdType::kNone stays unused.
-   * Made in 32 bits rather than 16: there are sixteen animations, and the mask of bit
-   * sixteen does not fit a uint16_t - in an int as wide, on every AVR, it came out empty
-   * and silently left no animation a favourite.
-   */
-  static constexpr uint16_t kAllFavourites{static_cast<uint16_t>(utl::Bit<uint32_t>::ReadBitGroup(
-      utl::Bit<uint32_t>::ToMask(kNumberOfAnimations) - 1u,
-      utl::Bit<uint32_t>::Invert(utl::Bit<uint32_t>::ToMask(kFirstAnimation) - 1u)))};
+  static_assert(
+      utl::to_underlying(AnimationIdType::kNone) == 0u,
+      "Animations: kAllFavourites leaves bit 0 out, which has to be AnimationIdType::kNone");
+  /* Every animation a favourite, as a new clock has them, and bit 0 left out as no animation */
+  static constexpr FavouritesType kAllFavourites{~FavouritesType{1u}};
 
   utl::array<uint8_t, kNumberOfAnimations> task_cycles_{};
   /* What the user selected, used as it is in ModeType::kFixed */
@@ -246,7 +241,7 @@ class Animations {
   AnimationIdType current_animation_id_{AnimationIdType::kNone};
   ModeType mode_{ModeType::kFixed};
   /* Animations the selecting modes may pick, all of them until told otherwise */
-  utl::Bit<uint16_t> favourites_{kAllFavourites};
+  FavouritesType favourites_{kAllFavourites};
   uint16_t random_state_{0u};
   AnimationsType animations_;
 
@@ -413,7 +408,7 @@ class Animations {
    */
   void ResetToDefaults() {
     task_cycles_.fill(kTaskCycleInitValue);
-    favourites_.set_value(kAllFavourites);
+    favourites_ = kAllFavourites;
     // Both are valid by construction, so neither answer can say anything a caller of
     // ResetToDefaults() could act on.
     SetAnimation(AnimationIdType::kNone);

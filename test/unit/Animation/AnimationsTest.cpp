@@ -244,6 +244,27 @@ TEST(AnimationsTest, RefusesEachBadSettingWithItsCode) {
 }
 
 /*!
+ * Test that putting the animations back to how a new clock has them makes every animation a
+ * favourite again, the last one among them, and leaves "none" out: the favourites are one bit per
+ * id, and the bits at the two ends are the ones a mask of the wrong width gets wrong.
+ */
+TEST(AnimationsTest, MakesEveryAnimationAFavouriteAgainOnReset) {
+  Animations& animations{Animations::GetInstance()};
+  auto const last{static_cast<Animations::AnimationIdType>(Animations::kNumberOfAnimations - 1u)};
+
+  animations.SetFavourite(FirstAnimation(), false);
+  animations.SetFavourite(last, false);
+  animations.ResetToDefaults();
+
+  for (uint8_t id{1u}; id < Animations::kNumberOfAnimations; id++) {
+    EXPECT_TRUE(animations.IsFavourite(static_cast<Animations::AnimationIdType>(id)))
+        << "animation " << static_cast<int>(id) << " must be a favourite again";
+  }
+  EXPECT_FALSE(animations.IsFavourite(Animations::AnimationIdType::kNone))
+      << "\"none\" is no animation, and never a favourite";
+}
+
+/*!
  * Test that modes 1 and 2 animate a word change with animation 0 selected, which is how a clock
  * comes: -A and -M are independent. DisplayManager asked for the selection alone and drew the time
  * without one.

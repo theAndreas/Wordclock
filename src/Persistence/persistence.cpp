@@ -28,6 +28,7 @@
 #include "utl/array.h"
 #include "utl/bit.h"
 #include "utl/byte.h"
+#include "utl/limits.h"
 #include "utl/span.h"
 
 namespace persistence {
@@ -133,6 +134,12 @@ constexpr uint8_t kSettingsVersion{5u};
 static_assert(sizeof(SettingsType) <= Storage::kCapacity,
               "Persistence: the settings no longer fit the store, please raise STORAGE_CAPACITY on "
               "every platform");
+// A bit of animation_favourites per animation id: a further animation widens the field, and with
+// it the format, kSettingsVersion.
+static_assert(Animations::kNumberOfAnimations <=
+                  utl::numeric_limits<decltype(SettingsType::animation_favourites)>::digits,
+              "Persistence: the favourites no longer fit animation_favourites, please widen it "
+              "and raise kSettingsVersion");
 
 /*
  * What was last written, so Task() can tell a changed setting from an unchanged one

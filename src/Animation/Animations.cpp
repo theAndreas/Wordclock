@@ -314,15 +314,6 @@ Animations::AnimationIdType Animations::CalcNextAnimation() const {
   return animation_id_;
 }
 
-uint8_t Animations::NumberOfFavourites() const {
-  uint8_t count{0u};
-
-  for (uint_fast8_t animation_id{kFirstAnimation}; animation_id < kNumberOfAnimations;
-       animation_id++) {
-    if (IsFavourite(static_cast<AnimationIdType>(animation_id))) {
-      count++;
-    }
-  }
-
-  return count;
-}
+// Bit 0, AnimationIdType::kNone, is never set, so every bit counted is an animation; and there are
+// no more than kNumberOfAnimations, which is a uint8_t.
+uint8_t Animations::NumberOfFavourites() const { return static_cast<uint8_t>(favourites_.count()); }
