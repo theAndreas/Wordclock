@@ -21,6 +21,9 @@
 #include "ColorCycle.h"
 #include "MsgParameterParser.h"
 #include "WordclockPlatform.h"
+#include "utl/command/command_answer.h"
+#include "utl/command/option.h"
+#include "utl/string_view.h"
 
 /*! \brief The number of options in the parameter table of the colour cycle command. */
 constexpr size_t kMsgCmdColorCycleParserParameterTableSize{2u};
@@ -57,8 +60,8 @@ class MsgCmdColorCycleParser
   static constexpr char kHueShortName{'H'};
 
   static constexpr ParameterTableType kParameterTable PROGMEM{
-      ParameterTableElementType(kActiveShortName, MsgParameter::ArgumentTypeType::kUint8),
-      ParameterTableElementType(kSpeedShortName, MsgParameter::ArgumentTypeType::kUint8)};
+      ParameterTableElementType{kActiveShortName, utl::OptionType::kUint8},
+      ParameterTableElementType{kSpeedShortName, utl::OptionType::kUint8}};
 
   /*
    * Collected rather than applied where it arrives, and applied after the speed: switching
@@ -68,7 +71,8 @@ class MsgCmdColorCycleParser
   bool active_{false};
   bool active_given_{false};
 
-  void HandleParameter(char parameter_short_name, uint8_t argument) {
+  void HandleParameter(utl::CommandAnswer& /*answer*/, char parameter_short_name,
+                       uint8_t argument) {
     if (parameter_short_name == kActiveShortName) {
       active_ = (argument != 0u);
       active_given_ = true;
@@ -80,30 +84,28 @@ class MsgCmdColorCycleParser
 
  public:
   /*!
-   * \brief Makes the parser for the options in `parameter`.
+   * \brief Makes the parser for `options`.
    *
-   * \param[in] parameter The parameter string, terminated by a null character; the parser keeps the
-   *                      pointer and reads it in Parse().
+   * \param[in] options The options of the command, a view into its message, which outlives the
+   *                    parser: it reads them in Parse().
    */
-  explicit constexpr MsgCmdColorCycleParser(char const* parameter)
-      : MsgParameterParser{kParameterTable, parameter} {}
+  explicit constexpr MsgCmdColorCycleParser(utl::string_view options)
+      : MsgParameterParser{kParameterTable, options} {}
 
   /*!
    * \brief Sends the answer: the fields that follow the command number.
    *
    * It sends `A=<0|1> S=<ticks> H=<hue>`: whether the cycle runs, its ticks per step, and the
-   * hue it has reached, one of 256 steps round the wheel. A space follows each field but the
-   * last; MsgCmdParser ends the line.
+   * hue it has reached, one of 256 steps round the wheel. MsgCmdParser ends the line.
+   *
+   * \param[in,out] answer The answer of the command.
    */
-  static void SendAnswer() {
+  static void SendAnswer(utl::CommandAnswer& answer) {
     ColorCycle const& color_cycle{ColorCycle::GetInstance()};
 
-    SendAnswerParameter(kActiveShortName,
-                        static_cast<uint8_t>(color_cycle.GetIsActive() ? 1u : 0u));
-    SendAnswerParameter(kSpeedShortName, color_cycle.GetTaskCycle());
-    // Last field before the command parser ends the line, so no trailing
-    // separator space.
-    SendAnswerParameter(kHueShortName, color_cycle.GetHue(), false);
+    answer.PrintField(kActiveShortName, uint8_t{color_cycle.GetIsActive()});
+    answer.PrintField(kSpeedShortName, color_cycle.GetTaskCycle());
+    answer.PrintField(kHueShortName, color_cycle.GetHue());
   }
 
   /*!
@@ -112,7 +114,7 @@ class MsgCmdColorCycleParser
    * It starts or stops the cycle as `-A` asks, after `-S` has been applied. Without `-A` it does
    * nothing.
    */
-  void Process() const {
+  void Process(utl::CommandAnswer& /*answer*/) const {
     if (active_given_) {
       ColorCycle::GetInstance().SetIsActive(active_);
     }

@@ -11,24 +11,24 @@
 
 #include <stdint.h>
 
-#include "MsgParameter.h"
+#include "utl/command/command_answer.h"
 #include "utl/status.h"
 
 /*!
- * \brief The error answer: writes `Error=` and an error code to the console, alone, with the short
- *        name of the option it is about, or behind the id of the call that refused.
+ * \brief The error answer: `Error=` and an error code, alone, with the short name of the option it
+ *        is about, or behind the id of the call that refused.
  *
- * Every function writes straight to the console. The answer takes one of three forms, CODE being
- * the number of the ErrorType, NAME the short name of the option and ID the number of the ApiType:
- * - `Error=CODE`, from Send(ErrorType, bool) and Send(utl::Status const&, bool);
- * - `Error=CODE:NAME`, from Send(char, ErrorType, bool), Send(MsgParameter, ErrorType, bool) and
- *   CheckStatusAndSend(char, utl::Status const&, ErrorType, bool);
- * - `Api=ID:Error=CODE`, from CheckStatusAndSend(ApiType, utl::Status const&, ErrorType, bool).
+ * Every function prints into the command's answer, a part of its own. It takes one of three forms,
+ * CODE being the number of the ErrorType, NAME the short name of the option and ID the number of
+ * the ApiType:
+ * - `Error=CODE`, from Send() of an ErrorType or a utl::Status;
+ * - `Error=CODE:NAME`, from Send() of an option and CheckStatusAndSend() of an option;
+ * - `Api=ID:Error=CODE`, from CheckStatusAndSend() of an ApiType.
  *
  * The reason a status carries is not sent: the wire has codes of its own, and a reader of the
  * answer is a browser or a script that knows those, not the clock's error groups.
  *
- * None of them ends the line; the caller does, the command parser once the whole answer is out.
+ * None of them ends the line; the command parser does, once the whole answer is out.
  */
 namespace error_message {
 
@@ -77,62 +77,51 @@ enum class ApiType : uint8_t {
 /*!
  * \brief Sends `Error=CODE` for `error`.
  *
+ * \param[in,out] answer The answer of the command.
  * \param[in] error The error.
- * \param[in] append_space True to send a space behind it, for a field that follows.
  */
-void Send(ErrorType error, bool append_space = true);
+void Send(utl::CommandAnswer& answer, ErrorType error);
 
 /*!
  * \brief Sends `Error=CODE:NAME` for `error` about the option `option_short_name`.
  *
+ * \param[in,out] answer The answer of the command.
  * \param[in] option_short_name The short name of the option.
  * \param[in] error The error.
- * \param[in] append_space True to send a space behind it, for a field that follows.
  */
-void Send(char option_short_name, ErrorType error, bool append_space = true);
-
-/*!
- * \brief Sends `Error=CODE:NAME` for `error` about the option `parameter`.
- *
- * \param[in] parameter The option, of which only its short name is sent.
- * \param[in] error The error.
- * \param[in] append_space True to send a space behind it, for a field that follows.
- */
-void Send(MsgParameter parameter, ErrorType error, bool append_space = true);
+void Send(utl::CommandAnswer& answer, char option_short_name, ErrorType error);
 
 /*!
  * \brief Sends `Error=0` for Ok and `Error=8`, ErrorType::kUnknown, for an error.
  *
+ * \param[in,out] answer The answer of the command.
  * \param[in] status What the call to answer for returned.
- * \param[in] append_space True to send a space behind it, for a field that follows.
  */
-void Send(utl::Status const& status, bool append_space = true);
+void Send(utl::CommandAnswer& answer, utl::Status const& status);
 
 /*!
  * \brief Sends `Api=ID:Error=CODE` for `api` and `error` if `status` is an error, and nothing
  *        otherwise.
  *
+ * \param[in,out] answer The answer of the command.
  * \param[in] api The call that returned `status`.
  * \param[in] status What the call returned.
  * \param[in] error The error to send for an error.
- * \param[in] append_space True to send a second space behind it; see the note.
- *
- * \note A space always follows the code, and `append_space` true adds a second one.
  */
-void CheckStatusAndSend(ApiType api, utl::Status const& status, ErrorType error,
-                        bool append_space = true);
+void CheckStatusAndSend(utl::CommandAnswer& answer, ApiType api, utl::Status const& status,
+                        ErrorType error);
 
 /*!
  * \brief Sends `Error=CODE:NAME` for `error` about the option `option_short_name` if `status` is an
  *        error, and nothing otherwise.
  *
+ * \param[in,out] answer The answer of the command.
  * \param[in] option_short_name The short name of the option the call set.
  * \param[in] status What the call returned.
  * \param[in] error The error to send for an error.
- * \param[in] append_space True to send a space behind it, for a field that follows.
  */
-void CheckStatusAndSend(char option_short_name, utl::Status const& status, ErrorType error,
-                        bool append_space = true);
+void CheckStatusAndSend(utl::CommandAnswer& answer, char option_short_name,
+                        utl::Status const& status, ErrorType error);
 
 }  // namespace error_message
 

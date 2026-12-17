@@ -11,12 +11,14 @@ written by hand from the parser sources under
 ```
 
 - The command is the **leading run of digits** of the message
-  ([`MsgCmdParser::ToCommand`](../src/Communication/MessageParser/MsgCmdParser.h));
+  ([`utl::ReadCommand`](../extern/Utl/src/utl/command/read_command.h));
   a number past the last command is no command, rather than wrapping into one.
 - Options are introduced by `-`, then a **single-letter short name**, then the
   value directly (e.g. `-R255`)
-  ([`msg_parameter_reader`](../src/Communication/MessageParser/Base/msg_parameter_reader.h)).
+  ([`utl::ReadOptions`](../extern/Utl/src/utl/command/read_options.h)).
   The space between options is customary rather than needed: `9 -A3-M1` sets both.
+  A text runs to the next `-` or the end of the line, without the spaces in front of
+  them: `7 -THallo -A1` sets `Hallo`.
   A number is its decimal digits, with a minus in front where its type has a sign, and
   nothing else: `-A 3` and `-A+3` answer `Error=5`, and `-A-1` for an unsigned option
   `Error=4`, as does `-A-0`.
@@ -273,8 +275,8 @@ Two limits come from the wire format rather than from this command:
 
 - A value runs to the next `-`, so **neither the name nor the pass phrase may contain a
   hyphen**. This is the same rule the text overlay lives under.
-- A value also carries the space that separates it from the next option, so a **trailing
-  space is stripped** — a name or pass phrase cannot end in one over this interface.
+- A value ends before the spaces in front of the next option, so a **trailing space is
+  stripped**: a name or pass phrase cannot end in one over this interface.
 
 What is stored lives beside the settings rather than in them: `1 -P30` (settings reset)
 leaves the network alone, because a reset that threw it away would leave a clock nobody can

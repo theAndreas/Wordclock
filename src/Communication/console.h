@@ -9,9 +9,6 @@
 #ifndef WORDCLOCK_SRC_COMMUNICATION_CONSOLE_H_
 #define WORDCLOCK_SRC_COMMUNICATION_CONSOLE_H_
 
-#include <stdint.h>
-
-#include "WordclockPlatform.h"
 #include "utl/optional.h"
 
 /*!
@@ -40,36 +37,6 @@ utl::optional<char> Read();
  * \param[in] character The character.
  */
 void Print(char character);
-
-/*!
- * \brief Prints a text.
- *
- * \param[in] text The text, terminated.
- */
-void Print(char const* text);
-
-/*!
- * \brief Prints a text kept in flash.
- *
- * \param[in] text The text, F("...") or a PROGMEM array.
- */
-void Print(__FlashStringHelper const* text);
-
-/*!
- * \brief Prints a number, in decimal.
- *
- * This and the next are the widest an answer holds. On the AVR a `uint16_t` is an `unsigned int`,
- * which an `int` there does not hold; a `uint32_t` matches neither, and does not compile rather
- * than print cut short.
- *
- * \param[in] number The number.
- */
-void Print(int number);
-
-/*!
- * \copydoc Print(int)
- */
-void Print(uint16_t number);
 
 /*!
  * \brief Ends the line.

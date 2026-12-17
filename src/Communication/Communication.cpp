@@ -10,6 +10,7 @@
 
 #include "Communication/console.h"
 #include "MsgCmdParser.h"
+#include "utl/command/command_answer.h"
 #include "utl/optional.h"
 
 void Communication::Task() {
@@ -20,8 +21,10 @@ void Communication::Task() {
      * overlay text to its first forty-five.
      */
     if (is_message_too_long_) {
-      // Outside the command parser's line framing, so it is a line of its own.
-      error_message::Send(error_message::ErrorType::kMessageTooLong, false);
+      // Outside the command parser's line framing, so it is a line of its own, ended as
+      // MsgCmdParser ends its lines.
+      utl::CommandAnswer answer{console::Print};
+      error_message::Send(answer, error_message::ErrorType::kMessageTooLong);
       console::PrintLine();
     } else {
       MsgCmdParser cmd_parser{incoming_message_};

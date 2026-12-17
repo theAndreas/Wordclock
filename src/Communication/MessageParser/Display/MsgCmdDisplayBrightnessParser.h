@@ -13,7 +13,10 @@
 #include "Display.h"
 #include "MsgParameterParser.h"
 #include "WordclockPlatform.h"
+#include "utl/command/command_answer.h"
+#include "utl/command/option.h"
 #include "utl/status.h"
+#include "utl/string_view.h"
 
 /*! \brief The number of options in the parameter table of the display brightness command. */
 constexpr size_t kMsgCmdDisplayBrightnessParserParameterTableSize{3u};
@@ -50,11 +53,12 @@ class MsgCmdDisplayBrightnessParser
   static constexpr char kUseGammaCorrectionOptionShortName{'G'};
 
   static constexpr ParameterTableType kParameterTable PROGMEM{
-      MsgParameter(kBrightnessOptionShortName, MsgParameter::ArgumentTypeType::kUint8),
-      MsgParameter(kUseAutomaticOptionShortName, MsgParameter::ArgumentTypeType::kUint8),
-      MsgParameter(kUseGammaCorrectionOptionShortName, MsgParameter::ArgumentTypeType::kUint8)};
+      ParameterTableElementType{kBrightnessOptionShortName, utl::OptionType::kUint8},
+      ParameterTableElementType{kUseAutomaticOptionShortName, utl::OptionType::kUint8},
+      ParameterTableElementType{kUseGammaCorrectionOptionShortName, utl::OptionType::kUint8}};
 
-  static void HandleParameter(char parameter_short_name, uint8_t argument) {
+  static void HandleParameter(utl::CommandAnswer& /*answer*/, char parameter_short_name,
+                              uint8_t argument) {
     if (parameter_short_name == kBrightnessOptionShortName) {
       Display::GetInstance().SetBrightness(argument);
     }
@@ -66,46 +70,37 @@ class MsgCmdDisplayBrightnessParser
     }
   }
 
-  static void SendAnswerBrightness(bool append_space) {
-    SendAnswerParameter(kBrightnessOptionShortName, Display::GetInstance().GetBrightness(),
-                        append_space);
-  }
-  static void SendAnswerAutomatic(bool append_space) {
-    SendAnswerParameter(kUseAutomaticOptionShortName,
-                        Display::GetInstance().GetBrightnessUseAutomatic(), append_space);
-  }
-  static void SendAnswerGammaCorrection(bool append_space) {
-    SendAnswerParameter(kUseGammaCorrectionOptionShortName,
-                        Display::GetInstance().GetBrightnessUseGammaCorrection(), append_space);
-  }
-
-  static void Show() {
+  static void Show(utl::CommandAnswer& answer) {
     utl::Status const status{Display::GetInstance().Show()};
-    error_message::CheckStatusAndSend(error_message::ApiType::kDisplayShow, status,
+    error_message::CheckStatusAndSend(answer, error_message::ApiType::kDisplayShow, status,
                                       error_message::ErrorType::kDisplayPending);
   }
 
  public:
   /*!
-   * \brief Makes the parser for the options in `parameter`.
+   * \brief Makes the parser for `options`.
    *
-   * \param[in] parameter The parameter string, terminated by a null character; the parser keeps the
-   *                      pointer and reads it in Parse().
+   * \param[in] options The options of the command, a view into its message, which outlives the
+   *                    parser: it reads them in Parse().
    */
-  explicit constexpr MsgCmdDisplayBrightnessParser(char const* parameter)
-      : MsgParameterParser{kParameterTable, parameter} {}
+  explicit constexpr MsgCmdDisplayBrightnessParser(utl::string_view options)
+      : MsgParameterParser{kParameterTable, options} {}
 
   /*!
    * \brief Sends the answer: the fields that follow the command number.
    *
    * It sends `B=<brightness> A=<0|1> G=<0|1>`: the brightness asked for, not the one on the
-   * LEDs, whether it follows the light sensor, and whether it is gamma corrected. A space follows
-   * each field but the last; MsgCmdParser ends the line.
+   * LEDs, whether it follows the light sensor, and whether it is gamma corrected. MsgCmdParser
+   * ends the line.
+   *
+   * \param[in,out] answer The answer of the command.
    */
-  static void SendAnswer() {
-    SendAnswerBrightness(true);
-    SendAnswerAutomatic(true);
-    SendAnswerGammaCorrection(false);
+  static void SendAnswer(utl::CommandAnswer& answer) {
+    Display const& display{Display::GetInstance()};
+    answer.PrintField(kBrightnessOptionShortName, display.GetBrightness());
+    answer.PrintField(kUseAutomaticOptionShortName, uint8_t{display.GetBrightnessUseAutomatic()});
+    answer.PrintField(kUseGammaCorrectionOptionShortName,
+                      uint8_t{display.GetBrightnessUseGammaCorrection()});
   }
 
   /*!
@@ -113,8 +108,10 @@ class MsgCmdDisplayBrightnessParser
    *
    * It marks the display's buffer to be sent, through Display::Show(). A refusal would be
    * answered as an error of error_message::ApiType::kDisplayShow, but no backend refuses.
+   *
+   * \param[in,out] answer The answer of the command, which takes the refusal.
    */
-  static void Process() { Show(); }
+  static void Process(utl::CommandAnswer& answer) { Show(answer); }
 };
 
 #endif  // WORDCLOCK_SRC_COMMUNICATION_MESSAGEPARSER_DISPLAY_MSGCMDDISPLAYBRIGHTNESSPARSER_H_

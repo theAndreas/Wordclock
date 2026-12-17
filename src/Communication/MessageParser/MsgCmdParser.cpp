@@ -9,6 +9,7 @@
 #include "MsgCmdParser.h"
 
 #include "Communication/console.h"
+#include "Communication/error_message.h"
 #include "MsgCmdAnimationParser.h"
 #include "MsgCmdClockModeParser.h"
 #include "MsgCmdColorCycleParser.h"
@@ -23,6 +24,10 @@
 #include "MsgCmdStatusParser.h"
 #include "MsgCmdTimeParser.h"
 #include "Overlays.h"
+#include "utl/command/command_answer.h"
+#include "utl/command/read_command.h"
+#include "utl/string_view.h"
+#include "utl/utility.h"
 #if OVERLAYS_SUPPORT_DATE
 #include "MsgCmdOverlayDateParser.h"
 #endif
@@ -35,16 +40,16 @@
 
 namespace {
 /*
- * Every command parser shares the same lifecycle: construct from the parameter
- * string, then parse -> Process -> SendAnswer. This helper runs that sequence so
+ * Every command parser shares the same lifecycle: construct from the options,
+ * then parse -> Process -> SendAnswer. This helper runs that sequence so
  * the dispatch below stays a flat table instead of a copy-pasted if/else chain.
  */
 template <typename ParserType>
-void DispatchCommand(char const* parameter) {
-  ParserType parser{parameter};
-  parser.Parse();
-  parser.Process();
-  parser.SendAnswer();
+void DispatchCommand(utl::string_view options, utl::CommandAnswer& answer) {
+  ParserType parser{options};
+  parser.Parse(answer);
+  parser.Process(answer);
+  parser.SendAnswer(answer);
 }
 }  // namespace
 
@@ -52,72 +57,77 @@ void DispatchCommand(char const* parameter) {
 // places.
 // NOLINTNEXTLINE(readability-function-size)
 void MsgCmdParser::Parse() {
-  CommandType const command{GetCommand()};
-  char const* parameter{GetParameter()};
+  utl::Command const read{utl::ReadCommand(utl::string_view{incoming_message_.get().GetMessage()},
+                                           utl::to_underlying(CommandType::kConsole))};
+  CommandType const command{static_cast<CommandType>(read.number)};
+  utl::string_view const options{read.options};
+  utl::CommandAnswer answer{console::Print};
 
   if (command != CommandType::kNone) {
-    SendAnswer(command);
+    answer.PrintCommand(utl::to_underlying(command));
   }
 
   switch (command) {
     case CommandType::kRemoteProcedureCall:
-      DispatchCommand<MsgCmdRemoteProcedureCallParser>(parameter);
+      DispatchCommand<MsgCmdRemoteProcedureCallParser>(options, answer);
       break;
     case CommandType::kDisplayColor:
-      DispatchCommand<MsgCmdDisplayColorParser>(parameter);
+      DispatchCommand<MsgCmdDisplayColorParser>(options, answer);
       break;
     case CommandType::kDisplayBrightness:
-      DispatchCommand<MsgCmdDisplayBrightnessParser>(parameter);
+      DispatchCommand<MsgCmdDisplayBrightnessParser>(options, answer);
       break;
     case CommandType::kDisplayPixel:
-      DispatchCommand<MsgCmdDisplayPixelParser>(parameter);
+      DispatchCommand<MsgCmdDisplayPixelParser>(options, answer);
       break;
     case CommandType::kAnimation:
-      DispatchCommand<MsgCmdAnimationParser>(parameter);
+      DispatchCommand<MsgCmdAnimationParser>(options, answer);
       break;
     case CommandType::kClockMode:
-      DispatchCommand<MsgCmdClockModeParser>(parameter);
+      DispatchCommand<MsgCmdClockModeParser>(options, answer);
       break;
     case CommandType::kTime:
-      DispatchCommand<MsgCmdTimeParser>(parameter);
+      DispatchCommand<MsgCmdTimeParser>(options, answer);
       break;
     case CommandType::kDate:
-      DispatchCommand<MsgCmdDateParser>(parameter);
+      DispatchCommand<MsgCmdDateParser>(options, answer);
       break;
     case CommandType::kStatus:
-      DispatchCommand<MsgCmdStatusParser>(parameter);
+      DispatchCommand<MsgCmdStatusParser>(options, answer);
       break;
     case CommandType::kNetwork:
-      DispatchCommand<MsgCmdNetworkParser>(parameter);
+      DispatchCommand<MsgCmdNetworkParser>(options, answer);
       break;
     case CommandType::kNightSwitch:
-      DispatchCommand<MsgCmdNightSwitchParser>(parameter);
+      DispatchCommand<MsgCmdNightSwitchParser>(options, answer);
       break;
     case CommandType::kColorCycle:
-      DispatchCommand<MsgCmdColorCycleParser>(parameter);
+      DispatchCommand<MsgCmdColorCycleParser>(options, answer);
       break;
     case CommandType::kConsole:
-      DispatchCommand<MsgCmdConsoleParser>(parameter);
+      DispatchCommand<MsgCmdConsoleParser>(options, answer);
       break;
 #if OVERLAYS_SUPPORT_DATE
     case CommandType::kOverlayDate:
-      DispatchCommand<MsgCmdOverlayDateParser>(parameter);
+      DispatchCommand<MsgCmdOverlayDateParser>(options, answer);
       break;
 #endif
 #if OVERLAYS_SUPPORT_TEMPERATURE
     case CommandType::kOverlayTemperature:
-      DispatchCommand<MsgCmdOverlayTemperatureParser>(parameter);
+      DispatchCommand<MsgCmdOverlayTemperatureParser>(options, answer);
       break;
 #endif
 #if OVERLAYS_SUPPORT_TEXT
     case CommandType::kOverlayText:
-      DispatchCommand<MsgCmdOverlayTextParser>(parameter);
+      DispatchCommand<MsgCmdOverlayTextParser>(options, answer);
       break;
 #endif
     default:
-      error_message::Send(error_message::ErrorType::kWrongCommand, false);
+      error_message::Send(answer, error_message::ErrorType::kWrongCommand);
       break;
   }
 
+  // The line end of the platform's port, rather than CommandAnswer::End(), whose CR LF would reach
+  // the port as two chars, which a backend that turns an LF into its own line end would double.
   console::PrintLine();
 }

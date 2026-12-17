@@ -13,7 +13,10 @@
 #include "Communication/error_message.h"
 #include "MsgParameterParser.h"
 #include "WordclockPlatform.h"
+#include "utl/command/command_answer.h"
+#include "utl/command/option.h"
 #include "utl/status.h"
+#include "utl/string_view.h"
 #include "utl/utility.h"
 
 /*! \brief The number of options in the parameter table of the clock mode command. */
@@ -53,53 +56,53 @@ class MsgCmdClockModeParser
   static constexpr char kShowItIsOptionShortName{'I'};
 
   static constexpr ParameterTableType kParameterTable PROGMEM{
-      ParameterTableElementType(kModeOptionShortName, MsgParameter::ArgumentTypeType::kUint8),
-      ParameterTableElementType(kShowItIsOptionShortName, MsgParameter::ArgumentTypeType::kUint8)};
+      ParameterTableElementType{kModeOptionShortName, utl::OptionType::kUint8},
+      ParameterTableElementType{kShowItIsOptionShortName, utl::OptionType::kUint8}};
 
-  static void HandleParameter(char parameter_short_name, uint8_t argument) {
+  static void HandleParameter(utl::CommandAnswer& answer, char parameter_short_name,
+                              uint8_t argument) {
     if (parameter_short_name == kModeOptionShortName) {
-      SetMode(static_cast<ModeType>(argument));
+      SetMode(answer, static_cast<ModeType>(argument));
     }
     if (parameter_short_name == kShowItIsOptionShortName) {
       Clock::GetInstance().SetShowItIsPermanently(argument != 0u);
     }
   }
 
-  static void SetMode(ModeType mode) {
+  static void SetMode(utl::CommandAnswer& answer, ModeType mode) {
     utl::Status const status{Clock::GetInstance().SetMode(mode)};
-    error_message::CheckStatusAndSend(kModeOptionShortName, status,
+    error_message::CheckStatusAndSend(answer, kModeOptionShortName, status,
                                       error_message::ErrorType::kValueOutOfBounds);
   }
 
-  static void Show() {
+  static void Show(utl::CommandAnswer& answer) {
     utl::Status const status{Clock::Show()};
-    error_message::CheckStatusAndSend(error_message::ApiType::kClockShow, status,
+    error_message::CheckStatusAndSend(answer, error_message::ApiType::kClockShow, status,
                                       error_message::ErrorType::kDisplayPending);
   }
 
  public:
   /*!
-   * \brief Makes the parser for the options in `parameter`.
+   * \brief Makes the parser for `options`.
    *
-   * \param[in] parameter The parameter string, terminated by a null character; the parser keeps the
-   *                      pointer and reads it in Parse().
+   * \param[in] options The options of the command, a view into its message, which outlives the
+   *                    parser: it reads them in Parse().
    */
-  explicit constexpr MsgCmdClockModeParser(char const* parameter)
-      : MsgParameterParser{kParameterTable, parameter} {}
+  explicit constexpr MsgCmdClockModeParser(utl::string_view options)
+      : MsgParameterParser{kParameterTable, options} {}
 
   /*!
    * \brief Sends the answer: the fields that follow the command number.
    *
-   * It sends `M=<mode> I=<0|1>`: the regional mode, and whether ES IST stands at every time. A
-   * space follows each field but the last; MsgCmdParser ends the line.
+   * It sends `M=<mode> I=<0|1>`: the regional mode, and whether ES IST stands at every time.
+   * MsgCmdParser ends the line.
+   *
+   * \param[in,out] answer The answer of the command.
    */
-  static void SendAnswer() {
-    SendAnswerParameter(kModeOptionShortName, utl::to_underlying(Clock::GetInstance().GetMode()));
-    // Last field before the command parser ends the line, so no trailing
-    // separator space.
-    SendAnswerParameter(
-        kShowItIsOptionShortName,
-        static_cast<uint8_t>(Clock::GetInstance().GetShowItIsPermanently() ? 1u : 0u), false);
+  static void SendAnswer(utl::CommandAnswer& answer) {
+    Clock const& clock{Clock::GetInstance()};
+    answer.PrintField(kModeOptionShortName, utl::to_underlying(clock.GetMode()));
+    answer.PrintField(kShowItIsOptionShortName, uint8_t{clock.GetShowItIsPermanently()});
   }
 
   /*!
@@ -107,8 +110,10 @@ class MsgCmdClockModeParser
    *
    * It marks the display's buffer to be sent, through Clock::Show(). A refusal would be answered
    * as an error of error_message::ApiType::kClockShow, but no backend refuses.
+   *
+   * \param[in,out] answer The answer of the command, which takes the refusal.
    */
-  static void Process() { Show(); }
+  static void Process(utl::CommandAnswer& answer) { Show(answer); }
 };
 
 #endif  // WORDCLOCK_SRC_COMMUNICATION_MESSAGEPARSER_DISPLAY_MSGCMDCLOCKMODEPARSER_H_

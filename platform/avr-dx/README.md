@@ -50,7 +50,7 @@ through three backends with only its unchecked half.
 | Header / unit | Contract | Here |
 |---------------|----------|------|
 | `WordclockPlatform.h` | `F()`, `PROGMEM`, and `Print` with `write` / `print`, which Utl prints its errors through; and an `Arduino.h` that provides the same, for Utl, which includes `<Arduino.h>` | avr-libc directly, plus a `Print` that nothing makes; `Arduino.h` includes `WordclockPlatform.h` |
-| [`console.h`](../../src/Communication/console.h) | Declared by the core, defined by the backend for the linker to bind: `console::Read`, `Print` of a character, a text, a text in flash, an `int` and a `uint16_t`, and `PrintLine` | In `WordclockPlatform.cpp`, on the non-virtual `SerialPort` of USART1 that `Serial` names |
+| [`console.h`](../../src/Communication/console.h) | Declared by the core, defined by the backend for the linker to bind: `console::Read`, `Print` of a character, and `PrintLine` | In `WordclockPlatform.cpp`, on the non-virtual `SerialPort` of USART1 that `Serial` names |
 | `Pixels.h` | `Pixels` singleton: `GetInstance`, `SetPixel` / `ClearPixel` / `GetPixel` / `GetPixelAt` / `GetOutputPixel` / `GetOutputPixelAt`, `SetBrightness`, `Show`, `ClearPixels`, `Init(pin)`. Plus the output gate the supply switch needs: `IsDirty`, `IsFrameOnTheWire`, `SuspendOutput` / `ResumeOutput` / `IsOutputSuspended`, where a suspended output must make the render a no-op **without** clearing the dirty mark, and resuming must set it — the LEDs lose their registers with their supply, so coming back is a redraw | Buffer and brightness; `Render()` hands the frame to `WS2812`, and `IsFrameOnTheWire()` is that driver's `IsBusy()` |
 | `RealTimeClock.h` | `RealTimeClock` singleton holding a `ClockDateTime`; the core only *reads* it via `GetDateTime()` | Read from the DS3231 about once a second, every 101 ticks, written through on a command |
 | `BH1750.h` | Ambient-light driver exposing the illuminance reading the core consumes | BH1750 over TWI1 |
@@ -124,13 +124,13 @@ printed after every link rather than asked for, because the flash budget is the
 reason this part was chosen at all — currently, of 128 KiB flash and 16 KiB RAM:
 
 ```
-Program:   37236 bytes (28%)
+Program:   37976 bytes (29%)
 Data:       1369 bytes (8%)
 ```
 
 That is what the toolchain in the dev container prints, and it is a sample rather than a
 promise: CI's Debian one lands a couple of hundred bytes lower for the same source. So the
-sentence that is *checked* says **28 % of the flash and 9 % of the RAM**, because a byte
+sentence that is *checked* says **29 % of the flash and 9 % of the RAM**, because a byte
 count is a property of the compiler in front of you and not of this repository, where a
 percentage is what both agree on - and is also the question being asked of it, which is how
 close to the ceiling this part is. `tools/documented_image_sizes.py` enforces the percentages and

@@ -49,7 +49,7 @@ constexpr uint8_t kMaxNumberOfOptions{9u};
 /*!
  * \brief The type of an option's argument.
  *
- * Only the argument types the commands actually use, not the full set MsgParameter knows.
+ * Only the argument types the commands actually use, not the full set utl::OptionType knows.
  */
 enum class ArgumentType : uint8_t {
   kUint8,  /*!< A number of type `uint8_t`. */

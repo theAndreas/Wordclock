@@ -210,16 +210,6 @@ utl::optional<char> Read() {
 
 void Print(char character) { Serial.print(character); }
 
-void Print(char const* text) { Serial.print(text); }
-
-void Print(__FlashStringHelper const* text) { Serial.print(text); }
-
-void Print(int number) { Serial.print(number); }
-
-// An int holds every uint16_t here, and the port prints no unsigned int.
-static_assert(sizeof(int) > sizeof(uint16_t), "Console: an int holds a uint16_t");
-void Print(uint16_t number) { Serial.print(static_cast<int>(number)); }
-
 void PrintLine() { Serial.println(); }
 
 }  // namespace console

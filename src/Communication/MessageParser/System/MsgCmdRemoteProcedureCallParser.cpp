@@ -10,7 +10,6 @@
 
 #include "Animations.h"
 #include "Clock.h"
-#include "Communication/console.h"
 #include "Communication/error_message.h"
 #include "Display.h"
 #include "DisplayManager.h"
@@ -19,22 +18,19 @@
 #include "Persistence/persistence.h"
 #include "Power.h"
 #include "System.h"
+#include "WordclockPlatform.h"
+#include "utl/command/command_answer.h"
 #include "utl/utility.h"
 
-void MsgCmdRemoteProcedureCallParser::SendAnswer() const {
-  // Keep the whole response on one line, like every other command answer;
-  // the command parser ends the line afterwards.
+void MsgCmdRemoteProcedureCallParser::SendAnswer(utl::CommandAnswer& answer) const {
   // F() keeps the text in flash on the AVR; the ESP32's and the RP2350's cores define it as a cast.
   // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast)
-  console::Print(F("RpcId="));
-  console::Print(utl::to_underlying(rpc_id_));
-  console::Print(' ');
-  // Last field before that line end; no trailing separator space.
+  answer.PrintField(F("RpcId"), utl::to_underlying(rpc_id_));
   // An unknown RPC id reports its own code; otherwise the execution result.
   if (answer_error_ != error_message::ErrorType::kNoError) {
-    error_message::Send(answer_error_, false);
+    error_message::Send(answer, answer_error_);
   } else {
-    error_message::Send(status_, false);
+    error_message::Send(answer, status_);
   }
 }
 
@@ -43,7 +39,7 @@ void MsgCmdRemoteProcedureCallParser::SendAnswer() const {
  * places, and the comments on a group would lose the cases beside them.
  */
 // NOLINTNEXTLINE(readability-function-size)
-void MsgCmdRemoteProcedureCallParser::Process() {
+void MsgCmdRemoteProcedureCallParser::Process(utl::CommandAnswer& /*answer*/) {
   switch (rpc_id_) {
     case RpcIdType::kIlluminanceCalibrationMaxValue:
       status_ = Illuminance::GetInstance().StartCalibrationMaxValue();

@@ -305,15 +305,6 @@ utl::optional<char> Read() {
 
 void Print(char character) { Serial.print(character); }
 
-void Print(char const* text) { Serial.print(text); }
-
-void Print(__FlashStringHelper const* text) { Serial.print(text); }
-
-void Print(int number) { Serial.print(number); }
-
-// A uint16_t is an unsigned int here, which the port prints as such.
-void Print(uint16_t number) { Serial.print(number); }
-
 void PrintLine() { Serial.println(); }
 
 }  // namespace console

@@ -17,7 +17,9 @@
 #include "MsgCmdBaseOverlayParser.h"
 #include "MsgParameterParser.h"
 #include "Text.h"
+#include "utl/command/command_answer.h"
 #include "utl/status.h"
+#include "utl/string_view.h"
 #include "utl/type_traits.h"
 #include "utl/utility.h"
 
@@ -73,8 +75,6 @@ class MsgCmdOverlayParser : public MsgParameterParser<MsgCmdOverlayParser<Derive
   /*! \brief The parameter parser this class derives from. */
   using MsgParameterParserType =
       MsgParameterParser<MsgCmdOverlayParser<Derived>, kMsgCmdBaseOverlayParserParameterTableSize>;
-  /*! \brief A position in the options, MsgParameterParser::PositionType. */
-  using PositionType = typename MsgParameterParserType::PositionType;
   /*! \brief The length of the text of `-T`, its terminator included, string_tools::LengthType. */
   using LengthType = string_tools::LengthType;
 
@@ -95,14 +95,14 @@ class MsgCmdOverlayParser : public MsgParameterParser<MsgCmdOverlayParser<Derive
 
  protected:
   /*!
-   * \brief Makes the parser for the options in `parameter`.
+   * \brief Makes the parser for `options`.
    *
-   * \param[in] parameter The parameter string, terminated by a null character; the parser keeps the
-   *                      pointer and reads it in Parse().
+   * \param[in] options The options of the command, a view into its message, which outlives the
+   *                    parser: it reads them in Parse().
    */
   // NOLINTNEXTLINE(bugprone-crtp-constructor-accessibility)
-  explicit constexpr MsgCmdOverlayParser(char const* parameter)
-      : MsgParameterParserType{kParameterTable, parameter} {
+  explicit constexpr MsgCmdOverlayParser(utl::string_view options)
+      : MsgParameterParserType{kParameterTable, options} {
     /*
      * Protected rather than private with the derived class as a friend, which is what
      * clang-tidy asks for: a friend would open this base's whole private side to it, where
@@ -125,12 +125,12 @@ class MsgCmdOverlayParser : public MsgParameterParser<MsgCmdOverlayParser<Derive
   Derived& Underlying() { return static_cast<Derived&>(*this); }
   [[nodiscard]] Derived const& Underlying() const { return static_cast<Derived const&>(*this); }
 
-  void HandleParameter(char parameter_short_name, uint8_t argument) {
+  void HandleParameter(utl::CommandAnswer& answer, char parameter_short_name, uint8_t argument) {
     if (parameter_short_name == kPeriodOptionShortName) {
-      SetPeriodInMinutes(argument);
+      SetPeriodInMinutes(answer, argument);
     }
     if (parameter_short_name == kEnduranceOptionShortName) {
-      SetEnduranceInSeconds(argument);
+      SetEnduranceInSeconds(answer, argument);
     }
     if (parameter_short_name == kMonthOptionShortName) {
       Underlying().SetMonth(argument);
@@ -150,65 +150,32 @@ class MsgCmdOverlayParser : public MsgParameterParser<MsgCmdOverlayParser<Derive
     // Through SetFont() below, which answers a refused font; called on the overlay directly,
     // as it was, 5 -F9 left the font as it was without a word.
     if (parameter_short_name == kFontOptionShortName) {
-      SetFont(static_cast<FontType>(argument));
+      SetFont(answer, static_cast<FontType>(argument));
     }
   }
 
-  void HandleParameter(char parameter_short_name, char const* argument, PositionType length) {
+  void HandleParameter(utl::CommandAnswer& /*answer*/, char parameter_short_name,
+                       utl::string_view argument) {
     if (parameter_short_name == kTextOptionShortName) {
-      Underlying().SetText(argument, length);
+      Underlying().SetText(argument);
     }
   }
 
-  void SetPeriodInMinutes(MinuteType period_in_minutes) {
+  void SetPeriodInMinutes(utl::CommandAnswer& answer, MinuteType period_in_minutes) {
     utl::Status const status{Underlying().SetPeriodInMinutes(period_in_minutes)};
-    error_message::CheckStatusAndSend(kPeriodOptionShortName, status,
+    error_message::CheckStatusAndSend(answer, kPeriodOptionShortName, status,
                                       error_message::ErrorType::kValueOutOfBounds);
   }
-  void SetEnduranceInSeconds(SecondType endurance_in_seconds) {
+  void SetEnduranceInSeconds(utl::CommandAnswer& answer, SecondType endurance_in_seconds) {
     utl::Status const status{Underlying().SetEnduranceInSeconds(endurance_in_seconds)};
-    error_message::CheckStatusAndSend(kEnduranceOptionShortName, status,
+    error_message::CheckStatusAndSend(answer, kEnduranceOptionShortName, status,
                                       error_message::ErrorType::kValueOutOfBounds);
   }
-  void SetFont(FontType font) {
+  void SetFont(utl::CommandAnswer& answer, FontType font) {
     utl::Status const status{Underlying().SetFont(font)};
-    error_message::CheckStatusAndSend(kFontOptionShortName, status,
+    error_message::CheckStatusAndSend(answer, kFontOptionShortName, status,
                                       error_message::ErrorType::kValueOutOfBounds);
   }
-
-  void SendAnswerPeriod(bool append_space) const {
-    MsgParameterParserType::SendAnswerParameter(kPeriodOptionShortName,
-                                                Underlying().GetPeriodInMinutes(), append_space);
-  }
-  void SendAnswerEndurance(bool append_space) const {
-    MsgParameterParserType::SendAnswerParameter(kEnduranceOptionShortName,
-                                                Underlying().GetEnduranceInSeconds(), append_space);
-  }
-  void SendAnswerMonth(bool append_space) const {
-    MsgParameterParserType::SendAnswerParameter(kMonthOptionShortName, Underlying().GetMonth(),
-                                                append_space);
-  }
-  void SendAnswerDay(bool append_space) const {
-    MsgParameterParserType::SendAnswerParameter(kDayOptionShortName, Underlying().GetDay(),
-                                                append_space);
-  }
-  void SendAnswerValid(bool append_space) const {
-    MsgParameterParserType::SendAnswerParameter(kValidOptionShortName,
-                                                Underlying().GetValidInDays(), append_space);
-  }
-  void SendAnswerSpeed(bool append_space) const {
-    MsgParameterParserType::SendAnswerParameter(kSpeedOptionShortName, Underlying().GetSpeed(),
-                                                append_space);
-  }
-  void SendAnswerFont(bool append_space) const {
-    MsgParameterParserType::SendAnswerParameter(
-        kFontOptionShortName, utl::to_underlying(Underlying().GetFont()), append_space);
-  }
-  void SendAnswerActive(bool append_space) const {
-    MsgParameterParserType::SendAnswerParameter(kActiveOptionShortName, Underlying().GetIsActive(),
-                                                append_space);
-  }
-  void SendAnswerText(bool append_space) const { Underlying().SendAnswerText(append_space); }
 
  public:
   /*!
@@ -216,19 +183,22 @@ class MsgCmdOverlayParser : public MsgParameterParser<MsgCmdOverlayParser<Derive
    *
    * It sends `P=<period> E=<endurance> M=<month> D=<day> V=<days> T=<text> S=<speed> F=<id>
    * A=<0|1>`, the settings of the overlay once the options are applied. The `T` field is what
-   * `Derived::SendAnswerText()` sends, and only the text overlay sends one. A space follows each
-   * field but the last; MsgCmdParser ends the line.
+   * `Derived::SendAnswerText()` sends, and only the text overlay sends one. MsgCmdParser ends
+   * the line.
+   *
+   * \param[in,out] answer The answer of the command.
    */
-  void SendAnswer() const {
-    SendAnswerPeriod(true);
-    SendAnswerEndurance(true);
-    SendAnswerMonth(true);
-    SendAnswerDay(true);
-    SendAnswerValid(true);
-    SendAnswerText(true);
-    SendAnswerSpeed(true);
-    SendAnswerFont(true);
-    SendAnswerActive(false);
+  void SendAnswer(utl::CommandAnswer& answer) const {
+    Derived const& overlay{Underlying()};
+    answer.PrintField(kPeriodOptionShortName, overlay.GetPeriodInMinutes());
+    answer.PrintField(kEnduranceOptionShortName, overlay.GetEnduranceInSeconds());
+    answer.PrintField(kMonthOptionShortName, overlay.GetMonth());
+    answer.PrintField(kDayOptionShortName, overlay.GetDay());
+    answer.PrintField(kValidOptionShortName, overlay.GetValidInDays());
+    overlay.SendAnswerText(answer);
+    answer.PrintField(kSpeedOptionShortName, overlay.GetSpeed());
+    answer.PrintField(kFontOptionShortName, utl::to_underlying(overlay.GetFont()));
+    answer.PrintField(kActiveOptionShortName, uint8_t{overlay.GetIsActive()});
   }
 
   /*!
@@ -236,7 +206,7 @@ class MsgCmdOverlayParser : public MsgParameterParser<MsgCmdOverlayParser<Derive
    *
    * Nothing is left to do: every option is applied as Parse() reads it.
    */
-  static void Process() {}
+  static void Process(utl::CommandAnswer& /*answer*/) {}
 };
 
 #endif  // WORDCLOCK_SRC_COMMUNICATION_MESSAGEPARSER_OVERLAY_MSGCMDOVERLAYPARSER_H_

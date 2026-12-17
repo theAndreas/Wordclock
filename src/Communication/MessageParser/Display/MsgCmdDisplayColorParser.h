@@ -13,7 +13,10 @@
 #include "Display.h"
 #include "MsgParameterParser.h"
 #include "WordclockPlatform.h"
+#include "utl/command/command_answer.h"
+#include "utl/command/option.h"
 #include "utl/status.h"
+#include "utl/string_view.h"
 
 /*! \brief The number of options in the parameter table of the display colour command. */
 constexpr size_t kMsgCmdDisplayColorParserParameterTableSize{3u};
@@ -50,11 +53,12 @@ class MsgCmdDisplayColorParser
   static constexpr char kBlueOptionShortName{'B'};
 
   static constexpr ParameterTableType kParameterTable PROGMEM{
-      ParameterTableElementType(kRedOptionShortName, MsgParameter::ArgumentTypeType::kUint8),
-      ParameterTableElementType(kGreenOptionShortName, MsgParameter::ArgumentTypeType::kUint8),
-      ParameterTableElementType(kBlueOptionShortName, MsgParameter::ArgumentTypeType::kUint8)};
+      ParameterTableElementType{kRedOptionShortName, utl::OptionType::kUint8},
+      ParameterTableElementType{kGreenOptionShortName, utl::OptionType::kUint8},
+      ParameterTableElementType{kBlueOptionShortName, utl::OptionType::kUint8}};
 
-  static void HandleParameter(char parameter_short_name, uint8_t argument) {
+  static void HandleParameter(utl::CommandAnswer& /*answer*/, char parameter_short_name,
+                              uint8_t argument) {
     if (parameter_short_name == kRedOptionShortName) {
       Display::GetInstance().SetColorRed(argument);
     }
@@ -66,43 +70,35 @@ class MsgCmdDisplayColorParser
     }
   }
 
-  static void SendAnswerRed(bool append_space) {
-    SendAnswerParameter(kRedOptionShortName, Display::GetInstance().GetColorRed(), append_space);
-  }
-  static void SendAnswerGreen(bool append_space) {
-    SendAnswerParameter(kGreenOptionShortName, Display::GetInstance().GetColorGreen(),
-                        append_space);
-  }
-  static void SendAnswerBlue(bool append_space) {
-    SendAnswerParameter(kBlueOptionShortName, Display::GetInstance().GetColorBlue(), append_space);
-  }
-
-  static void Show() {
+  static void Show(utl::CommandAnswer& answer) {
     utl::Status const status{Display::GetInstance().Show()};
-    error_message::CheckStatusAndSend(error_message::ApiType::kDisplayShow, status,
+    error_message::CheckStatusAndSend(answer, error_message::ApiType::kDisplayShow, status,
                                       error_message::ErrorType::kDisplayPending);
   }
 
  public:
   /*!
-   * \brief Makes the parser for the options in `parameter`.
+   * \brief Makes the parser for `options`.
    *
-   * \param[in] parameter The parameter string, terminated by a null character; the parser keeps the
-   *                      pointer and reads it in Parse().
+   * \param[in] options The options of the command, a view into its message, which outlives the
+   *                    parser: it reads them in Parse().
    */
-  explicit constexpr MsgCmdDisplayColorParser(char const* parameter)
-      : MsgParameterParser{kParameterTable, parameter} {}
+  explicit constexpr MsgCmdDisplayColorParser(utl::string_view options)
+      : MsgParameterParser{kParameterTable, options} {}
 
   /*!
    * \brief Sends the answer: the fields that follow the command number.
    *
    * It sends `R=<red> G=<green> B=<blue>`: the colour set here, not the one of a running colour
-   * cycle. A space follows each field but the last; MsgCmdParser ends the line.
+   * cycle. MsgCmdParser ends the line.
+   *
+   * \param[in,out] answer The answer of the command.
    */
-  static void SendAnswer() {
-    SendAnswerRed(true);
-    SendAnswerGreen(true);
-    SendAnswerBlue(false);
+  static void SendAnswer(utl::CommandAnswer& answer) {
+    Display const& display{Display::GetInstance()};
+    answer.PrintField(kRedOptionShortName, display.GetColorRed());
+    answer.PrintField(kGreenOptionShortName, display.GetColorGreen());
+    answer.PrintField(kBlueOptionShortName, display.GetColorBlue());
   }
 
   /*!
@@ -110,8 +106,10 @@ class MsgCmdDisplayColorParser
    *
    * It marks the display's buffer to be sent, through Display::Show(). A refusal would be
    * answered as an error of error_message::ApiType::kDisplayShow, but no backend refuses.
+   *
+   * \param[in,out] answer The answer of the command, which takes the refusal.
    */
-  static void Process() { Show(); }
+  static void Process(utl::CommandAnswer& answer) { Show(answer); }
 };
 
 #endif  // WORDCLOCK_SRC_COMMUNICATION_MESSAGEPARSER_DISPLAY_MSGCMDDISPLAYCOLORPARSER_H_

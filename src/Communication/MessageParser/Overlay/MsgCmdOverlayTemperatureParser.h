@@ -13,7 +13,9 @@
 
 #include "MsgCmdOverlayParser.h"
 #include "Overlays.h"
+#include "utl/command/command_answer.h"
 #include "utl/status.h"
+#include "utl/string_view.h"
 
 /*!
  * \brief The parser of command 6, the temperature overlay command: sets when the temperature
@@ -33,13 +35,13 @@ class MsgCmdOverlayTemperatureParser : public MsgCmdOverlayParser<MsgCmdOverlayT
 
  public:
   /*!
-   * \brief Makes the parser for the options in `parameter`.
+   * \brief Makes the parser for `options`.
    *
-   * \param[in] parameter The parameter string, terminated by a null character; the parser keeps the
-   *                      pointer and reads it in Parse().
+   * \param[in] options The options of the command, a view into its message, which outlives the
+   *                    parser: it reads them in Parse().
    */
-  explicit constexpr MsgCmdOverlayTemperatureParser(char const* parameter)
-      : MsgCmdOverlayParser{parameter} {}
+  explicit constexpr MsgCmdOverlayTemperatureParser(utl::string_view options)
+      : MsgCmdOverlayParser{options} {}
 
   /*! \brief Returns the period of the temperature overlay, in minutes, for the `P` field. */
   static MinuteType GetPeriodInMinutes() {
@@ -146,23 +148,15 @@ class MsgCmdOverlayTemperatureParser : public MsgCmdOverlayParser<MsgCmdOverlayT
    * \brief Drops the text of `-T`: the temperature overlay shows the temperature.
    *
    * \param[in] text The text; it is not read.
-   * \param[in] length The number of its characters, plus one; it is not read.
    */
-  static void SetText([[maybe_unused]] char const* text, [[maybe_unused]] LengthType length) {}
+  static void SetText([[maybe_unused]] utl::string_view text) {}
 
   /*!
    * \brief Sends nothing: the answer of the temperature overlay command has no `T` field.
    *
-   * \param[in] append_space Not used.
+   * \param[in,out] answer Not used.
    */
-  static void SendAnswerText([[maybe_unused]] bool append_space) {}
-
-  /*!
-   * \brief Sends nothing, and is not called: MsgCmdOverlayParser sends the `S` field itself.
-   *
-   * \param[in] append_space Not used.
-   */
-  static void SendAnswerSpeedText([[maybe_unused]] bool append_space) {}
+  static void SendAnswerText([[maybe_unused]] utl::CommandAnswer& answer) {}
 };
 
 #endif  // WORDCLOCK_SRC_COMMUNICATION_MESSAGEPARSER_OVERLAY_MSGCMDOVERLAYTEMPERATUREPARSER_H_

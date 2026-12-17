@@ -12,7 +12,10 @@
 #include "Communication/error_message.h"
 #include "MsgParameterParser.h"
 #include "WordclockPlatform.h"
+#include "utl/command/command_answer.h"
+#include "utl/command/option.h"
 #include "utl/status.h"
+#include "utl/string_view.h"
 
 /*! \brief The number of options in the parameter table of the remote procedure call command. */
 constexpr size_t kMsgCmdRemoteProcedureCallParserParameterTableSize{1u};
@@ -184,9 +187,10 @@ class MsgCmdRemoteProcedureCallParser
   static constexpr char kRemoteProcedureShortName{'P'};
 
   static constexpr ParameterTableType kParameterTable PROGMEM{
-      ParameterTableElementType(kRemoteProcedureShortName, MsgParameter::ArgumentTypeType::kUint8)};
+      ParameterTableElementType{kRemoteProcedureShortName, utl::OptionType::kUint8}};
 
-  void HandleParameter(char parameter_short_name, uint8_t argument) {
+  void HandleParameter(utl::CommandAnswer& /*answer*/, char parameter_short_name,
+                       uint8_t argument) {
     if (parameter_short_name == kRemoteProcedureShortName) {
       rpc_id_ = static_cast<RpcIdType>(argument);
     }
@@ -194,21 +198,23 @@ class MsgCmdRemoteProcedureCallParser
 
  public:
   /*!
-   * \brief Makes the parser for the options in `parameter`.
+   * \brief Makes the parser for `options`.
    *
-   * \param[in] parameter The parameter string, terminated by a null character; the parser keeps the
-   *                      pointer and reads it in Parse().
+   * \param[in] options The options of the command, a view into its message, which outlives the
+   *                    parser: it reads them in Parse().
    */
-  explicit constexpr MsgCmdRemoteProcedureCallParser(char const* parameter)
-      : MsgParameterParser{kParameterTable, parameter} {}
+  explicit constexpr MsgCmdRemoteProcedureCallParser(utl::string_view options)
+      : MsgParameterParser{kParameterTable, options} {}
 
   /*!
    * \brief Sends the answer: the fields that follow the command number.
    *
    * It sends `RpcId=<id> Error=<error>`: the id of `-P`, and how the procedure went, as the class
-   * describes. A space follows each field but the last; MsgCmdParser ends the line.
+   * describes. MsgCmdParser ends the line.
+   *
+   * \param[in,out] answer The answer of the command.
    */
-  void SendAnswer() const;
+  void SendAnswer(utl::CommandAnswer& answer) const;
 
   /*!
    * \brief Completes the command once Parse() has read its options.
@@ -216,7 +222,7 @@ class MsgCmdRemoteProcedureCallParser
    * It runs the procedure of `-P`, and keeps for SendAnswer() whether it was carried out. An id
    * that is not a procedure runs nothing.
    */
-  void Process();
+  void Process(utl::CommandAnswer& /*answer*/);
 };
 
 #endif  // WORDCLOCK_SRC_COMMUNICATION_MESSAGEPARSER_SYSTEM_MSGCMDREMOTEPROCEDURECALLPARSER_H_

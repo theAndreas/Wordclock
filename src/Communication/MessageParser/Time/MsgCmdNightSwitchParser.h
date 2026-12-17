@@ -19,6 +19,9 @@
 #include "MsgParameterParser.h"
 #include "NightSwitch.h"
 #include "WordclockPlatform.h"
+#include "utl/command/command_answer.h"
+#include "utl/command/option.h"
+#include "utl/string_view.h"
 
 /*! \brief The number of options in the parameter table of the night switch command. */
 constexpr size_t kMsgCmdNightSwitchParserParameterTableSize{6u};
@@ -60,12 +63,12 @@ class MsgCmdNightSwitchParser
   static constexpr char kBrightnessShortName{'B'};
 
   static constexpr ParameterTableType kParameterTable PROGMEM{
-      ParameterTableElementType(kActiveShortName, MsgParameter::ArgumentTypeType::kUint8),
-      ParameterTableElementType(kStartHourShortName, MsgParameter::ArgumentTypeType::kUint8),
-      ParameterTableElementType(kStartMinuteShortName, MsgParameter::ArgumentTypeType::kUint8),
-      ParameterTableElementType(kEndHourShortName, MsgParameter::ArgumentTypeType::kUint8),
-      ParameterTableElementType(kEndMinuteShortName, MsgParameter::ArgumentTypeType::kUint8),
-      ParameterTableElementType(kBrightnessShortName, MsgParameter::ArgumentTypeType::kUint8)};
+      ParameterTableElementType{kActiveShortName, utl::OptionType::kUint8},
+      ParameterTableElementType{kStartHourShortName, utl::OptionType::kUint8},
+      ParameterTableElementType{kStartMinuteShortName, utl::OptionType::kUint8},
+      ParameterTableElementType{kEndHourShortName, utl::OptionType::kUint8},
+      ParameterTableElementType{kEndMinuteShortName, utl::OptionType::kUint8},
+      ParameterTableElementType{kBrightnessShortName, utl::OptionType::kUint8}};
 
   /*
    * Collected rather than applied as they arrive, and the switch applied last: switching
@@ -75,7 +78,8 @@ class MsgCmdNightSwitchParser
   bool active_{false};
   bool active_given_{false};
 
-  void HandleParameter(char parameter_short_name, uint8_t argument) {
+  void HandleParameter(utl::CommandAnswer& /*answer*/, char parameter_short_name,
+                       uint8_t argument) {
     NightSwitch& night_switch{NightSwitch::GetInstance()};
 
     if (parameter_short_name == kActiveShortName) {
@@ -101,33 +105,32 @@ class MsgCmdNightSwitchParser
 
  public:
   /*!
-   * \brief Makes the parser for the options in `parameter`.
+   * \brief Makes the parser for `options`.
    *
-   * \param[in] parameter The parameter string, terminated by a null character; the parser keeps the
-   *                      pointer and reads it in Parse().
+   * \param[in] options The options of the command, a view into its message, which outlives the
+   *                    parser: it reads them in Parse().
    */
-  explicit constexpr MsgCmdNightSwitchParser(char const* parameter)
-      : MsgParameterParser{kParameterTable, parameter} {}
+  explicit constexpr MsgCmdNightSwitchParser(utl::string_view options)
+      : MsgParameterParser{kParameterTable, options} {}
 
   /*!
    * \brief Sends the answer: the fields that follow the command number.
    *
    * It sends `A=<0|1> H=<hour> M=<minute> E=<hour> N=<minute> B=<brightness>`: whether the night
    * switch is on, the start and the end of the window, and the night brightness, whatever the
-   * command carried. A space follows each field but the last; MsgCmdParser ends the line.
+   * command carried. MsgCmdParser ends the line.
+   *
+   * \param[in,out] answer The answer of the command.
    */
-  static void SendAnswer() {
+  static void SendAnswer(utl::CommandAnswer& answer) {
     NightSwitch const& night_switch{NightSwitch::GetInstance()};
 
-    SendAnswerParameter(kActiveShortName,
-                        static_cast<uint8_t>(night_switch.GetIsActive() ? 1u : 0u));
-    SendAnswerParameter(kStartHourShortName, night_switch.GetStartHour());
-    SendAnswerParameter(kStartMinuteShortName, night_switch.GetStartMinute());
-    SendAnswerParameter(kEndHourShortName, night_switch.GetEndHour());
-    SendAnswerParameter(kEndMinuteShortName, night_switch.GetEndMinute());
-    // Last field before the command parser ends the line, so no trailing
-    // separator space.
-    SendAnswerParameter(kBrightnessShortName, night_switch.GetNightBrightness(), false);
+    answer.PrintField(kActiveShortName, uint8_t{night_switch.GetIsActive()});
+    answer.PrintField(kStartHourShortName, night_switch.GetStartHour());
+    answer.PrintField(kStartMinuteShortName, night_switch.GetStartMinute());
+    answer.PrintField(kEndHourShortName, night_switch.GetEndHour());
+    answer.PrintField(kEndMinuteShortName, night_switch.GetEndMinute());
+    answer.PrintField(kBrightnessShortName, night_switch.GetNightBrightness());
   }
 
   /*!
@@ -136,7 +139,7 @@ class MsgCmdNightSwitchParser
    * It switches the night switch on or off as `-A` asks, after the window and the brightness of
    * the same command have been applied. Without `-A` it does nothing.
    */
-  void Process() const {
+  void Process(utl::CommandAnswer& /*answer*/) const {
     if (active_given_) {
       NightSwitch::GetInstance().SetIsActive(active_);
     }

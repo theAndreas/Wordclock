@@ -15,7 +15,10 @@
 #include "MsgParameterParser.h"
 #include "RealTimeClock.h"
 #include "WordclockPlatform.h"
+#include "utl/command/command_answer.h"
+#include "utl/command/option.h"
 #include "utl/status.h"
+#include "utl/string_view.h"
 
 /*! \brief The number of options in the parameter table of the date command. */
 constexpr size_t kMsgCmdDateParserParameterTableSize{3u};
@@ -59,63 +62,53 @@ class MsgCmdDateParser
   static constexpr char kDayOptionShortName{'D'};
 
   static constexpr ParameterTableType kParameterTable PROGMEM{
-      ParameterTableElementType(kYearOptionShortName, MsgParameter::ArgumentTypeType::kUint16),
-      ParameterTableElementType(kMonthOptionShortName, MsgParameter::ArgumentTypeType::kUint8),
-      ParameterTableElementType(kDayOptionShortName, MsgParameter::ArgumentTypeType::kUint8)};
+      ParameterTableElementType{kYearOptionShortName, utl::OptionType::kUint16},
+      ParameterTableElementType{kMonthOptionShortName, utl::OptionType::kUint8},
+      ParameterTableElementType{kDayOptionShortName, utl::OptionType::kUint8}};
 
-  void HandleParameter(char parameter_short_name, uint8_t argument) {
+  void HandleParameter(utl::CommandAnswer& answer, char parameter_short_name, uint8_t argument) {
     if (parameter_short_name == kMonthOptionShortName) {
-      SetMonth(static_cast<MonthType>(argument));
+      SetMonth(answer, static_cast<MonthType>(argument));
     }
     if (parameter_short_name == kDayOptionShortName) {
-      SetDay(argument);
+      SetDay(answer, argument);
     }
   }
 
-  void HandleParameter(char parameter_short_name, uint16_t argument) {
+  void HandleParameter(utl::CommandAnswer& answer, char parameter_short_name, uint16_t argument) {
     if (parameter_short_name == kYearOptionShortName) {
-      SetYear(argument);
+      SetYear(answer, argument);
     }
   }
 
-  void SendAnswerYear(bool append_space) const {
-    SendAnswerParameter(kYearOptionShortName, date_.GetYear(), append_space);
-  }
-  void SendAnswerMonth(bool append_space) const {
-    SendAnswerParameter(kMonthOptionShortName, date_.GetMonth(), append_space);
-  }
-  void SendAnswerDay(bool append_space) const {
-    SendAnswerParameter(kDayOptionShortName, date_.GetDay(), append_space);
-  }
-
-  void SetYear(YearType year) {
+  void SetYear(utl::CommandAnswer& answer, YearType year) {
     utl::Status const status{date_.SetYear(year)};
-    error_message::CheckStatusAndSend(kYearOptionShortName, status,
+    error_message::CheckStatusAndSend(answer, kYearOptionShortName, status,
                                       error_message::ErrorType::kValueOutOfBounds);
   }
-  void SetMonth(MonthType month) {
+  void SetMonth(utl::CommandAnswer& answer, MonthType month) {
     utl::Status const status{date_.SetMonth(month)};
-    error_message::CheckStatusAndSend(kMonthOptionShortName, status,
+    error_message::CheckStatusAndSend(answer, kMonthOptionShortName, status,
                                       error_message::ErrorType::kValueOutOfBounds);
   }
-  void SetDay(DayType day) {
+  void SetDay(utl::CommandAnswer& answer, DayType day) {
     utl::Status const status{date_.SetDay(day)};
-    error_message::CheckStatusAndSend(kDayOptionShortName, status,
+    error_message::CheckStatusAndSend(answer, kDayOptionShortName, status,
                                       error_message::ErrorType::kValueOutOfBounds);
   }
 
  public:
   /*!
-   * \brief Makes the parser for the options in `parameter`.
+   * \brief Makes the parser for `options`.
    *
    * It takes the date of the real-time clock as it is now, which the options change part by
    * part.
    *
-   * \param[in] parameter The parameter string, terminated by a null character; the parser keeps the
-   *                      pointer and reads it in Parse().
+   * \param[in] options The options of the command, a view into its message, which outlives the
+   *                    parser: it reads them in Parse().
    */
-  explicit MsgCmdDateParser(char const* parameter)
-      : MsgParameterParser{kParameterTable, parameter} {
+  explicit MsgCmdDateParser(utl::string_view options)
+      : MsgParameterParser{kParameterTable, options} {
     date_ = RealTimeClock::GetInstance().GetDate();
   }
 
@@ -123,12 +116,14 @@ class MsgCmdDateParser
    * \brief Sends the answer: the fields that follow the command number.
    *
    * It sends `Y=<year> M=<month> D=<day>`: the date of the real-time clock, as Process() has read
-   * it back. A space follows each field but the last; MsgCmdParser ends the line.
+   * it back. MsgCmdParser ends the line.
+   *
+   * \param[in,out] answer The answer of the command.
    */
-  void SendAnswer() const {
-    SendAnswerYear(true);
-    SendAnswerMonth(true);
-    SendAnswerDay(false);
+  void SendAnswer(utl::CommandAnswer& answer) const {
+    answer.PrintField(kYearOptionShortName, date_.GetYear());
+    answer.PrintField(kMonthOptionShortName, date_.GetMonth());
+    answer.PrintField(kDayOptionShortName, date_.GetDay());
   }
 
   /*!
@@ -137,7 +132,7 @@ class MsgCmdDateParser
    * It writes the date to the real-time clock, and reads it back for the answer. It writes even
    * when the command carried no option, the date the parser was made with.
    */
-  void Process() {
+  void Process(utl::CommandAnswer& /*answer*/) {
     RealTimeClock::GetInstance().SetDate(date_);
     date_ = RealTimeClock::GetInstance().GetDate();
   }

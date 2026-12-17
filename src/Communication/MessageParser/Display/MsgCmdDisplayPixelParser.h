@@ -13,7 +13,10 @@
 #include "Display.h"
 #include "MsgParameterParser.h"
 #include "WordclockPlatform.h"
+#include "utl/command/command_answer.h"
+#include "utl/command/option.h"
 #include "utl/status.h"
+#include "utl/string_view.h"
 
 /*! \brief The number of options in the parameter table of the display pixel command. */
 constexpr size_t kMsgCmdDisplayPixelParserParameterTableSize{2u};
@@ -23,9 +26,9 @@ constexpr size_t kMsgCmdDisplayPixelParserParameterTableSize{2u};
  * \brief The argument type of `-I`: uint8 while DISPLAY_NUMBER_OF_LEDS lies below 255, uint16
  *        otherwise.
  */
-#define MSG_CMD_DISPLAY_PIXEL_PARSER_INDEX_ARGUMENT_TYPE MsgParameter::ArgumentTypeType::kUint8
+#define MSG_CMD_DISPLAY_PIXEL_PARSER_INDEX_ARGUMENT_TYPE utl::OptionType::kUint8
 #else
-#define MSG_CMD_DISPLAY_PIXEL_PARSER_INDEX_ARGUMENT_TYPE MsgParameter::ArgumentTypeType::kUint16
+#define MSG_CMD_DISPLAY_PIXEL_PARSER_INDEX_ARGUMENT_TYPE utl::OptionType::kUint16
 #endif
 
 /*!
@@ -75,12 +78,13 @@ class MsgCmdDisplayPixelParser
   static constexpr char kStateOptionShortName{'S'};
 
   static constexpr ParameterTableType kParameterTable PROGMEM{
-      ParameterTableElementType(kIndexOptionShortName,
-                                MSG_CMD_DISPLAY_PIXEL_PARSER_INDEX_ARGUMENT_TYPE),
-      ParameterTableElementType(kStateOptionShortName, MsgParameter::ArgumentTypeType::kUint8),
+      ParameterTableElementType{kIndexOptionShortName,
+                                MSG_CMD_DISPLAY_PIXEL_PARSER_INDEX_ARGUMENT_TYPE},
+      ParameterTableElementType{kStateOptionShortName, utl::OptionType::kUint8},
   };
 
-  void HandleParameter(char parameter_short_name, uint8_t argument) {
+  void HandleParameter(utl::CommandAnswer& /*answer*/, char parameter_short_name,
+                       uint8_t argument) {
     if (parameter_short_name == kIndexOptionShortName) {
       HandleParameterIndex(argument);
     }
@@ -120,14 +124,6 @@ class MsgCmdDisplayPixelParser
   }
   static bool GetPixelValue(StateType pixel_state) { return pixel_state == StateType::kOn; }
 
-  void SendAnswerIndex(bool append_space) const {
-    SendAnswerParameter(kIndexOptionShortName, index_, append_space);
-  }
-  void SendAnswerState(bool append_space) const {
-    SendAnswerParameter(kStateOptionShortName, Display::GetInstance().GetPixel(index_),
-                        append_space);
-  }
-
   /*
    * Only for an index that was given and taken. Without one, a refused -I left the index at 0,
    * and 4 -I300 -S1 lit pixel 0.
@@ -138,33 +134,34 @@ class MsgCmdDisplayPixelParser
     }
   }
 
-  static void Show() {
+  static void Show(utl::CommandAnswer& answer) {
     utl::Status const status{Display::GetInstance().Show()};
-    error_message::CheckStatusAndSend(error_message::ApiType::kDisplayShow, status,
+    error_message::CheckStatusAndSend(answer, error_message::ApiType::kDisplayShow, status,
                                       error_message::ErrorType::kDisplayPending);
   }
 
  public:
   /*!
-   * \brief Makes the parser for the options in `parameter`.
+   * \brief Makes the parser for `options`.
    *
-   * \param[in] parameter The parameter string, terminated by a null character; the parser keeps the
-   *                      pointer and reads it in Parse().
+   * \param[in] options The options of the command, a view into its message, which outlives the
+   *                    parser: it reads them in Parse().
    */
-  explicit constexpr MsgCmdDisplayPixelParser(char const* parameter)
-      : MsgParameterParser{kParameterTable, parameter} {}
+  explicit constexpr MsgCmdDisplayPixelParser(utl::string_view options)
+      : MsgParameterParser{kParameterTable, options} {}
 
   /*!
    * \brief Sends the answer: the fields that follow the command number.
    *
    * It sends `I=<index> S=<0|1>`: the index, and whether the pixel is lit now. For an index off
-   * the display it sends no field. A space follows each field but the last; MsgCmdParser ends the
-   * line.
+   * the display it sends no field. MsgCmdParser ends the line.
+   *
+   * \param[in,out] answer The answer of the command.
    */
-  void SendAnswer() const {
+  void SendAnswer(utl::CommandAnswer& answer) const {
     if (Display::IsIndexValid(index_)) {
-      SendAnswerIndex(true);
-      SendAnswerState(false);
+      answer.PrintField(kIndexOptionShortName, index_);
+      answer.PrintField(kStateOptionShortName, uint8_t{Display::GetInstance().GetPixel(index_)});
     }
   }
 
@@ -174,15 +171,17 @@ class MsgCmdDisplayPixelParser
    * It writes the pixel as `-S` asks, or answers `Error=4:I` for an index off the display. Then
    * it marks the display's buffer to be sent, through Display::Show(). A refusal would be
    * answered as an error of error_message::ApiType::kDisplayShow, but no backend refuses.
+   *
+   * \param[in,out] answer The answer of the command, which takes the errors.
    */
-  void Process() {
+  void Process(utl::CommandAnswer& answer) {
     if (!Display::IsIndexValid(index_)) {
-      error_message::Send(kIndexOptionShortName, error_message::ErrorType::kValueOutOfBounds,
-                          false);
+      error_message::Send(answer, kIndexOptionShortName,
+                          error_message::ErrorType::kValueOutOfBounds);
     } else {
       SetPixel();
     }
-    Show();
+    Show(answer);
   }
 };
 

@@ -11,6 +11,7 @@
 
 #include "MsgParameterParser.h"
 #include "WordclockPlatform.h"
+#include "utl/command/option.h"
 
 /*! \brief The number of options in the parameter table of the overlay commands. */
 constexpr size_t kMsgCmdBaseOverlayParserParameterTableSize{9u};
@@ -61,15 +62,15 @@ class MsgCmdBaseOverlayParser {
 
   /*! \brief The parameter table of the overlay commands: their nine options, with their types. */
   static constexpr ParameterTableType kParameterTable PROGMEM{
-      ParameterTableElementType(kPeriodOptionShortName, MsgParameter::ArgumentTypeType::kUint8),
-      ParameterTableElementType(kEnduranceOptionShortName, MsgParameter::ArgumentTypeType::kUint8),
-      ParameterTableElementType(kMonthOptionShortName, MsgParameter::ArgumentTypeType::kUint8),
-      ParameterTableElementType(kDayOptionShortName, MsgParameter::ArgumentTypeType::kUint8),
-      ParameterTableElementType(kValidOptionShortName, MsgParameter::ArgumentTypeType::kUint8),
-      ParameterTableElementType(kActiveOptionShortName, MsgParameter::ArgumentTypeType::kUint8),
-      ParameterTableElementType(kTextOptionShortName, MsgParameter::ArgumentTypeType::kString),
-      ParameterTableElementType(kSpeedOptionShortName, MsgParameter::ArgumentTypeType::kUint8),
-      ParameterTableElementType(kFontOptionShortName, MsgParameter::ArgumentTypeType::kUint8),
+      ParameterTableElementType{kPeriodOptionShortName, utl::OptionType::kUint8},
+      ParameterTableElementType{kEnduranceOptionShortName, utl::OptionType::kUint8},
+      ParameterTableElementType{kMonthOptionShortName, utl::OptionType::kUint8},
+      ParameterTableElementType{kDayOptionShortName, utl::OptionType::kUint8},
+      ParameterTableElementType{kValidOptionShortName, utl::OptionType::kUint8},
+      ParameterTableElementType{kActiveOptionShortName, utl::OptionType::kUint8},
+      ParameterTableElementType{kTextOptionShortName, utl::OptionType::kText},
+      ParameterTableElementType{kSpeedOptionShortName, utl::OptionType::kUint8},
+      ParameterTableElementType{kFontOptionShortName, utl::OptionType::kUint8},
   };
 
   /*! \brief Makes the options of an overlay parser. */

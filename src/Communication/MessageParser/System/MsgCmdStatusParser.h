@@ -30,7 +30,9 @@
 #include "Version.h"
 #include "WordclockPlatform.h"
 #include "utl/array.h"
+#include "utl/command/command_answer.h"
 #include "utl/result.h"
+#include "utl/string_view.h"
 
 /*!
  * \brief The number of options in the parameter table of the status command: none, as the command
@@ -69,27 +71,27 @@ class MsgCmdStatusParser
 
  public:
   /*!
-   * \brief Makes the parser for the options in `parameter`.
+   * \brief Makes the parser for `options`.
    *
-   * \param[in] parameter The parameter string, terminated by a null character; the parser keeps the
-   *                      pointer and reads it in Parse().
+   * \param[in] options The options of the command, a view into its message, which outlives the
+   *                    parser: it reads them in Parse().
    */
-  explicit constexpr MsgCmdStatusParser(char const* parameter)
-      : MsgParameterParser{kParameterTable, parameter} {}
+  explicit constexpr MsgCmdStatusParser(utl::string_view options)
+      : MsgParameterParser{kParameterTable, options} {}
 
   /*!
    * \brief Sends a number field of the answer, or the field empty where there is no number.
    *
+   * \param[in,out] answer The answer of the command.
    * \param[in] short_name The short name of the field.
    * \param[in] number What the getter returned: a number is sent, an error as an empty field.
-   * \param[in] append_space True to send a space after the field.
    */
-  static void SendAnswerNumber(char short_name, utl::Result<uint16_t> const& number,
-                               bool append_space = true) {
+  static void SendAnswerNumber(utl::CommandAnswer& answer, char short_name,
+                               utl::Result<uint16_t> const& number) {
     if (number.IsOk()) {
-      SendAnswerParameter(short_name, number.value(), append_space);
+      answer.PrintField(short_name, number.value());
     } else {
-      SendAnswerParameter(short_name, "", append_space);
+      answer.PrintField(short_name, utl::string_view{});
     }
   }
 
@@ -111,9 +113,11 @@ class MsgCmdStatusParser
    * no chip, no network, no answer. The getters write the terminator either way, so what is sent
    * after a refusal is the empty string.
    *
-   * A space follows each field but the last; MsgCmdParser ends the line.
+   * MsgCmdParser ends the line.
+   *
+   * \param[in,out] answer The answer of the command.
    */
-  static void SendAnswer() {
+  static void SendAnswer(utl::CommandAnswer& answer) {
     System const& system{System::GetInstance()};
 
     // Uninitialised, as each is written before it is read: zeroing the three cost 128 bytes of AVR
@@ -139,20 +143,18 @@ class MsgCmdStatusParser
     bool const has_link_quality{system.GetLinkQuality(link_quality_string).IsOk()};
     // cppcheck-suppress-end uninitvar
 
-    SendAnswerParameter(kVersionShortName, WORDCLOCK_VERSION);
+    answer.PrintField(kVersionShortName, WORDCLOCK_VERSION);
     // Counted in the core rather than asked of the platform, so there is no status
     // to weigh: every build has an uptime, and it is always an answer.
     Uptime const& uptime{Uptime::GetInstance()};
-    SendAnswerParameter(kUptimeDaysShortName, uptime.GetDays());
-    SendAnswerParameter(kUptimeHoursShortName, uptime.GetHours());
-    SendAnswerParameter(kUptimeMinutesShortName, uptime.GetMinutes());
-    SendAnswerParameter(kIlluminanceShortName, Illuminance::GetInstance().GetIlluminance());
-    SendAnswerParameter(kTemperatureShortName, temperature_string.data());
-    SendAnswerParameter(kAddressShortName, has_address ? address_string.data() : "");
-    SendAnswerParameter(kLinkQualityShortName, has_link_quality ? link_quality_string.data() : "");
-    // Last field before the command parser ends the line, so no trailing
-    // separator space.
-    SendAnswerNumber(kFreeMemoryShortName, free_memory, false);
+    answer.PrintField(kUptimeDaysShortName, uptime.GetDays());
+    answer.PrintField(kUptimeHoursShortName, uptime.GetHours());
+    answer.PrintField(kUptimeMinutesShortName, uptime.GetMinutes());
+    answer.PrintField(kIlluminanceShortName, Illuminance::GetInstance().GetIlluminance());
+    answer.PrintField(kTemperatureShortName, temperature_string.data());
+    answer.PrintField(kAddressShortName, has_address ? address_string.data() : "");
+    answer.PrintField(kLinkQualityShortName, has_link_quality ? link_quality_string.data() : "");
+    SendAnswerNumber(answer, kFreeMemoryShortName, free_memory);
   }
 
   /*!
@@ -160,7 +162,7 @@ class MsgCmdStatusParser
    *
    * Nothing is left to do: the command takes no option.
    */
-  static void Process() {}
+  static void Process(utl::CommandAnswer& /*answer*/) {}
 };
 
 #endif  // WORDCLOCK_SRC_COMMUNICATION_MESSAGEPARSER_SYSTEM_MSGCMDSTATUSPARSER_H_
