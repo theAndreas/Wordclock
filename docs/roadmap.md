@@ -103,6 +103,31 @@ template argument.
 
 ## Ideas, not plans
 
+**More transitions.** Morph (#356) shows only the words that change; these were weighed beside
+it, and nothing asks for any of them yet. Each is an effect of its own, built when it is wanted;
+what it costs in flash and RAM is measured when it is built:
+
+- *Crossfade:* the previous time turns into the new one directly, without the dark Fade passes
+  through. Morph does it in two halves and for the changing letters only; this is its plainer
+  sibling.
+- *Words in reading order:* the old words go one after the other from the top left, then the new
+  ones come the same way. Teletype does it letter by letter, and for the new words only.
+- *Ripple:* a ring travels out from the centre and leaves the new time behind it. Wipe is
+  diagonal and Cube rectangular; nothing is round yet.
+- *Spiral:* a point winds from the edge to the centre, Snake on another path.
+- *Dissolve:* the pixels turn from old to new one at a time in a scattered order, which a hash
+  gives without storing it, as it gives the Matrix's start delays.
+- *Reels:* each column rolls like a reel, and the columns stop one after the other; Roll with a
+  delay per column.
+- *Fireworks, a rainbow wave through ColorCycle's hues, a heartbeat of two pulses:* show pieces
+  rather than transitions.
+
+The favourites have room for thirty animations since #355 widened their mask to 32 bits: `kNone`
+takes a bit, and the mask of all favourites is made from the bit above the last id. Past that,
+the mask becomes a `utl::bitset` of Utl, kept in bytes: it grows with the ids, shifts no more
+than a byte on the AVR, and leaves no padding in the stored settings. That move changes the
+stored settings' format once more.
+
 **Ambilight.** A second strip behind the frame, with its own colour and timer. Nothing
 asks for it yet, and it is not small: a second data line on every backend, on the AVR a
 second CCL path beside the one the letters use, and a supply sized for both. Worth planning

@@ -12,10 +12,10 @@
  * writes, and then the magic, the version and the checksum are put back.
  *
  * Where those three are is taken from the blob itself rather than from a copy of SettingsType,
- * which lives in Persistence.cpp and is meant to stay there. The magic and the version are the
- * struct's first members and stay where they are; the checksum is the last member, which leaves
- * it at the last byte or, behind a byte of padding, the one before. Which of the two is found
- * out once, by asking Load() which of them it accepts.
+ * which lives in Persistence.cpp and is meant to stay there. The magic and the version lie in
+ * front of every member that changes its size and stay where they are; the checksum is the last
+ * member, which leaves it at the last byte or, behind up to three bytes of padding, one of the
+ * three before. Which of them is found out once, by asking Load() which of them it accepts.
  *
  * After the load, each overlay is shown in turn, because the stored date, text and font of an
  * overlay are only read when it draws. For a few ticks each and not for its whole endurance: the
@@ -36,8 +36,11 @@
 #include "utl/span.h"
 
 namespace {
-// Two uint16_t before it: the magic, the favourites and the two calibration values.
-constexpr size_t kVersionOffset{8u};
+// Behind the favourites' uint32_t: the magic, and two uint16_t after it, the calibration values.
+constexpr size_t kMagicOffset{4u};
+constexpr size_t kVersionOffset{10u};
+// The checksum's farthest place from the end: behind the padding a uint32_t's alignment may add.
+constexpr size_t kChecksumFarthestFromTheEnd{4u};
 constexpr unsigned kTicksAfterTheLoad{8u};
 constexpr unsigned kTicksPerOverlay{16u};
 
@@ -102,7 +105,7 @@ LayoutType FindLayout() {
   }
   BlobType const fresh_blob = ReadStoredBlob();
 
-  for (size_t const from_the_end : {1u, 2u}) {
+  for (size_t from_the_end{1u}; from_the_end <= kChecksumFarthestFromTheEnd; from_the_end++) {
     if (fresh_blob.size() <= (kVersionOffset + from_the_end)) {
       break;
     }
@@ -126,8 +129,8 @@ BlobType ToAcceptedBlob(uint8_t const* data, size_t size) {
   for (size_t index{0u}; (index < size) && (index < blob.size()); index++) {
     blob[index] = static_cast<utl::byte>(data[index]);
   }
-  blob[0u] = layout.fresh_blob[0u];
-  blob[1u] = layout.fresh_blob[1u];
+  blob[kMagicOffset] = layout.fresh_blob[kMagicOffset];
+  blob[kMagicOffset + 1u] = layout.fresh_blob[kMagicOffset + 1u];
   blob[kVersionOffset] = layout.fresh_blob[kVersionOffset];
   blob[layout.checksum_offset] = SumAllBut(blob, layout.checksum_offset);
   return blob;

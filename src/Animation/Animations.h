@@ -13,6 +13,7 @@
 
 #include "Animation.h"
 #include "AnimationCollapse.h"
+#include "AnimationCrossfade.h"
 #include "AnimationCube.h"
 #include "AnimationCursor.h"
 #include "AnimationDrop.h"
@@ -21,6 +22,7 @@
 #include "AnimationFade.h"
 #include "AnimationFlicker.h"
 #include "AnimationMatrix.h"
+#include "AnimationMorph.h"
 #include "AnimationRoll.h"
 #include "AnimationShift.h"
 #include "AnimationSnake.h"
@@ -50,6 +52,8 @@
 #define ANIMATIONS_SUPPORT_MATRIX 1         /*!< Whether Matrix is built in. */
 #define ANIMATIONS_SUPPORT_ROLL 1           /*!< Whether Roll is built in. */
 #define ANIMATIONS_SUPPORT_COLLAPSE 1       /*!< Whether Collapse is built in. */
+#define ANIMATIONS_SUPPORT_MORPH 1          /*!< Whether Morph is built in. */
+#define ANIMATIONS_SUPPORT_CROSSFADE 1      /*!< Whether Crossfade is built in. */
 
 /*!
  * \brief The task cycle every animation starts with, in scheduler ticks: the speed 246 of the
@@ -133,6 +137,12 @@ class Animations {
 #if ANIMATIONS_SUPPORT_COLLAPSE
     kCollapse, /*!< Collapse, AnimationCollapse. */
 #endif
+#if ANIMATIONS_SUPPORT_MORPH
+    kMorph, /*!< Morph, AnimationMorph. */
+#endif
+#if ANIMATIONS_SUPPORT_CROSSFADE
+    kCrossfade, /*!< Crossfade, AnimationCrossfade. */
+#endif
     kNumberOfAnimations /*!< The number of ids, kNone included; not an animation. */
   };
 
@@ -210,6 +220,12 @@ class Animations {
 #endif
 #if ANIMATIONS_SUPPORT_COLLAPSE
       , AnimationCollapse
+#endif
+#if ANIMATIONS_SUPPORT_MORPH
+      , AnimationMorph
+#endif
+#if ANIMATIONS_SUPPORT_CROSSFADE
+      , AnimationCrossfade
 #endif
       >;
   // clang-format on
