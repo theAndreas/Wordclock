@@ -166,6 +166,7 @@ numbers, these shift if an animation is disabled through its
 | 13 | Matrix | Falling code rain in the display color; the new time stays behind as the drops pass over its letters |
 | 14 | Roll | The previous time rolls out while the new one rolls in behind it, direction selected for each word change — never empty |
 | 15 | Collapse | The letters slide to one edge of their row and close every gap, then the new ones slide apart into their words; the edge is selected for each word change |
+| 16 | Morph | The letters both times share stay lit; those of the previous time alone fade out, then those of the new time alone fade in |
 
 ### Animation mode (`command 9 -M<mode>`)
 
@@ -176,8 +177,8 @@ to it.
 | mode | Meaning |
 |------|---------|
 | 0 | Fixed — always the animation selected with `-A` |
-| 1 | Random — draws one of the animations 1–15 on each word change |
-| 2 | Sequence — runs the animations 1–15 in order, one on each word change |
+| 1 | Random — draws one of the animations 1–16 on each word change |
+| 2 | Sequence — runs the animations 1–16 in order, one on each word change |
 
 A mode only selects while no animation is running: a word change during a running
 animation does not start another one, and the running animation ends on the newer

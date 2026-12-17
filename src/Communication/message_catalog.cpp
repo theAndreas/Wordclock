@@ -177,7 +177,10 @@ constexpr utl::array<char const*, Animations::kNumberOfAnimations> kAnimationVal
      "Roll",
 #endif
 #if ANIMATIONS_SUPPORT_COLLAPSE
-     "Collapse"
+     "Collapse",
+#endif
+#if ANIMATIONS_SUPPORT_MORPH
+     "Morph"
 #endif
     }};
 // Sized by the enumeration, under whose switches the names stand: a name too many does not
