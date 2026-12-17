@@ -107,9 +107,6 @@ template argument.
 it, and nothing asks for any of them yet. Each is an effect of its own, built when it is wanted;
 what it costs in flash and RAM is measured when it is built:
 
-- *Crossfade:* the previous time turns into the new one directly, without the dark Fade passes
-  through. Morph does it in two halves and for the changing letters only; this is its plainer
-  sibling.
 - *Words in reading order:* the old words go one after the other from the top left, then the new
   ones come the same way. Teletype does it letter by letter, and for the new words only.
 - *Ripple:* a ring travels out from the centre and leaves the new time behind it. Wipe is
