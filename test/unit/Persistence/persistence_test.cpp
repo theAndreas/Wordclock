@@ -8,6 +8,7 @@
 #include <gtest/gtest.h>
 
 #include <array>
+#include <cstdint>
 #include <string_view>
 // Google keeps it out of production code; here it is the one portable way to make a directory.
 #include <filesystem>  // NOLINT(build/c++17)
@@ -26,6 +27,7 @@
 #include "test/support/printers.h"
 #include "utl/byte.h"
 #include "utl/span.h"
+#include "utl/utility.h"
 
 namespace {
 /*!
@@ -140,6 +142,36 @@ TEST_F(PersistenceTest, SavesTheSwitchesThatAreOn) {
 
   display.SetBrightnessUseAutomatic(automatic_before);
   night_switch.SetIsActive(night_before);
+}
+
+/*!
+ * Test that the favourites are stored one bit per animation, the first and the last id's bit
+ * among them, so that each id the mask holds comes back as it was.
+ *
+ * - Every other animation taken out, the first and the last among them, and saved: the store
+ *   must take the mask.
+ * - All made favourites again and loaded: exactly those taken out must be out again.
+ */
+TEST_F(PersistenceTest, SavesWhichAnimationsAreFavourites) {
+  Animations& animations{Animations::GetInstance()};
+  constexpr uint8_t kFirstId{utl::to_underlying(Animations::AnimationIdType::kNone) + 1u};
+
+  for (uint_fast8_t id{kFirstId}; id < Animations::kNumberOfAnimations; id++) {
+    bool const is_favourite{(id % 2u) == 0u};
+    EXPECT_TRUE(
+        animations.SetFavourite(static_cast<Animations::AnimationIdType>(id), is_favourite).IsOk())
+        << "animation " << static_cast<unsigned>(id) << " must take its flag";
+  }
+  EXPECT_TRUE(persistence::Save().IsOk()) << "saving must write the favourites";
+
+  animations.ResetToDefaults();
+  EXPECT_TRUE(persistence::Load().IsOk()) << "the stored favourites must come back";
+  for (uint_fast8_t id{kFirstId}; id < Animations::kNumberOfAnimations; id++) {
+    EXPECT_EQ(animations.IsFavourite(static_cast<Animations::AnimationIdType>(id)), (id % 2u) == 0u)
+        << "animation " << static_cast<unsigned>(id) << " must keep its flag";
+  }
+
+  animations.ResetToDefaults();
 }
 
 /*!

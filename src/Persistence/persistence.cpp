@@ -61,14 +61,14 @@ constexpr uint8_t kOverlaySlotTemperature{1u};
 constexpr uint8_t kOverlaySlotText{2u};
 
 /*
- * Every two-byte field comes first, so the struct needs no padding between its members
- * and its layout follows from the declaration rather than from the compiler's alignment
- * rules. What padding remains at the end is covered by zero-initialising every instance,
- * which the checksum and the comparison both depend on.
+ * The widest fields come first, the four-byte one and then the two-byte ones, so the struct
+ * needs no padding between its members and its layout follows from the declaration rather
+ * than from the compiler's alignment rules. What padding remains at the end is covered by
+ * zero-initialising every instance, which the checksum and the comparison both depend on.
  */
 struct SettingsType {
+  uint32_t animation_favourites;
   uint16_t magic;
-  uint16_t animation_favourites;
   uint16_t illuminance_calibration_max;
   uint16_t illuminance_calibration_min;
 
@@ -127,8 +127,9 @@ constexpr uint16_t kSettingsMagic{0x5743u};
  *   3  the three overlays and the text overlay's text
  *   4  the night switch
  *   5  the colour cycle
+ *   6  the favourites in 32 bits, room for more than fifteen animations
  */
-constexpr uint8_t kSettingsVersion{5u};
+constexpr uint8_t kSettingsVersion{6u};
 
 static_assert(sizeof(SettingsType) <= Storage::kCapacity,
               "Persistence: the settings no longer fit the store, please raise STORAGE_CAPACITY on "
@@ -304,7 +305,7 @@ void GatherAnimations(SettingsType& settings) {
     settings.animation_task_cycles[index] = animations.GetTaskCycle(animation_id);
     if (animations.IsFavourite(animation_id)) {
       settings.animation_favourites =
-          utl::Bit<uint16_t>::SetBit(settings.animation_favourites, static_cast<uint8_t>(index));
+          utl::Bit<uint32_t>::SetBit(settings.animation_favourites, static_cast<uint8_t>(index));
     }
   }
 }
@@ -366,7 +367,7 @@ void ApplyAnimations(SettingsType const& settings) {
   for (uint_fast8_t index{0u}; index < Animations::kNumberOfAnimations; index++) {
     auto const animation_id{static_cast<Animations::AnimationIdType>(index)};
     bool const is_favourite{
-        utl::Bit<uint16_t>::ReadBit(settings.animation_favourites, static_cast<uint8_t>(index))};
+        utl::Bit<uint32_t>::ReadBit(settings.animation_favourites, static_cast<uint8_t>(index))};
 
     animations.SetFavourite(animation_id, is_favourite);
     animations.SetTaskCycle(animation_id, settings.animation_task_cycles[index]);

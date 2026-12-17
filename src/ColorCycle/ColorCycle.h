@@ -11,8 +11,7 @@
  *
  * It is not an animation id, and that is a decision rather than an omission. An id would put it in
  * the list a word change picks from, where it has nothing to do: it does not begin, end, or have
- * anything to say about a transition. The favourites mask is exactly full at sixteen ids as well,
- * so it could not have gone there without widening that first.
+ * anything to say about a transition.
  *
  * What it does not do is write the colour setting. The cycle is a level of its own that
  * DisplayColor applies on the way to the strip, so the colour somebody chose is still the colour
