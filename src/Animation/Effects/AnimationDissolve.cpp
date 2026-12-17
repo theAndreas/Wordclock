@@ -59,7 +59,8 @@ void AnimationDissolve::SetTimeTask() {
   }
 }
 
-// Whether the pixel at index had to turn to show the new time, which it then does.
+// Whether the pixel at index had to turn to show the new time, which it then does. The caller
+// checked that the index lies on the grid, so the writes cannot fail.
 bool AnimationDissolve::TurnPixel(Display::IndexType index) const {
   Display& display{Display::GetInstance()};
   bool const is_lit{display.GetPixel(index)};
