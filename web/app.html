@@ -558,8 +558,8 @@
                     </div>
                     <!-- Command 9 answers the speed and the favourite of the *selected*
                          animation only, so those two rows belong to whatever is picked above
-                         rather than to a column of twenty. A list of twenty sliders would
-                         be nineteen guesses. -->
+                         rather than to a column of twenty-one. A list of twenty-one sliders would
+                         be twenty guesses. -->
                     <p>Speed and favourite belong to the animation selected above — the clock
                         answers with those two for the selected one.</p>
                 </section>
@@ -1174,7 +1174,7 @@
                 entry.radio.checked = chosen;
                 entry.row.setAttribute("aria-current", String(chosen));
                 if (chosen) {
-                    /* Twenty animations do not fit the card, so the list scrolls - and a
+                    /* Twenty-one animations do not fit the card, so the list scrolls - and a
                        selection the clock reports has to be brought into view or the card looks
                        as though nothing were selected at all. */
                     entry.row.scrollIntoView({ block: "nearest" });

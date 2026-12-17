@@ -189,7 +189,10 @@ constexpr utl::array<char const*, Animations::kNumberOfAnimations> kAnimationVal
      "Dissolve",
 #endif
 #if ANIMATIONS_SUPPORT_RIPPLE
-     "Ripple"
+     "Ripple",
+#endif
+#if ANIMATIONS_SUPPORT_SPIRAL
+     "Spiral"
 #endif
     }};
 // Sized by the enumeration, under whose switches the names stand: a name too many does not

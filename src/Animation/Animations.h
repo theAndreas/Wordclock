@@ -28,6 +28,7 @@
 #include "AnimationRoll.h"
 #include "AnimationShift.h"
 #include "AnimationSnake.h"
+#include "AnimationSpiral.h"
 #include "AnimationSqueeze.h"
 #include "AnimationTeletype.h"
 #include "AnimationWipe.h"
@@ -58,6 +59,7 @@
 #define ANIMATIONS_SUPPORT_CROSSFADE 1      /*!< Whether Crossfade is built in. */
 #define ANIMATIONS_SUPPORT_DISSOLVE 1       /*!< Whether Dissolve is built in. */
 #define ANIMATIONS_SUPPORT_RIPPLE 1         /*!< Whether Ripple is built in. */
+#define ANIMATIONS_SUPPORT_SPIRAL 1         /*!< Whether Spiral is built in. */
 
 /*!
  * \brief The task cycle every animation starts with, in scheduler ticks: the speed 246 of the
@@ -153,6 +155,9 @@ class Animations {
 #if ANIMATIONS_SUPPORT_RIPPLE
     kRipple, /*!< Ripple, AnimationRipple. */
 #endif
+#if ANIMATIONS_SUPPORT_SPIRAL
+    kSpiral, /*!< Spiral, AnimationSpiral. */
+#endif
     kNumberOfAnimations /*!< The number of ids, kNone included; not an animation. */
   };
 
@@ -242,6 +247,9 @@ class Animations {
 #endif
 #if ANIMATIONS_SUPPORT_RIPPLE
       , AnimationRipple
+#endif
+#if ANIMATIONS_SUPPORT_SPIRAL
+      , AnimationSpiral
 #endif
       >;
   // clang-format on

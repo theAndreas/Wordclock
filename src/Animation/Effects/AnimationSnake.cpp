@@ -25,37 +25,24 @@ utl::Status AnimationSnake::SetTime(uint8_t hour, uint8_t minute) {
   }
 
   if (return_value.IsOk()) {
-    snake_begin_index_ = 0u;
-    snake_end_index_ = 0u;
+    trail_.Reset();
     state_ = StateType::kSetTime;
   }
   return return_value;
 }
 
 void AnimationSnake::Task() {
-  if (state_ == StateType::kSetTime) {
-    uint8_t const snake_end_index_trans{Display::TransformToSerpentine(snake_end_index_)};
-    Display::GetInstance().SetPixel(Display::TransformToSerpentine(snake_begin_index_));
-
-    if (((snake_begin_index_ - snake_end_index_) == ANIMATION_SNAKE_LENGTH) ||
-        ((snake_begin_index_ >= (DISPLAY_NUMBER_OF_LEDS - 1u)) &&
-         (snake_end_index_ < DISPLAY_NUMBER_OF_LEDS))) {
-      if (!IsPixelPartOfClockWords(clock_words_table_, snake_end_index_trans)) {
-        Display::GetInstance().ClearPixel(snake_end_index_trans);
-      }
-      snake_end_index_++;
-    }
-    if (snake_begin_index_ < (DISPLAY_NUMBER_OF_LEDS - 1u)) {
-      snake_begin_index_++;
-    }
-    if (snake_end_index_ >= DISPLAY_NUMBER_OF_LEDS) {
-      FinishWithClockWords(clock_words_table_);
-    }
+  if ((state_ == StateType::kSetTime) &&
+      !trail_.Step(clock_words_table_, &ToSerpentine, ANIMATION_SNAKE_LENGTH)) {
+    FinishWithClockWords(clock_words_table_);
   }
 }
 
 void AnimationSnake::Reset() {
-  snake_begin_index_ = 0u;
-  snake_end_index_ = 0u;
+  trail_.Reset();
   snake_state_ = SnakeStateType::kToRight;
+}
+
+Display::IndexType AnimationSnake::ToSerpentine(uint8_t position) {
+  return Display::TransformToSerpentine(position);
 }
