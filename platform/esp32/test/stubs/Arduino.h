@@ -35,8 +35,9 @@ class __FlashStringHelper;
 void configTzTime(char const*, char const*, char const* = nullptr);
 
 /*
- * The core's Print, the part Utl prints its errors through: its sources are compiled into the
- * suite as into the image. Stream derives from it, as the core's does.
+ * The core's Print, the part Utl prints its errors and the answers to commands through: its
+ * sources are compiled into the suite as into the image. Stream derives from it, as the core's
+ * does.
  */
 class Print {
  public:
@@ -50,6 +51,17 @@ class Print {
     return count;
   }
   size_t print(char c) { return write(static_cast<uint8_t>(c)); }
+  size_t print(unsigned int number) {
+    size_t count{0};
+    for (char const digit : std::to_string(number)) {
+      count += write(static_cast<uint8_t>(digit));
+    }
+    return count;
+  }
+  size_t println() {
+    size_t const count{print('\r')};
+    return count + print('\n');
+  }
 };
 
 /* The test drives Incoming and inspects Written. */

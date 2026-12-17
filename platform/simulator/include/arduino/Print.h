@@ -58,6 +58,24 @@ class Print {
     return write(static_cast<uint8_t>(character));
   }
 
+  /*!
+   * \brief Prints `number` in decimal.
+   *
+   * \param[in] number The number.
+   * \return The number of bytes written.
+   */
+  size_t print(unsigned int number);  // NOLINT(readability-identifier-naming)
+
+  /*!
+   * \brief Ends the line: a carriage return and a line feed.
+   *
+   * \return The number of bytes written.
+   */
+  size_t println() {  // NOLINT(readability-identifier-naming)
+    size_t const count{write(static_cast<uint8_t>('\r'))};
+    return count + write(static_cast<uint8_t>('\n'));
+  }
+
  protected:
   Print() = default;
   ~Print() = default;

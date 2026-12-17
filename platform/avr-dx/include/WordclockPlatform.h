@@ -4,7 +4,8 @@
 /*!
  * \file
  * \brief What the firmware asks of a target, on bare avr-libc: tables and text in flash and the
- *        Print that Utl's errors print through; and the Serial its console, console.h, is bound to.
+ *        Print and Stream that Utl prints and reads through; and the Serial its console, console.h,
+ *        is bound to.
  *
  * There is no Arduino core behind it. The seam asks for a handful of types, the flash-string
  * accessors and a Serial that can print and be read, which the console of WordclockPlatform.cpp
@@ -140,9 +141,53 @@ class Print {
     return write(static_cast<uint8_t>(character));
   }
 
+  /*!
+   * \brief Prints `number` in decimal.
+   *
+   * \param[in] number The number.
+   * \return The number of bytes written.
+   */
+  size_t print(unsigned int number);  // NOLINT(readability-identifier-naming)
+
+  /*!
+   * \brief Ends the line: a carriage return and a line feed.
+   *
+   * \return The number of bytes written.
+   */
+  size_t println() {  // NOLINT(readability-identifier-naming)
+    size_t const count{write(static_cast<uint8_t>('\r'))};
+    return count + write(static_cast<uint8_t>('\n'));
+  }
+
  protected:
   Print() = default;
   ~Print() = default;
+};
+
+/*!
+ * \brief Where text is read from, as Arduino's Stream: the part of it that Utl reads through.
+ *
+ * Utl's reader of a command line reads from a Stream, and its source is compiled into the image
+ * whether the firmware reads one or not. SerialPort is not one, as it is no Print: the class is
+ * never made, and its table never comes into the image. It derives from Print, as the core's does.
+ */
+class Stream : public Print {
+ public:
+  /*! \brief Not copied: what derives from it is the one serial port. */
+  Stream(Stream const&) = delete;
+  /*! \brief Not assigned, for the same reason. */
+  Stream& operator=(Stream const&) = delete;
+
+  /*!
+   * \brief Reads one byte.
+   *
+   * \return The byte, or -1 when none is waiting.
+   */
+  virtual int read() = 0;  // NOLINT(readability-identifier-naming)
+
+ protected:
+  Stream() = default;
+  ~Stream() = default;
 };
 
 /*!

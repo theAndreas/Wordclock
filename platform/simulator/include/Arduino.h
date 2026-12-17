@@ -5,9 +5,9 @@
  * \file
  * \brief The Arduino core's name for WordclockPlatform.h, which Utl includes.
  *
- * Utl is an Arduino library and includes `<Arduino.h>` for `PROGMEM` and the `Print` its errors
- * print through. The simulator has no Arduino core, so the name leads to its stand-ins. The
- * firmware includes WordclockPlatform.h.
+ * Utl is an Arduino library and includes `<Arduino.h>` for `PROGMEM`, the `Print` its errors
+ * print through and the `Stream` its command reader reads from. The simulator has no Arduino core,
+ * so the name leads to its stand-ins. The firmware includes WordclockPlatform.h.
  */
 
 #ifndef WORDCLOCK_PLATFORM_SIMULATOR_INCLUDE_ARDUINO_H_

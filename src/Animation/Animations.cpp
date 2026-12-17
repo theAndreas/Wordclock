@@ -303,36 +303,29 @@ Animations::AnimationIdType Animations::CalcRandomAnimation() {
 }
 
 Animations::AnimationIdType Animations::CalcNextAnimation() const {
-  uint8_t next{utl::to_underlying(current_animation_id_)};
+  // The selectable animations as a ring, by their place behind kFirstAnimation; None as the
+  // running animation means nothing ran yet, so the walk starts from the last place and its
+  // first step lands on the first. The remainder keeps every place inside the ring, which is
+  // also what tells the analyser that the cast below stays an animation.
+  uint_fast8_t const current{utl::to_underlying(current_animation_id_)};
+  uint_fast8_t place{(current == utl::to_underlying(AnimationIdType::kNone))
+                         ? static_cast<uint_fast8_t>(kNumberOfSelectableAnimations - 1u)
+                         : static_cast<uint_fast8_t>(current - kFirstAnimation)};
 
   // Walks on until it finds a favourite. It cannot loop forever, because at least
   // one favourite is always set and there are only that many animations to try.
   for (uint_fast8_t tries{0u}; tries < kNumberOfSelectableAnimations; tries++) {
-    /* None as the running animation means nothing ran yet, so start at the first */
-    if ((next == utl::to_underlying(AnimationIdType::kNone)) ||
-        ((next + 1u) >= kNumberOfAnimations)) {
-      next = kFirstAnimation;
-    } else {
-      next++;
-    }
+    place = static_cast<uint_fast8_t>((place + 1u) % kNumberOfSelectableAnimations);
+    auto const next{static_cast<AnimationIdType>(kFirstAnimation + place)};
 
-    if (IsFavourite(static_cast<AnimationIdType>(next))) {
-      return static_cast<AnimationIdType>(next);
+    if (IsFavourite(next)) {
+      return next;
     }
   }
 
   return animation_id_;
 }
 
-uint8_t Animations::NumberOfFavourites() const {
-  uint8_t count{0u};
-
-  for (uint_fast8_t animation_id{kFirstAnimation}; animation_id < kNumberOfAnimations;
-       animation_id++) {
-    if (IsFavourite(static_cast<AnimationIdType>(animation_id))) {
-      count++;
-    }
-  }
-
-  return count;
-}
+// Bit 0, AnimationIdType::kNone, is never set, so every bit counted is an animation; and there are
+// no more than kNumberOfAnimations, which is a uint8_t.
+uint8_t Animations::NumberOfFavourites() const { return static_cast<uint8_t>(favourites_.count()); }
