@@ -13,6 +13,8 @@
 
 #include "Animation.h"
 #include "ClockWords.h"
+#include "Display.h"
+#include "Trail.h"
 #include "utl/status.h"
 
 // The configuration: what a build chooses, which docs/conventions.md keeps as #define.
@@ -50,10 +52,10 @@ class AnimationSnake : public Animation {
  private:
   SnakeStateType snake_state_{SnakeStateType::kToRight};
   ClockWords::WordsListType clock_words_table_{{display_words::WordIdType::kNone}};
-  uint8_t snake_begin_index_{0u};
-  uint8_t snake_end_index_{0u};
+  Trail trail_;
 
   void Reset();
+  static Display::IndexType ToSerpentine(uint8_t position);
 
  public:
   /*! \brief Makes the animation, with GetState() kNone until Init(). */
