@@ -19,6 +19,7 @@
 #include "Text.h"
 #include "utl/command/command_answer.h"
 #include "utl/status.h"
+#include "utl/string_view.h"
 #include "utl/type_traits.h"
 #include "utl/utility.h"
 
@@ -74,8 +75,6 @@ class MsgCmdOverlayParser : public MsgParameterParser<MsgCmdOverlayParser<Derive
   /*! \brief The parameter parser this class derives from. */
   using MsgParameterParserType =
       MsgParameterParser<MsgCmdOverlayParser<Derived>, kMsgCmdBaseOverlayParserParameterTableSize>;
-  /*! \brief A position in the options, MsgParameterParser::PositionType. */
-  using PositionType = typename MsgParameterParserType::PositionType;
   /*! \brief The length of the text of `-T`, its terminator included, string_tools::LengthType. */
   using LengthType = string_tools::LengthType;
 
@@ -96,14 +95,14 @@ class MsgCmdOverlayParser : public MsgParameterParser<MsgCmdOverlayParser<Derive
 
  protected:
   /*!
-   * \brief Makes the parser for the options in `parameter`.
+   * \brief Makes the parser for `options`.
    *
-   * \param[in] parameter The parameter string, terminated by a null character; the parser keeps the
-   *                      pointer and reads it in Parse().
+   * \param[in] options The options of the command, a view into its message, which outlives the
+   *                    parser: it reads them in Parse().
    */
   // NOLINTNEXTLINE(bugprone-crtp-constructor-accessibility)
-  explicit constexpr MsgCmdOverlayParser(char const* parameter)
-      : MsgParameterParserType{kParameterTable, parameter} {
+  explicit constexpr MsgCmdOverlayParser(utl::string_view options)
+      : MsgParameterParserType{kParameterTable, options} {
     /*
      * Protected rather than private with the derived class as a friend, which is what
      * clang-tidy asks for: a friend would open this base's whole private side to it, where
@@ -156,9 +155,9 @@ class MsgCmdOverlayParser : public MsgParameterParser<MsgCmdOverlayParser<Derive
   }
 
   void HandleParameter(utl::CommandAnswer& /*answer*/, char parameter_short_name,
-                       char const* argument, PositionType length) {
+                       utl::string_view argument) {
     if (parameter_short_name == kTextOptionShortName) {
-      Underlying().SetText(argument, length);
+      Underlying().SetText(argument);
     }
   }
 

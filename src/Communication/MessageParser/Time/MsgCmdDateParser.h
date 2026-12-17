@@ -16,7 +16,9 @@
 #include "RealTimeClock.h"
 #include "WordclockPlatform.h"
 #include "utl/command/command_answer.h"
+#include "utl/command/option.h"
 #include "utl/status.h"
+#include "utl/string_view.h"
 
 /*! \brief The number of options in the parameter table of the date command. */
 constexpr size_t kMsgCmdDateParserParameterTableSize{3u};
@@ -60,9 +62,9 @@ class MsgCmdDateParser
   static constexpr char kDayOptionShortName{'D'};
 
   static constexpr ParameterTableType kParameterTable PROGMEM{
-      ParameterTableElementType(kYearOptionShortName, MsgParameter::ArgumentTypeType::kUint16),
-      ParameterTableElementType(kMonthOptionShortName, MsgParameter::ArgumentTypeType::kUint8),
-      ParameterTableElementType(kDayOptionShortName, MsgParameter::ArgumentTypeType::kUint8)};
+      ParameterTableElementType{kYearOptionShortName, utl::OptionType::kUint16},
+      ParameterTableElementType{kMonthOptionShortName, utl::OptionType::kUint8},
+      ParameterTableElementType{kDayOptionShortName, utl::OptionType::kUint8}};
 
   void HandleParameter(utl::CommandAnswer& answer, char parameter_short_name, uint8_t argument) {
     if (parameter_short_name == kMonthOptionShortName) {
@@ -97,16 +99,16 @@ class MsgCmdDateParser
 
  public:
   /*!
-   * \brief Makes the parser for the options in `parameter`.
+   * \brief Makes the parser for `options`.
    *
    * It takes the date of the real-time clock as it is now, which the options change part by
    * part.
    *
-   * \param[in] parameter The parameter string, terminated by a null character; the parser keeps the
-   *                      pointer and reads it in Parse().
+   * \param[in] options The options of the command, a view into its message, which outlives the
+   *                    parser: it reads them in Parse().
    */
-  explicit MsgCmdDateParser(char const* parameter)
-      : MsgParameterParser{kParameterTable, parameter} {
+  explicit MsgCmdDateParser(utl::string_view options)
+      : MsgParameterParser{kParameterTable, options} {
     date_ = RealTimeClock::GetInstance().GetDate();
   }
 

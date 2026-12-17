@@ -15,6 +15,7 @@
 #include "Overlays.h"
 #include "utl/command/command_answer.h"
 #include "utl/status.h"
+#include "utl/string_view.h"
 
 /*!
  * \brief The parser of command 5, the date overlay command: sets when the date scrolls over the
@@ -32,13 +33,13 @@ class MsgCmdOverlayDateParser : public MsgCmdOverlayParser<MsgCmdOverlayDatePars
 
  public:
   /*!
-   * \brief Makes the parser for the options in `parameter`.
+   * \brief Makes the parser for `options`.
    *
-   * \param[in] parameter The parameter string, terminated by a null character; the parser keeps the
-   *                      pointer and reads it in Parse().
+   * \param[in] options The options of the command, a view into its message, which outlives the
+   *                    parser: it reads them in Parse().
    */
-  explicit constexpr MsgCmdOverlayDateParser(char const* parameter)
-      : MsgCmdOverlayParser{parameter} {}
+  explicit constexpr MsgCmdOverlayDateParser(utl::string_view options)
+      : MsgCmdOverlayParser{options} {}
 
   /*! \brief Returns the period of the date overlay, in minutes, for the `P` field. */
   static MinuteType GetPeriodInMinutes() {
@@ -140,9 +141,8 @@ class MsgCmdOverlayDateParser : public MsgCmdOverlayParser<MsgCmdOverlayDatePars
    * \brief Drops the text of `-T`: the date overlay shows the date.
    *
    * \param[in] text The text; it is not read.
-   * \param[in] length The number of its characters, plus one; it is not read.
    */
-  static void SetText([[maybe_unused]] char const* text, [[maybe_unused]] LengthType length) {}
+  static void SetText([[maybe_unused]] utl::string_view text) {}
 
   /*!
    * \brief Sends nothing: the answer of the date overlay command has no `T` field.

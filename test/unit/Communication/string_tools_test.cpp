@@ -15,6 +15,7 @@
 #include "test/support/printers.h"
 #include "utl/array.h"
 #include "utl/span.h"
+#include "utl/string_view.h"
 
 namespace {
 
@@ -29,6 +30,25 @@ TEST_F(StringToolsTest, CopiesWhatFitsAndNothingIntoNoRoom) {
 
   string_tools::StringCopy(buffer, "abcdef");
   EXPECT_EQ(std::string_view{buffer.data()}, "abc") << "a copy is cut to the buffer and terminated";
+}
+
+/*!
+ * Test that a copy of a view takes its characters only, not what follows them in the line it views,
+ * as a text option does: cut to what fits, terminated, the rest of the buffer cleared; and that a
+ * copy into a size of 0 writes nothing.
+ */
+TEST_F(StringToolsTest, CopiesAViewWithoutWhatFollowsIt) {
+  std::string const line{"secret -A1"};
+  utl::array<char, 8u> buffer{"xxxxxxx"};
+  string_tools::StringCopy(buffer, utl::string_view{line.data(), 6u});
+  EXPECT_EQ(std::string_view(buffer.data(), buffer.size()), (std::string_view{"secret\0\0", 8u}))
+      << "a copy ends with its view, and the rest of the buffer is cleared";
+
+  string_tools::StringCopy(buffer, utl::string_view{line.data(), line.size()});
+  EXPECT_EQ(std::string_view{buffer.data()}, "secret ") << "a copy is cut to the buffer";
+
+  string_tools::StringCopy(utl::span<char>{&buffer[1], 0u}, utl::string_view{"abc"});
+  EXPECT_EQ(std::string_view{buffer.data()}, "secret ") << "a copy of size 0 writes nothing";
 }
 
 /*!

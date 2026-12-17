@@ -97,6 +97,20 @@ ResultType ToUnsignedResult(char const* string, ResultType result, uint8_t base,
 void StringCopy(utl::span<char> destination, char const* source);
 
 /*!
+ * \brief Copies as much of `text` into `destination` as fits beside a terminator, and terminates
+ *        it.
+ *
+ * It copies the characters of the view and no further, so a view into a line, which holds no
+ * terminator at its end, is copied without what follows it there. The rest of `destination` is
+ * cleared, as the other StringCopy() clears it.
+ *
+ * \param[out] destination The buffer, its terminator included. An empty one has no room even for
+ *                         the terminator, and is left as it is.
+ * \param[in] text The characters to copy.
+ */
+void StringCopy(utl::span<char> destination, utl::string_view text);
+
+/*!
  * \brief Appends `text` behind the string in `destination`, as much of it as fits, and terminates
  *        it.
  *

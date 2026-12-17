@@ -20,6 +20,8 @@
 #include "NightSwitch.h"
 #include "WordclockPlatform.h"
 #include "utl/command/command_answer.h"
+#include "utl/command/option.h"
+#include "utl/string_view.h"
 
 /*! \brief The number of options in the parameter table of the night switch command. */
 constexpr size_t kMsgCmdNightSwitchParserParameterTableSize{6u};
@@ -61,12 +63,12 @@ class MsgCmdNightSwitchParser
   static constexpr char kBrightnessShortName{'B'};
 
   static constexpr ParameterTableType kParameterTable PROGMEM{
-      ParameterTableElementType(kActiveShortName, MsgParameter::ArgumentTypeType::kUint8),
-      ParameterTableElementType(kStartHourShortName, MsgParameter::ArgumentTypeType::kUint8),
-      ParameterTableElementType(kStartMinuteShortName, MsgParameter::ArgumentTypeType::kUint8),
-      ParameterTableElementType(kEndHourShortName, MsgParameter::ArgumentTypeType::kUint8),
-      ParameterTableElementType(kEndMinuteShortName, MsgParameter::ArgumentTypeType::kUint8),
-      ParameterTableElementType(kBrightnessShortName, MsgParameter::ArgumentTypeType::kUint8)};
+      ParameterTableElementType{kActiveShortName, utl::OptionType::kUint8},
+      ParameterTableElementType{kStartHourShortName, utl::OptionType::kUint8},
+      ParameterTableElementType{kStartMinuteShortName, utl::OptionType::kUint8},
+      ParameterTableElementType{kEndHourShortName, utl::OptionType::kUint8},
+      ParameterTableElementType{kEndMinuteShortName, utl::OptionType::kUint8},
+      ParameterTableElementType{kBrightnessShortName, utl::OptionType::kUint8}};
 
   /*
    * Collected rather than applied as they arrive, and the switch applied last: switching
@@ -103,13 +105,13 @@ class MsgCmdNightSwitchParser
 
  public:
   /*!
-   * \brief Makes the parser for the options in `parameter`.
+   * \brief Makes the parser for `options`.
    *
-   * \param[in] parameter The parameter string, terminated by a null character; the parser keeps the
-   *                      pointer and reads it in Parse().
+   * \param[in] options The options of the command, a view into its message, which outlives the
+   *                    parser: it reads them in Parse().
    */
-  explicit constexpr MsgCmdNightSwitchParser(char const* parameter)
-      : MsgParameterParser{kParameterTable, parameter} {}
+  explicit constexpr MsgCmdNightSwitchParser(utl::string_view options)
+      : MsgParameterParser{kParameterTable, options} {}
 
   /*!
    * \brief Sends the answer: the fields that follow the command number.

@@ -14,7 +14,9 @@
 #include "MsgParameterParser.h"
 #include "WordclockPlatform.h"
 #include "utl/command/command_answer.h"
+#include "utl/command/option.h"
 #include "utl/status.h"
+#include "utl/string_view.h"
 
 /*! \brief The number of options in the parameter table of the display colour command. */
 constexpr size_t kMsgCmdDisplayColorParserParameterTableSize{3u};
@@ -51,9 +53,9 @@ class MsgCmdDisplayColorParser
   static constexpr char kBlueOptionShortName{'B'};
 
   static constexpr ParameterTableType kParameterTable PROGMEM{
-      ParameterTableElementType(kRedOptionShortName, MsgParameter::ArgumentTypeType::kUint8),
-      ParameterTableElementType(kGreenOptionShortName, MsgParameter::ArgumentTypeType::kUint8),
-      ParameterTableElementType(kBlueOptionShortName, MsgParameter::ArgumentTypeType::kUint8)};
+      ParameterTableElementType{kRedOptionShortName, utl::OptionType::kUint8},
+      ParameterTableElementType{kGreenOptionShortName, utl::OptionType::kUint8},
+      ParameterTableElementType{kBlueOptionShortName, utl::OptionType::kUint8}};
 
   static void HandleParameter(utl::CommandAnswer& /*answer*/, char parameter_short_name,
                               uint8_t argument) {
@@ -76,13 +78,13 @@ class MsgCmdDisplayColorParser
 
  public:
   /*!
-   * \brief Makes the parser for the options in `parameter`.
+   * \brief Makes the parser for `options`.
    *
-   * \param[in] parameter The parameter string, terminated by a null character; the parser keeps the
-   *                      pointer and reads it in Parse().
+   * \param[in] options The options of the command, a view into its message, which outlives the
+   *                    parser: it reads them in Parse().
    */
-  explicit constexpr MsgCmdDisplayColorParser(char const* parameter)
-      : MsgParameterParser{kParameterTable, parameter} {}
+  explicit constexpr MsgCmdDisplayColorParser(utl::string_view options)
+      : MsgParameterParser{kParameterTable, options} {}
 
   /*!
    * \brief Sends the answer: the fields that follow the command number.

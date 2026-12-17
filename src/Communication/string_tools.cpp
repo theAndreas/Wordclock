@@ -109,6 +109,19 @@ void StringCopy(utl::span<char> destination, char const* source) {
   }
 }
 
+void StringCopy(utl::span<char> destination, utl::string_view text) {
+  if (destination.empty()) {
+    return;
+  }
+  size_t index{0u};
+  for (; (index < (destination.size() - 1u)) && (index < text.size()); index++) {
+    destination[index] = text[index];
+  }
+  for (; index < destination.size(); index++) {
+    destination[index] = kNullCharacter;
+  }
+}
+
 bool StringAppend(utl::span<char> destination, utl::string_view text) {
   // The end of the string, searched no further than the buffer goes.
   size_t index{0u};

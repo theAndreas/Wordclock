@@ -15,7 +15,9 @@
 #include "Scheduler.h"
 #include "WordclockPlatform.h"
 #include "utl/command/command_answer.h"
+#include "utl/command/option.h"
 #include "utl/status.h"
+#include "utl/string_view.h"
 #include "utl/utility.h"
 
 /*! \brief The number of options in the parameter table of the animation command. */
@@ -83,10 +85,10 @@ class MsgCmdAnimationParser
   static constexpr char kFavouriteOptionShortName{'F'};
 
   static constexpr ParameterTableType kParameterTable PROGMEM{
-      ParameterTableElementType(kAnimationOptionShortName, MsgParameter::ArgumentTypeType::kUint8),
-      ParameterTableElementType(kModeOptionShortName, MsgParameter::ArgumentTypeType::kUint8),
-      ParameterTableElementType(kSpeedOptionShortName, MsgParameter::ArgumentTypeType::kUint8),
-      ParameterTableElementType(kFavouriteOptionShortName, MsgParameter::ArgumentTypeType::kUint8)};
+      ParameterTableElementType{kAnimationOptionShortName, utl::OptionType::kUint8},
+      ParameterTableElementType{kModeOptionShortName, utl::OptionType::kUint8},
+      ParameterTableElementType{kSpeedOptionShortName, utl::OptionType::kUint8},
+      ParameterTableElementType{kFavouriteOptionShortName, utl::OptionType::kUint8}};
 
   void HandleParameter(utl::CommandAnswer& /*answer*/, char parameter_short_name,
                        uint8_t argument) {
@@ -135,16 +137,16 @@ class MsgCmdAnimationParser
 
  public:
   /*!
-   * \brief Makes the parser for the options in `parameter`.
+   * \brief Makes the parser for `options`.
    *
    * It takes the selected animation as it is now, which `-F` and `-S` address where the command
    * has no `-A`.
    *
-   * \param[in] parameter The parameter string, terminated by a null character; the parser keeps the
-   *                      pointer and reads it in Parse().
+   * \param[in] options The options of the command, a view into its message, which outlives the
+   *                    parser: it reads them in Parse().
    */
-  explicit MsgCmdAnimationParser(char const* parameter)
-      : MsgParameterParser{kParameterTable, parameter},
+  explicit MsgCmdAnimationParser(utl::string_view options)
+      : MsgParameterParser{kParameterTable, options},
         // Preloaded with the current settings, so a command may set single options
         // without resetting the others
         animation_id_{Animations::GetInstance().GetAnimation()},

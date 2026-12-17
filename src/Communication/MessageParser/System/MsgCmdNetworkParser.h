@@ -31,8 +31,8 @@
 #include "WordclockPlatform.h"
 #include "utl/array.h"
 #include "utl/command/command_answer.h"
+#include "utl/command/option.h"
 #include "utl/null_character.h"
-#include "utl/span.h"
 #include "utl/status.h"
 #include "utl/string_view.h"
 
@@ -75,8 +75,8 @@ class MsgCmdNetworkParser
   static constexpr char kPasswordShortName{'P'};
 
   static constexpr ParameterTableType kParameterTable PROGMEM{
-      ParameterTableElementType(kSsidShortName, MsgParameter::ArgumentTypeType::kString),
-      ParameterTableElementType(kPasswordShortName, MsgParameter::ArgumentTypeType::kString)};
+      ParameterTableElementType{kSsidShortName, utl::OptionType::kText},
+      ParameterTableElementType{kPasswordShortName, utl::OptionType::kText}};
 
   utl::array<char, System::kSsidStringLength> ssid_{};
   utl::array<char, System::kPasswordStringLength> password_{};
@@ -84,49 +84,33 @@ class MsgCmdNetworkParser
   bool password_given_{false};
   utl::Status status_{};
 
+  /*
+   * The text comes without the spaces in front of the next option, so a network called "Home "
+   * is not what is stored for `13 -SHome -Psecret`; nor can a name or a pass phrase end in a
+   * space over this interface, which the command reference says. One too long for its buffer is
+   * cut to what fits, and joining then fails.
+   */
   void HandleParameter(utl::CommandAnswer& /*answer*/, char parameter_short_name,
-                       char const* argument, PositionType length) {
+                       utl::string_view argument) {
     if (parameter_short_name == kSsidShortName) {
-      string_tools::StringCopy(utl::span<char>{ssid_.data(), Minimum(length, ssid_.size())},
-                               argument);
-      TrimTrailingBlanks(ssid_);
+      string_tools::StringCopy(ssid_, argument);
       ssid_given_ = true;
     }
     if (parameter_short_name == kPasswordShortName) {
-      string_tools::StringCopy(utl::span<char>{password_.data(), Minimum(length, password_.size())},
-                               argument);
-      TrimTrailingBlanks(password_);
+      string_tools::StringCopy(password_, argument);
       password_given_ = true;
-    }
-  }
-
-  static constexpr size_t Minimum(size_t left, size_t right) {
-    return (left < right) ? left : right;
-  }
-
-  /*
-   * A string argument runs to the next option, so it carries the space that separates
-   * them. A network called "Home " is not what anybody typed, and joining it would fail
-   * in a way that names nothing - so a trailing blank is taken off here. It also means a
-   * name or a pass phrase cannot end in a space over this interface, which is written
-   * down in the command reference.
-   */
-  static void TrimTrailingBlanks(utl::span<char> string) {
-    for (size_t index{utl::string_view{string.data()}.size()};
-         (index > 0u) && (string[index - 1u] == ' '); index--) {
-      string[index - 1u] = utl::kNullCharacter;
     }
   }
 
  public:
   /*!
-   * \brief Makes the parser for the options in `parameter`.
+   * \brief Makes the parser for `options`.
    *
-   * \param[in] parameter The parameter string, terminated by a null character; the parser keeps the
-   *                      pointer and reads it in Parse().
+   * \param[in] options The options of the command, a view into its message, which outlives the
+   *                    parser: it reads them in Parse().
    */
-  explicit constexpr MsgCmdNetworkParser(char const* parameter)
-      : MsgParameterParser{kParameterTable, parameter} {}
+  explicit constexpr MsgCmdNetworkParser(utl::string_view options)
+      : MsgParameterParser{kParameterTable, options} {}
 
   /*!
    * \brief Sends the answer: the fields that follow the command number.

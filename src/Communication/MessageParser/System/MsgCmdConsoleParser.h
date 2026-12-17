@@ -30,8 +30,8 @@
 #include "WordclockPlatform.h"
 #include "utl/array.h"
 #include "utl/command/command_answer.h"
+#include "utl/command/option.h"
 #include "utl/null_character.h"
-#include "utl/span.h"
 #include "utl/string_view.h"
 
 /*! \brief The number of options in the parameter table of the console command. */
@@ -67,7 +67,7 @@ class MsgCmdConsoleParser
   static constexpr char kProtectedShortName{'A'};
 
   static constexpr ParameterTableType kParameterTable PROGMEM{
-      ParameterTableElementType(kPasswordShortName, MsgParameter::ArgumentTypeType::kString)};
+      ParameterTableElementType{kPasswordShortName, utl::OptionType::kText}};
 
   utl::array<char, System::kPasswordStringLength> password_{};
   /*
@@ -78,39 +78,26 @@ class MsgCmdConsoleParser
   bool password_given_{false};
 
   /*
-   * Copied with its length rather than read to the end of the line, as it was: the argument is
-   * not terminated in the parameter string, and 16 -Psecret -A1 stored "secret -A1".
+   * Copied by its length, as the text is a view into the message, not terminated there:
+   * 16 -Psecret -A1 stores "secret". One too long for its buffer is cut to what fits.
    */
   void HandleParameter(utl::CommandAnswer& /*answer*/, char parameter_short_name,
-                       char const* argument, PositionType length) {
+                       utl::string_view argument) {
     if (parameter_short_name == kPasswordShortName) {
-      string_tools::StringCopy(utl::span<char>{password_.data(), Minimum(length, password_.size())},
-                               argument);
-      TrimTrailingBlanks(password_);
+      string_tools::StringCopy(password_, argument);
       password_given_ = true;
-    }
-  }
-
-  static constexpr size_t Minimum(size_t left, size_t right) {
-    return (left < right) ? left : right;
-  }
-
-  static void TrimTrailingBlanks(utl::span<char> string) {
-    for (size_t index{utl::string_view{string.data()}.size()};
-         (index > 0u) && (string[index - 1u] == ' '); index--) {
-      string[index - 1u] = utl::kNullCharacter;
     }
   }
 
  public:
   /*!
-   * \brief Makes the parser for the options in `parameter`.
+   * \brief Makes the parser for `options`.
    *
-   * \param[in] parameter The parameter string, terminated by a null character; the parser keeps the
-   *                      pointer and reads it in Parse().
+   * \param[in] options The options of the command, a view into its message, which outlives the
+   *                    parser: it reads them in Parse().
    */
-  explicit constexpr MsgCmdConsoleParser(char const* parameter)
-      : MsgParameterParser{kParameterTable, parameter} {}
+  explicit constexpr MsgCmdConsoleParser(utl::string_view options)
+      : MsgParameterParser{kParameterTable, options} {}
 
   /*!
    * \brief Sends the answer: the fields that follow the command number.

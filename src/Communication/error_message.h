@@ -11,7 +11,6 @@
 
 #include <stdint.h>
 
-#include "MsgParameter.h"
 #include "utl/command/command_answer.h"
 #include "utl/status.h"
 
@@ -91,15 +90,6 @@ void Send(utl::CommandAnswer& answer, ErrorType error);
  * \param[in] error The error.
  */
 void Send(utl::CommandAnswer& answer, char option_short_name, ErrorType error);
-
-/*!
- * \brief Sends `Error=CODE:NAME` for `error` about the option `parameter`.
- *
- * \param[in,out] answer The answer of the command.
- * \param[in] parameter The option, of which only its short name is sent.
- * \param[in] error The error.
- */
-void Send(utl::CommandAnswer& answer, MsgParameter parameter, ErrorType error);
 
 /*!
  * \brief Sends `Error=0` for Ok and `Error=8`, ErrorType::kUnknown, for an error.

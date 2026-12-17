@@ -570,8 +570,6 @@ TEST_F(MsgCmdParserTest, SendsEachOverlayCommandToItsOwnOverlay) {
               (overlays.GetTemperaturePeriodInMinutes() == 1u))
       << "and neither of the other two";
 
-  // The text runs to the end of the line here; before a further option it would keep the
-  // space in front of it.
   Send(CommandType::kOverlayText, "-P30 -THallo Welt");
   EXPECT_EQ(overlays.GetTextPeriodInMinutes(), 30u) << "the text command sets the text overlay";
   EXPECT_EQ(std::string(overlays.GetTextText()), "Hallo Welt")
@@ -584,6 +582,27 @@ TEST_F(MsgCmdParserTest, SendsEachOverlayCommandToItsOwnOverlay) {
   overlays.SetDateEnduranceInSeconds(date_endurance_before);
   overlays.SetTextPeriodInMinutes(text_period_before);
   overlays.SetTemperaturePeriodInMinutes(temperature_period_before);
+  overlays.SetTextText(text_before.c_str(), static_cast<Overlays::LengthType>(text_before.size()));
+#endif
+}
+
+/*!
+ * Test that the text of the text overlay ends where the next option starts, without the space in
+ * front of it, and that the option behind it is read: the text used to keep that space, so
+ * `7 -THallo -A1` showed `Hallo ` with a blank column scrolling behind it.
+ */
+TEST_F(MsgCmdParserTest, TakesATextWithoutTheSpaceBeforeTheNextOption) {
+#if OVERLAYS_SUPPORT_TEXT
+  Overlays& overlays{Overlays::GetInstance()};
+  std::string const text_before = overlays.GetTextText();
+  bool const is_active_before{overlays.GetTextIsActive()};
+  overlays.SetTextIsActive(false);
+
+  Send(CommandType::kOverlayText, "-THallo  -A1");
+  EXPECT_EQ(std::string(overlays.GetTextText()), "Hallo") << "the text ends before its spaces";
+  EXPECT_TRUE(overlays.GetTextIsActive()) << "and the option behind it is read";
+
+  overlays.SetTextIsActive(is_active_before);
   overlays.SetTextText(text_before.c_str(), static_cast<Overlays::LengthType>(text_before.size()));
 #endif
 }

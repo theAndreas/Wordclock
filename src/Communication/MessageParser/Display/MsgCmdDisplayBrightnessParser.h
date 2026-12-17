@@ -14,7 +14,9 @@
 #include "MsgParameterParser.h"
 #include "WordclockPlatform.h"
 #include "utl/command/command_answer.h"
+#include "utl/command/option.h"
 #include "utl/status.h"
+#include "utl/string_view.h"
 
 /*! \brief The number of options in the parameter table of the display brightness command. */
 constexpr size_t kMsgCmdDisplayBrightnessParserParameterTableSize{3u};
@@ -51,9 +53,9 @@ class MsgCmdDisplayBrightnessParser
   static constexpr char kUseGammaCorrectionOptionShortName{'G'};
 
   static constexpr ParameterTableType kParameterTable PROGMEM{
-      MsgParameter(kBrightnessOptionShortName, MsgParameter::ArgumentTypeType::kUint8),
-      MsgParameter(kUseAutomaticOptionShortName, MsgParameter::ArgumentTypeType::kUint8),
-      MsgParameter(kUseGammaCorrectionOptionShortName, MsgParameter::ArgumentTypeType::kUint8)};
+      ParameterTableElementType{kBrightnessOptionShortName, utl::OptionType::kUint8},
+      ParameterTableElementType{kUseAutomaticOptionShortName, utl::OptionType::kUint8},
+      ParameterTableElementType{kUseGammaCorrectionOptionShortName, utl::OptionType::kUint8}};
 
   static void HandleParameter(utl::CommandAnswer& /*answer*/, char parameter_short_name,
                               uint8_t argument) {
@@ -76,13 +78,13 @@ class MsgCmdDisplayBrightnessParser
 
  public:
   /*!
-   * \brief Makes the parser for the options in `parameter`.
+   * \brief Makes the parser for `options`.
    *
-   * \param[in] parameter The parameter string, terminated by a null character; the parser keeps the
-   *                      pointer and reads it in Parse().
+   * \param[in] options The options of the command, a view into its message, which outlives the
+   *                    parser: it reads them in Parse().
    */
-  explicit constexpr MsgCmdDisplayBrightnessParser(char const* parameter)
-      : MsgParameterParser{kParameterTable, parameter} {}
+  explicit constexpr MsgCmdDisplayBrightnessParser(utl::string_view options)
+      : MsgParameterParser{kParameterTable, options} {}
 
   /*!
    * \brief Sends the answer: the fields that follow the command number.

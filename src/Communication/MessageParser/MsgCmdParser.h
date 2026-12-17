@@ -62,53 +62,7 @@ class MsgCmdParser {
   };
 
  private:
-  static char const kCommandParameterDelimiter{' '};
   utl::reference_wrapper<Message const> incoming_message_;
-
-  static bool IsDecimalDigit(char character) { return (character >= '0') && (character <= '9'); }
-  static uint8_t ToDigitValue(char character) { return static_cast<uint8_t>(character - '0'); }
-
-  /*
-   * Counted up digit by digit, and refused the moment the running number passes the
-   * last command rather than after the whole run: atoi returns an int, so on the AVR
-   * "65537" wrapped into 1 and was answered as a valid command. strtol reports that
-   * overflow and was what this did first, at 566 bytes of flash for a routine that
-   * parses bases, signs and a long - where a command number is one of seventeen.
-   */
-  static CommandType ToCommand(Message const& message) {
-    uint16_t number{0u};
-    size_t position{0u};
-
-    while (IsDecimalDigit(message.GetCharacter(position))) {
-      number = static_cast<uint16_t>((number * 10u) + ToDigitValue(message.GetCharacter(position)));
-      if (number > static_cast<uint16_t>(utl::to_underlying(CommandType::kConsole))) {
-        return CommandType::kNone;
-      }
-      position++;
-    }
-    // Not one digit read: a message that is not a number at all, which is the same
-    // CommandType::kNone that a zero converts to on its own.
-    if (position == 0u) {
-      return CommandType::kNone;
-    }
-
-    return static_cast<CommandType>(number);
-  }
-
-  [[nodiscard]] CommandType GetCommand() const { return ToCommand(incoming_message_.get()); }
-
-  /*
-   * A command without a delimiter has no parameter, and the terminator is where that
-   * empty string lives. It used to be the last character instead, so "12" handed the
-   * parameter parser a "2" to read options out of - and an empty message asked for
-   * index Length() - 1, which is a strlen of zero minus one and not a position at all.
-   */
-  [[nodiscard]] char const* GetParameter() const {
-    Message const& message{incoming_message_.get()};
-    size_t const value_pos{message.Find(kCommandParameterDelimiter)};
-
-    return message.GetMessage((value_pos == Message::npos) ? message.Length() : value_pos);
-  }
 
  public:
   /*!
@@ -123,21 +77,19 @@ class MsgCmdParser {
    * \brief Reads the command number of the message, runs the command's parser on the rest, and ends
    *        the answer line.
    *
-   * The command number is the run of decimal digits that the message starts with, leading zeros
-   * allowed: `00012` is command 12. What follows the digits up to the first space is not read,
-   * so `9x` is command 9. A message that does not start with a digit, the number 0, and a
-   * number past the last command, however many digits it has, are CommandType::kNone.
+   * The command number and the options are read by utl::ReadCommand(): the number is the run of
+   * decimal digits that the message starts with, leading zeros allowed, and what follows the
+   * digits up to the first space is not read, so `9x` is command 9. A message that does not start
+   * with a digit, the number 0, and a number past the last command, however many digits it has,
+   * are CommandType::kNone. The options are the message from its first space on; a message
+   * without a space has none: `9-A3` is command 9 without an option, as `9` is.
    *
-   * The parameter string, which the command's parser reads its options from, is the message
-   * from its first space on, the space included. A message without a space has an empty one:
-   * `9-A3` is command 9 without an option, as `9` is.
-   *
-   * A command is answered with its number. Then its parser is made from the parameter string
-   * and run through MsgParameterParser::Parse(), `Process()` and `SendAnswer()`, in this order:
-   * the errors of the options come first, as they are read, and the fields of the answer behind
-   * them, as in `12 Error=3:V V=...`, each part apart by a space. CommandType::kNone is answered
-   * with `Error=2`, error_message::ErrorType::kWrongCommand, and no number. Either way
-   * console::PrintLine() ends the line.
+   * A command is answered with its number. Then its parser is made from the options and run through
+   * MsgParameterParser::Parse(), `Process()` and `SendAnswer()`, in this order: the errors of the
+   * options come first, as they are read, and the fields of the answer behind them, as in `12
+   * Error=3:V V=...`, each part apart by a space. CommandType::kNone is answered with `Error=2`,
+   * error_message::ErrorType::kWrongCommand, and no number. Either way console::PrintLine() ends
+   * the line.
    */
   void Parse();
 };

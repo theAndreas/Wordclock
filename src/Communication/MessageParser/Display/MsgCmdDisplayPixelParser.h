@@ -14,7 +14,9 @@
 #include "MsgParameterParser.h"
 #include "WordclockPlatform.h"
 #include "utl/command/command_answer.h"
+#include "utl/command/option.h"
 #include "utl/status.h"
+#include "utl/string_view.h"
 
 /*! \brief The number of options in the parameter table of the display pixel command. */
 constexpr size_t kMsgCmdDisplayPixelParserParameterTableSize{2u};
@@ -24,9 +26,9 @@ constexpr size_t kMsgCmdDisplayPixelParserParameterTableSize{2u};
  * \brief The argument type of `-I`: uint8 while DISPLAY_NUMBER_OF_LEDS lies below 255, uint16
  *        otherwise.
  */
-#define MSG_CMD_DISPLAY_PIXEL_PARSER_INDEX_ARGUMENT_TYPE MsgParameter::ArgumentTypeType::kUint8
+#define MSG_CMD_DISPLAY_PIXEL_PARSER_INDEX_ARGUMENT_TYPE utl::OptionType::kUint8
 #else
-#define MSG_CMD_DISPLAY_PIXEL_PARSER_INDEX_ARGUMENT_TYPE MsgParameter::ArgumentTypeType::kUint16
+#define MSG_CMD_DISPLAY_PIXEL_PARSER_INDEX_ARGUMENT_TYPE utl::OptionType::kUint16
 #endif
 
 /*!
@@ -76,9 +78,9 @@ class MsgCmdDisplayPixelParser
   static constexpr char kStateOptionShortName{'S'};
 
   static constexpr ParameterTableType kParameterTable PROGMEM{
-      ParameterTableElementType(kIndexOptionShortName,
-                                MSG_CMD_DISPLAY_PIXEL_PARSER_INDEX_ARGUMENT_TYPE),
-      ParameterTableElementType(kStateOptionShortName, MsgParameter::ArgumentTypeType::kUint8),
+      ParameterTableElementType{kIndexOptionShortName,
+                                MSG_CMD_DISPLAY_PIXEL_PARSER_INDEX_ARGUMENT_TYPE},
+      ParameterTableElementType{kStateOptionShortName, utl::OptionType::kUint8},
   };
 
   void HandleParameter(utl::CommandAnswer& /*answer*/, char parameter_short_name,
@@ -140,13 +142,13 @@ class MsgCmdDisplayPixelParser
 
  public:
   /*!
-   * \brief Makes the parser for the options in `parameter`.
+   * \brief Makes the parser for `options`.
    *
-   * \param[in] parameter The parameter string, terminated by a null character; the parser keeps the
-   *                      pointer and reads it in Parse().
+   * \param[in] options The options of the command, a view into its message, which outlives the
+   *                    parser: it reads them in Parse().
    */
-  explicit constexpr MsgCmdDisplayPixelParser(char const* parameter)
-      : MsgParameterParser{kParameterTable, parameter} {}
+  explicit constexpr MsgCmdDisplayPixelParser(utl::string_view options)
+      : MsgParameterParser{kParameterTable, options} {}
 
   /*!
    * \brief Sends the answer: the fields that follow the command number.

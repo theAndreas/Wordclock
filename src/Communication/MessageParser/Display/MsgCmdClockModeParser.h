@@ -14,7 +14,9 @@
 #include "MsgParameterParser.h"
 #include "WordclockPlatform.h"
 #include "utl/command/command_answer.h"
+#include "utl/command/option.h"
 #include "utl/status.h"
+#include "utl/string_view.h"
 #include "utl/utility.h"
 
 /*! \brief The number of options in the parameter table of the clock mode command. */
@@ -54,8 +56,8 @@ class MsgCmdClockModeParser
   static constexpr char kShowItIsOptionShortName{'I'};
 
   static constexpr ParameterTableType kParameterTable PROGMEM{
-      ParameterTableElementType(kModeOptionShortName, MsgParameter::ArgumentTypeType::kUint8),
-      ParameterTableElementType(kShowItIsOptionShortName, MsgParameter::ArgumentTypeType::kUint8)};
+      ParameterTableElementType{kModeOptionShortName, utl::OptionType::kUint8},
+      ParameterTableElementType{kShowItIsOptionShortName, utl::OptionType::kUint8}};
 
   static void HandleParameter(utl::CommandAnswer& answer, char parameter_short_name,
                               uint8_t argument) {
@@ -81,13 +83,13 @@ class MsgCmdClockModeParser
 
  public:
   /*!
-   * \brief Makes the parser for the options in `parameter`.
+   * \brief Makes the parser for `options`.
    *
-   * \param[in] parameter The parameter string, terminated by a null character; the parser keeps the
-   *                      pointer and reads it in Parse().
+   * \param[in] options The options of the command, a view into its message, which outlives the
+   *                    parser: it reads them in Parse().
    */
-  explicit constexpr MsgCmdClockModeParser(char const* parameter)
-      : MsgParameterParser{kParameterTable, parameter} {}
+  explicit constexpr MsgCmdClockModeParser(utl::string_view options)
+      : MsgParameterParser{kParameterTable, options} {}
 
   /*!
    * \brief Sends the answer: the fields that follow the command number.

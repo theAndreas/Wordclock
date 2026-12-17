@@ -25,6 +25,8 @@
 #include "MsgCmdTimeParser.h"
 #include "Overlays.h"
 #include "utl/command/command_answer.h"
+#include "utl/command/read_command.h"
+#include "utl/string_view.h"
 #include "utl/utility.h"
 #if OVERLAYS_SUPPORT_DATE
 #include "MsgCmdOverlayDateParser.h"
@@ -38,13 +40,13 @@
 
 namespace {
 /*
- * Every command parser shares the same lifecycle: construct from the parameter
- * string, then parse -> Process -> SendAnswer. This helper runs that sequence so
+ * Every command parser shares the same lifecycle: construct from the options,
+ * then parse -> Process -> SendAnswer. This helper runs that sequence so
  * the dispatch below stays a flat table instead of a copy-pasted if/else chain.
  */
 template <typename ParserType>
-void DispatchCommand(char const* parameter, utl::CommandAnswer& answer) {
-  ParserType parser{parameter};
+void DispatchCommand(utl::string_view options, utl::CommandAnswer& answer) {
+  ParserType parser{options};
   parser.Parse(answer);
   parser.Process(answer);
   parser.SendAnswer(answer);
@@ -55,8 +57,10 @@ void DispatchCommand(char const* parameter, utl::CommandAnswer& answer) {
 // places.
 // NOLINTNEXTLINE(readability-function-size)
 void MsgCmdParser::Parse() {
-  CommandType const command{GetCommand()};
-  char const* parameter{GetParameter()};
+  utl::Command const read{utl::ReadCommand(utl::string_view{incoming_message_.get().GetMessage()},
+                                           utl::to_underlying(CommandType::kConsole))};
+  CommandType const command{static_cast<CommandType>(read.number)};
+  utl::string_view const options{read.options};
   utl::CommandAnswer answer{console::Print};
 
   if (command != CommandType::kNone) {
@@ -65,57 +69,57 @@ void MsgCmdParser::Parse() {
 
   switch (command) {
     case CommandType::kRemoteProcedureCall:
-      DispatchCommand<MsgCmdRemoteProcedureCallParser>(parameter, answer);
+      DispatchCommand<MsgCmdRemoteProcedureCallParser>(options, answer);
       break;
     case CommandType::kDisplayColor:
-      DispatchCommand<MsgCmdDisplayColorParser>(parameter, answer);
+      DispatchCommand<MsgCmdDisplayColorParser>(options, answer);
       break;
     case CommandType::kDisplayBrightness:
-      DispatchCommand<MsgCmdDisplayBrightnessParser>(parameter, answer);
+      DispatchCommand<MsgCmdDisplayBrightnessParser>(options, answer);
       break;
     case CommandType::kDisplayPixel:
-      DispatchCommand<MsgCmdDisplayPixelParser>(parameter, answer);
+      DispatchCommand<MsgCmdDisplayPixelParser>(options, answer);
       break;
     case CommandType::kAnimation:
-      DispatchCommand<MsgCmdAnimationParser>(parameter, answer);
+      DispatchCommand<MsgCmdAnimationParser>(options, answer);
       break;
     case CommandType::kClockMode:
-      DispatchCommand<MsgCmdClockModeParser>(parameter, answer);
+      DispatchCommand<MsgCmdClockModeParser>(options, answer);
       break;
     case CommandType::kTime:
-      DispatchCommand<MsgCmdTimeParser>(parameter, answer);
+      DispatchCommand<MsgCmdTimeParser>(options, answer);
       break;
     case CommandType::kDate:
-      DispatchCommand<MsgCmdDateParser>(parameter, answer);
+      DispatchCommand<MsgCmdDateParser>(options, answer);
       break;
     case CommandType::kStatus:
-      DispatchCommand<MsgCmdStatusParser>(parameter, answer);
+      DispatchCommand<MsgCmdStatusParser>(options, answer);
       break;
     case CommandType::kNetwork:
-      DispatchCommand<MsgCmdNetworkParser>(parameter, answer);
+      DispatchCommand<MsgCmdNetworkParser>(options, answer);
       break;
     case CommandType::kNightSwitch:
-      DispatchCommand<MsgCmdNightSwitchParser>(parameter, answer);
+      DispatchCommand<MsgCmdNightSwitchParser>(options, answer);
       break;
     case CommandType::kColorCycle:
-      DispatchCommand<MsgCmdColorCycleParser>(parameter, answer);
+      DispatchCommand<MsgCmdColorCycleParser>(options, answer);
       break;
     case CommandType::kConsole:
-      DispatchCommand<MsgCmdConsoleParser>(parameter, answer);
+      DispatchCommand<MsgCmdConsoleParser>(options, answer);
       break;
 #if OVERLAYS_SUPPORT_DATE
     case CommandType::kOverlayDate:
-      DispatchCommand<MsgCmdOverlayDateParser>(parameter, answer);
+      DispatchCommand<MsgCmdOverlayDateParser>(options, answer);
       break;
 #endif
 #if OVERLAYS_SUPPORT_TEMPERATURE
     case CommandType::kOverlayTemperature:
-      DispatchCommand<MsgCmdOverlayTemperatureParser>(parameter, answer);
+      DispatchCommand<MsgCmdOverlayTemperatureParser>(options, answer);
       break;
 #endif
 #if OVERLAYS_SUPPORT_TEXT
     case CommandType::kOverlayText:
-      DispatchCommand<MsgCmdOverlayTextParser>(parameter, answer);
+      DispatchCommand<MsgCmdOverlayTextParser>(options, answer);
       break;
 #endif
     default:

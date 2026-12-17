@@ -15,6 +15,7 @@
 #include "Overlays.h"
 #include "utl/command/command_answer.h"
 #include "utl/status.h"
+#include "utl/string_view.h"
 
 /*!
  * \brief The parser of command 7, the text overlay command: sets the text that scrolls over the
@@ -33,13 +34,13 @@ class MsgCmdOverlayTextParser : public MsgCmdOverlayParser<MsgCmdOverlayTextPars
 
  public:
   /*!
-   * \brief Makes the parser for the options in `parameter`.
+   * \brief Makes the parser for `options`.
    *
-   * \param[in] parameter The parameter string, terminated by a null character; the parser keeps the
-   *                      pointer and reads it in Parse().
+   * \param[in] options The options of the command, a view into its message, which outlives the
+   *                    parser: it reads them in Parse().
    */
-  explicit constexpr MsgCmdOverlayTextParser(char const* parameter)
-      : MsgCmdOverlayParser{parameter} {}
+  explicit constexpr MsgCmdOverlayTextParser(utl::string_view options)
+      : MsgCmdOverlayParser{options} {}
 
   /*! \brief Returns the period of the text overlay, in minutes, for the `P` field. */
   static MinuteType GetPeriodInMinutes() {
@@ -141,20 +142,18 @@ class MsgCmdOverlayTextParser : public MsgCmdOverlayParser<MsgCmdOverlayTextPars
   static void SetIsActive(bool is_active) { Overlays::GetInstance().SetTextIsActive(is_active); }
 
   /*!
-   * \brief Sets the text of the text overlay to the text of `-T`: the first `length` - 1 characters
-   *        of `text`.
+   * \brief Sets the text of the text overlay to the text of `-T`.
    *
-   * The text runs up to the next `-` or the end of the line, so it cannot hold a `-`, and it
-   * keeps the space before a following option: `7 -THallo -A1` sets `Hallo `.
+   * The text runs up to the next `-` or the end of the line, so it cannot hold a `-`, and comes
+   * without the spaces in front of them: `7 -THallo -A1` sets `Hallo`.
    *
-   * \param[in] text The text, in the parameter string, where it is not terminated.
-   * \param[in] length The number of its characters, plus one.
-   * \note `length` is not checked against OVERLAY_TEXT_TEXT_SIZE, which Overlays::SetTextText()
+   * \param[in] text The text, a view into the message.
+   * \note Its length is not checked against OVERLAY_TEXT_TEXT_SIZE, which Overlays::SetTextText()
    *       requires. What keeps it within is the message: Message holds fewer characters than
    *       OVERLAY_TEXT_TEXT_SIZE, the command number and `-T` included.
    */
-  static void SetText(char const* text, LengthType length) {
-    Overlays::GetInstance().SetTextText(text, length);
+  static void SetText(utl::string_view text) {
+    Overlays::GetInstance().SetTextText(text.data(), static_cast<LengthType>(text.size() + 1u));
   }
 
   /*!

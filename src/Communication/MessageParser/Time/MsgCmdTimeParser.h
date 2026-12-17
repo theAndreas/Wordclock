@@ -14,7 +14,9 @@
 #include "RealTimeClock.h"
 #include "WordclockPlatform.h"
 #include "utl/command/command_answer.h"
+#include "utl/command/option.h"
 #include "utl/status.h"
+#include "utl/string_view.h"
 
 /*! \brief The number of options in the parameter table of the time command. */
 constexpr size_t kMsgCmdTimeParserParameterTableSize{3u};
@@ -57,9 +59,9 @@ class MsgCmdTimeParser
   static constexpr char kSecondOptionShortName{'S'};
 
   static constexpr ParameterTableType kParameterTable PROGMEM{
-      ParameterTableElementType(kHourOptionShortName, MsgParameter::ArgumentTypeType::kUint8),
-      ParameterTableElementType(kMinuteOptionShortName, MsgParameter::ArgumentTypeType::kUint8),
-      ParameterTableElementType(kSecondOptionShortName, MsgParameter::ArgumentTypeType::kUint8)};
+      ParameterTableElementType{kHourOptionShortName, utl::OptionType::kUint8},
+      ParameterTableElementType{kMinuteOptionShortName, utl::OptionType::kUint8},
+      ParameterTableElementType{kSecondOptionShortName, utl::OptionType::kUint8}};
 
   void HandleParameter(utl::CommandAnswer& answer, char parameter_short_name, uint8_t argument) {
     if (parameter_short_name == kHourOptionShortName) {
@@ -93,16 +95,16 @@ class MsgCmdTimeParser
 
  public:
   /*!
-   * \brief Makes the parser for the options in `parameter`.
+   * \brief Makes the parser for `options`.
    *
    * It takes the time of the real-time clock as it is now, which the options change part by
    * part.
    *
-   * \param[in] parameter The parameter string, terminated by a null character; the parser keeps the
-   *                      pointer and reads it in Parse().
+   * \param[in] options The options of the command, a view into its message, which outlives the
+   *                    parser: it reads them in Parse().
    */
-  explicit MsgCmdTimeParser(char const* parameter)
-      : MsgParameterParser{kParameterTable, parameter} {
+  explicit MsgCmdTimeParser(utl::string_view options)
+      : MsgParameterParser{kParameterTable, options} {
     time_ = RealTimeClock::GetInstance().GetTime();
   }
 

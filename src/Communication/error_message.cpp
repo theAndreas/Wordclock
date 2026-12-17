@@ -27,10 +27,6 @@ void Send(utl::CommandAnswer& answer, char option_short_name, ErrorType error) {
   answer.PrintError(CodeOf(error), option_short_name);
 }
 
-void Send(utl::CommandAnswer& answer, MsgParameter parameter, ErrorType error) {
-  Send(answer, parameter.GetOptionShortName(), error);
-}
-
 void Send(utl::CommandAnswer& answer, utl::Status const& status) {
   Send(answer, status.IsOk() ? ErrorType::kNoError : ErrorType::kUnknown);
 }

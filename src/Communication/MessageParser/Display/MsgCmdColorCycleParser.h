@@ -22,6 +22,8 @@
 #include "MsgParameterParser.h"
 #include "WordclockPlatform.h"
 #include "utl/command/command_answer.h"
+#include "utl/command/option.h"
+#include "utl/string_view.h"
 
 /*! \brief The number of options in the parameter table of the colour cycle command. */
 constexpr size_t kMsgCmdColorCycleParserParameterTableSize{2u};
@@ -58,8 +60,8 @@ class MsgCmdColorCycleParser
   static constexpr char kHueShortName{'H'};
 
   static constexpr ParameterTableType kParameterTable PROGMEM{
-      ParameterTableElementType(kActiveShortName, MsgParameter::ArgumentTypeType::kUint8),
-      ParameterTableElementType(kSpeedShortName, MsgParameter::ArgumentTypeType::kUint8)};
+      ParameterTableElementType{kActiveShortName, utl::OptionType::kUint8},
+      ParameterTableElementType{kSpeedShortName, utl::OptionType::kUint8}};
 
   /*
    * Collected rather than applied where it arrives, and applied after the speed: switching
@@ -82,13 +84,13 @@ class MsgCmdColorCycleParser
 
  public:
   /*!
-   * \brief Makes the parser for the options in `parameter`.
+   * \brief Makes the parser for `options`.
    *
-   * \param[in] parameter The parameter string, terminated by a null character; the parser keeps the
-   *                      pointer and reads it in Parse().
+   * \param[in] options The options of the command, a view into its message, which outlives the
+   *                    parser: it reads them in Parse().
    */
-  explicit constexpr MsgCmdColorCycleParser(char const* parameter)
-      : MsgParameterParser{kParameterTable, parameter} {}
+  explicit constexpr MsgCmdColorCycleParser(utl::string_view options)
+      : MsgParameterParser{kParameterTable, options} {}
 
   /*!
    * \brief Sends the answer: the fields that follow the command number.
