@@ -20,6 +20,13 @@ is a firmware, and the reader of a block is the next person who calls or changes
     block (see [The block](#the-block)) but the `!` that would make it Doxygen's: `/*` on a
     line of its own, each further line starting with ` * `, and ` */` on a line of its own, so
     that a file has one form of block. A banner of stars, `/****`, keeps its own form.
+  - What a tool reads stays `//` lines, as the tool reads it: the licence at the top of a file,
+    a line such as `// clang-format off`, and the line `// Expected: ...` of a case of
+    `test/compile_fail/` or `test/compile_warn/`.
+  - The reason of a suppression stays `//` lines too, whatever its length, on the line above,
+    where coding-style.md S-1 puts a `NOLINT`'s and `tools/cppcheck.sh` a `cppcheck-suppress`'s:
+    above a line with a `// NOLINT`, a `// NOLINTBEGIN` or a `// cppcheck-suppress`, but not
+    the end of a range, or with a `// NOLINTNEXTLINE` as its last line.
 
 A comment says what the code cannot say for itself. It does not repeat the code.
 
@@ -186,7 +193,8 @@ animation."
 - **`tools/lib/lint/doc_form.py`**, through `make lint`, finds a Doxygen comment in another form
   than the two of [The block](#the-block), and a block on the implementation of more than one
   line whose `/*` or `*/` is not on a line of its own, or with a line without its `*`, but a
-  banner of stars; it changes nothing, as `///` lines become a block by hand.
+  banner of stars, and a comment on the implementation of three `//` lines or more; it changes
+  nothing, as `///` lines become a block by hand.
 
 All of them run on every pull request: `make docs` in `wordclock.yml`, clang-tidy in
 `static-analysis.yml` and `make lint` in `ci.yml`.
