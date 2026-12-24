@@ -34,9 +34,11 @@ void Overlays::Task() {
     if (IsShow()) {
       TaskShow(date, time);
     } else {
-      // The timer counts a show and nothing else; with none showing it is 0, however the
-      // last one ended. An overlay switched off while it showed left it standing, and no
-      // overlay started by its period again.
+      /*
+       * The timer counts a show and nothing else; with none showing it is 0, however the
+       * last one ended. An overlay switched off while it showed left it standing, and no
+       * overlay started by its period again.
+       */
       show_timer_in_seconds_ = 0u;
       TaskIdle(date, time);
       if (IsShow()) {

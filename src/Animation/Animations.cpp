@@ -328,10 +328,12 @@ Animations::AnimationIdType Animations::CalcRandomAnimation() {
 }
 
 Animations::AnimationIdType Animations::CalcNextAnimation() const {
-  // The selectable animations as a ring, by their place behind kFirstAnimation; None as the
-  // running animation means nothing ran yet, so the walk starts from the last place and its
-  // first step lands on the first. The remainder keeps every place inside the ring, which is
-  // also what tells the analyser that the cast below stays an animation.
+  /*
+   * The selectable animations as a ring, by their place behind kFirstAnimation; None as the
+   * running animation means nothing ran yet, so the walk starts from the last place and its
+   * first step lands on the first. The remainder keeps every place inside the ring, which is
+   * also what tells the analyser that the cast below stays an animation.
+   */
   uint_fast8_t const current{utl::to_underlying(current_animation_id_)};
   uint_fast8_t place{(current == utl::to_underlying(AnimationIdType::kNone))
                          ? static_cast<uint_fast8_t>(kNumberOfSelectableAnimations - 1u)

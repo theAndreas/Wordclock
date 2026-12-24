@@ -72,10 +72,12 @@ static bool IsBalancedJson(std::string const& text) {
   return (depth == 0) && !in_string;
 }
 
-// Runs one route and hands back what it produced. The request owns its response, so it
-// outlives neither - hence the copy out.
-// Whether the next Fetch() arrives with a credential the library would accept. The library
-// does the comparing on the target, so what a case here decides is its answer.
+/*
+ * Runs one route and hands back what it produced. The request owns its response, so it
+ * outlives neither - hence the copy out.
+ * Whether the next Fetch() arrives with a credential the library would accept. The library
+ * does the comparing on the target, so what a case here decides is its answer.
+ */
 static bool request_authorised = true;
 static bool authentication_was_requested = false;
 

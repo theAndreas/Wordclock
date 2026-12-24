@@ -158,8 +158,10 @@ void loop() {
   // reached both the wire and the browser.
   System::GetInstance().PerformPendingRestart();
 
-  // The function behind FreeRTOS' vTaskDelayUntil(), a macro of a do-while around it. Its false
-  // says the interval was over before the call, and the next round then starts at once, which
-  // is all a late round can do.
+  /*
+   * The function behind FreeRTOS' vTaskDelayUntil(), a macro of a do-while around it. Its false
+   * says the interval was over before the call, and the next round then starts at once, which
+   * is all a late round can do.
+   */
   static_cast<void>(xTaskDelayUntil(&last_wake_time, kTaskInterval));
 }

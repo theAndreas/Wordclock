@@ -94,9 +94,11 @@ class DS3231 {
   /*! \brief The tenths in a degree, the unit of a TemperatureType. */
   static constexpr TemperatureType kTenthsPerDegree{10};
 
-  // The registers the driver starts its transfers at, and the status register's bit that says
-  // the oscillator stopped - which is how a chip that ran out of battery says its time is not to
-  // be believed. Public, as the host tests look for them on the bus.
+  /*
+   * The registers the driver starts its transfers at, and the status register's bit that says
+   * the oscillator stopped - which is how a chip that ran out of battery says its time is not to
+   * be believed. Public, as the host tests look for them on the bus.
+   */
   /*! \brief The register of the whole degrees, the first of the temperature pair. */
   static constexpr uint8_t kRegTemperatureMsb{0x11u};
   /*! \brief The register of the seconds, the first of the date and time block. */

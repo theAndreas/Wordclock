@@ -143,10 +143,12 @@ inline void SetTime(uint8_t hour, uint8_t minute, uint8_t second) {
   RealTimeClock::GetInstance().SetTime(ClockTime(hour, minute, second));
 }
 
-// More than one case needs a clock face on the display before it can say what changed
-// about it, so it lives here rather than in whichever file got it first.
-// Draws a time the way the clock does when no animation is selected: the reference every
-// animation has to arrive at.
+/*
+ * More than one case needs a clock face on the display before it can say what changed
+ * about it, so it lives here rather than in whichever file got it first.
+ * Draws a time the way the clock does when no animation is selected: the reference every
+ * animation has to arrive at.
+ */
 inline PixelBufferType DrawClockFace(uint8_t hour, uint8_t minute) {
   Display& display{Display::GetInstance()};
 
