@@ -15,9 +15,11 @@
 // The date overlay set to start every minute, and a start of it by its period.
 class OverlaysTest : public testing::Test {
  protected:
-  // Starts the date overlay by its period in `minute` of 10 o'clock, if it will, and says whether
-  // it did; a show it started is ended again. Overlays acts once per second, so the second before
-  // is passed through first.
+  /*
+   * Starts the date overlay by its period in `minute` of 10 o'clock, if it will, and says whether
+   * it did; a show it started is ended again. Overlays acts once per second, so the second before
+   * is passed through first.
+   */
   static bool DateOverlayStartsIn(uint8_t minute) {
     Overlays& overlays{Overlays::GetInstance()};
 

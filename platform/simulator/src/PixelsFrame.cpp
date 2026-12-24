@@ -61,11 +61,13 @@ PixelsFrame::PixelsFrame(wxWindow* parent, wxString const& title) : wxFrame{pare
   frame_sizer->Add(scrolled_window, 1, wxEXPAND);
   SetSizer(frame_sizer);
 
-  // A wxScrolledWindow advertises a tiny best size (it is meant to scroll),
-  // so Fit() would shrink the frame and clip the letter grid. Size the frame
-  // to the content's minimum instead. Note that wxWidgets/GTK only finalises
-  // font metrics once the window is mapped, so GetMinSize() under-measures the
-  // grid here; this initial size just avoids a tiny first paint.
+  /*
+   * A wxScrolledWindow advertises a tiny best size (it is meant to scroll),
+   * so Fit() would shrink the frame and clip the letter grid. Size the frame
+   * to the content's minimum instead. Note that wxWidgets/GTK only finalises
+   * font metrics once the window is mapped, so GetMinSize() under-measures the
+   * grid here; this initial size just avoids a tiny first paint.
+   */
   SetClientSize(content_sizer->GetMinSize());
   scrolled_window->Show();
 

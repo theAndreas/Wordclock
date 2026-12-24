@@ -32,10 +32,12 @@ TEST_F(AnimationMorphTest, KeepsWhatStaysAndFadesWhatChanges) {
   Animations& animations{Animations::GetInstance()};
 
   StartFromADefaultDisplay();
-  // Twenty to eleven against twenty-five to: in every wording some words stay, some go and
-  // some come.
-  // The target first, as drawing a face leaves it on the display, and the morph starts from the
-  // previous one.
+  /*
+   * Twenty to eleven against twenty-five to: in every wording some words stay, some go and
+   * some come.
+   * The target first, as drawing a face leaves it on the display, and the morph starts from the
+   * previous one.
+   */
   PixelBufferType const target{DrawClockFace(10u, 40u)};
   FacesType const faces{DrawClockFace(10u, 35u), target};
   ChangeType const change{CountChange(faces)};

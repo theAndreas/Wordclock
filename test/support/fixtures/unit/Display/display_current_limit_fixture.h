@@ -43,9 +43,11 @@ class DisplayCurrentLimitTest : public testing::Test {
     return idle + ((at_full - idle) * master / 256u);
   }
 
-  // White, enabled, and a clock face on the display - what every test starts from. The
-  // real-time clock shows the same time, as the task reads it there: on another time it would
-  // draw that time's words instead.
+  /*
+   * White, enabled, and a clock face on the display - what every test starts from. The
+   * real-time clock shows the same time, as the task reads it there: on another time it would
+   * draw that time's words instead.
+   */
   static void StartFromWhiteClockFace() {
     Display& display{Display::GetInstance()};
 

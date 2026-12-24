@@ -125,9 +125,11 @@ bool IsRequestAuthorised(httpd_req_t* request) {
     return true;
   }
 
-  // "Basic " and the blob. Sized for the longest credential the store can hold, and a
-  // header longer than that cannot be one this clock would accept: the room beyond the password
-  // takes the scheme, the user name and what Base64 adds to both.
+  /*
+   * "Basic " and the blob. Sized for the longest credential the store can hold, and a
+   * header longer than that cannot be one this clock would accept: the room beyond the password
+   * takes the scheme, the user name and what Base64 adds to both.
+   */
   static constexpr size_t kHeaderBeyondPassword{128u};
   utl::array<char, SYSTEM_PASSWORD_STRING_LENGTH + kHeaderBeyondPassword> header{};
   static constexpr char kScheme[] = "Basic ";
