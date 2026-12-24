@@ -193,7 +193,7 @@ the AVR128DA48. Wordclock departs from them here:
 - `platform/simulator/` — wxWidgets stand-ins for the hardware (pixel matrix,
   light sensor, Arduino `Serial`), mirroring the hardware classes' public API.
 - `.devcontainer/` — one `Dockerfile` plus a `devcontainer.json` per host
-  (`linux` for X11, `wslg` for WSL2); shared editor settings live in the local
+  (`linux` for X11, `wslg` for WSL2, `macos`); shared editor settings live in the local
   `shared/` feature.
 
 ### Build

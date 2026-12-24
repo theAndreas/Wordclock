@@ -90,7 +90,8 @@ own implementation — a swap at compile and link time with no runtime cost. See
 
 The quickest way needs nothing installed but VS Code: open the repository, run
 **Dev Containers: Reopen in Container** and pick the configuration matching the
-host — **Linux/X11** on native Linux, **WSL2/WSLg** when VS Code runs in WSL2.
+host — **Linux/X11** on native Linux, **WSL2/WSLg** when VS Code runs in WSL2,
+**macOS** on a Mac, where the simulator shows its web pages but no window.
 The container brings the toolchain and wxWidgets, CMake configures on open, and
 the WSLg configuration forwards the GUI to the Windows desktop without an extra
 X server. See [.devcontainer/README.md](.devcontainer/README.md) for what the
