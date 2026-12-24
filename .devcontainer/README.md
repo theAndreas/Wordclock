@@ -1,11 +1,13 @@
 # Wordclock development containers
 
-VS Code offers two configurations when running **Dev Containers: Reopen in
+VS Code offers three configurations when running **Dev Containers: Reopen in
 Container**:
 
 - **Wordclock Simulator (Linux/X11)** for native Linux and remote environments.
 - **Wordclock Simulator (WSL2/WSLg)** when VS Code runs in WSL2. This forwards
   the WSLg X11, Wayland and PulseAudio sockets from `/mnt/wslg`.
+- **Wordclock Simulator (macOS)** with Docker Desktop or OrbStack. It mounts nothing from the
+  host, see [macOS](#macos).
 
 Choose the configuration matching the host. Keeping the WSLg mount in its own
 configuration prevents native Linux container startup from failing when
@@ -65,8 +67,31 @@ no agent is running, the mount would resolve to an empty `source=` and container
 creation would fail on a docker error that never mentions SSH — an
 `initializeCommand` checks for the socket first and says so instead.
 
-The WSLg variant does not mount anything: it uses VS Code's built-in SSH-agent
+The WSLg and macOS variants do not mount the agent: they use VS Code's built-in SSH-agent
 forwarding.
+
+## macOS
+
+The Linux variant cannot start on a Mac: there is no `/tmp/.X11-unix` to mount, and the agent's
+socket in `SSH_AUTH_SOCK` belongs to launchd, which Docker Desktop and OrbStack cannot bind into a
+container. The macOS variant mounts neither and takes the agent from VS Code, which forwards the
+host's. For git over SSH, that agent has to hold the key: macOS's `ssh` can take a key from the
+keychain without adding it to the agent, so check with `ssh-add -l` on the host, and add it with
+`ssh-add --apple-use-keychain` if the list is empty. A checkout over HTTPS needs no agent.
+
+The image is built for the Mac's own architecture, arm64 on Apple silicon, with the checksums the
+`Dockerfile` pins for it.
+
+**The simulator's window does not appear on the Mac**, as macOS has no X server. In the container
+the simulator runs on one nobody sees, and its two web pages are what to look at, at
+`http://localhost:8080/`, as VS Code forwards the port:
+
+```sh
+xvfb-run -a build/host/bin/Wordclock
+```
+
+For the window itself, build the simulator on the Mac, see
+[platform/simulator/README.md](../platform/simulator/README.md#2-cmake-on-the-host).
 
 ## GitHub CLI
 
@@ -262,7 +287,7 @@ have, so the Linux one is the one to build.
 
 ## Site-specific variants
 
-An additional configuration directory next to `linux/` and `wslg/` shows up as
+An additional configuration directory next to `linux/`, `wslg/` and `macos/` shows up as
 another entry in the same picker, which is the place for settings that must not
 be committed (internal base images, registry-hosted features, credentials). The
 `Dockerfile` takes a `BASE_IMAGE` build argument for that purpose:

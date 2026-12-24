@@ -107,14 +107,15 @@ There are two ways to build, in order of preference.
 The [.devcontainer/](../../.devcontainer/) directory provides a ready-made
 toolchain (Ubuntu 24.04 + wxWidgets 3.2), so nothing has to be installed on the
 host. Open the repository in VS Code and run **Dev Containers: Reopen in
-Container**. Select **Linux/X11** on native Linux or **WSL2/WSLg** when VS Code
-runs in WSL2. CMake then configures on open with `PLATFORM=simulator`; build and
+Container**. Select **Linux/X11** on native Linux, **WSL2/WSLg** when VS Code
+runs in WSL2 or **macOS** on a Mac. CMake then configures on open with `PLATFORM=simulator`; build and
 run the `Wordclock` target.
 
 The WSLg configuration forwards the X11, Wayland and PulseAudio sockets, so the
 GUI appears on the Windows desktop without an extra X server. Its WSL-only
 mounts are isolated from the Linux configuration, where `/mnt/wslg` need not
-exist.
+exist. The macOS configuration has no X server to show the window on: there the
+simulator runs under `xvfb-run`, and its web pages are what to look at.
 
 A site-specific configuration on an internal base image can be added next to
 them without being committed, and the settings the configurations share live in a
