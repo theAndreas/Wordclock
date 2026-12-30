@@ -109,6 +109,18 @@ class DisplayColor {
   [[nodiscard]] uint8_t GetColorBlue() const { return color_.GetBlue(); }
 
 #if DISPLAY_COLOR_SUPPORT_DIMMING
+  /*!
+   * \brief Returns `color` dimmed by `brightness`, each channel as DimmColors() dims one.
+   *
+   * \param[in] color The colour.
+   * \param[in] brightness The brightness, 0 to 255.
+   * \return The dimmed colour.
+   */
+  static Pixel Dimm(Pixel color, uint8_t brightness) {
+    return Pixel(DimmColor(color.GetRed(), brightness), DimmColor(color.GetGreen(), brightness),
+                 DimmColor(color.GetBlue(), brightness));
+  }
+
   /*! \brief Returns the dimmed copy, as it was last dimmed. */
   [[nodiscard]] Pixel GetColorDimmed() const { return color_dimmed_; }
 

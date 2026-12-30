@@ -169,6 +169,11 @@ class Display {
    * has actually moved rather than on every task run.
    */
   uint8_t applied_current_limit_{display_current_limit::kNoLimit};
+  /*
+   * The largest channel sum among the pixels while some carry a colour of their own, and 0 while
+   * all carry the display's. The current limit goes by it, as it must never guess low.
+   */
+  uint16_t own_colors_channel_sum_{0u};
   DisplayColor color_;
   DisplayBrightness brightness_;
 
@@ -206,6 +211,9 @@ class Display {
 
   [[nodiscard]] uint8_t GetNumberOfLitPixels() const;
   [[nodiscard]] uint8_t GetCurrentLimit() const;
+
+  [[nodiscard]] uint16_t GetChannelSumToShow() const;
+  void CountColorOfDisplay();
 
   [[nodiscard]] Pixel GetColorDimmed(uint8_t brightness) const;
 
@@ -498,6 +506,22 @@ class Display {
   utl::Status SetPixel(uint8_t column, uint8_t row, uint8_t brightness);
 
   /*!
+   * \brief Lights the pixel at `column` and `row` in a colour of its own, dimmed to the brightness
+   *        of the display.
+   *
+   * From this call until Clear() a change of the colour or of the brightness leaves the lit pixels
+   * as they are, as the display does not know their colours: whoever draws them draws them again.
+   * The current limit counts every lit pixel with the brightest of the colours until then.
+   *
+   * \param[in] column The column of the grid, counted from 0.
+   * \param[in] row The row of the grid, counted from 0.
+   * \param[in] color The colour; black turns the pixel off.
+   * \return Ok, or utl::IndexError::kOutOfRange if `column` or `row` lies off the grid; the pixels
+   *         are then left as they were.
+   */
+  utl::Status SetPixelInColor(uint8_t column, uint8_t row, Pixel color);
+
+  /*!
    * \brief Turns the pixel at `column` and `row` off.
    *
    * \param[in] column The column of the grid, counted from 0.
@@ -782,12 +806,16 @@ class Display {
    * sizes a supply. So it asks for the cap itself rather than leaving a task to notice.
    */
   void Test() {
+    own_colors_channel_sum_ = 0u;
     GetPixels().SetPixels(GetColorToWrite());
     ApplyCurrentLimit();
   }
 
   /*! \brief Turns every pixel off. */
-  void Clear() { GetPixels().ClearPixels(); }
+  void Clear() {
+    own_colors_channel_sum_ = 0u;
+    GetPixels().ClearPixels();
+  }
 
   /*! \brief Returns whether every pixel is off. */
   [[nodiscard]] bool IsCleared() const {
