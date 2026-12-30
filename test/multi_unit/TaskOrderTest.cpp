@@ -12,12 +12,15 @@
 #include "Display.h"
 #include "Illuminance.h"
 #include "NightSwitch.h"
+#include "Overlays.h"
 #include "Persistence/persistence.h"
 #include "Pixels.h"
 #include "Power.h"
+#include "RealTimeClock.h"
 #include "sim/SerialShim.h"
 #include "test/support/clock_face.h"
 #include "test/support/fixtures/multi_unit/TaskOrderFixture.h"
+#include "test/support/picture.h"
 #include "test/support/printers.h"
 #include "utl/string_view.h"
 
@@ -159,6 +162,39 @@ TEST_F(TaskOrderTest, SavesWhatATickChanged) {
 
   display.SetBrightness(brightness_before);
   TickAll();
+}
+
+/*!
+ * Test that the fireworks reach the display on the tick the overlay starts them, over the word
+ * change of the same tick, and that the clock face is back once they end.
+ *
+ * - The last second of the year: the clock face.
+ * - Midnight: a rocket on the ground, and nothing of the words.
+ * - Aborted a tick later, one tick on: the clock face of the new time.
+ */
+TEST_F(TaskOrderTest, DrawsTheFireworksOverTheWordChange) {
+  StartFromADefaultDisplay();
+  Overlays& overlays{Overlays::GetInstance()};
+  RealTimeClock& clock{RealTimeClock::GetInstance()};
+  overlays.ResetToDefaults();
+
+  clock.SetDate(ClockDate{2026u, 12u, 31u});
+  SetTime(23u, 59u, 59u);
+  TickAll();
+  EXPECT_GT(CountLit(ReadPicture()), 1) << "the clock face must stand before midnight";
+
+  clock.SetDate(ClockDate{2027u, 1u, 1u});
+  SetTime(0u, 0u, 0u);
+  TickAll();
+  EXPECT_EQ(CountLit(ReadPicture()), 1) << "at midnight the first rocket must stand alone";
+  EXPECT_EQ(ReadPicture()[9], ".....#.....") << "on the ground";
+
+  TickAll();
+  EXPECT_TRUE(overlays.Abort().IsOk()) << "the fireworks must be showing";
+  TickAll();
+  PixelBufferType const after{ReadPixels()};
+  EXPECT_TRUE(ArePixelsEqual(after, DrawClockFace(0u, 0u)))
+      << "the clock face must be back a tick after they end";
 }
 
 }  // namespace

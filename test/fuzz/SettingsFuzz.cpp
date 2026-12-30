@@ -154,6 +154,11 @@ void ShowEveryOverlay() {
   RunTicks(kTicksPerOverlay);
   static_cast<void>(overlays.Abort());
 #endif
+#if OVERLAYS_SUPPORT_SHOWPIECE
+  static_cast<void>(overlays.ShowShowpieceNow());
+  RunTicks(kTicksPerOverlay);
+  static_cast<void>(overlays.Abort());
+#endif
 }
 }  // namespace
 
