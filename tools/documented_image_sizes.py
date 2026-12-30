@@ -208,6 +208,22 @@ class Check:
         return True
 
 
+def with_values(match, values):
+    """The matched text with each group replaced by its value, where the group stands.
+
+    By position and not by a search for the old number: that one may stand in a value written
+    just before, as the 8 of "8%" does in 42984, which then came out as 42994.
+    """
+    text = match.string
+    parts = []
+    end = match.start()
+    for group, value in enumerate(values, start=1):
+        parts += [text[end:match.start(group)], value]
+        end = match.end(group)
+    parts.append(text[end:match.end()])
+    return ''.join(parts)
+
+
 def checks(elf, rp2350Elf=None, esp32Image=None, esp32Elf=None):
     """Every documented size, with the pattern that finds it and the value it should be.
 
@@ -304,9 +320,7 @@ def main():
         print(f'{label}: documented {" ".join(match.groups())}, measured {" ".join(check.expected)}')
 
         if arguments.fix:
-            fixed = match.group(0)
-            for was, now in zip(match.groups(), check.expected):
-                fixed = fixed.replace(was, now, 1)
+            fixed = with_values(match, check.expected)
             path.write_text(text[:match.start()] + fixed + text[match.end():], encoding='utf-8')
             print(f'  written: {fixed.splitlines()[0]}')
 
