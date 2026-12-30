@@ -175,6 +175,45 @@ TEST_F(PersistenceTest, SavesWhichAnimationsAreFavourites) {
 }
 
 /*!
+ * Test that the showpiece overlay is stored whole, its time of the day among it, and that a reset
+ * gives it back what a new clock has: on, for 1 January at 0:00.
+ *
+ * - Set away from the defaults, switched off and saved, then reset in place: the load must bring
+ *   every value back.
+ * - A reset: the new clock's settings.
+ */
+TEST_F(PersistenceTest, SavesTheShowpieceOverlay) {
+  Overlays& overlays{Overlays::GetInstance()};
+
+  EXPECT_TRUE(overlays.SetShowpieceHour(21u).IsOk() && overlays.SetShowpieceMinute(34u).IsOk() &&
+              overlays.SetShowpieceEnduranceInSeconds(56u).IsOk())
+      << "the values must be valid ones";
+  overlays.SetShowpieceMonth(7u);
+  overlays.SetShowpieceDay(8u);
+  overlays.SetShowpieceValidInDays(9u);
+  overlays.SetShowpieceSpeed(10u);
+  overlays.SetShowpieceIsActive(false);
+  EXPECT_TRUE(persistence::Save().IsOk()) << "saving must write the overlay";
+
+  overlays.ResetToDefaults();
+  EXPECT_TRUE(persistence::Load().IsOk()) << "what was saved must come back";
+  EXPECT_TRUE((overlays.GetShowpieceHour() == 21u) && (overlays.GetShowpieceMinute() == 34u))
+      << "the time of the day";
+  EXPECT_TRUE((overlays.GetShowpieceMonth() == 7u) && (overlays.GetShowpieceDay() == 8u))
+      << "the date";
+  EXPECT_EQ(overlays.GetShowpieceValidInDays(), 9u) << "how long the date stays valid";
+  EXPECT_EQ(overlays.GetShowpieceEnduranceInSeconds(), 56u) << "the endurance";
+  EXPECT_EQ(overlays.GetShowpieceSpeed(), 10u) << "the speed";
+  EXPECT_FALSE(overlays.GetShowpieceIsActive()) << "and that it is off";
+
+  EXPECT_TRUE(persistence::Reset().IsOk()) << "resetting must empty the store";
+  EXPECT_TRUE((overlays.GetShowpieceHour() == 0u) && (overlays.GetShowpieceMinute() == 0u) &&
+              (overlays.GetShowpieceMonth() == 1u) && (overlays.GetShowpieceDay() == 1u))
+      << "a reset must bring back the turn of the year";
+  EXPECT_TRUE(overlays.GetShowpieceIsActive()) << "and switch it on";
+}
+
+/*!
  * Test that the two procedures that reach the store directly save at once and reset to the
  * factory settings. What they are for is what Task() cannot do: write before the plug is pulled
  * rather than within the next period, and get a clock back to what it left the factory as
@@ -249,7 +288,7 @@ TEST_F(PersistenceTest, SavesAtOnceAndResetsToTheFactorySettings) {
   EXPECT_TRUE((overlays.GetTextPeriodInMinutes() == 1u) && (overlays.GetTextSpeed() == 1u))
       << "the reset must put the overlay settings back";
   EXPECT_TRUE(!overlays.GetTextIsActive() && !overlays.GetDateIsActive())
-      << "the reset must switch every overlay off again";
+      << "the reset must switch the text overlays off again";
   EXPECT_TRUE((display.GetColorRed() == 255u) && (display.GetColorGreen() == 255u) &&
               (display.GetColorBlue() == 255u))
       << "the reset must put the colour back to white";
