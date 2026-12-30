@@ -54,7 +54,7 @@ overlay is disabled at compile time.
 | 14 | Night switch | `-A<0/1>` `-H<hour>` `-M<min>` `-E<hour>` `-N<min>` `-B<brightness>` | When the clock takes the night off. `-H`/`-M` start it, `-E`/`-N` end it, `-B` is how bright it stays — **0 switches the display off**, and cuts the strip's supply where a switch is fitted. The window may cross midnight. Every option is optional; what is not sent stays as it was |
 | 15 | Colour cycle | `-A<0/1>` `-S<speed>` | Walks the display's colour round the wheel while the words stand still. `-S` is scheduler ticks per step of hue - a count of ticks, so a higher one is slower, unlike the speed of an animation or an overlay - so 100 is a step a second and a round in a little over four minutes; **0 leaves the wheel standing** where it is. `-H` is answered and not accepted — it is where the wheel has got to. The cycle does **not** change the colour set with command 2: that one is still what is answered and stored, and switching the cycle off puts it back |
 | 16 | Console access | `-P<password>` | Locks the clock's pages behind a password - the panel, the console and every route they use. `-P` sets it; **an empty `16 -P` clears it**, which is the way back for a clock nobody can log into. `16` on its own only asks, as every command without options does. The password goes in and never comes back — what is answered is `A=1` or `A=0`, whether one is set. The user name a browser is to type is fixed, `wordclock`, and the 401 says so. **Basic authentication over plain http is not encryption**: it keeps out a guest who opens the page, not anybody who can watch the traffic |
-| 17 | Overlay Showpiece | `-H<hour>` `-N<min>` `-M -D -V -E -S -A` | The fireworks, once a day at a time of the day; see below |
+| 17 | Overlay Showpiece | `-K<kind>` `-H<hour>` `-N<min>` `-M -D -V -E -S -A` | Fireworks, a rainbow or a heartbeat, once a day at a time of the day; see below |
 
 ### Overlay options (shared)
 
@@ -92,19 +92,24 @@ reached again.
 
 ### Showpiece overlay (`command 17`)
 
-Fireworks over the clock, in the colour of the display. The clock comes back when they end.
+A piece over the clock, after which the clock comes back. `-K` says which: `0` the fireworks,
+`1` a rainbow, whose colours run over the whole display, or `2` a heart that beats. The fireworks
+and the heart are in the colour of the display; the rainbow has its own. A piece set while one
+shows is shown from the next start on, and so is a speed.
+
 `-M`, `-D`, `-V`, `-E`, `-S` and `-A` mean what they mean for the other overlays, `-S` being the
-speed of the rockets. In place of a period it has a time of the day, `-H` the hour and `-N` the
+speed of the piece. In place of a period it has a time of the day, `-H` the hour and `-N` the
 minute (`-M` is the month), and starts once in that minute, at its first second.
 
 A new clock has it switched on for the turn of the year: 1 January, 0:00, for 60 seconds. With
 `-M0 -D0` it runs every day. A clock that gets its power within the minute does not start it, so
 one that was never set, which stands at midnight on 1 January, does not either. A night switch
-that has the display off at that time keeps the fireworks dark.
+that has the display off at that time keeps the piece dark.
 
 ```
-17                          # -> 17 H=0 N=0 M=1 D=1 V=0 E=60 S=244 A=1
+17                          # -> 17 H=0 N=0 M=1 D=1 V=0 E=60 S=244 K=0 A=1
 17 -M12 -D24 -H18 -N0       # on Christmas Eve at 18:00 instead
+17 -K2 -M2 -D14 -H8 -N0     # a heart on Valentine's Day at 8:00
 1 -P41                      # now
 ```
 
@@ -349,7 +354,7 @@ From
 | 37 | Display toggle — off if it is on, on if it is off. The same switch as ids 3 and 4, and it follows them: a display switched off from a phone is switched on by this |
 | 38 / 39 | Auto-brightness toggle / gamma correction toggle — the other way round from whatever the setting is now |
 | 40 | Colour reset — white again, the colour a clock starts with and the one `1 -P30` puts back |
-| 41 | Overlay showpiece — show the fireworks now instead of at their time |
+| 41 | Overlay showpiece — show the piece now instead of at its time |
 
 Ids `34` to `40` are for a control that cannot name a value — a knob or a button on the
 case, which can only ever say "one further" and has no display to read the state off.
