@@ -31,6 +31,7 @@
 #include "AnimationReels.h"
 #include "AnimationRipple.h"
 #include "AnimationRoll.h"
+#include "AnimationSand.h"
 #include "AnimationShift.h"
 #include "AnimationSnake.h"
 #include "AnimationSpiral.h"
@@ -70,6 +71,7 @@
 #define ANIMATIONS_SUPPORT_RADAR 1          /*!< Whether Radar is built in. */
 #define ANIMATIONS_SUPPORT_CURTAIN 1        /*!< Whether Curtain is built in. */
 #define ANIMATIONS_SUPPORT_BLINDS 1         /*!< Whether Blinds is built in. */
+#define ANIMATIONS_SUPPORT_SAND 1           /*!< Whether Sand is built in. */
 
 /*!
  * \brief The task cycle every animation starts with, in scheduler ticks: the speed 246 of the
@@ -183,6 +185,9 @@ class Animations {
 #if ANIMATIONS_SUPPORT_BLINDS
     kBlinds, /*!< Blinds, AnimationBlinds. */
 #endif
+#if ANIMATIONS_SUPPORT_SAND
+    kSand, /*!< Sand, AnimationSand. */
+#endif
     kNumberOfAnimations /*!< The number of ids, kNone included; not an animation. */
   };
 
@@ -290,6 +295,9 @@ class Animations {
 #endif
 #if ANIMATIONS_SUPPORT_BLINDS
       , AnimationBlinds
+#endif
+#if ANIMATIONS_SUPPORT_SAND
+      , AnimationSand
 #endif
       >;
   // clang-format on
