@@ -142,16 +142,6 @@ void Display::CountColorOfDisplay() {
   }
 }
 
-/*
- * The cap rides on the strip's own master rather than on the colour written into the buffer,
- * and that placement is the whole reason this is cheap. The buffer keeps the colour somebody
- * asked for at the brightness they asked for; the master says how much of it the supply lets
- * out. So a cap that moves needs no redraw, and a clock face restored after a full display
- * comes back at the brightness it had rather than at the one the full display was held to.
- *
- * Writing the master marks the frame dirty, which is why the remembered value is compared
- * first: without that, every task run would queue a transmission that changes nothing.
- */
 uint8_t Display::GetMasterToWrite() const {
 #if DISPLAY_USE_PIXELS_DIMMING
   // The strip does all of the dimming, so its master carries the brightness and the cap at once.
@@ -161,6 +151,18 @@ uint8_t Display::GetMasterToWrite() const {
 #endif
 }
 
+/*
+ * The cap rides on the strip's own master rather than on the colour written into the buffer,
+ * and that placement is the whole reason this is cheap. Where the colour does the dimming, the
+ * buffer keeps the colour somebody asked for at the brightness they asked for, and the master
+ * says how much of it the supply lets out; where the strip does, the buffer keeps the plain
+ * colour, and the master carries both. So a cap that moves needs no redraw, and a clock face
+ * restored after a full display comes back at the brightness it had rather than at the one the full
+ * display was held to.
+ *
+ * Writing the master marks the frame dirty, which is why the remembered value is compared
+ * first: without that, every task run would queue a transmission that changes nothing.
+ */
 void Display::ApplyCurrentLimit() {
   // Off stays off - the master is also what Disable() uses. Enable() asks for the cap again
   // on its way back, so nothing is lost by leaving it alone here.

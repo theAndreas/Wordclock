@@ -54,8 +54,8 @@
  * Under 1 the master carries the lower of the brightness and the current limit. No target is built
  * so; `make strip-dimming` runs the tests on the host with it.
  *
- * \note Under 1 a brightness of 0 turns the display dark, while DisplayColor dims a channel to 1 at
- *       the least.
+ * \note Under 1 the strip can dim a lit channel to 0, at a brightness of 0 every one, while
+ *       DisplayColor keeps it at 1 at the least.
  */
 #if DISPLAY_COLOR_SUPPORT_DIMMING
 #define DISPLAY_USE_PIXELS_DIMMING 0
@@ -165,7 +165,7 @@ class Display {
   /*
    * Master the strip was last handed. Full, because that is where Pixels starts - and
    * because writing it marks the frame dirty, so this exists to write it only when the cap
-   * has actually moved rather than on every task run.
+   * has actually moved, or where the strip dims the brightness, rather than on every task run.
    */
   uint8_t applied_master_{display_current_limit::kNoLimit};
   /*

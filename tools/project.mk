@@ -6,7 +6,7 @@
 # added to PROJECT_CHECKS is part of `make check`, after the template's own.
 #
 # What the template's targets do not reach: the simulator's window and its two web pages, the
-# backends' host suites - built by each backend's test/run.sh against stand-ins of its framework,
+# tests with the display dimmed by the strip, the backends' host suites - built by each backend's test/run.sh against stand-ins of its framework,
 # by g++, by clang and under the sanitizers - their names, the web pages' linters, and the sizes
 # the documentation states, against the images `make examples` builds. .github/workflows/
 # wordclock.yml runs them in CI, beside the template's workflows.
