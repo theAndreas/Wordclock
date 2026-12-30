@@ -16,6 +16,7 @@
 #include "AnimationCrossfade.h"
 #include "AnimationCube.h"
 #include "AnimationCursor.h"
+#include "AnimationCurtain.h"
 #include "AnimationDissolve.h"
 #include "AnimationDrop.h"
 #include "AnimationExplodePixels.h"
@@ -66,6 +67,7 @@
 #define ANIMATIONS_SUPPORT_REELS 1          /*!< Whether Reels is built in. */
 #define ANIMATIONS_SUPPORT_READING 1        /*!< Whether Reading is built in. */
 #define ANIMATIONS_SUPPORT_RADAR 1          /*!< Whether Radar is built in. */
+#define ANIMATIONS_SUPPORT_CURTAIN 1        /*!< Whether Curtain is built in. */
 
 /*!
  * \brief The task cycle every animation starts with, in scheduler ticks: the speed 246 of the
@@ -173,6 +175,9 @@ class Animations {
 #if ANIMATIONS_SUPPORT_RADAR
     kRadar, /*!< Radar, AnimationRadar. */
 #endif
+#if ANIMATIONS_SUPPORT_CURTAIN
+    kCurtain, /*!< Curtain, AnimationCurtain. */
+#endif
     kNumberOfAnimations /*!< The number of ids, kNone included; not an animation. */
   };
 
@@ -274,6 +279,9 @@ class Animations {
 #endif
 #if ANIMATIONS_SUPPORT_RADAR
       , AnimationRadar
+#endif
+#if ANIMATIONS_SUPPORT_CURTAIN
+      , AnimationCurtain
 #endif
       >;
   // clang-format on
