@@ -46,19 +46,13 @@ void Fireworks::Start() {
   launched_ = 0u;
   Launch(rockets_[0u], 0u);
   Launch(rockets_[1u], kSecondRocketDelay);
-  is_running_ = true;
 }
 
-void Fireworks::Task() {
-  if (!is_running_) {
-    return;
-  }
-
+void Fireworks::Step() {
   Display::GetInstance().Clear();
   for (RocketType& rocket : rockets_) {
     StepRocket(rocket);
   }
-  static_cast<void>(Display::GetInstance().Show());
 }
 
 void Fireworks::Launch(RocketType& rocket, uint8_t delay) {

@@ -25,6 +25,7 @@
 #include "Pixels.h"
 #include "Power.h"
 #include "RealTimeClock.h"
+#include "Showpiece.h"
 #include "StorageError.h"
 #include "System.h"
 #include "SystemError.h"
@@ -596,19 +597,22 @@ TEST_F(MsgCmdParserTest, SetsTheShowpieceOverlayOnItsCommand) {
   Overlays& overlays{Overlays::GetInstance()};
   overlays.ResetToDefaults();
 
-  Send(CommandType::kOverlayShowpiece, "-H20 -N15 -M3 -D4 -V5 -E8 -S100");
+  Send(CommandType::kOverlayShowpiece, "-H20 -N15 -M3 -D4 -V5 -E8 -S100 -K1");
   EXPECT_TRUE((overlays.GetShowpieceHour() == 20u) && (overlays.GetShowpieceMinute() == 15u))
       << "-H and -N set the time it starts at";
   EXPECT_TRUE((overlays.GetShowpieceMonth() == 3u) && (overlays.GetShowpieceDay() == 4u))
       << "-M and -D set the date it is limited to";
   EXPECT_EQ(overlays.GetShowpieceValidInDays(), 5u) << "-V sets the days it goes on for";
   EXPECT_EQ(overlays.GetShowpieceEnduranceInSeconds(), 8u) << "-E sets the endurance";
-  EXPECT_EQ(overlays.GetShowpieceSpeed(), 100u) << "-S sets the speed of the fireworks";
+  EXPECT_EQ(overlays.GetShowpieceSpeed(), 100u) << "-S sets the speed of the piece";
+  EXPECT_EQ(overlays.GetShowpiecePiece(), Showpiece::PieceType::kRainbow) << "-K sets the piece";
 
-  Send(CommandType::kOverlayShowpiece, "-H24 -N60 -E0");
+  Send(CommandType::kOverlayShowpiece, "-H24 -N60 -E0 -K3");
   EXPECT_TRUE((overlays.GetShowpieceHour() == 20u) && (overlays.GetShowpieceMinute() == 15u))
       << "a time that is none of a day is refused";
   EXPECT_EQ(overlays.GetShowpieceEnduranceInSeconds(), 8u) << "and so is an endurance of 0";
+  EXPECT_EQ(overlays.GetShowpiecePiece(), Showpiece::PieceType::kRainbow)
+      << "and so is a piece there is none of";
 
   Call(RpcIdType::kOverlayShowpieceShow);
   EXPECT_EQ(overlays.GetState(), Overlays::StateType::kShow) << "procedure 41 shows it now";

@@ -21,6 +21,7 @@
 #include "Overlays.h"
 #include "PersistenceError.h"
 #include "Pixels.h"
+#include "Showpiece.h"
 #include "StorageError.h"
 #include "sim/Storage.h"
 #include "test/support/fixtures/unit/Persistence/persistence_fixture.h"
@@ -192,6 +193,8 @@ TEST_F(PersistenceTest, SavesTheShowpieceOverlay) {
   overlays.SetShowpieceDay(8u);
   overlays.SetShowpieceValidInDays(9u);
   overlays.SetShowpieceSpeed(10u);
+  EXPECT_TRUE(overlays.SetShowpiecePiece(Showpiece::PieceType::kHeartbeat).IsOk())
+      << "it must be a piece";
   overlays.SetShowpieceIsActive(false);
   EXPECT_TRUE(persistence::Save().IsOk()) << "saving must write the overlay";
 
@@ -204,6 +207,7 @@ TEST_F(PersistenceTest, SavesTheShowpieceOverlay) {
   EXPECT_EQ(overlays.GetShowpieceValidInDays(), 9u) << "how long the date stays valid";
   EXPECT_EQ(overlays.GetShowpieceEnduranceInSeconds(), 56u) << "the endurance";
   EXPECT_EQ(overlays.GetShowpieceSpeed(), 10u) << "the speed";
+  EXPECT_EQ(overlays.GetShowpiecePiece(), Showpiece::PieceType::kHeartbeat) << "the piece";
   EXPECT_FALSE(overlays.GetShowpieceIsActive()) << "and that it is off";
 
   EXPECT_TRUE(persistence::Reset().IsOk()) << "resetting must empty the store";

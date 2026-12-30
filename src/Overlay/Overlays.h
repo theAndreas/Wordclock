@@ -60,16 +60,16 @@
  *
  * Once started, an overlay shifts its text across the display through Text, at its speed and in
  * its font, and starts the text again whenever it has gone through; the showpiece overlay runs
- * Fireworks instead. It holds the display for its
- * endurance in seconds and goes back to idle on the last second of it: an endurance of 3 started
- * at second 30 ends at second 33. ShowDateNow() and its three siblings start an
- * overlay at once instead of at its period, and Abort() ends the one that shows.
+ * a piece of Showpiece instead. It holds the display for its endurance in seconds and goes back to
+ * idle on the last second of it: an endurance of 3 started at second 30 ends at second 33.
+ * ShowDateNow() and its three siblings start an overlay at once instead of at its period, and
+ * Abort() ends the one that shows.
  *
  * Only one overlay holds the display at a time, as one show timer serves them all. When several
  * are due in the same second, the first of date, temperature, text and showpiece, in this order,
  * starts, and the others wait for their next period.
  *
- * Overlays draws nothing itself: Text draws the letters and Fireworks its rockets, and each shows
+ * Overlays draws nothing itself: Text draws the letters and Showpiece its pieces, and each shows
  * the display in its own task.
  * While an overlay shows, DisplayManager leaves the display to it and starts no animation; once
  * the overlay has ended, DisplayManager draws the current time at once, without an animation.
@@ -308,8 +308,11 @@ class Overlays {
   /*! \brief Returns the minute the showpiece overlay starts in, 0 to 59. */
   [[nodiscard]] MinuteType GetShowpieceMinute() const { return showpiece_.GetMinute(); }
 
-  /*! \brief Returns the speed of the fireworks, 0 for fireworks that stand. */
+  /*! \brief Returns the speed of the showpiece, 0 for one that stands. */
   [[nodiscard]] uint8_t GetShowpieceSpeed() const { return showpiece_.GetSpeed(); }
+
+  /*! \brief Returns the piece the showpiece overlay shows. */
+  [[nodiscard]] Showpiece::PieceType GetShowpiecePiece() const { return showpiece_.GetPiece(); }
 
   /*! \brief Returns whether the showpiece overlay is switched on. */
   [[nodiscard]] bool GetShowpieceIsActive() const { return showpiece_.GetIsActive(); }
@@ -625,15 +628,24 @@ class Overlays {
   utl::Status SetShowpieceMinute(MinuteType minute) { return showpiece_.SetMinute(minute); }
 
   /*!
-   * \brief Sets the speed of the fireworks.
+   * \brief Sets the speed of the showpiece.
    *
-   * It takes effect at the next start, which sets the task cycle of Fireworks through
+   * It takes effect at the next start, which sets the task cycle of Showpiece through
    * Scheduler::ConvertSpeedToTaskCycle().
    *
-   * \param[in] speed The speed, 255 for the fastest and 1 for the slowest; at 0 the fireworks
-   *                  stand, while the overlay still holds the display for its endurance.
+   * \param[in] speed The speed, 255 for the fastest and 1 for the slowest; at 0 the piece stands,
+   *                  while the overlay still holds the display for its endurance.
    */
   void SetShowpieceSpeed(uint8_t speed) { showpiece_.SetSpeed(speed); }
+
+  /*!
+   * \brief Sets the piece the showpiece overlay shows, from its next start on.
+   *
+   * \param[in] piece The piece.
+   * \return Ok, or OverlayError::kInvalidPiece if `piece` is none; the piece is then left as it
+   *         was.
+   */
+  utl::Status SetShowpiecePiece(Showpiece::PieceType piece) { return showpiece_.SetPiece(piece); }
 
   /*!
    * \brief Switches the showpiece overlay on or off.
@@ -649,7 +661,7 @@ class Overlays {
    * \brief Puts every overlay back to how a new clock has it: switched off, a period of 1 minute,
    *        an endurance of 1 second, no month, day or valid-in-days, speed 1, the font
    *        Text::FontType::kFont10x10, and an empty text; but the showpiece overlay switched on,
-   *        for 1 January at 0:00.
+   *        with the fireworks, for 1 January at 0:00.
    *
    * Every overlay back to what it starts with, the same way Display, Clock, Animations and
    * Illuminance answer persistence::Reset(). Here since the overlays are stored - before that a

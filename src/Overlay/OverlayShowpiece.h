@@ -3,7 +3,7 @@
 
 /*!
  * \file
- * \brief The overlay that shows the fireworks.
+ * \brief The overlay that shows a showpiece, as the fireworks.
  */
 
 #ifndef WORDCLOCK_SRC_OVERLAY_OVERLAYSHOWPIECE_H_
@@ -11,12 +11,13 @@
 
 #include <stdint.h>
 
-#include "Fireworks.h"
 #include "Overlay.h"
+#include "OverlayError.h"
+#include "Showpiece.h"
 #include "utl/status.h"
 
 /*!
- * \brief The showpiece overlay: shows Fireworks over the clock at one time of the day.
+ * \brief The showpiece overlay: shows a piece of Showpiece over the clock at one time of the day.
  *
  * It departs from Overlay in when it starts: not by the period, but in the minute of its hour,
  * SetHour(), and its minute, SetMinute(), once a day, on the days that the month, the day and the
@@ -27,9 +28,9 @@
  * the minute does not start it, and so one that has not been set, which stands at midnight on
  * 1 January, does not either.
  *
- * A new clock has it switched on, for 1 January at 0:00, an endurance of a minute and a speed of
- * some eight steps a second. The speed is the one of the fireworks, and the period and the font
- * of Overlay are not used.
+ * A new clock has it switched on, with the fireworks, for 1 January at 0:00, an endurance of a
+ * minute and a speed of some eight steps a second. The speed is the one of the piece, and the
+ * period and the font of Overlay are not used.
  */
 class OverlayShowpiece : public Overlay<OverlayShowpiece> {
  private:
@@ -43,9 +44,11 @@ class OverlayShowpiece : public Overlay<OverlayShowpiece> {
   static constexpr bool kIsActiveInitValue{true};
   static constexpr HourType kHourInitValue{0u};
   static constexpr MinuteType kMinuteInitValue{0u};
+  static constexpr Showpiece::PieceType kPieceInitValue{Showpiece::PieceType::kFireworks};
 
   HourType hour_{kHourInitValue};
   MinuteType minute_{kMinuteInitValue};
+  Showpiece::PieceType piece_{kPieceInitValue};
   // Whether this minute has had its start. True at first, for the clock switched on in it.
   bool has_started_{true};
 
@@ -56,10 +59,10 @@ class OverlayShowpiece : public Overlay<OverlayShowpiece> {
   // A start by hand counts for the minute only within it: one shortly before must not cost it.
   void SetStateToShow(ClockDate /*current_date*/, ClockTime current_time) {
     has_started_ = IsItsMinute(current_time);
-    Fireworks::GetInstance().Start();
+    Showpiece::GetInstance().Start(piece_);
   }
   static void SetStateToIdle(ClockDate /*current_date*/, ClockTime /*current_time*/) {
-    Fireworks::GetInstance().Stop();
+    Showpiece::GetInstance().Stop();
   }
 
   bool IsStartTime(ClockTime current_time) {
@@ -70,17 +73,18 @@ class OverlayShowpiece : public Overlay<OverlayShowpiece> {
     return is_its_minute && !has_started_;
   }
 
-  static void SetOutputTaskCycle(uint8_t cycle) { Fireworks::GetInstance().SetTaskCycle(cycle); }
+  static void SetOutputTaskCycle(uint8_t cycle) { Showpiece::GetInstance().SetTaskCycle(cycle); }
 
-  // The fireworks go on by themselves until they are stopped.
+  // A piece goes on by itself until it is stopped.
   static void KeepShowing() {}
 
-  // They need nothing that a clock could lack.
+  // It needs nothing that a clock could lack.
   static bool IsReady() { return true; }
 
   void ResetOwnToDefaults() {
     hour_ = kHourInitValue;
     minute_ = kMinuteInitValue;
+    piece_ = kPieceInitValue;
     has_started_ = true;
   }
 
@@ -93,6 +97,24 @@ class OverlayShowpiece : public Overlay<OverlayShowpiece> {
 
   /*! \brief Returns the minute the overlay starts in, 0 to 59. */
   [[nodiscard]] MinuteType GetMinute() const { return minute_; }
+
+  /*! \brief Returns the piece the overlay shows. */
+  [[nodiscard]] Showpiece::PieceType GetPiece() const { return piece_; }
+
+  /*!
+   * \brief Sets the piece the overlay shows, from its next start on.
+   *
+   * \param[in] piece The piece.
+   * \return Ok, or OverlayError::kInvalidPiece if `piece` is none; the piece is then left as it
+   *         was.
+   */
+  utl::Status SetPiece(Showpiece::PieceType piece) {
+    if (!Showpiece::IsPieceValid(piece)) {
+      return OverlayError::kInvalidPiece;
+    }
+    piece_ = piece;
+    return utl::Status::Ok();
+  }
 
   /*!
    * \brief Sets the hour the overlay starts in.
