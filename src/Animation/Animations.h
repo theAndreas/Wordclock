@@ -12,16 +12,20 @@
 #include <stdint.h>
 
 #include "Animation.h"
+#include "AnimationBlinds.h"
 #include "AnimationCollapse.h"
 #include "AnimationCrossfade.h"
 #include "AnimationCube.h"
 #include "AnimationCursor.h"
+#include "AnimationCurtain.h"
+#include "AnimationDecode.h"
 #include "AnimationDissolve.h"
 #include "AnimationDrop.h"
 #include "AnimationExplodePixels.h"
 #include "AnimationExplodeWords.h"
 #include "AnimationFade.h"
 #include "AnimationFlicker.h"
+#include "AnimationLife.h"
 #include "AnimationMatrix.h"
 #include "AnimationMorph.h"
 #include "AnimationRadar.h"
@@ -29,10 +33,12 @@
 #include "AnimationReels.h"
 #include "AnimationRipple.h"
 #include "AnimationRoll.h"
+#include "AnimationSand.h"
 #include "AnimationShift.h"
 #include "AnimationSnake.h"
 #include "AnimationSpiral.h"
 #include "AnimationSqueeze.h"
+#include "AnimationSwarm.h"
 #include "AnimationTeletype.h"
 #include "AnimationWipe.h"
 #include "utl/array.h"
@@ -66,6 +72,12 @@
 #define ANIMATIONS_SUPPORT_REELS 1          /*!< Whether Reels is built in. */
 #define ANIMATIONS_SUPPORT_READING 1        /*!< Whether Reading is built in. */
 #define ANIMATIONS_SUPPORT_RADAR 1          /*!< Whether Radar is built in. */
+#define ANIMATIONS_SUPPORT_CURTAIN 1        /*!< Whether Curtain is built in. */
+#define ANIMATIONS_SUPPORT_BLINDS 1         /*!< Whether Blinds is built in. */
+#define ANIMATIONS_SUPPORT_SAND 1           /*!< Whether Sand is built in. */
+#define ANIMATIONS_SUPPORT_LIFE 1           /*!< Whether Life is built in. */
+#define ANIMATIONS_SUPPORT_DECODE 1         /*!< Whether Decode is built in. */
+#define ANIMATIONS_SUPPORT_SWARM 1          /*!< Whether Swarm is built in. */
 
 /*!
  * \brief The task cycle every animation starts with, in scheduler ticks: the speed 246 of the
@@ -173,6 +185,24 @@ class Animations {
 #if ANIMATIONS_SUPPORT_RADAR
     kRadar, /*!< Radar, AnimationRadar. */
 #endif
+#if ANIMATIONS_SUPPORT_CURTAIN
+    kCurtain, /*!< Curtain, AnimationCurtain. */
+#endif
+#if ANIMATIONS_SUPPORT_BLINDS
+    kBlinds, /*!< Blinds, AnimationBlinds. */
+#endif
+#if ANIMATIONS_SUPPORT_SAND
+    kSand, /*!< Sand, AnimationSand. */
+#endif
+#if ANIMATIONS_SUPPORT_LIFE
+    kLife, /*!< Life, AnimationLife. */
+#endif
+#if ANIMATIONS_SUPPORT_DECODE
+    kDecode, /*!< Decode, AnimationDecode. */
+#endif
+#if ANIMATIONS_SUPPORT_SWARM
+    kSwarm, /*!< Swarm, AnimationSwarm. */
+#endif
     kNumberOfAnimations /*!< The number of ids, kNone included; not an animation. */
   };
 
@@ -274,6 +304,24 @@ class Animations {
 #endif
 #if ANIMATIONS_SUPPORT_RADAR
       , AnimationRadar
+#endif
+#if ANIMATIONS_SUPPORT_CURTAIN
+      , AnimationCurtain
+#endif
+#if ANIMATIONS_SUPPORT_BLINDS
+      , AnimationBlinds
+#endif
+#if ANIMATIONS_SUPPORT_SAND
+      , AnimationSand
+#endif
+#if ANIMATIONS_SUPPORT_LIFE
+      , AnimationLife
+#endif
+#if ANIMATIONS_SUPPORT_DECODE
+      , AnimationDecode
+#endif
+#if ANIMATIONS_SUPPORT_SWARM
+      , AnimationSwarm
 #endif
       >;
   // clang-format on

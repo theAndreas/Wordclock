@@ -8,6 +8,7 @@
 
 #include "Animation.h"
 
+#include "AnimationError.h"
 #include "Clock.h"
 #include "Display.h"
 #include "Display/display_words.h"
@@ -79,6 +80,16 @@ Animation::CentreOffsetType Animation::ToCentreOffset(uint8_t column, uint8_t ro
   constexpr int kLastRow{static_cast<int>(DISPLAY_NUMBER_OF_ROWS) - 1};
   return CentreOffsetType{static_cast<int8_t>((2 * static_cast<int>(column)) - kLastColumn),
                           static_cast<int8_t>((2 * static_cast<int>(row)) - kLastRow)};
+}
+
+utl::Status Animation::TakeTime(uint8_t hour, uint8_t minute,
+                                ClockWords::WordsListType& clock_words_table) const {
+  utl::Status const return_value{
+      Clock::GetInstance().GetClockWords(hour, minute, clock_words_table)};
+  if (return_value.IsOk() && (state_ != StateType::kIdle)) {
+    return AnimationError::kBusy;
+  }
+  return return_value;
 }
 
 void Animation::FinishWithClockWords(ClockWords::WordsListType const& clock_words_table) {

@@ -95,6 +95,21 @@ class Animation {
   void Init(StateType state) { state_ = state; }
 
   /*!
+   * \brief Takes the words of a new time, as the `SetTime()` of an animation begins.
+   *
+   * The words are taken even while the animation runs, so that it ends on the newest time.
+   *
+   * \param[in] hour The hour, 0 to 23.
+   * \param[in] minute The minute, 0 to 59.
+   * \param[out] clock_words_table The words of `hour`:`minute`; left as they were if the time is
+   *                               invalid.
+   * \return Ok if the animation may start, ClockError::kInvalidTime if `hour` is above 23 or
+   *         `minute` above 59, or AnimationError::kBusy if it is not idle.
+   */
+  utl::Status TakeTime(uint8_t hour, uint8_t minute,
+                       ClockWords::WordsListType& clock_words_table) const;
+
+  /*!
    * \brief Draws the words of `clock_words_table` on a cleared display and ends the animation.
    *
    * Every animation whose set phase places the letters itself ends through one of these two

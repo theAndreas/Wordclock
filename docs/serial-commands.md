@@ -176,6 +176,12 @@ numbers, these shift if an animation is disabled through its
 | 21 | Reels | Each column turns down like the reel of a slot machine, the previous time going round, and the reels stop from left to right on the new time |
 | 22 | Reading | The words go out one after the other from the top left, then the words of the new time come in the same way |
 | 23 | Radar | A lit beam turns once around the centre, clockwise from the top, with a trail that fades behind it; the new letters stay lit, and the previous time stands until the beam reaches it |
+| 24 | Curtain | A dark curtain with a lit hem closes from both sides over the previous time, then opens again on the new one |
+| 25 | Blinds | The rows slide out, every other one to the other side, and the new time slides in behind the previous one |
+| 26 | Sand | The letters of the previous time trickle down into a heap at the bottom; then the new time rises out of it |
+| 27 | Life | The previous time lives on by the rules of Conway's Game of Life for up to twelve generations, then the new time fades in |
+| 28 | Decode | Letters flicker at random all over the display, and those of the new time lock in one after the other from the top left |
+| 29 | Swarm | Every lit letter glides from its place in the previous time to one in the new time, all of them at once |
 
 ### Animation mode (`command 9 -M<mode>`)
 
@@ -186,8 +192,8 @@ to it.
 | mode | Meaning |
 |------|---------|
 | 0 | Fixed — always the animation selected with `-A` |
-| 1 | Random — draws one of the animations 1–23 on each word change |
-| 2 | Sequence — runs the animations 1–23 in order, one on each word change |
+| 1 | Random — draws one of the animations 1–29 on each word change |
+| 2 | Sequence — runs the animations 1–29 in order, one on each word change |
 
 A mode only selects while no animation is running: a word change during a running
 animation does not start another one, and the running animation ends on the newer

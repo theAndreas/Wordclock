@@ -33,7 +33,7 @@
  * Well above what the core writes today, so its settings can grow without the platforms having to
  * change together.
  */
-#define STORAGE_CAPACITY 128u
+#define STORAGE_CAPACITY 192u
 
 /*! \brief Where the stored data starts in the EEPROM: the length byte, and the blob behind it. */
 #define STORAGE_EEPROM_ADDRESS 0u

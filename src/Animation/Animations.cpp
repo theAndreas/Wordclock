@@ -291,6 +291,36 @@ void Animations::EmplaceAnimation(AnimationIdType animation_id) {
       animations_.emplace<AnimationRadar>();
       break;
 #endif
+#if ANIMATIONS_SUPPORT_CURTAIN
+    case AnimationIdType::kCurtain:
+      animations_.emplace<AnimationCurtain>();
+      break;
+#endif
+#if ANIMATIONS_SUPPORT_BLINDS
+    case AnimationIdType::kBlinds:
+      animations_.emplace<AnimationBlinds>();
+      break;
+#endif
+#if ANIMATIONS_SUPPORT_SAND
+    case AnimationIdType::kSand:
+      animations_.emplace<AnimationSand>();
+      break;
+#endif
+#if ANIMATIONS_SUPPORT_LIFE
+    case AnimationIdType::kLife:
+      animations_.emplace<AnimationLife>();
+      break;
+#endif
+#if ANIMATIONS_SUPPORT_DECODE
+    case AnimationIdType::kDecode:
+      animations_.emplace<AnimationDecode>();
+      break;
+#endif
+#if ANIMATIONS_SUPPORT_SWARM
+    case AnimationIdType::kSwarm:
+      animations_.emplace<AnimationSwarm>();
+      break;
+#endif
     case AnimationIdType::kNumberOfAnimations:
       // Not an animation, which the callers check for; none rather than an id without its type
       current_animation_id_ = AnimationIdType::kNone;
