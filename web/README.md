@@ -95,7 +95,7 @@ who is already typing commands expects. The panel is one link away in the header
 
 Every answer the socket carries is read into the groups' fields, whether this page asked for it
 or not - so a colour set on the panel, by hand below, or over the serial line moves them all.
-What depends on who asked is only whether the line is *printed*: the sixteen answers a page
+What depends on who asked is only whether the line is *printed*: the seventeen answers a page
 collects on load would bury the log it keeps for what somebody typed.
 
 The pages are [`app.html`](app.html) and [`index.html`](index.html), each one

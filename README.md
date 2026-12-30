@@ -15,7 +15,7 @@
 
 A word clock based on Arduino — a *Wortuhr*, which is what the German builds of
 this idea are called: an 11×10 grid of letters that spells out the time in German
-("ES IST FÜNF NACH ZEHN"), with animations, overlays (date, temperature, text)
+("ES IST FÜNF NACH ZEHN"), with animations, overlays (date, temperature, text, fireworks)
 and a serial command interface.
 
 The same firmware drives WS2812 LEDs from an ESP32-S3, a Raspberry Pi Pico 2 W
