@@ -18,6 +18,7 @@
 #include "AnimationCube.h"
 #include "AnimationCursor.h"
 #include "AnimationCurtain.h"
+#include "AnimationDecode.h"
 #include "AnimationDissolve.h"
 #include "AnimationDrop.h"
 #include "AnimationExplodePixels.h"
@@ -74,6 +75,7 @@
 #define ANIMATIONS_SUPPORT_BLINDS 1         /*!< Whether Blinds is built in. */
 #define ANIMATIONS_SUPPORT_SAND 1           /*!< Whether Sand is built in. */
 #define ANIMATIONS_SUPPORT_LIFE 1           /*!< Whether Life is built in. */
+#define ANIMATIONS_SUPPORT_DECODE 1         /*!< Whether Decode is built in. */
 
 /*!
  * \brief The task cycle every animation starts with, in scheduler ticks: the speed 246 of the
@@ -193,6 +195,9 @@ class Animations {
 #if ANIMATIONS_SUPPORT_LIFE
     kLife, /*!< Life, AnimationLife. */
 #endif
+#if ANIMATIONS_SUPPORT_DECODE
+    kDecode, /*!< Decode, AnimationDecode. */
+#endif
     kNumberOfAnimations /*!< The number of ids, kNone included; not an animation. */
   };
 
@@ -306,6 +311,9 @@ class Animations {
 #endif
 #if ANIMATIONS_SUPPORT_LIFE
       , AnimationLife
+#endif
+#if ANIMATIONS_SUPPORT_DECODE
+      , AnimationDecode
 #endif
       >;
   // clang-format on

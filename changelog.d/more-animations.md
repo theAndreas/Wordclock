@@ -9,5 +9,7 @@ well.
 - **Sand**, id 26: the letters trickle into a heap at the bottom, and the new time rises out of it.
 - **Life**, id 27: the letters live on by the rules of Conway's Game of Life, then the new time
   fades in.
+- **Decode**, id 28: letters flicker at random until those of the new time lock in one after the
+  other.
 - **Stored settings:** their format changes once more, so a clock that is updated starts once on
   its defaults.
