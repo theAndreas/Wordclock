@@ -11,6 +11,7 @@
 #include "Animation.h"
 #include "AnimationBlinds.h"
 #include "AnimationCurtain.h"
+#include "AnimationLife.h"
 #include "AnimationSand.h"
 #include "test/support/clock_face.h"
 

@@ -24,6 +24,7 @@
 #include "AnimationExplodeWords.h"
 #include "AnimationFade.h"
 #include "AnimationFlicker.h"
+#include "AnimationLife.h"
 #include "AnimationMatrix.h"
 #include "AnimationMorph.h"
 #include "AnimationRadar.h"
@@ -72,6 +73,7 @@
 #define ANIMATIONS_SUPPORT_CURTAIN 1        /*!< Whether Curtain is built in. */
 #define ANIMATIONS_SUPPORT_BLINDS 1         /*!< Whether Blinds is built in. */
 #define ANIMATIONS_SUPPORT_SAND 1           /*!< Whether Sand is built in. */
+#define ANIMATIONS_SUPPORT_LIFE 1           /*!< Whether Life is built in. */
 
 /*!
  * \brief The task cycle every animation starts with, in scheduler ticks: the speed 246 of the
@@ -188,6 +190,9 @@ class Animations {
 #if ANIMATIONS_SUPPORT_SAND
     kSand, /*!< Sand, AnimationSand. */
 #endif
+#if ANIMATIONS_SUPPORT_LIFE
+    kLife, /*!< Life, AnimationLife. */
+#endif
     kNumberOfAnimations /*!< The number of ids, kNone included; not an animation. */
   };
 
@@ -298,6 +303,9 @@ class Animations {
 #endif
 #if ANIMATIONS_SUPPORT_SAND
       , AnimationSand
+#endif
+#if ANIMATIONS_SUPPORT_LIFE
+      , AnimationLife
 #endif
       >;
   // clang-format on

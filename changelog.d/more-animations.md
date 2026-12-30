@@ -7,5 +7,7 @@ well.
 - **Blinds**, id 25: the rows slide out, every other one to the other side, and the new time slides
   in behind.
 - **Sand**, id 26: the letters trickle into a heap at the bottom, and the new time rises out of it.
+- **Life**, id 27: the letters live on by the rules of Conway's Game of Life, then the new time
+  fades in.
 - **Stored settings:** their format changes once more, so a clock that is updated starts once on
   its defaults.

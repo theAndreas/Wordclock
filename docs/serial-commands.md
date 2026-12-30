@@ -179,6 +179,7 @@ numbers, these shift if an animation is disabled through its
 | 24 | Curtain | A dark curtain with a lit hem closes from both sides over the previous time, then opens again on the new one |
 | 25 | Blinds | The rows slide out, every other one to the other side, and the new time slides in behind the previous one |
 | 26 | Sand | The letters of the previous time trickle down into a heap at the bottom; then the new time rises out of it |
+| 27 | Life | The previous time lives on by the rules of Conway's Game of Life for up to twelve generations, then the new time fades in |
 
 ### Animation mode (`command 9 -M<mode>`)
 
@@ -189,8 +190,8 @@ to it.
 | mode | Meaning |
 |------|---------|
 | 0 | Fixed — always the animation selected with `-A` |
-| 1 | Random — draws one of the animations 1–26 on each word change |
-| 2 | Sequence — runs the animations 1–26 in order, one on each word change |
+| 1 | Random — draws one of the animations 1–27 on each word change |
+| 2 | Sequence — runs the animations 1–27 in order, one on each word change |
 
 A mode only selects while no animation is running: a word change during a running
 animation does not start another one, and the running animation ends on the newer
