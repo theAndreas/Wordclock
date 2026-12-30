@@ -68,7 +68,7 @@ TEST_F(DisplayTest, TogglesFromTheStateItIsIn) {
   Display& display{Display::GetInstance()};
   uint8_t const brightness_before{display.GetBrightness()};
 
-  display.Enable();
+  StartFromADefaultDisplay();
   display.SetBrightness(120u);
   EXPECT_TRUE(Clock::GetInstance().SetTime(10u, 5u).IsOk()) << "test clock time must be accepted";
   display.Show();

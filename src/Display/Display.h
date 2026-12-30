@@ -147,6 +147,7 @@ class Display {
 
  private:
   static constexpr uint8_t kWordLengthUnlimited{0u};
+  static constexpr uint8_t kFullBrightness{255u};
   StateType state_{StateType::kUninit};
   /*
    * Whether the display was last asked to be on, true because a strip comes up lit. Kept
@@ -521,10 +522,15 @@ class Display {
    * \param[in] column The column of the grid, counted from 0.
    * \param[in] row The row of the grid, counted from 0.
    * \param[in] color The colour; black turns the pixel off.
+   * \param[in] brightness How far to dim the pixel on top of the brightness of the display, as
+   *                       Pixel::DimmPixel() takes it: 255, the default, keeps the colour, 0 turns
+   *                       the pixel off. The current limit counts the colour as if it were not
+   *                       dimmed.
    * \return Ok, or utl::IndexError::kOutOfRange if `column` or `row` lies off the grid; the pixels
    *         are then left as they were.
    */
-  utl::Status SetPixelInColor(uint8_t column, uint8_t row, Pixel color);
+  utl::Status SetPixelInColor(uint8_t column, uint8_t row, Pixel color,
+                              uint8_t brightness = kFullBrightness);
 
   /*!
    * \brief Turns the pixel at `column` and `row` off.
