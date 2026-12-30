@@ -57,7 +57,7 @@
 template <typename Derived>
 class Overlay {
  public:
-  /*! \brief Not copied: each overlay is one of the three Overlays holds. */
+  /*! \brief Not copied: each overlay is one of those Overlays holds. */
   Overlay(Overlay const&) = delete;
   /*! \brief Not assigned, for the same reason. */
   Overlay& operator=(Overlay const&) = delete;
@@ -297,7 +297,7 @@ class Overlay {
    * anew, and does not ask CanShow(); Overlays asks all of that first.
    *
    * \param[in] current_date The date now, which the date overlay shows.
-   * \param[in] current_time The time now; no overlay uses it.
+   * \param[in] current_time The time now, which the showpiece overlay asks for its minute.
    * \return The endurance in seconds, the show timer to count down from.
    */
   SecondType StartShow(ClockDate current_date, ClockTime current_time) {

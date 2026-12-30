@@ -124,7 +124,7 @@ printed after every link rather than asked for, because the flash budget is the
 reason this part was chosen at all — currently, of 128 KiB flash and 16 KiB RAM:
 
 ```
-Program:   44694 bytes (34%)
+Program:   44698 bytes (34%)
 Data:       1427 bytes (9%)
 ```
 

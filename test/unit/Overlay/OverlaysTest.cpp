@@ -342,6 +342,29 @@ TEST_F(OverlaysTest, StartsTheShowpieceOnceInItsMinute) {
 }
 
 /*!
+ * Test that a "show now" before the minute of the showpiece does not stand for its start: whoever
+ * tries the button shortly before midnight must still get the fireworks of the new year.
+ *
+ * - Shown by hand at 23:59:59 for a second: over at midnight.
+ * - A second later: started anew.
+ */
+TEST_F(OverlaysTest, StartsTheShowpieceAfterAShowByHand) {
+  StartFromANewClock();
+  Overlays& overlays{Overlays::GetInstance()};
+  ClockDate const old_year{2026u, 12u, 31u};
+  ClockDate const new_year{2027u, 1u, 1u};
+  EXPECT_TRUE(overlays.SetShowpieceEnduranceInSeconds(1u).IsOk()) << "the endurance must be taken";
+
+  EXPECT_FALSE(IsShowingAt(old_year, ClockTime{23u, 59u, 59u})) << "nothing must show yet";
+  EXPECT_TRUE(overlays.ShowShowpieceNow().IsOk()) << "the show by hand must start";
+  EXPECT_FALSE(IsShowingAt(new_year, ClockTime{0u, 0u, 0u})) << "and be over after its second";
+  EXPECT_TRUE(IsShowingAt(new_year, ClockTime{0u, 0u, 1u}))
+      << "the fireworks of the new year must still come";
+
+  overlays.ResetToDefaults();
+}
+
+/*!
  * Test that a clock switched on in the minute of the showpiece does not start it. One that was
  * never set stands at midnight on 1 January, and would show the fireworks each time it gets power.
  */

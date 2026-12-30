@@ -49,8 +49,13 @@ class OverlayShowpiece : public Overlay<OverlayShowpiece> {
   // Whether this minute has had its start. True at first, for the clock switched on in it.
   bool has_started_{true};
 
-  void SetStateToShow(ClockDate /*current_date*/, ClockTime /*current_time*/) {
-    has_started_ = true;
+  [[nodiscard]] bool IsItsMinute(ClockTime current_time) const {
+    return (current_time.GetHour() == hour_) && (current_time.GetMinute() == minute_);
+  }
+
+  // A start by hand counts for the minute only within it: one shortly before must not cost it.
+  void SetStateToShow(ClockDate /*current_date*/, ClockTime current_time) {
+    has_started_ = IsItsMinute(current_time);
     Fireworks::GetInstance().Start();
   }
   static void SetStateToIdle(ClockDate /*current_date*/, ClockTime /*current_time*/) {
@@ -58,8 +63,7 @@ class OverlayShowpiece : public Overlay<OverlayShowpiece> {
   }
 
   bool IsStartTime(ClockTime current_time) {
-    bool const is_its_minute{(current_time.GetHour() == hour_) &&
-                             (current_time.GetMinute() == minute_)};
+    bool const is_its_minute{IsItsMinute(current_time)};
     if (!is_its_minute) {
       has_started_ = false;
     }
