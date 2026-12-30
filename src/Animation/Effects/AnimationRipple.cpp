@@ -88,13 +88,6 @@ AnimationRipple::RingType AnimationRipple::ToRing(uint8_t radius) {
 }
 
 unsigned AnimationRipple::DistanceSquared(uint8_t column, uint8_t row) {
-  /*
-   * In half pixels, so that the centre of a grid with an even number of columns or rows, which
-   * lies between two of them, is a whole number too: twice the column minus the last column.
-   */
-  constexpr int kLastColumn{static_cast<int>(DISPLAY_NUMBER_OF_COLUMNS) - 1};
-  constexpr int kLastRow{static_cast<int>(DISPLAY_NUMBER_OF_ROWS) - 1};
-  int const dx{(2 * static_cast<int>(column)) - kLastColumn};
-  int const dy{(2 * static_cast<int>(row)) - kLastRow};
-  return static_cast<unsigned>((dx * dx) + (dy * dy));
+  CentreOffsetType const offset{ToCentreOffset(column, row)};
+  return static_cast<unsigned>((offset.columns * offset.columns) + (offset.rows * offset.rows));
 }

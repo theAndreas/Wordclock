@@ -175,6 +175,7 @@ numbers, these shift if an animation is disabled through its
 | 20 | Spiral | A short trail winds from the top left corner clockwise along the edge to the centre; a letter of the previous time goes out as its tail passes, and the new letters stay lit behind it |
 | 21 | Reels | Each column turns down like the reel of a slot machine, the previous time going round, and the reels stop from left to right on the new time |
 | 22 | Reading | The words go out one after the other from the top left, then the words of the new time come in the same way |
+| 23 | Radar | A lit beam turns once around the centre, clockwise from the top, with a trail that fades behind it; the new letters stay lit, and the previous time stands until the beam reaches it |
 
 ### Animation mode (`command 9 -M<mode>`)
 
@@ -185,8 +186,8 @@ to it.
 | mode | Meaning |
 |------|---------|
 | 0 | Fixed — always the animation selected with `-A` |
-| 1 | Random — draws one of the animations 1–22 on each word change |
-| 2 | Sequence — runs the animations 1–22 in order, one on each word change |
+| 1 | Random — draws one of the animations 1–23 on each word change |
+| 2 | Sequence — runs the animations 1–23 in order, one on each word change |
 
 A mode only selects while no animation is running: a word change during a running
 animation does not start another one, and the running animation ends on the newer

@@ -165,6 +165,24 @@ class Animation {
   static bool TurnPixelToClockWords(ClockWords::WordsListType const& clock_words_table,
                                     uint8_t index);
 
+  /*! \brief How far a pixel lies from the centre of the display, in half pixels. */
+  struct CentreOffsetType {
+    int8_t columns; /*!< To the right of the centre, negative to the left of it. */
+    int8_t rows;    /*!< Below the centre, negative above it. */
+  };
+
+  /*!
+   * \brief Returns how far the pixel at `column` and `row` lies from the centre of the display.
+   *
+   * In half pixels, so that the centre of a grid with an even number of columns or rows, which
+   * lies between two of them, is a whole number too.
+   *
+   * \param[in] column The column of the grid, counted from 0.
+   * \param[in] row The row of the grid, counted from 0.
+   * \return The offset; two neighbouring pixels are 2 apart.
+   */
+  static CentreOffsetType ToCentreOffset(uint8_t column, uint8_t row);
+
  public:
   /*! \brief Makes an animation in the state StateType::kNone, before its `Init()`. */
   constexpr Animation() = default;
