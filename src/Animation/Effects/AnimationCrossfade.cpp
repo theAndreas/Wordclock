@@ -45,10 +45,8 @@ void AnimationCrossfade::Reset() {
 
 void AnimationCrossfade::FadeTask() {
   step_++;
-  LetterChange::LevelsType const levels{
-      LetterChange::ToLevel(static_cast<uint8_t>(LetterChange::kSteps - step_)),
-      LetterChange::ToLevel(step_)};
-  LetterChange::ChangesType const changes{letter_change_.SetLevels(clock_words_table_, levels)};
+  LetterChange::ChangesType const changes{
+      letter_change_.SetLevels(clock_words_table_, LetterChange::ToCrossfade(step_))};
 
   bool const is_any_change{changes.is_any_going || changes.is_any_coming};
   if (!is_any_change || (step_ >= LetterChange::kSteps)) {

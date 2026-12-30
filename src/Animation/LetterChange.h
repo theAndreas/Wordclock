@@ -82,6 +82,16 @@ class LetterChange {
     return static_cast<uint8_t>((static_cast<unsigned>(kLevelFull) * steps_lit) / kSteps);
   }
 
+  /*!
+   * \brief Returns the levels of a crossfade after `steps`: what goes dims as what comes lights up.
+   *
+   * \param[in] steps The steps taken, 0 to kSteps.
+   * \return The brightness of the letters that go and of those that come.
+   */
+  static constexpr LevelsType ToCrossfade(uint8_t steps) {
+    return LevelsType{ToLevel(static_cast<uint8_t>(kSteps - steps)), ToLevel(steps)};
+  }
+
  private:
   /* The brightness of a pixel lit without one of its own, as Display::SetPixel() takes it */
   static constexpr uint8_t kLevelFull{255u};

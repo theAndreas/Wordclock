@@ -25,6 +25,20 @@ TEST_F(LetterChangeTest, TurnsTheStepsLitIntoALevel) {
 }
 
 /*!
+ * Test that a crossfade starts with what goes at full brightness and what comes dark, and has the
+ * two swapped after its last step.
+ */
+TEST_F(LetterChangeTest, DimsWhatGoesAsWhatComesLightsUp) {
+  static_assert(LetterChange::ToCrossfade(0u).going == 255u, "what goes must start in full");
+  static_assert(LetterChange::ToCrossfade(0u).coming == 0u, "what comes must start dark");
+
+  EXPECT_EQ(LetterChange::ToCrossfade(4u).going, 191u) << "twelve of sixteen steps left";
+  EXPECT_EQ(LetterChange::ToCrossfade(4u).coming, 63u) << "four of sixteen steps taken";
+  EXPECT_EQ(LetterChange::ToCrossfade(16u).going, 0u) << "what goes must end dark";
+  EXPECT_EQ(LetterChange::ToCrossfade(16u).coming, 255u) << "what comes must end in full";
+}
+
+/*!
  * Test that the letters that go take the level of those that go, the letters that come that of
  * those that come, and the letters the two times share are not written.
  *
