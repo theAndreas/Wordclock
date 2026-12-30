@@ -37,8 +37,14 @@
 #if OVERLAYS_SUPPORT_TEXT
 #include "MsgCmdOverlayTextParser.h"
 #endif
+#if OVERLAYS_SUPPORT_SHOWPIECE
+#include "MsgCmdOverlayShowpieceParser.h"
+#endif
 
 namespace {
+constexpr uint8_t kLastCommand{
+    static_cast<uint8_t>(utl::to_underlying(MsgCmdParser::CommandType::kNumberOfCommands) - 1u)};
+
 /*
  * Every command parser shares the same lifecycle: construct from the options,
  * then parse -> Process -> SendAnswer. This helper runs that sequence so
@@ -57,8 +63,8 @@ void DispatchCommand(utl::string_view options, utl::CommandAnswer& answer) {
 // places.
 // NOLINTNEXTLINE(readability-function-size)
 void MsgCmdParser::Parse() {
-  utl::Command const read{utl::ReadCommand(utl::string_view{incoming_message_.get().GetMessage()},
-                                           utl::to_underlying(CommandType::kConsole))};
+  utl::Command const read{
+      utl::ReadCommand(utl::string_view{incoming_message_.get().GetMessage()}, kLastCommand)};
   CommandType const command{static_cast<CommandType>(read.number)};
   utl::string_view const options{read.options};
   utl::CommandAnswer answer{console::Print};
@@ -120,6 +126,11 @@ void MsgCmdParser::Parse() {
 #if OVERLAYS_SUPPORT_TEXT
     case CommandType::kOverlayText:
       DispatchCommand<MsgCmdOverlayTextParser>(options, answer);
+      break;
+#endif
+#if OVERLAYS_SUPPORT_SHOWPIECE
+    case CommandType::kOverlayShowpiece:
+      DispatchCommand<MsgCmdOverlayShowpieceParser>(options, answer);
       break;
 #endif
     default:

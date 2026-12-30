@@ -54,6 +54,7 @@ overlay is disabled at compile time.
 | 14 | Night switch | `-A<0/1>` `-H<hour>` `-M<min>` `-E<hour>` `-N<min>` `-B<brightness>` | When the clock takes the night off. `-H`/`-M` start it, `-E`/`-N` end it, `-B` is how bright it stays — **0 switches the display off**, and cuts the strip's supply where a switch is fitted. The window may cross midnight. Every option is optional; what is not sent stays as it was |
 | 15 | Colour cycle | `-A<0/1>` `-S<speed>` | Walks the display's colour round the wheel while the words stand still. `-S` is scheduler ticks per step of hue - a count of ticks, so a higher one is slower, unlike the speed of an animation or an overlay - so 100 is a step a second and a round in a little over four minutes; **0 leaves the wheel standing** where it is. `-H` is answered and not accepted — it is where the wheel has got to. The cycle does **not** change the colour set with command 2: that one is still what is answered and stored, and switching the cycle off puts it back |
 | 16 | Console access | `-P<password>` | Locks the clock's pages behind a password - the panel, the console and every route they use. `-P` sets it; **an empty `16 -P` clears it**, which is the way back for a clock nobody can log into. `16` on its own only asks, as every command without options does. The password goes in and never comes back — what is answered is `A=1` or `A=0`, whether one is set. The user name a browser is to type is fixed, `wordclock`, and the 401 says so. **Basic authentication over plain http is not encryption**: it keeps out a guest who opens the page, not anybody who can watch the traffic |
+| 17 | Overlay Showpiece | `-H<hour>` `-N<min>` `-M -D -V -E -S -A` | The fireworks, once a day at a time of the day; see below |
 
 ### Overlay options (shared)
 
@@ -88,6 +89,24 @@ never shows it, rather than showing a zero that reads like a measurement. In the
 simulator the **Clock chip** group in the settings window stands in for it: the reading
 counts only while *Sensor connected* is ticked, which is also how the "no chip" state is
 reached again.
+
+### Showpiece overlay (`command 17`)
+
+Fireworks over the clock, in the colour of the display. The clock comes back when they end.
+`-M`, `-D`, `-V`, `-E`, `-S` and `-A` mean what they mean for the other overlays, `-S` being the
+speed of the rockets. In place of a period it has a time of the day, `-H` the hour and `-N` the
+minute (`-M` is the month), and starts once in that minute, at its first second.
+
+A new clock has it switched on for the turn of the year: 1 January, 0:00, for 60 seconds. With
+`-M0 -D0` it runs every day. A clock that gets its power within the minute does not start it, so
+one that was never set, which stands at midnight on 1 January, does not either. A night switch
+that has the display off at that time keeps the fireworks dark.
+
+```
+17                          # -> 17 H=0 N=0 M=1 D=1 V=0 E=60 S=244 A=1
+17 -M12 -D24 -H18 -N0       # on Christmas Eve at 18:00 instead
+1 -P41                      # now
+```
 
 ### Brightness (`command 3`)
 
@@ -330,6 +349,7 @@ From
 | 37 | Display toggle — off if it is on, on if it is off. The same switch as ids 3 and 4, and it follows them: a display switched off from a phone is switched on by this |
 | 38 / 39 | Auto-brightness toggle / gamma correction toggle — the other way round from whatever the setting is now |
 | 40 | Colour reset — white again, the colour a clock starts with and the one `1 -P30` puts back |
+| 41 | Overlay showpiece — show the fireworks now instead of at their time |
 
 Ids `34` to `40` are for a control that cannot name a value — a knob or a button on the
 case, which can only ever say "one further" and has no display to read the state off.
@@ -343,7 +363,7 @@ The RPC answer is `RpcId=<id> Error=<code>`. An unknown or missing id (including
 `0`, e.g. when `-P` is omitted) is rejected with `Error=7`
 (`ErrorType::kRpcIdUnknown`) instead of being silently accepted.
 
-Ids `1`, `2` and `22` to `30` are the ones that can be refused: they answer `Error=8`
+Ids `1`, `2`, `22` to `30` and `41` are the ones that can be refused: they answer `Error=8`
 (`ErrorType::kUnknown`, whatever reason the firmware gave) when they could not be carried out —
 `1` and `2` while the light sensor has not measured anything yet, `29` and `30` when the
 store did not take the write, the rest when the display is busy
@@ -414,7 +434,7 @@ An RPC is a fire-and-forget action. Its answer is `RpcId=<id> Error=<code>` and 
 payload field, so anything with a value to report is a command, not an RPC — command 12
 is the shape for that.
 
-Two things the existing ids are worth knowing for. Ids 22 to 33 can each be refused, and
+Two things the existing ids are worth knowing for. Ids 22 to 33 and 41 can each be refused, and
 carry a return value that says so. Ids 34 to 40 — the increment and decrement pair for a
 control with no display — cannot: a setting has no state that makes its neighbour
 unreachable, so all seven answer `Error=0`.
