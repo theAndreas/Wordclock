@@ -14,8 +14,8 @@
  * Where those three are is taken from the blob itself rather than from a copy of SettingsType,
  * which lives in Persistence.cpp and is meant to stay there. The magic and the version lie in
  * front of every member that changes its size and stay where they are; the checksum is the last
- * member, which leaves it at the last byte or, behind up to three bytes of padding, one of the
- * three before. Which of them is found out once, by asking Load() which of them it accepts.
+ * member, which leaves it at the last byte or, behind a byte of padding, the one before. Which of
+ * them is found out once, by asking Load() which of them it accepts.
  *
  * After the load, each overlay is shown in turn, because the stored date, text and font of an
  * overlay are only read when it draws. For a few ticks each and not for its whole endurance: the
@@ -36,11 +36,11 @@
 #include "utl/span.h"
 
 namespace {
-// Behind the favourites' uint32_t: the magic, and two uint16_t after it, the calibration values.
-constexpr size_t kMagicOffset{4u};
-constexpr size_t kVersionOffset{10u};
-// The checksum's farthest place from the end: behind the padding a uint32_t's alignment may add.
-constexpr size_t kChecksumFarthestFromTheEnd{4u};
+// The magic comes first, and two uint16_t after it, the calibration values.
+constexpr size_t kMagicOffset{0u};
+constexpr size_t kVersionOffset{6u};
+// The checksum's farthest place from the end: behind the padding a uint16_t's alignment may add.
+constexpr size_t kChecksumFarthestFromTheEnd{2u};
 constexpr unsigned kTicksAfterTheLoad{8u};
 constexpr unsigned kTicksPerOverlay{16u};
 
