@@ -27,37 +27,26 @@ void Display::SetBrightness(uint8_t brightness) {
 }
 
 void Display::ApplyBrightness() {
-  /*
-   * Before the shortcut below and on every run, because what the cap depends on moves
-   * without the setting moving: a clock face that lights more letters than the last one
-   * draws more current at the same brightness. This task is the only place that notices.
-   */
-  ApplyCurrentLimit();
-
   uint8_t const brightness{brightness_.CalcBrightness()};
 
   /*
-   * Nothing to do while the calculated value stays put, which is the normal case: only
+   * Nothing to rewrite while the calculated value stays put, which is the normal case: only
    * the automatic makes it move on its own. Without this check the task would rewrite
    * every lit pixel on every run.
    */
-  if (brightness == applied_brightness_) {
-    return;
-  }
-  applied_brightness_ = brightness;
-
-#if DISPLAY_USE_PIXELS_DIMMING
-  /*
-   * Where the strip does all of the dimming, the master carries the setting and the cap at
-   * once, so the two are combined here rather than kept apart as ApplyCurrentLimit() does
-   * for the other path.
-   */
-  uint8_t const limit{GetCurrentLimit()};
-  GetPixels().SetBrightness((brightness < limit) ? brightness : limit);
-  applied_current_limit_ = limit;
-#else
-  ApplyColor();
+  if (brightness != applied_brightness_) {
+    applied_brightness_ = brightness;
+#if !DISPLAY_USE_PIXELS_DIMMING
+    ApplyColor();
 #endif
+  }
+
+  /*
+   * On every run, because what the cap depends on moves without the setting moving: a clock
+   * face that lights more letters than the last one draws more current at the same
+   * brightness. This task is the only place that notices.
+   */
+  ApplyCurrentLimit();
 }
 
 /*
@@ -153,12 +142,23 @@ void Display::CountColorOfDisplay() {
   }
 }
 
+uint8_t Display::GetMasterToWrite() const {
+#if DISPLAY_USE_PIXELS_DIMMING
+  // The strip does all of the dimming, so its master carries the brightness and the cap at once.
+  return utl::Min(applied_brightness_, GetCurrentLimit());
+#else
+  return GetCurrentLimit();
+#endif
+}
+
 /*
  * The cap rides on the strip's own master rather than on the colour written into the buffer,
- * and that placement is the whole reason this is cheap. The buffer keeps the colour somebody
- * asked for at the brightness they asked for; the master says how much of it the supply lets
- * out. So a cap that moves needs no redraw, and a clock face restored after a full display
- * comes back at the brightness it had rather than at the one the full display was held to.
+ * and that placement is the whole reason this is cheap. Where the colour does the dimming, the
+ * buffer keeps the colour somebody asked for at the brightness they asked for, and the master
+ * says how much of it the supply lets out; where the strip does, the buffer keeps the plain
+ * colour, and the master carries both. So a cap that moves needs no redraw, and a clock face
+ * restored after a full display comes back at the brightness it had rather than at the one the full
+ * display was held to.
  *
  * Writing the master marks the frame dirty, which is why the remembered value is compared
  * first: without that, every task run would queue a transmission that changes nothing.
@@ -170,13 +170,13 @@ void Display::ApplyCurrentLimit() {
     return;
   }
 
-  uint8_t const limit{GetCurrentLimit()};
+  uint8_t const master{GetMasterToWrite()};
 
-  if (limit == applied_current_limit_) {
+  if (master == applied_master_) {
     return;
   }
-  applied_current_limit_ = limit;
-  GetPixels().SetBrightness(limit);
+  applied_master_ = master;
+  GetPixels().SetBrightness(master);
 }
 
 /*
@@ -185,8 +185,8 @@ void Display::ApplyCurrentLimit() {
  * afterwards.
  */
 void Display::ResumeAtCurrentLimit() {
-  applied_current_limit_ = GetCurrentLimit();
-  GetPixels().SetBrightness(applied_current_limit_);
+  applied_master_ = GetMasterToWrite();
+  GetPixels().SetBrightness(applied_master_);
 }
 
 utl::Status Display::SetWord(WordIdType word_id, uint8_t max_length) {

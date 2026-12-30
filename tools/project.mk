@@ -6,7 +6,7 @@
 # added to PROJECT_CHECKS is part of `make check`, after the template's own.
 #
 # What the template's targets do not reach: the simulator's window and its two web pages, the
-# backends' host suites - built by each backend's test/run.sh against stand-ins of its framework,
+# tests with the display dimmed by the strip, the backends' host suites - built by each backend's test/run.sh against stand-ins of its framework,
 # by g++, by clang and under the sanitizers - their names, the web pages' linters, and the sizes
 # the documentation states, against the images `make examples` builds. .github/workflows/
 # wordclock.yml runs them in CI, beside the template's workflows.
@@ -32,10 +32,10 @@ SANITIZE := -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-fra
 HOST_SUITES := platform/esp32/.pio/host-tests platform/rp2350/.pio/host-tests
 
 # Cheap first, as the template's check orders its own.
-PROJECT_CHECKS += web-lint host-esp32 host-rp2350 host-clang host-sanitize tidy-host-suites \
+PROJECT_CHECKS += web-lint strip-dimming host-esp32 host-rp2350 host-clang host-sanitize tidy-host-suites \
                   web documented-sizes
 
-.PHONY: run web web-lint host-esp32 host-rp2350 host-clang host-sanitize tidy-host-suites \
+.PHONY: run web web-lint strip-dimming host-esp32 host-rp2350 host-clang host-sanitize tidy-host-suites \
         documented-sizes clean-all
 
 ## Wordclock's own
@@ -60,6 +60,14 @@ web-lint: node_modules/.package-lock.json ## html-validate and eslint over the t
 
 node_modules/.package-lock.json: package.json package-lock.json
 	npm ci
+
+# The tests of make tests once more, with DISPLAY_COLOR_SUPPORT_DIMMING at 0: no target is built so,
+# and without this nothing would compile that half of the display. A build folder of its own, given
+# by -B, as the variant takes one option and no preset.
+strip-dimming: ## The tests with the display dimmed by the strip's master brightness
+	cmake --preset $(PRESET)default -B build/strip-dimming -DWORDCLOCK_STRIP_DIMMING=ON
+	cmake --build build/strip-dimming
+	ctest --test-dir build/strip-dimming --output-on-failure
 
 host-esp32: ## The ESP32 backend's host tests, with g++
 	platform/esp32/test/run.sh

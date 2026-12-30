@@ -331,14 +331,15 @@ TEST(AnimationsTest, UndimsTheDisplayWhenAFadeIsLeft) {
   Animations& animations{Animations::GetInstance()};
   Pixels const& pixels{Pixels::GetInstance()};
 
-  // White at the default brightness: the case reads a lit pixel's red.
+  // White at the default brightness: the case reads a lit pixel's red, at the output, where the
+  // brightness has arrived whether the colour or the strip dims.
   StartFromADefaultDisplay();
   DrawClockFace(10u, 4u);
   uint8_t lit{0u};
-  while ((lit < PIXELS_NUMBER_OF_PIXELS) && (pixels.GetPixel(lit).GetRed() == 0u)) {
+  while ((lit < PIXELS_NUMBER_OF_PIXELS) && (pixels.GetOutputPixel(lit).GetRed() == 0u)) {
     lit++;
   }
-  Pixel::ColorType const before{pixels.GetPixel(lit).GetRed()};
+  Pixel::ColorType const before{pixels.GetOutputPixel(lit).GetRed()};
 
   animations.SetMode(Animations::ModeType::kFixed);
   animations.SetAnimation(Animations::AnimationIdType::kFade);
@@ -346,10 +347,10 @@ TEST(AnimationsTest, UndimsTheDisplayWhenAFadeIsLeft) {
   for (uint8_t tick{0u}; tick < 32u; tick++) {
     animations.Task(true);
   }
-  Pixel::ColorType const faded{pixels.GetPixel(lit).GetRed()};
+  Pixel::ColorType const faded{pixels.GetOutputPixel(lit).GetRed()};
 
   animations.SetAnimation(Animations::AnimationIdType::kNone);
-  EXPECT_TRUE((faded < before) && (pixels.GetPixel(lit).GetRed() == before))
+  EXPECT_TRUE((faded < before) && (pixels.GetOutputPixel(lit).GetRed() == before))
       << "leaving a running fade must put the brightness back";
 }
 
