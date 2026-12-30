@@ -9,6 +9,7 @@
 #include "Fireworks.h"
 
 #include "Display.h"
+#include "Pixel.h"
 #include "utl/array.h"
 
 namespace {
@@ -93,14 +94,19 @@ void Fireworks::StepRocket(RocketType& rocket) {
   }
 }
 
+/*
+ * In a colour of their own, though it is the display's: a step of the colour cycle or a change of
+ * the brightness would otherwise write the faded sparks anew at full.
+ */
 void Fireworks::DrawSparks(RocketType const& rocket) {
+  Pixel const color{Display::GetInstance().GetColorToShow()};
   uint8_t const brightness{kSparkBrightness[rocket.radius - 1u]};
 
   for (uint8_t row{0u}; row < DISPLAY_NUMBER_OF_ROWS; row++) {
     for (uint8_t column{0u}; column < DISPLAY_NUMBER_OF_COLUMNS; column++) {
       if (IsSpark(rocket, column, row)) {
         // On the grid, as the loops walk it.
-        static_cast<void>(Display::GetInstance().SetPixel(column, row, brightness));
+        static_cast<void>(Display::GetInstance().SetPixelInColor(column, row, color, brightness));
       }
     }
   }

@@ -283,7 +283,7 @@ utl::Status Display::SetPixel(uint8_t column, uint8_t row, uint8_t brightness) {
   return GetPixels().SetPixel(ToIndex(column, row), GetColorDimmed(brightness));
 }
 
-utl::Status Display::SetPixelInColor(uint8_t column, uint8_t row, Pixel color) {
+utl::Status Display::SetPixelInColor(uint8_t column, uint8_t row, Pixel color, uint8_t brightness) {
   if (!IsColumnAndRowValid(column, row)) {
     return utl::IndexError::kOutOfRange;
   }
@@ -293,10 +293,12 @@ utl::Status Display::SetPixelInColor(uint8_t column, uint8_t row, Pixel color) {
   own_colors_channel_sum_ = utl::Max(own_colors_channel_sum_, channel_sum);
 
 #if DISPLAY_USE_PIXELS_DIMMING
-  return GetPixels().SetPixel(ToIndex(column, row), color);
+  Pixel pixel_color{color};
 #else
-  return GetPixels().SetPixel(ToIndex(column, row), DisplayColor::Dimm(color, applied_brightness_));
+  Pixel pixel_color{DisplayColor::Dimm(color, applied_brightness_)};
 #endif
+  pixel_color.DimmPixel(brightness);
+  return GetPixels().SetPixel(ToIndex(column, row), pixel_color);
 }
 
 utl::Status Display::SetPixel(IndexType index) {
