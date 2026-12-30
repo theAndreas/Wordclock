@@ -33,7 +33,7 @@
 namespace persistence {
 namespace {
 /*
- * What one overlay carries, which is the same set for all three - the base class owns it,
+ * What one text overlay carries, which is the same set for all three - the base class owns it,
  * and only the text overlay adds anything on top. Every member is a byte, so this nests
  * into the struct below without disturbing its alignment.
  */
@@ -45,6 +45,18 @@ struct OverlaySettingsType {
   uint8_t valid_in_days;
   uint8_t speed;
   uint8_t font;
+  uint8_t is_active;
+};
+
+// The showpiece overlay's own, which has a time of the day in place of a period and no font.
+struct ShowpieceSettingsType {
+  uint8_t endurance_in_seconds;
+  uint8_t month;
+  uint8_t day;
+  uint8_t valid_in_days;
+  uint8_t hour;
+  uint8_t minute;
+  uint8_t speed;
   uint8_t is_active;
 };
 
@@ -94,6 +106,7 @@ struct SettingsType {
    * memcmp and the checksum walk without knowing anything about its contents.
    */
   utl::array<char, OVERLAY_TEXT_TEXT_SIZE> overlay_text;
+  ShowpieceSettingsType overlay_showpiece;
 
   uint8_t night_switch_is_active;
   uint8_t night_switch_start_hour;
@@ -144,8 +157,9 @@ constexpr uint16_t kSettingsMagic{0x5743u};
  *  19  the decode animation, a speed more
  *  20  the swarm animation, a speed more
  *  21  the favourites in a bit per animation, however many there are
+ *  22  the showpiece overlay
  */
-constexpr uint8_t kSettingsVersion{21u};
+constexpr uint8_t kSettingsVersion{22u};
 
 static_assert(sizeof(SettingsType) <= Storage::kCapacity,
               "Persistence: the settings no longer fit the store, please raise STORAGE_CAPACITY on "
@@ -298,6 +312,36 @@ void ApplyOverlays(SettingsType const& settings) {
 #endif
 }
 
+#if OVERLAYS_SUPPORT_SHOWPIECE
+void GatherShowpiece(SettingsType& settings) {
+  Overlays const& overlays{Overlays::GetInstance()};
+  ShowpieceSettingsType& showpiece{settings.overlay_showpiece};
+  showpiece.endurance_in_seconds = overlays.GetShowpieceEnduranceInSeconds();
+  showpiece.month = overlays.GetShowpieceMonth();
+  showpiece.day = overlays.GetShowpieceDay();
+  showpiece.valid_in_days = overlays.GetShowpieceValidInDays();
+  showpiece.hour = overlays.GetShowpieceHour();
+  showpiece.minute = overlays.GetShowpieceMinute();
+  showpiece.speed = overlays.GetShowpieceSpeed();
+  showpiece.is_active = overlays.GetShowpieceIsActive() ? 1u : 0u;
+}
+#endif
+
+#if OVERLAYS_SUPPORT_SHOWPIECE
+void ApplyShowpiece(SettingsType const& settings) {
+  Overlays& overlays{Overlays::GetInstance()};
+  ShowpieceSettingsType const& showpiece{settings.overlay_showpiece};
+  overlays.SetShowpieceMonth(showpiece.month);
+  overlays.SetShowpieceDay(showpiece.day);
+  overlays.SetShowpieceValidInDays(showpiece.valid_in_days);
+  overlays.SetShowpieceSpeed(showpiece.speed);
+  static_cast<void>(overlays.SetShowpieceHour(showpiece.hour));
+  static_cast<void>(overlays.SetShowpieceMinute(showpiece.minute));
+  static_cast<void>(overlays.SetShowpieceEnduranceInSeconds(showpiece.endurance_in_seconds));
+  overlays.SetShowpieceIsActive(showpiece.is_active != 0u);
+}
+#endif
+
 void GatherDisplay(SettingsType& settings) {
   Display const& display{Display::GetInstance()};
   settings.colour_red = display.GetColorRed();
@@ -359,6 +403,9 @@ SettingsType Gather() {
   settings.color_cycle_task_cycle = color_cycle.GetTaskCycle();
 
   GatherOverlays(settings);
+#if OVERLAYS_SUPPORT_SHOWPIECE
+  GatherShowpiece(settings);
+#endif
 
   settings.checksum = CalcChecksum(settings);
   return settings;
@@ -426,6 +473,9 @@ void Apply(SettingsType const& settings) {
   color_cycle.SetIsActive(settings.color_cycle_is_active != 0u);
 
   ApplyOverlays(settings);
+#if OVERLAYS_SUPPORT_SHOWPIECE
+  ApplyShowpiece(settings);
+#endif
 }
 
 }  // namespace

@@ -95,7 +95,7 @@ who is already typing commands expects. The panel is one link away in the header
 
 Every answer the socket carries is read into the groups' fields, whether this page asked for it
 or not - so a colour set on the panel, by hand below, or over the serial line moves them all.
-What depends on who asked is only whether the line is *printed*: the sixteen answers a page
+What depends on who asked is only whether the line is *printed*: the seventeen answers a page
 collects on load would bury the log it keeps for what somebody typed.
 
 The pages are [`app.html`](app.html) and [`index.html`](index.html), each one
@@ -107,7 +107,7 @@ emits every file the clock serves - both pages, the manifest and the icons, each
 asset list - as an array **into the build directory**, so `pio run -t upload` ships page and
 firmware together and their versions cannot drift apart - the failure a second partition invites. The generated header is a build product
 on purpose; a checked-in one rots the moment someone edits the HTML and forgets to regenerate
-it. At the moment the panel is 69 KB of source and 11 KB compressed, the console 57 and 6.7 -
+it. At the moment the panel is 72 KB of source and 11 KB compressed, the console 57 and 6.7 -
 so the panel costs some 10 KB of flash on top of what the console alone did. That pair of
 numbers is measured rather than remembered: `tools/documented_image_sizes.py` holds this paragraph
 against the files beside it.

@@ -30,10 +30,10 @@ class MsgCmdParser {
   /*!
    * \brief The commands, by the number that a message starts with.
    *
-   * The numbers count up from 0 in this order. The three overlay commands exist only while
-   * their overlay is built in, by OVERLAYS_SUPPORT_DATE, OVERLAYS_SUPPORT_TEMPERATURE and
-   * OVERLAYS_SUPPORT_TEXT, and the commands behind one that is not move down by one.
-   * message_catalog takes its command numbers from here.
+   * The numbers count up from 0 in this order. The four overlay commands exist only while
+   * their overlay is built in, by OVERLAYS_SUPPORT_DATE, OVERLAYS_SUPPORT_TEMPERATURE,
+   * OVERLAYS_SUPPORT_TEXT and OVERLAYS_SUPPORT_SHOWPIECE, and the commands behind one that is not
+   * move down by one. message_catalog takes its command numbers from here.
    */
   enum class CommandType : uint8_t {
     kNone,                /*!< No command: what a message becomes that names none. */
@@ -58,7 +58,15 @@ class MsgCmdParser {
     kNetwork,     /*!< The network the clock joins, MsgCmdNetworkParser. */
     kNightSwitch, /*!< When the clock dims or goes dark at night, MsgCmdNightSwitchParser. */
     kColorCycle,  /*!< The cycle of the colour round the wheel, MsgCmdColorCycleParser. */
-    kConsole      /*!< The password of the clock's pages, MsgCmdConsoleParser; the last command. */
+    kConsole,     /*!< The password of the clock's pages, MsgCmdConsoleParser. */
+#if OVERLAYS_SUPPORT_SHOWPIECE
+    /*
+     * Behind the others rather than beside the overlays above: the numbers are what a front end
+     * and anybody's notes have written down, and one put in between would move those behind it.
+     */
+    kOverlayShowpiece, /*!< The showpiece overlay, MsgCmdOverlayShowpieceParser. */
+#endif
+    kNumberOfCommands /*!< The number of commands, kNone among them; not a command. */
   };
 
  private:

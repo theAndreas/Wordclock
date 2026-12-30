@@ -23,6 +23,7 @@ enum class OverlayError : uint8_t {
   kNothingToShow,    /*!< The overlay has nothing to show, as the temperature without a reading. */
   kBusy,             /*!< An overlay shows already. */
   kNoneShowing,      /*!< No overlay shows. */
+  kInvalidTime,      /*!< The hour or the minute is none of a day. */
   kCount,            /*!< No code: the number of codes, which sizes the table. */
 };
 

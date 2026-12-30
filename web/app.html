@@ -623,6 +623,34 @@
                         <input type="number" id="text-endurance" min="1" max="255">
                     </div>
                 </section>
+
+                <section class="card" data-card="showpiece" hidden>
+                    <h2>Fireworks</h2>
+                    <div class="row tight">
+                        <label for="showpiece-active">Show them on their day</label>
+                        <input type="checkbox" id="showpiece-active">
+                    </div>
+                    <div class="row">
+                        <label for="showpiece-month">Month</label>
+                        <select id="showpiece-month"></select>
+                    </div>
+                    <div class="row">
+                        <label for="showpiece-day">Day</label>
+                        <select id="showpiece-day"></select>
+                    </div>
+                    <div class="row">
+                        <label for="showpiece-time">At</label>
+                        <input type="time" id="showpiece-time">
+                    </div>
+                    <div class="row">
+                        <label for="showpiece-endurance">For … seconds</label>
+                        <input type="number" id="showpiece-endurance" min="1" max="255">
+                    </div>
+                    <div class="row">
+                        <label for="showpiece-now">Right now</label>
+                        <button class="act" type="button" id="showpiece-now">Show them</button>
+                    </div>
+                </section>
             </div>
 
             <!-- ---------------- night ---------------- -->
@@ -774,6 +802,7 @@
         date: "Overlay date",
         temperature: "Overlay temperature",
         text: "Overlay text",
+        showpiece: "Overlay showpiece",
         night: "Night switch",
         cycle: "Colour cycle",
         status: "Status",
@@ -841,6 +870,14 @@
     function ask(number) {
         pending.add(number);
         if (!send(String(number))) { pending.delete(number); }
+    }
+
+    /* A procedure, found by its name for the reason the commands are. */
+    function callProcedure(name) {
+        const command = catalog.find((entry) => entry.label === "Remote procedure call");
+        const procedure = optionOf(command, "P");
+        const index = procedure ? procedure.values.indexOf(name) : -1;
+        if (index >= 0) { send(command.number + " -P" + (procedure.min + index)); }
     }
 
     /* A control and the option it stands for. `read` is what goes out, `fill` is what an
@@ -1216,7 +1253,7 @@
         speed.addEventListener("input", () => { speedValue.value = speed.value; });
     }
 
-    /* ---- the three overlays, which share one option set ----------------------------- */
+    /* ---- the text overlays, which share one option set ------------------------------ */
     function setupOverlay(card, ids) {
         const command = commandFor(card);
         if (!command) { return; }
@@ -1232,6 +1269,38 @@
             if (font && font.values) { fillSelect(select, font); }
             bind(command.number, "F", select, "number");
         }
+    }
+
+    /* ---- the fireworks, an overlay with a time of the day in place of a period -------- */
+    /* From the browser rather than a list written out here, in the language of this page. */
+    const MONTHS = Array.from({ length: 12 }, (_, index) =>
+        new Date(2000, index, 1).toLocaleDateString("en", { month: "long" }));
+
+    function setupShowpiece() {
+        const command = commandFor("showpiece");
+        if (!command) { return; }
+
+        document.querySelector('[data-card="showpiece"]').hidden = false;
+        const active = document.getElementById("showpiece-active");
+        const month = document.getElementById("showpiece-month");
+        const day = document.getElementById("showpiece-day");
+        const time = document.getElementById("showpiece-time");
+        const now = document.getElementById("showpiece-now");
+
+        /* Zero lifts the limit, which the protocol says with a number and a reader in words. */
+        fillSelect(month, { min: 0, values: ["every month", ...MONTHS] });
+        fillSelect(day, { min: 0, values: ["every day", ...Array.from({ length: 31 }, (_, index) => String(index + 1))] });
+
+        /* The clock refuses to show an overlay that is switched off, so the button says so
+           before it is pressed rather than doing nothing after. */
+        bind(command.number, "A", active, "flag", { after: (value) => { now.disabled = value === "0"; } });
+        bind(command.number, "M", month, "number");
+        bind(command.number, "D", day, "number");
+        bindTime(command.number, time, "H", "N");
+        time.addEventListener("change", () => sendFields(command.number, ["H", "N"]));
+        bind(command.number, "E", document.getElementById("showpiece-endurance"), "number");
+
+        now.addEventListener("click", () => callProcedure("Overlay showpiece show"));
     }
 
     /* ---- night --------------------------------------------------------------------- */
@@ -1589,6 +1658,7 @@
                                           endurance: "temperature-endurance" });
             setupOverlay("text", { active: "text-active", period: "text-period", endurance: "text-endurance",
                                    text: "text-text", font: "text-font" });
+            setupShowpiece();
             setupNight();
             setupStatus();
             setupTime();

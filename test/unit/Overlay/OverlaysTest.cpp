@@ -12,6 +12,7 @@
 #include <string_view>
 
 #include "Animations.h"
+#include "Fireworks.h"
 #include "OverlayError.h"
 #include "RealTimeClock.h"
 #include "Temperature.h"
@@ -285,6 +286,124 @@ TEST_F(OverlaysTest, CountsTheValidDaysFromTheDate) {
   overlays.SetDateDay(0u);
   overlays.SetDateValidInDays(0u);
   overlays.SetDateIsActive(false);
+}
+
+/*!
+ * Test that a new clock shows the fireworks at the turn of the year, for a minute, and only then.
+ *
+ * - The last second of the year: not yet.
+ * - Midnight: shown, the fireworks running; a minute later: over, the fireworks stopped.
+ * - The next midnight, 2 January: not shown.
+ */
+TEST_F(OverlaysTest, ShowsTheFireworksAtTheTurnOfTheYear) {
+  StartFromANewClock();
+  ClockDate const new_year{2027u, 1u, 1u};
+
+  EXPECT_FALSE(IsShowingAt(ClockDate{2026u, 12u, 31u}, ClockTime{23u, 59u, 59u}))
+      << "the fireworks must wait for midnight";
+  EXPECT_TRUE(IsShowingAt(new_year, ClockTime{0u, 0u, 0u})) << "and start with the new year";
+  EXPECT_TRUE(Fireworks::GetInstance().IsRunning()) << "with the rockets going up";
+
+  Overlays& overlays{Overlays::GetInstance()};
+  int seconds{0};
+  while ((overlays.GetState() == Overlays::OverlayType::StateType::kShow) && (seconds < 100)) {
+    seconds++;
+    SetTime(0u, static_cast<uint8_t>(seconds / 60), static_cast<uint8_t>(seconds % 60));
+    overlays.Task();
+  }
+  EXPECT_EQ(seconds, 60) << "they must end after a minute";
+  EXPECT_FALSE(Fireworks::GetInstance().IsRunning()) << "with no rocket going up any more";
+
+  EXPECT_FALSE(IsShowingAt(ClockDate{2027u, 1u, 2u}, ClockTime{0u, 0u, 0u}))
+      << "the night after must have none";
+}
+
+/*!
+ * Test that the showpiece starts at the first second of its minute that the clock shows, and once:
+ * a clock that reads its time from the chip passes over a second now and then, and passing over
+ * the first one of the year would have cost the fireworks until the next.
+ *
+ * - From 23:59:59 to 0:00:01: started.
+ * - Ended after its five seconds: not started again within the minute.
+ */
+TEST_F(OverlaysTest, StartsTheShowpieceOnceInItsMinute) {
+  StartFromANewClock();
+  Overlays& overlays{Overlays::GetInstance()};
+  ClockDate const new_year{2027u, 1u, 1u};
+  EXPECT_TRUE(overlays.SetShowpieceEnduranceInSeconds(5u).IsOk()) << "the endurance must be taken";
+
+  EXPECT_FALSE(IsShowingAt(ClockDate{2026u, 12u, 31u}, ClockTime{23u, 59u, 59u}))
+      << "the minute before must have none";
+  EXPECT_TRUE(IsShowingAt(new_year, ClockTime{0u, 0u, 1u}))
+      << "a second passed over must not cost the start";
+  EXPECT_TRUE(overlays.Abort().IsOk()) << "it must be showing to be ended";
+  EXPECT_FALSE(IsShowingAt(new_year, ClockTime{0u, 0u, 30u}))
+      << "it must not start a second time in its minute";
+}
+
+/*!
+ * Test that a "show now" before the minute of the showpiece does not stand for its start: whoever
+ * tries the button shortly before midnight must still get the fireworks of the new year.
+ *
+ * - Shown by hand at 23:59:59 for a second: over at midnight.
+ * - A second later: started anew.
+ */
+TEST_F(OverlaysTest, StartsTheShowpieceAfterAShowByHand) {
+  StartFromANewClock();
+  Overlays& overlays{Overlays::GetInstance()};
+  ClockDate const old_year{2026u, 12u, 31u};
+  ClockDate const new_year{2027u, 1u, 1u};
+  EXPECT_TRUE(overlays.SetShowpieceEnduranceInSeconds(1u).IsOk()) << "the endurance must be taken";
+
+  EXPECT_FALSE(IsShowingAt(old_year, ClockTime{23u, 59u, 59u})) << "nothing must show yet";
+  EXPECT_TRUE(overlays.ShowShowpieceNow().IsOk()) << "the show by hand must start";
+  EXPECT_FALSE(IsShowingAt(new_year, ClockTime{0u, 0u, 0u})) << "and be over after its second";
+  EXPECT_TRUE(IsShowingAt(new_year, ClockTime{0u, 0u, 1u}))
+      << "the fireworks of the new year must still come";
+
+  overlays.ResetToDefaults();
+}
+
+/*!
+ * Test that a clock switched on in the minute of the showpiece does not start it. One that was
+ * never set stands at midnight on 1 January, and would show the fireworks each time it gets power.
+ */
+TEST_F(OverlaysTest, KeepsTheShowpieceFromAClockThatIsNotSet) {
+  StartFromANewClock();
+
+  EXPECT_FALSE(IsShowingAt(ClockDate{}, ClockTime{0u, 0u, 1u}))
+      << "a clock that is not set must not start the fireworks";
+}
+
+/*!
+ * Test that the showpiece starts at the hour and the minute it is given, on every day without a
+ * month and a day, that a time that is none of a day is refused, and that a "show now" starts it
+ * at any time, but not once it is switched off.
+ */
+TEST_F(OverlaysTest, StartsTheShowpieceWhenItIsTold) {
+  StartFromANewClock();
+  Overlays& overlays{Overlays::GetInstance()};
+  ClockDate const any_day{2026u, 6u, 15u};
+
+  overlays.SetShowpieceMonth(0u);
+  overlays.SetShowpieceDay(0u);
+  EXPECT_TRUE(overlays.SetShowpieceHour(18u).IsOk()) << "an hour of the day must be taken";
+  EXPECT_TRUE(overlays.SetShowpieceMinute(45u).IsOk()) << "and so must a minute";
+  EXPECT_EQ(overlays.SetShowpieceHour(24u), OverlayError::kInvalidTime) << "24 is no hour";
+  EXPECT_EQ(overlays.SetShowpieceMinute(60u), OverlayError::kInvalidTime) << "60 is no minute";
+
+  EXPECT_FALSE(IsShowingAt(any_day, ClockTime{17u, 45u, 0u})) << "the hour must match";
+  EXPECT_FALSE(IsShowingAt(any_day, ClockTime{18u, 44u, 1u})) << "and so must the minute";
+  EXPECT_TRUE(IsShowingAt(any_day, ClockTime{18u, 45u, 0u})) << "at both it must start";
+  EXPECT_TRUE(overlays.Abort().IsOk()) << "it must be showing to be ended";
+
+  EXPECT_TRUE(overlays.ShowShowpieceNow().IsOk()) << "asked for now, it must start at any time";
+  EXPECT_EQ(overlays.ShowShowpieceNow(), OverlayError::kBusy) << "but not over a show";
+  overlays.SetShowpieceIsActive(false);
+  EXPECT_FALSE(Fireworks::GetInstance().IsRunning()) << "switched off, it must end";
+  EXPECT_EQ(overlays.ShowShowpieceNow(), OverlayError::kSwitchedOff) << "and stay away";
+
+  overlays.ResetToDefaults();
 }
 
 }  // namespace

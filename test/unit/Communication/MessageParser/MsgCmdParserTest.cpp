@@ -587,6 +587,41 @@ TEST_F(MsgCmdParserTest, SendsEachOverlayCommandToItsOwnOverlay) {
 }
 
 /*!
+ * Test that every option of the showpiece overlay's command sets its value, that the values it
+ * refuses leave the one before, that its switch turns it on and off, and that procedure 41 shows
+ * it.
+ */
+TEST_F(MsgCmdParserTest, SetsTheShowpieceOverlayOnItsCommand) {
+#if OVERLAYS_SUPPORT_SHOWPIECE
+  Overlays& overlays{Overlays::GetInstance()};
+  overlays.ResetToDefaults();
+
+  Send(CommandType::kOverlayShowpiece, "-H20 -N15 -M3 -D4 -V5 -E8 -S100");
+  EXPECT_TRUE((overlays.GetShowpieceHour() == 20u) && (overlays.GetShowpieceMinute() == 15u))
+      << "-H and -N set the time it starts at";
+  EXPECT_TRUE((overlays.GetShowpieceMonth() == 3u) && (overlays.GetShowpieceDay() == 4u))
+      << "-M and -D set the date it is limited to";
+  EXPECT_EQ(overlays.GetShowpieceValidInDays(), 5u) << "-V sets the days it goes on for";
+  EXPECT_EQ(overlays.GetShowpieceEnduranceInSeconds(), 8u) << "-E sets the endurance";
+  EXPECT_EQ(overlays.GetShowpieceSpeed(), 100u) << "-S sets the speed of the fireworks";
+
+  Send(CommandType::kOverlayShowpiece, "-H24 -N60 -E0");
+  EXPECT_TRUE((overlays.GetShowpieceHour() == 20u) && (overlays.GetShowpieceMinute() == 15u))
+      << "a time that is none of a day is refused";
+  EXPECT_EQ(overlays.GetShowpieceEnduranceInSeconds(), 8u) << "and so is an endurance of 0";
+
+  Call(RpcIdType::kOverlayShowpieceShow);
+  EXPECT_EQ(overlays.GetState(), Overlays::StateType::kShow) << "procedure 41 shows it now";
+  Send(CommandType::kOverlayShowpiece, "-A0");
+  EXPECT_FALSE(overlays.GetShowpieceIsActive()) << "-A0 switches the overlay off";
+  Send(CommandType::kOverlayShowpiece, "-A1");
+  EXPECT_TRUE(overlays.GetShowpieceIsActive()) << "and -A1 on";
+
+  overlays.ResetToDefaults();
+#endif
+}
+
+/*!
  * Test that the text of the text overlay ends where the next option starts, without the space in
  * front of it, and that the option behind it is read: the text used to keep that space, so
  * `7 -THallo -A1` showed `Hallo ` with a blank column scrolling behind it.

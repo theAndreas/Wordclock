@@ -59,7 +59,7 @@ void DisplayManager::Task() {
 
   ClockTime const time{RealTimeClock::GetInstance().GetTime()};
 
-  // An overlay owns the display while it shows: Text draws its letters there and the
+  // An overlay owns the display while it shows: Text or Fireworks draws there and the
   // clock must not write over them.
   if (IsOverlayShowing()) {
     overlay_was_showing_ = true;

@@ -45,8 +45,11 @@ class MsgCmdParserTest : public testing::Test {
   static_assert(utl::to_underlying(RpcIdType::kNetworkReconnect) == 33u,
                 "procedure 33 joins the network again");
   static_assert(utl::to_underlying(RpcIdType::kDisplayColorReset) == 40u,
-                "procedure 40 resets the colour, the last");
-#if OVERLAYS_SUPPORT_DATE && OVERLAYS_SUPPORT_TEMPERATURE && OVERLAYS_SUPPORT_TEXT
+                "procedure 40 resets the colour");
+  static_assert(utl::to_underlying(RpcIdType::kOverlayShowpieceShow) == 41u,
+                "procedure 41 shows the showpiece, the last");
+#if OVERLAYS_SUPPORT_DATE && OVERLAYS_SUPPORT_TEMPERATURE && OVERLAYS_SUPPORT_TEXT && \
+    OVERLAYS_SUPPORT_SHOWPIECE
   static_assert(utl::to_underlying(CommandType::kRemoteProcedureCall) == 1u,
                 "command 1 is the procedure call");
   static_assert(utl::to_underlying(CommandType::kDisplayColor) == 2u,
@@ -71,8 +74,9 @@ class MsgCmdParserTest : public testing::Test {
                 "command 14 is the night switch");
   static_assert(utl::to_underlying(CommandType::kColorCycle) == 15u,
                 "command 15 is the colour cycle");
-  static_assert(utl::to_underlying(CommandType::kConsole) == 16u,
-                "command 16 is the console, the last");
+  static_assert(utl::to_underlying(CommandType::kConsole) == 16u, "command 16 is the console");
+  static_assert(utl::to_underlying(CommandType::kOverlayShowpiece) == 17u,
+                "command 17 is the showpiece overlay, the last");
 #endif
 
   static std::string Option(char name, unsigned value) {

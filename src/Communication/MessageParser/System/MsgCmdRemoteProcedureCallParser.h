@@ -30,7 +30,7 @@ constexpr size_t kMsgCmdRemoteProcedureCallParserParameterTableSize{1u};
  * The answer is `RpcId=<id> Error=<error>`, and carries no value:
  * - `Error=0`, error_message::ErrorType::kNoError: the procedure was carried out.
  * - `Error=8`, error_message::ErrorType::kUnknown: the procedure was refused. Only the procedures
- *   1, 2 and 22 to 33 are ever refused; each id says when.
+ *   1, 2, 22 to 33 and 41 are ever refused; each id says when.
  * - `Error=7`, error_message::ErrorType::kRpcIdUnknown: the id is not a procedure, as 0 is, and
  *   nothing was run. A command without `-P` has the id 0.
  * - `Error=9`, error_message::ErrorType::kPowerSwitchAbsent: the procedures 20 and 21 on a clock
@@ -164,6 +164,11 @@ class MsgCmdRemoteProcedureCallParser
     /*! \brief Switches the gamma correction on if it is off, and off if it is on. */
     kDisplayBrightnessGammaCorrectionToggle,
     kDisplayColorReset, /*!< Sets the colour back to white. */
+    /*!
+     * \brief Shows the showpiece overlay now rather than at its hour and minute; refused while it
+     *        is switched off or an overlay shows.
+     */
+    kOverlayShowpieceShow,
     /*!
      * \brief The number of procedures; not a procedure.
      *

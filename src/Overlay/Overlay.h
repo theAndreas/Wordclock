@@ -20,15 +20,16 @@
 #include "utl/type_traits.h"
 
 /*!
- * \brief The base of the date, temperature and text overlays: when an overlay starts, how long it
- *        shows, and the settings that decide both.
+ * \brief The base of the overlays: when an overlay starts, how long it shows, and the settings that
+ *        decide both.
  *
- * An overlay scrolls a text over the clock through Text for a while. A new overlay is switched
- * off, StateType::kDisabled. Switched on, it waits in StateType::kIdle and starts by itself at
- * second 30 of each minute that its period divides, SetPeriodInMinutes(), if it has anything to
- * show, CanShow(), and its date allows it. It then shows, StateType::kShow, and its text starts
- * again each time it has scrolled through, until the endurance, SetEnduranceInSeconds(), has run
- * out. Then it goes back to StateType::kIdle.
+ * An overlay scrolls a text over the clock through Text for a while; the showpiece overlay draws a
+ * picture in its place, and departs from what follows as OverlayShowpiece says. A new overlay is
+ * switched off, StateType::kDisabled. Switched on, it waits in StateType::kIdle and starts by
+ * itself at second 30 of each minute that its period divides, SetPeriodInMinutes(), if it has
+ * anything to show, CanShow(), and its date allows it. It then shows, StateType::kShow, and its
+ * text starts again each time it has scrolled through, until the endurance,
+ * SetEnduranceInSeconds(), has run out. Then it goes back to StateType::kIdle.
  *
  * The month, the day and the valid-in-days limit the days on which it starts:
  * - With neither a month nor a day, it starts on every day.
@@ -47,12 +48,16 @@
  * `IsReady()` says whether it has anything to show, and `ResetOwnToDefaults()` resets what it adds
  * to the settings of this class.
  *
+ * What an overlay may do otherwise has a default here, which it hides by a private member of the
+ * same name: the settings a new clock has, `kMonthInitValue` and the others beside it; when it
+ * starts, `IsStartTime()`; and what it shows through, `SetOutputTaskCycle()` and `KeepShowing()`.
+ *
  * \tparam Derived The overlay that derives from this class.
  */
 template <typename Derived>
 class Overlay {
  public:
-  /*! \brief Not copied: each overlay is one of the three Overlays holds. */
+  /*! \brief Not copied: each overlay is one of those Overlays holds. */
   Overlay(Overlay const&) = delete;
   /*! \brief Not assigned, for the same reason. */
   Overlay& operator=(Overlay const&) = delete;
@@ -83,7 +88,7 @@ class Overlay {
   /*! \brief The state the overlay is in; the derived overlay reads it in its `Task()`. */
   // Protected, as Animation's: an accessor pair would be the member under another name.
   // NOLINTNEXTLINE(misc-non-private-member-variables-in-classes)
-  StateType state_{StateType::kDisabled};
+  StateType state_{ToInitState(Derived::kIsActiveInitValue)};
 
   /*! \brief Makes an overlay with the settings of a new clock, switched off. */
   // NOLINTNEXTLINE(bugprone-crtp-constructor-accessibility)
@@ -117,14 +122,20 @@ class Overlay {
   static constexpr DayType kValidInDaysInitValue{0u};
   static constexpr uint8_t kSpeedInitValue{1u};
   static constexpr FontType kFontInitValue{Text::FontType::kFont10x10};
+  static constexpr bool kIsActiveInitValue{false};
 
+  // Those an overlay may hide are read through `Derived`.
   MinuteType period_in_minutes_{kPeriodInMinutesInitValue};
-  SecondType endurance_in_seconds_{kEnduranceInSecondsInitValue};
-  MonthType month_{kMonthInitValue};
-  DayType day_{kDayInitValue};
+  SecondType endurance_in_seconds_{Derived::kEnduranceInSecondsInitValue};
+  MonthType month_{Derived::kMonthInitValue};
+  DayType day_{Derived::kDayInitValue};
   DayType valid_in_days_{kValidInDaysInitValue};
-  uint8_t speed_{kSpeedInitValue};
+  uint8_t speed_{Derived::kSpeedInitValue};
   FontType font_{kFontInitValue};
+
+  static constexpr StateType ToInitState(bool is_active) {
+    return is_active ? StateType::kIdle : StateType::kDisabled;
+  }
 
   Derived& Underlying() { return static_cast<Derived&>(*this); }
   [[nodiscard]] Derived const& Underlying() const { return static_cast<Derived const&>(*this); }
@@ -158,9 +169,18 @@ class Overlay {
     return (current_month < month_) || ((current_month == month_) && (current_day < day_));
   }
 
-  [[nodiscard]] bool IsTimeMatching(MinuteType current_minute, SecondType current_second) const {
-    return IsMinuteMatching(current_minute) && IsSecondMatching(current_second);
+  // The defaults of what an overlay may do otherwise; see the class.
+  [[nodiscard]] bool IsStartTime(ClockTime current_time) const {
+    return IsMinuteMatching(current_time.GetMinute()) && IsSecondMatching(current_time.GetSecond());
   }
+  static void SetOutputTaskCycle(uint8_t cycle) { Text::GetInstance().SetTaskCycle(cycle); }
+  // Starts the text again once it has scrolled through.
+  void KeepShowing() {
+    if (Text::GetInstance().GetState() == Text::StateType::kIdle) {
+      Underlying().SetText();
+    }
+  }
+
   [[nodiscard]] bool IsDateMatching(MonthType current_month, DayType current_day) const {
     if (IsDayAndMonthSet()) {
       return IsDateMatchingDayAndMonthSet(current_month, current_day);
@@ -203,7 +223,7 @@ class Overlay {
 
   SecondType SetStateToShow(ClockDate current_date, ClockTime current_time) {
     state_ = StateType::kShow;
-    Text::GetInstance().SetTaskCycle(Scheduler::ConvertSpeedToTaskCycle(speed_));
+    Underlying().SetOutputTaskCycle(Scheduler::ConvertSpeedToTaskCycle(speed_));
     Underlying().SetStateToShow(current_date, current_time);
     return endurance_in_seconds_;
   }
@@ -211,16 +231,6 @@ class Overlay {
   void SetStateToIdle(ClockDate current_date, ClockTime current_time) {
     state_ = StateType::kIdle;
     Underlying().SetStateToIdle(current_date, current_time);
-  }
-
-  /*
-   * Here rather than in each overlay's own Task(), which hid this one: a call through the base
-   * would have skipped the restart, and the three copies were the same.
-   */
-  void RestartTextOnceScrolledThrough() {
-    if (Text::GetInstance().GetState() == Text::StateType::kIdle) {
-      Underlying().SetText();
-    }
   }
 
   SecondType ShowTimerTask(SecondType show_timer_in_seconds) {
@@ -233,7 +243,7 @@ class Overlay {
       return show_timer_in_seconds;
     }
 
-    if (IsTimeMatching(current_time.GetMinute(), current_time.GetSecond())) {
+    if (Underlying().IsStartTime(current_time)) {
       return IsDateSet()
                  ? CheckDateAndSetStateToShow(show_timer_in_seconds, current_date, current_time)
                  : SetStateToShow(current_date, current_time);
@@ -287,7 +297,7 @@ class Overlay {
    * anew, and does not ask CanShow(); Overlays asks all of that first.
    *
    * \param[in] current_date The date now, which the date overlay shows.
-   * \param[in] current_time The time now; none of the three overlays uses it.
+   * \param[in] current_time The time now, which the showpiece overlay asks for its minute.
    * \return The endurance in seconds, the show timer to count down from.
    */
   SecondType StartShow(ClockDate current_date, ClockTime current_time) {
@@ -302,8 +312,8 @@ class Overlay {
    * DisplayManager draws the clock again once no overlay shows. The show timer is not touched
    * here, as Overlays owns it.
    *
-   * \param[in] current_date The date now; none of the three overlays uses it.
-   * \param[in] current_time The time now; none of the three overlays uses it.
+   * \param[in] current_date The date now; no overlay uses it.
+   * \param[in] current_time The time now; no overlay uses it.
    * \note It goes to StateType::kIdle from any state, so it switches on an overlay that is switched
    *       off. Overlays::Abort() calls it on the overlay that shows only.
    */
@@ -473,7 +483,8 @@ class Overlay {
    *
    * The period is then 1 minute and the endurance 1 second, there is no month and no day, the
    * valid-in-days is 0, the speed 1, the font Text::FontType::kFont10x10, and the overlay is
-   * switched off. Then the derived overlay resets its own settings: the text overlay empties its
+   * switched off; an overlay that hides one of these defaults gets its own. Then the derived
+   * overlay resets its own settings: the text overlay empties its
    * text. The reset exists now that the overlays are stored and a reset has something to undo.
    *
    * \note The derived hook, `ResetOwnToDefaults()`, is named apart from this for the reason
@@ -483,14 +494,14 @@ class Overlay {
    */
   void ResetToDefaults() {
     period_in_minutes_ = kPeriodInMinutesInitValue;
-    endurance_in_seconds_ = kEnduranceInSecondsInitValue;
-    month_ = kMonthInitValue;
-    day_ = kDayInitValue;
+    endurance_in_seconds_ = Derived::kEnduranceInSecondsInitValue;
+    month_ = Derived::kMonthInitValue;
+    day_ = Derived::kDayInitValue;
     valid_in_days_ = kValidInDaysInitValue;
-    speed_ = kSpeedInitValue;
+    speed_ = Derived::kSpeedInitValue;
     font_ = kFontInitValue;
     EndShowIfShowing();
-    state_ = StateType::kDisabled;
+    state_ = ToInitState(Derived::kIsActiveInitValue);
     Underlying().ResetOwnToDefaults();
   }
 
@@ -547,7 +558,7 @@ class Overlay {
       return IdleTask(show_timer_in_seconds, current_date, current_time);
     }
     if (state_ == StateType::kShow) {
-      RestartTextOnceScrolledThrough();
+      Underlying().KeepShowing();
       return ShowTask(show_timer_in_seconds, current_date, current_time);
     }
     return 0u;

@@ -3,7 +3,8 @@
 
 /*!
  * \file
- * \brief The date, temperature and text overlays together, and which of them holds the display.
+ * \brief The date, temperature, text and showpiece overlays together, and which of them holds the
+ *        display.
  */
 
 #ifndef WORDCLOCK_SRC_OVERLAY_OVERLAYS_H_
@@ -19,7 +20,8 @@
 #define OVERLAYS_SUPPORT_DATE 1 /*!< Whether the date overlay is built in. */
 /*! \brief Whether the temperature overlay is built in. */
 #define OVERLAYS_SUPPORT_TEMPERATURE 1
-#define OVERLAYS_SUPPORT_TEXT 1 /*!< Whether the text overlay is built in. */
+#define OVERLAYS_SUPPORT_TEXT 1      /*!< Whether the text overlay is built in. */
+#define OVERLAYS_SUPPORT_SHOWPIECE 1 /*!< Whether the showpiece overlay is built in. */
 
 /*!
  * \brief The scheduler ticks between two calls of Overlays::Task().
@@ -39,29 +41,36 @@
 #if OVERLAYS_SUPPORT_TEXT
 #include "OverlayText.h"
 #endif
+#if OVERLAYS_SUPPORT_SHOWPIECE
+#include "OverlayShowpiece.h"
+#endif
 
 /*!
- * \brief The overlays facade: holds the date, temperature and text overlays, starts them in their
- *        periods and decides which of them holds the display.
+ * \brief The overlays facade: holds the date, temperature, text and showpiece overlays, starts them
+ *        when they are due and decides which of them holds the display.
  *
  * An overlay that is switched on starts in its period: in every minute of the hour that is a
  * multiple of its period in minutes, minute 0 included, at second 30. Its month and day limit the
  * days it starts on. With neither set, it starts on every day; with a month alone, on every day of
  * that month; with a day alone, on that day of every month; and with both, on that day. With both
  * set, a valid-in-days adds the days up to that many after that day, across the turn of the year as
- * well. The temperature overlay starts only while Temperature has a reading.
+ * well. The temperature overlay starts only while Temperature has a reading. The showpiece overlay
+ * has no period: it starts once a day in the minute of its hour and minute, on the days its month
+ * and day leave.
  *
  * Once started, an overlay shifts its text across the display through Text, at its speed and in
- * its font, and starts the text again whenever it has gone through. It holds the display for its
+ * its font, and starts the text again whenever it has gone through; the showpiece overlay runs
+ * Fireworks instead. It holds the display for its
  * endurance in seconds and goes back to idle on the last second of it: an endurance of 3 started
- * at second 30 ends at second 33. ShowDateNow(), ShowTemperatureNow() and ShowTextNow() start an
+ * at second 30 ends at second 33. ShowDateNow() and its three siblings start an
  * overlay at once instead of at its period, and Abort() ends the one that shows.
  *
- * Only one overlay holds the display at a time, as one show timer serves all three. When several
- * are due in the same second, the first of date, temperature and text, in this order, starts, and
- * the others wait for their next period.
+ * Only one overlay holds the display at a time, as one show timer serves them all. When several
+ * are due in the same second, the first of date, temperature, text and showpiece, in this order,
+ * starts, and the others wait for their next period.
  *
- * Overlays draws nothing itself: Text draws the letters and shows the display in its own task.
+ * Overlays draws nothing itself: Text draws the letters and Fireworks its rockets, and each shows
+ * the display in its own task.
  * While an overlay shows, DisplayManager leaves the display to it and starts no animation; once
  * the overlay has ended, DisplayManager draws the current time at once, without an animation.
  *
@@ -74,8 +83,8 @@
 class Overlays {
  public:
   /*!
-   * \brief The base of the three overlays, Overlay, named for its types: StateType and the date and
-   *        time types below come from it.
+   * \brief The base of the overlays, Overlay, named for its types: StateType and the date and time
+   *        types below come from it.
    *
    * No overlay is of this type; each is an Overlay of its own class.
    */
@@ -108,13 +117,16 @@ class Overlays {
     kTemperature, /*!< The temperature overlay. */
 #endif
 #if OVERLAYS_SUPPORT_TEXT
-    kText /*!< The text overlay. */
+    kText, /*!< The text overlay. */
+#endif
+#if OVERLAYS_SUPPORT_SHOWPIECE
+    kShowpiece /*!< The showpiece overlay. */
 #endif
   };
 
  private:
   static constexpr uint8_t kTaskCycle{OVERLAYS_TASK_CYCLE};
-  // The seconds the showing overlay has left. One timer for all three overlays, which is
+  // The seconds the showing overlay has left. One timer for all overlays, which is
   // why only one of them may show at a time.
   SecondType show_timer_in_seconds_{0u};
   // The second Task() last acted on, so that it acts once per second of the clock.
@@ -127,6 +139,9 @@ class Overlays {
 #endif
 #if OVERLAYS_SUPPORT_TEXT
   OverlayText text_;
+#endif
+#if OVERLAYS_SUPPORT_SHOWPIECE
+  OverlayShowpiece showpiece_;
 #endif
 
   constexpr Overlays() {}
@@ -271,6 +286,33 @@ class Overlays {
 
   /*! \brief Returns the text the text overlay shows, empty until one is set. */
   [[nodiscard]] char const* GetTextText() const { return text_.GetText(); }
+#endif
+#if OVERLAYS_SUPPORT_SHOWPIECE
+  /*! \brief Returns the endurance of the showpiece overlay, in seconds. */
+  [[nodiscard]] SecondType GetShowpieceEnduranceInSeconds() const {
+    return showpiece_.GetEnduranceInSeconds();
+  }
+
+  /*! \brief Returns the month the showpiece overlay starts in, 0 for every month. */
+  [[nodiscard]] MonthType GetShowpieceMonth() const { return showpiece_.GetMonth(); }
+
+  /*! \brief Returns the day of the month the showpiece overlay starts on, 0 for every day. */
+  [[nodiscard]] DayType GetShowpieceDay() const { return showpiece_.GetDay(); }
+
+  /*! \brief Returns the valid-in-days of the showpiece overlay, 0 for none. */
+  [[nodiscard]] DayType GetShowpieceValidInDays() const { return showpiece_.GetValidInDays(); }
+
+  /*! \brief Returns the hour the showpiece overlay starts in, 0 to 23. */
+  [[nodiscard]] HourType GetShowpieceHour() const { return showpiece_.GetHour(); }
+
+  /*! \brief Returns the minute the showpiece overlay starts in, 0 to 59. */
+  [[nodiscard]] MinuteType GetShowpieceMinute() const { return showpiece_.GetMinute(); }
+
+  /*! \brief Returns the speed of the fireworks, 0 for fireworks that stand. */
+  [[nodiscard]] uint8_t GetShowpieceSpeed() const { return showpiece_.GetSpeed(); }
+
+  /*! \brief Returns whether the showpiece overlay is switched on. */
+  [[nodiscard]] bool GetShowpieceIsActive() const { return showpiece_.GetIsActive(); }
 #endif
 
 #if OVERLAYS_SUPPORT_DATE
@@ -528,11 +570,86 @@ class Overlays {
    */
   void SetTextText(char const* text, LengthType length) { text_.SetText(text, length); }
 #endif
+#if OVERLAYS_SUPPORT_SHOWPIECE
+  /*!
+   * \brief Sets the endurance of the showpiece overlay: the seconds it holds the display for.
+   *
+   * A showpiece overlay that shows keeps the endurance it started with.
+   *
+   * \param[in] endurance_in_seconds The endurance in seconds.
+   * \return Ok, or OverlayError::kInvalidEndurance if `endurance_in_seconds` is 0; the endurance is
+   *         then left as it was.
+   */
+  utl::Status SetShowpieceEnduranceInSeconds(SecondType endurance_in_seconds) {
+    return showpiece_.SetEnduranceInSeconds(endurance_in_seconds);
+  }
+
+  /*!
+   * \brief Sets the month the showpiece overlay starts in.
+   *
+   * \param[in] month The month, 1 to 12, or 0 for every month; it is not checked.
+   */
+  void SetShowpieceMonth(MonthType month) { showpiece_.SetMonth(month); }
+
+  /*!
+   * \brief Sets the day of the month the showpiece overlay starts on.
+   *
+   * \param[in] day The day, 1 to 31, or 0 for every day; it is not checked.
+   */
+  void SetShowpieceDay(DayType day) { showpiece_.SetDay(day); }
+
+  /*!
+   * \brief Sets the valid-in-days of the showpiece overlay: the days after its day and month it
+   *        starts on as well, when both are set.
+   *
+   * \param[in] valid_in_days The number of days, 0 for the day alone.
+   */
+  void SetShowpieceValidInDays(DayType valid_in_days) { showpiece_.SetValidInDays(valid_in_days); }
+
+  /*!
+   * \brief Sets the hour the showpiece overlay starts in.
+   *
+   * \param[in] hour The hour, 0 to 23.
+   * \return Ok, or OverlayError::kInvalidTime if `hour` is above 23; the hour is then left as it
+   *         was.
+   */
+  utl::Status SetShowpieceHour(HourType hour) { return showpiece_.SetHour(hour); }
+
+  /*!
+   * \brief Sets the minute the showpiece overlay starts in.
+   *
+   * \param[in] minute The minute, 0 to 59.
+   * \return Ok, or OverlayError::kInvalidTime if `minute` is above 59; the minute is then left as
+   *         it was.
+   */
+  utl::Status SetShowpieceMinute(MinuteType minute) { return showpiece_.SetMinute(minute); }
+
+  /*!
+   * \brief Sets the speed of the fireworks.
+   *
+   * It takes effect at the next start, which sets the task cycle of Fireworks through
+   * Scheduler::ConvertSpeedToTaskCycle().
+   *
+   * \param[in] speed The speed, 255 for the fastest and 1 for the slowest; at 0 the fireworks
+   *                  stand, while the overlay still holds the display for its endurance.
+   */
+  void SetShowpieceSpeed(uint8_t speed) { showpiece_.SetSpeed(speed); }
+
+  /*!
+   * \brief Switches the showpiece overlay on or off.
+   *
+   * Switching on an overlay that is on leaves it as it is. Switching off ends a show at once.
+   *
+   * \param[in] is_active True to switch it on, false to switch it off.
+   */
+  void SetShowpieceIsActive(bool is_active) { showpiece_.SetIsActive(is_active); }
+#endif
 
   /*!
    * \brief Puts every overlay back to how a new clock has it: switched off, a period of 1 minute,
    *        an endurance of 1 second, no month, day or valid-in-days, speed 1, the font
-   *        Text::FontType::kFont10x10, and an empty text.
+   *        Text::FontType::kFont10x10, and an empty text; but the showpiece overlay switched on,
+   *        for 1 January at 0:00.
    *
    * Every overlay back to what it starts with, the same way Display, Clock, Animations and
    * Illuminance answer persistence::Reset(). Here since the overlays are stored - before that a
@@ -550,7 +667,8 @@ class Overlays {
    * per second, however often the scheduler calls it. While an overlay shows, it counts the show
    * timer down and starts the overlay's text again whenever Text has gone through it; on the
    * second that runs the timer out, it ends the overlay. While none shows, it starts the first
-   * one that is due, in the order date, temperature, text. It draws and shows nothing itself.
+   * one that is due, in the order date, temperature, text, showpiece. It draws and shows nothing
+   * itself.
    */
   void Task();
 
@@ -594,6 +712,19 @@ class Overlays {
    *         then.
    */
   utl::Status ShowTextNow();
+#endif
+#if OVERLAYS_SUPPORT_SHOWPIECE
+  /*!
+   * \brief Starts the showpiece overlay now instead of at its hour and minute.
+   *
+   * It starts as ShowDateNow() starts the date overlay. RpcIdType::kOverlayShowpieceShow calls
+   * this.
+   *
+   * \return Ok, or OverlayError::kSwitchedOff if the showpiece overlay is switched off or
+   *         OverlayError::kBusy if an overlay shows already, this one included; nothing is started
+   *         then.
+   */
+  utl::Status ShowShowpieceNow();
 #endif
 
   /*!

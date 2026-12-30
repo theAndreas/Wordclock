@@ -71,6 +71,11 @@ utl::Status Overlays::Abort() {
     text_.StopShow(date, time);
   }
 #endif
+#if OVERLAYS_SUPPORT_SHOWPIECE
+  if (showpiece_.GetState() == OverlayShowpiece::StateType::kShow) {
+    showpiece_.StopShow(date, time);
+  }
+#endif
 
   /*
    * Cleared here rather than left to Task(), which zeroes it on the first tick that finds
@@ -81,8 +86,8 @@ utl::Status Overlays::Abort() {
   return utl::Status::Ok();
 }
 
-// In the order date, temperature, text: the first overlay that starts sets the timer, and
-// a timer that is not 0 keeps the ones behind it from starting in the same second.
+// In the order date, temperature, text, showpiece: the first overlay that starts sets the timer,
+// and a timer that is not 0 keeps the ones behind it from starting in the same second.
 void Overlays::TaskIdle(ClockDate date, ClockTime time) {
 #if OVERLAYS_SUPPORT_DATE
   if (date_.GetIsActive() && (show_timer_in_seconds_ == 0u)) {
@@ -97,6 +102,11 @@ void Overlays::TaskIdle(ClockDate date, ClockTime time) {
 #if OVERLAYS_SUPPORT_TEXT
   if (text_.GetIsActive() && (show_timer_in_seconds_ == 0u)) {
     show_timer_in_seconds_ = text_.Task(show_timer_in_seconds_, date, time);
+  }
+#endif
+#if OVERLAYS_SUPPORT_SHOWPIECE
+  if (showpiece_.GetIsActive() && (show_timer_in_seconds_ == 0u)) {
+    show_timer_in_seconds_ = showpiece_.Task(show_timer_in_seconds_, date, time);
   }
 #endif
 }
@@ -115,6 +125,11 @@ void Overlays::TaskShow(ClockDate date, ClockTime time) {
 #if OVERLAYS_SUPPORT_TEXT
   if (text_.GetState() == OverlayText::StateType::kShow) {
     show_timer_in_seconds_ = text_.Task(show_timer_in_seconds_, date, time);
+  }
+#endif
+#if OVERLAYS_SUPPORT_SHOWPIECE
+  if (showpiece_.GetState() == OverlayShowpiece::StateType::kShow) {
+    show_timer_in_seconds_ = showpiece_.Task(show_timer_in_seconds_, date, time);
   }
 #endif
 }
@@ -138,6 +153,9 @@ bool Overlays::IsShow() const {
 #if OVERLAYS_SUPPORT_TEXT
   show = show || (text_.GetState() == OverlayText::StateType::kShow);
 #endif
+#if OVERLAYS_SUPPORT_SHOWPIECE
+  show = show || (showpiece_.GetState() == OverlayShowpiece::StateType::kShow);
+#endif
   return show;
 }
 
@@ -152,6 +170,9 @@ bool Overlays::IsIdle() const {
 #if OVERLAYS_SUPPORT_TEXT
   idle = idle || (text_.GetState() == OverlayText::StateType::kIdle);
 #endif
+#if OVERLAYS_SUPPORT_SHOWPIECE
+  idle = idle || (showpiece_.GetState() == OverlayShowpiece::StateType::kIdle);
+#endif
   return idle;
 }
 
@@ -165,11 +186,14 @@ void Overlays::ResetToDefaults() {
 #if OVERLAYS_SUPPORT_TEXT
   text_.ResetToDefaults();
 #endif
+#if OVERLAYS_SUPPORT_SHOWPIECE
+  showpiece_.ResetToDefaults();
+#endif
 }
 
 /*
- * Shared by the three "show now" entry points below, which differ in nothing but the
- * overlay they name - a template rather than three copies of the three rules that
+ * Shared by the "show now" entry points below, which differ in nothing but the
+ * overlay they name - a template rather than a copy each of the three rules that
  * decide whether an overlay may start at all. Defined here rather than in the header
  * because nothing outside this file calls it.
  *
@@ -205,5 +229,8 @@ utl::Status Overlays::ShowTemperatureNow() { return ShowNow(temperature_); }
 
 #if OVERLAYS_SUPPORT_TEXT
 utl::Status Overlays::ShowTextNow() { return ShowNow(text_); }
+#endif
 
+#if OVERLAYS_SUPPORT_SHOWPIECE
+utl::Status Overlays::ShowShowpieceNow() { return ShowNow(showpiece_); }
 #endif

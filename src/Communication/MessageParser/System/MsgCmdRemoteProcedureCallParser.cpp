@@ -130,7 +130,7 @@ void MsgCmdRemoteProcedureCallParser::Process(utl::CommandAnswer& /*answer*/) {
       }
       break;
     /*
-     * These seven answer an error where the display is busy with something else,
+     * These eight answer an error where the display is busy with something else,
      * rather than doing it anyway: an overlay holding the display and an overlay
      * already showing are the two states in which "now" cannot be honoured, and a
      * caller that is told so can try again.
@@ -153,6 +153,11 @@ void MsgCmdRemoteProcedureCallParser::Process(utl::CommandAnswer& /*answer*/) {
     case RpcIdType::kOverlayTextShow:
       status_ = Overlays::GetInstance().ShowTextNow();
       break;
+#if OVERLAYS_SUPPORT_SHOWPIECE
+    case RpcIdType::kOverlayShowpieceShow:
+      status_ = Overlays::GetInstance().ShowShowpieceNow();
+      break;
+#endif
     case RpcIdType::kOverlayAbort:
       status_ = Overlays::GetInstance().Abort();
       break;

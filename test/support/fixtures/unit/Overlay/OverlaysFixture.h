@@ -10,6 +10,7 @@
 #include <stdint.h>
 
 #include "Overlays.h"
+#include "RealTimeClock.h"
 #include "test/support/clock_face.h"
 
 // The date overlay set to start every minute, and a start of it by its period.
@@ -42,6 +43,17 @@ class OverlaysTest : public testing::Test {
     overlays.SetDateValidInDays(0u);
     overlays.SetDateIsActive(true);
   }
+
+  // Takes the overlays to `time` on `date`, and says whether one shows then.
+  static bool IsShowingAt(ClockDate date, ClockTime time) {
+    RealTimeClock::GetInstance().SetDate(date);
+    RealTimeClock::GetInstance().SetTime(time);
+    Overlays::GetInstance().Task();
+    return Overlays::GetInstance().GetState() == Overlays::OverlayType::StateType::kShow;
+  }
+
+  // Every overlay as a new clock has it: the showpiece overlay alone is on.
+  static void StartFromANewClock() { Overlays::GetInstance().ResetToDefaults(); }
 };
 
 #endif  // WORDCLOCK_TEST_SUPPORT_FIXTURES_UNIT_OVERLAY_OVERLAYSFIXTURE_H_

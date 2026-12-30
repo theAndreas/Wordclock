@@ -107,9 +107,9 @@ template argument.
 it, and nothing asks for any of them yet. Each is an effect of its own, built when it is wanted;
 what it costs in flash and RAM is measured when it is built:
 
-- *Fireworks, a rainbow wave through ColorCycle's hues, a heartbeat of two pulses:* show pieces
-  rather than transitions, built only once it is clear when they run, as at midnight on New
-  Year's Day or on a button of the web page.
+- *A rainbow wave through ColorCycle's hues, a heartbeat of two pulses:* show pieces rather than
+  transitions, for the showpiece overlay, which has the fireworks so far. The second one brings
+  the choice between them, an option of its command.
 
 **Ambilight.** A second strip behind the frame, with its own colour and timer. Nothing
 asks for it yet, and it is not small: a second data line on every backend, on the AVR a
@@ -180,3 +180,4 @@ it happened in.
 | **Every failure says why** — Utl's `Status` and `Result` with a group of codes per module, in place of a bare ok or not ok | *Errors* in [conventions.md](conventions.md) |
 | **Every clang-tidy check of the template weighed** — on, on with options or a `NOLINT` where a reason holds, or off in the one folder it lives in; four off for good | [.clang-tidy](../.clang-tidy) and the `.clang-tidy` of each backend |
 | **The tests in the template's levels** — a file per unit, its fixture at the same path below `test/support/fixtures/`, a comment above each test, the order of the tasks within a tick a multi-unit test; `make unit` the quick loop, and the coverage counted on the unit tests alone | [testing.md](testing.md), [test/](../test/) |
+| **Fireworks at the turn of the year** — the showpiece overlay, with a date, a time of the day and a button on the panel | [OverlayShowpiece.h](../src/Overlay/OverlayShowpiece.h), [Fireworks.h](../src/Showpiece/Fireworks.h) |

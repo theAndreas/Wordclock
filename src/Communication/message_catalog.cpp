@@ -114,7 +114,7 @@ constexpr auto kRemoteProcedureValueNames{utl::make_array(
     "Overlay text show", "Overlay abort", "Settings save", "Settings reset", "System restart",
     "Time resynchronise", "Network reconnect", "Animation next", "Animation previous",
     "Clock mode next", "Display toggle", "Brightness automatic toggle", "Gamma correction toggle",
-    "Colour reset")};
+    "Colour reset", "Overlay showpiece show")};
 
 /*
  * The command numbers and the value lists of the enumerations come out of the firmware
@@ -298,6 +298,21 @@ static_assert(
     kOverlayOptions[kNumberOfOverlayOptionsWithoutText].short_name == 'T',
     "the text has to be the last of the overlay options, see NumberOfOverlayOptionsWithoutText");
 
+#if OVERLAYS_SUPPORT_SHOWPIECE
+// MsgCmdOverlayShowpieceParser, a time of the day in place of the period of the others.
+constexpr auto kOverlayShowpieceOptions{
+    utl::make_array(OptionType{'A', "Active", ArgumentType::kUint8, NAMED(0u, kBooleanValueNames)},
+                    OptionType{'M', "Month", ArgumentType::kUint8, 0u, 12u},
+                    OptionType{'D', "Day", ArgumentType::kUint8, 0u, 31u},
+                    OptionType{'V', "Valid in days", ArgumentType::kUint8, 0u, kByteMax},
+                    OptionType{'H', "Hour", ArgumentType::kUint8,
+                               MEASURED(ClockTime::HourType, ClockTime::IsHourValid)},
+                    OptionType{'N', "Minute", ArgumentType::kUint8,
+                               MEASURED(ClockTime::MinuteType, ClockTime::IsMinuteValid)},
+                    OptionType{'E', "Endurance (s)", ArgumentType::kUint8, 1u, kByteMax},
+                    OptionType{'S', "Speed", ArgumentType::kUint8, 0u, kByteMax})};
+#endif
+
 /*
  * MsgCmdStatusParser. Every one of them read-only: the command takes no options at all,
  * and these names exist so that its answer can be read back through them. The bounds are
@@ -418,6 +433,11 @@ constexpr auto kCommands{utl::make_array(
 #if OVERLAYS_SUPPORT_TEXT
     CommandType{utl::to_underlying(MsgCmdParser::CommandType::kOverlayText), "Overlay text",
                 kOverlayOptions},
+#endif
+#if OVERLAYS_SUPPORT_SHOWPIECE
+    // Beside the other overlays, though its number is the last.
+    CommandType{utl::to_underlying(MsgCmdParser::CommandType::kOverlayShowpiece),
+                "Overlay showpiece", kOverlayShowpieceOptions},
 #endif
     CommandType{utl::to_underlying(MsgCmdParser::CommandType::kClockMode), "Clock mode",
                 kClockModeOptions},
