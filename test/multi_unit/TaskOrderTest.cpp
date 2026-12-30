@@ -48,21 +48,21 @@ TEST_F(TaskOrderTest, ReadsTheSensorBeforeTheBrightness) {
   display.SetBrightnessUseAutomatic(true);
   illuminance.SetCalibrationValuesMinValue(10u);
   illuminance.SetCalibrationValuesMaxValue(1000u);
-  // Read off the letters of a clock face: here the brightness is folded into the colour in
-  // the buffer, as DISPLAY_USE_PIXELS_DIMMING has it, rather than set on the strip.
+  // Read off the letters of a clock face at the output, where the brightness has arrived whether
+  // it is folded into the colour or set on the strip.
   SetTime(10u, 0u, 0u);
   DrawClockFace(10u, 0u);
   BH1750::SetSimulatedIlluminance(1000u);
   TickAll();
-  PixelBufferType const bright{ReadPixels()};
+  PixelBufferType const bright{ReadOutputPixels()};
   EXPECT_TRUE(IsAnyPixelLit(bright)) << "the clock face must be lit to compare";
 
   BH1750::SetSimulatedIlluminance(10u);
   TickAll();
-  PixelBufferType const dimmed_at_once{ReadPixels()};
+  PixelBufferType const dimmed_at_once{ReadOutputPixels()};
   TickAll();
   EXPECT_TRUE(!ArePixelsEqual(dimmed_at_once, bright) &&
-              ArePixelsEqual(dimmed_at_once, ReadPixels()))
+              ArePixelsEqual(dimmed_at_once, ReadOutputPixels()))
       << "a room gone dark must be dimmed for on the tick it is measured, not one later";
 
   display.SetBrightnessUseAutomatic(automatic_before);

@@ -21,8 +21,11 @@
  *
  * With 1 the display dims by writing its pixels in that copy. With 0 the strip's own
  * master brightness dims them instead, as DISPLAY_USE_PIXELS_DIMMING in Display.h then selects.
+ * A build sets it to 0 from its flags, as `make strip-dimming` does for the tests on the host.
  */
+#ifndef DISPLAY_COLOR_SUPPORT_DIMMING
 #define DISPLAY_COLOR_SUPPORT_DIMMING 1
+#endif
 // NOLINTEND(cppcoreguidelines-macro-usage)
 
 /*!

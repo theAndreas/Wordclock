@@ -3,6 +3,7 @@
 # or of the template's Makefile, and the reasons for what it runs are written beside it there.
 #
 #   web         the simulator, and both web pages it serves loaded in headless Chromium
+#   strip-dimming the tests, with the display dimmed by the strip rather than by the colour
 #   host-suites the backends' host tests - each built by its own test/run.sh against stand-ins
 #               of its framework - by g++, by clang and under the sanitizers, and their names
 #   web-lint    html-validate and eslint over both pages
@@ -72,6 +73,24 @@ jobs:
 
       - name: Load the pages
         run: make web
+
+  strip-dimming:
+    name: Tests with the strip dimming
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - name: Install the toolchain
+        uses: ./.github/actions/apt-install
+        with:
+          packages: cmake ninja-build libgtest-dev
+          file: .devcontainer/apt-packages.txt
+
+      - name: Build and test
+        run: make strip-dimming
 
   host-suites:
     name: The backends' host suites

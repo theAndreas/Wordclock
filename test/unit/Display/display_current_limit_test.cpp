@@ -169,4 +169,57 @@ TEST_F(DisplayCurrentLimitTest, DoesNotSwitchTheDisplayOn) {
       << "switching back on must go through the cap rather than to full";
 }
 
+/*!
+ * Test that a limit that moves leaves the brightness as it was set: read at the output, where both
+ * have arrived whichever of the two ways dims the display. Where the strip does, the limit used to
+ * be written over the brightness, and a dimmed clock stood at full after the display test.
+ *
+ * - A clock face at a brightness of 30, then the display test: no letter brighter than before.
+ * - The clock face again: as it was.
+ * - Off and on again: as it was.
+ */
+TEST_F(DisplayCurrentLimitTest, KeepsTheBrightnessWhenTheLimitMoves) {
+  Display& display{Display::GetInstance()};
+  uint8_t const brightness_before{display.GetBrightness()};
+  uint8_t const index{0u};  // The E of ES IST, lit in every clock face.
+
+  display.SetBrightness(30u);
+  PixelBufferType const dimmed{ReadOutputPixels()};
+  EXPECT_GT(dimmed[index].GetRed(), 0u) << "the clock face must be lit";
+
+  display.Test();
+  EXPECT_LE(ReadOutputPixels()[index].GetRed(), dimmed[index].GetRed())
+      << "the display test must not be brighter than what is set";
+
+  DrawClockFace(10u, 4u);
+  display.ApplyBrightness();
+  EXPECT_TRUE(ArePixelsEqual(ReadOutputPixels(), dimmed)) << "the clock face must be as dim again";
+
+  display.Disable();
+  display.Enable();
+  EXPECT_TRUE(ArePixelsEqual(ReadOutputPixels(), dimmed)) << "and after off and on as well";
+  display.SetBrightness(brightness_before);
+}
+
+/*!
+ * Test that a brightness that changes while the display is off leaves it dark, and is the one it
+ * comes back on with.
+ */
+TEST_F(DisplayCurrentLimitTest, StaysDarkWhenTheBrightnessChanges) {
+  Display& display{Display::GetInstance()};
+  uint8_t const brightness_before{display.GetBrightness()};
+
+  display.SetBrightness(30u);
+  PixelBufferType const dimmed{ReadOutputPixels()};
+  display.SetBrightness(brightness_before);
+
+  display.Disable();
+  display.SetBrightness(30u);
+  EXPECT_FALSE(IsAnyOutputPixelLit()) << "a new brightness must not switch the display on";
+
+  display.Enable();
+  EXPECT_TRUE(ArePixelsEqual(ReadOutputPixels(), dimmed)) << "switched on, it must have it";
+  display.SetBrightness(brightness_before);
+}
+
 }  // namespace

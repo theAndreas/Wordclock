@@ -171,6 +171,13 @@ target_link_options(WordclockBuildSettings INTERFACE ${CHECK_INSTRUMENT})
 # host process behind them.
 target_compile_definitions(WordclockBuildSettings INTERFACE WEB_FRONTEND_SUPPORT=1)
 
+# The display dimmed by the strip's master brightness rather than in the colour of its pixels, which
+# no target is built with and `make strip-dimming` tests.
+option(WORDCLOCK_STRIP_DIMMING "Dim the display by the strip's master brightness" OFF)
+if(WORDCLOCK_STRIP_DIMMING)
+    target_compile_definitions(WordclockBuildSettings INTERFACE DISPLAY_COLOR_SUPPORT_DIMMING=0)
+endif()
+
 # Winsock, which is not linked by default the way the POSIX sockets are. And the lean
 # windows.h, because the full one brings winsock.h, the first version, whose declarations clash
 # with the winsock2.h WebHost.cpp includes once wxWidgets has reached windows.h first. Set here

@@ -51,12 +51,11 @@
  * It follows DISPLAY_COLOR_SUPPORT_DIMMING rather than being set here: it is 0 while
  * DisplayColor supports dimming, as it does by default. 1 needs PIXELS_SUPPORT_DIMMING.
  *
- * \warning Under 1 the master is meant to carry the brightness and the current limit at once, but
- *          only ApplyBrightness() writes the lower of the two, and only when the brightness moved.
- *          Enable(), and a move of the limit on its own - in ApplyBrightness(), a colour setter or
- *          Test() - write the limit alone, which drops the brightness until it next moves. A
- *          brightness that moves while the display is disabled writes the master and lights the
- *          display again.
+ * Under 1 the master carries the lower of the brightness and the current limit. No target is built
+ * so; `make strip-dimming` runs the tests on the host with it.
+ *
+ * \note Under 1 a brightness of 0 turns the display dark, while DisplayColor dims a channel to 1 at
+ *       the least.
  */
 #if DISPLAY_COLOR_SUPPORT_DIMMING
 #define DISPLAY_USE_PIXELS_DIMMING 0
@@ -168,7 +167,7 @@ class Display {
    * because writing it marks the frame dirty, so this exists to write it only when the cap
    * has actually moved rather than on every task run.
    */
-  uint8_t applied_current_limit_{display_current_limit::kNoLimit};
+  uint8_t applied_master_{display_current_limit::kNoLimit};
   /*
    * The largest channel sum among the pixels while some carry a colour of their own, and 0 while
    * all carry the display's. The current limit goes by it, as it must never guess low.
@@ -206,6 +205,7 @@ class Display {
    */
   void ApplyColorAndCurrentLimit();
 
+  [[nodiscard]] uint8_t GetMasterToWrite() const;
   void ApplyCurrentLimit();
   void ResumeAtCurrentLimit();
 
@@ -699,7 +699,8 @@ class Display {
   utl::Status Show() { return GetPixels().Show(); }
 
   /*!
-   * \brief Enables the display: sets the strip's master brightness back to the current limit.
+   * \brief Enables the display: sets the strip's master brightness back to the current limit, or
+   *        under DISPLAY_USE_PIXELS_DIMMING to the lower of it and the brightness.
    *
    * Not Pixels::EnablePixels(): that puts the master back at full, which is the one value the
    * supply may not allow. The way back on goes through the cap instead.
@@ -713,10 +714,7 @@ class Display {
    * \brief Disables the display: sets the strip's master brightness to 0.
    *
    * The pixels keep their colours, and writes still go into them; Enable() shows them again.
-   * The current limit leaves the master alone while the display is disabled.
-   *
-   * \note Under DISPLAY_USE_PIXELS_DIMMING a change of the brightness lights the display again; see
-   *       the warning there.
+   * The current limit and the brightness leave the master alone while the display is disabled.
    */
   void Disable() {
     enabled_ = false;
@@ -955,11 +953,11 @@ class Display {
   /*!
    * \brief Brings the strip up to date with the brightness and the current limit.
    *
-   * DisplayManager calls it on every task. It first recomputes the current limit for the pixels
-   * lit now and the colour shown, and writes it to the strip's master brightness if it moved
-   * and the display is enabled. Then, if the brightness DisplayBrightness::CalcBrightness()
-   * arrives at moved since the last call, it rewrites every lit pixel in the colour dimmed to
-   * it, or under DISPLAY_USE_PIXELS_DIMMING writes the lower of it and the limit to the master.
+   * DisplayManager calls it on every task. If the brightness DisplayBrightness::CalcBrightness()
+   * arrives at moved since the last call, it first rewrites every lit pixel in the colour dimmed to
+   * it. Then it recomputes the current limit for the pixels lit now and the colour shown, and
+   * writes it to the strip's master brightness if it moved and the display is enabled. Under
+   * DISPLAY_USE_PIXELS_DIMMING no pixel is rewritten, and the lower of the two is written.
    * Pixels in colours of their own, as SetPixelInColor() gives them, are not rewritten.
    */
   void ApplyBrightness();
