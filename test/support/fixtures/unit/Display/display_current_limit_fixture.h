@@ -44,15 +44,12 @@ class DisplayCurrentLimitTest : public testing::Test {
   }
 
   /*
-   * White, enabled, and a clock face on the display - what every test starts from. The
-   * real-time clock shows the same time, as the task reads it there: on another time it would
-   * draw that time's words instead.
+   * White, enabled, at the default brightness, and a clock face on the display - what every test
+   * starts from. The real-time clock shows the same time, as the task reads it there: on another
+   * time it would draw that time's words instead.
    */
   static void StartFromWhiteClockFace() {
-    Display& display{Display::GetInstance()};
-
-    display.Enable();
-    display.ResetColor();
+    StartFromADefaultDisplay();
     SetTime(10u, 4u, 0u);
     DrawClockFace(10u, 4u);
     DisplayManager::GetInstance().Task();

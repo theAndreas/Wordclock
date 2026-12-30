@@ -360,10 +360,10 @@ TEST(AnimationsTest, UndimsTheDisplayWhenAFadeIsLeft) {
  * place.
  */
 TEST(AnimationsTest, SwitchesTheDisplayOnAgainWhenAFlickerIsLeft) {
-  Display& display{Display::GetInstance()};
+  Display const& display{Display::GetInstance()};
   Animations& animations{Animations::GetInstance()};
 
-  display.Enable();
+  StartFromADefaultDisplay();
   animations.SetMode(Animations::ModeType::kFixed);
   animations.SetAnimation(Animations::AnimationIdType::kFlicker);
   ShowClockFace(10u, 0u);

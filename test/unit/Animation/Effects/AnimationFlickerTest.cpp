@@ -24,10 +24,9 @@ namespace {
  * always darkened.
  */
 TEST(AnimationFlickerTest, LeavesTheDisplayOnWhenItEnds) {
-  Display& display{Display::GetInstance()};
   Animations& animations{Animations::GetInstance()};
 
-  display.Enable();
+  StartFromADefaultDisplay();
   animations.SetMode(Animations::ModeType::kFixed);
   animations.SetAnimation(Animations::AnimationIdType::kFlicker);
 

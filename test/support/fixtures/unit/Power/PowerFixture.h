@@ -12,6 +12,7 @@
 #include "Display.h"
 #include "Pixels.h"
 #include "Power.h"
+#include "test/support/clock_face.h"
 
 /*
  * Every test starts from a running clock, and ends with the supply asked back and the clock
@@ -40,8 +41,7 @@ class PowerTest : public testing::Test {
   static void StartFromRunningClock() {
     Display& display{Display::GetInstance()};
 
-    display.ResumeOutput();
-    display.Enable();
+    StartFromADefaultDisplay();
     EXPECT_TRUE(Clock::GetInstance().SetTime(10u, 5u).IsOk()) << "test clock time must be accepted";
     display.Show();
     RenderOnce();
