@@ -17,6 +17,7 @@
 #include "CommunicationError.h"
 #include "MsgCmdParser.h"
 #include "MsgCmdRemoteProcedureCallParser.h"
+#include "Overlays.h"
 #include "Uptime.h"
 #include "Version.h"
 #include "utl/status.h"
@@ -78,7 +79,7 @@ TEST(SerialTest, ParserRefusesWhatIsNoCommandNumber) {
                                  "abc",
                                  "0",
                                  "-1",
-                                 "17",
+                                 "18",
                                  "65537",
                                  "4294967297",
                                  "9999999999999999999999999999999999999999999999999",
@@ -222,7 +223,7 @@ TEST(SerialTest, AnswersTheStatus) {
       << "a value sent to a read-only field is refused as an unknown option";
 
   EXPECT_EQ(AnswerTo("00012\n").find("12 "), 0u) << "commands with leading zeroes remain decimal";
-  EXPECT_EQ(AnswerTo("16\n").find("16 "), 0u) << "the highest command number is accepted";
+  EXPECT_EQ(AnswerTo("17\n").find("17 "), 0u) << "the highest command number is accepted";
 
   for (unsigned int second{0u}; second < 3u * 60u; second++) {
     Uptime::GetInstance().Task();
@@ -266,6 +267,22 @@ TEST(SerialTest, AnswersAMissingOrUnknownOption) {
               (answer.find("A=3") != std::string::npos))
       << "an unknown option does not swallow the option behind it";
   AnswerTo("9 -A0\n");
+}
+
+// Command 17 answers what a new clock has, takes a time of the day, and refuses one that is none.
+TEST(SerialTest, AnswersTheShowpieceOverlay) {
+  Overlays::GetInstance().ResetToDefaults();
+
+  EXPECT_EQ(AnswerTo("17\n"), "17 H=0 N=0 M=1 D=1 V=0 E=60 S=244 A=1")
+      << "a new clock shows the fireworks at the turn of the year";
+  EXPECT_EQ(AnswerTo("17 -M12 -D24 -H18 -N30 -A0\n"), "17 H=18 N=30 M=12 D=24 V=0 E=60 S=244 A=0")
+      << "each option sets its field";
+  EXPECT_EQ(AnswerTo("17 -H24 -N60 -E0\n"),
+            "17 Error=4:H Error=4:N Error=4:E H=18 N=30 M=12 D=24 V=0 E=60 S=244 A=0")
+      << "what is out of bounds is named and leaves the setting";
+  EXPECT_EQ(AnswerTo("1 -P41\n"), "1 RpcId=41 Error=8") << "switched off, it is not shown";
+
+  Overlays::GetInstance().ResetToDefaults();
 }
 
 /*
