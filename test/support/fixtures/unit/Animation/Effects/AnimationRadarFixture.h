@@ -11,6 +11,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
 #include <functional>
 #include <numeric>
 #include <vector>
@@ -100,7 +101,7 @@ class AnimationRadarTest : public testing::Test {
   }
 
   static std::vector<uint8_t> PixelsClockwise() {
-    std::vector<uint8_t> indices(PIXELS_NUMBER_OF_PIXELS);
+    std::vector<uint8_t> indices(static_cast<std::size_t>(PIXELS_NUMBER_OF_PIXELS));
     std::iota(indices.begin(), indices.end(), uint8_t{0u});
     std::sort(indices.begin(), indices.end(), [](uint8_t left, uint8_t right) {
       return ClockwiseAngle(left) < ClockwiseAngle(right);
