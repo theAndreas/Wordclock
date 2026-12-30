@@ -11,5 +11,6 @@ well.
   fades in.
 - **Decode**, id 28: letters flicker at random until those of the new time lock in one after the
   other.
+- **Swarm**, id 29: every lit letter glides from its old place to one of the new time.
 - **Stored settings:** their format changes once more, so a clock that is updated starts once on
   its defaults.

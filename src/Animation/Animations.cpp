@@ -316,6 +316,11 @@ void Animations::EmplaceAnimation(AnimationIdType animation_id) {
       animations_.emplace<AnimationDecode>();
       break;
 #endif
+#if ANIMATIONS_SUPPORT_SWARM
+    case AnimationIdType::kSwarm:
+      animations_.emplace<AnimationSwarm>();
+      break;
+#endif
     case AnimationIdType::kNumberOfAnimations:
       // Not an animation, which the callers check for; none rather than an id without its type
       current_animation_id_ = AnimationIdType::kNone;

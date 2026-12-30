@@ -38,6 +38,7 @@
 #include "AnimationSnake.h"
 #include "AnimationSpiral.h"
 #include "AnimationSqueeze.h"
+#include "AnimationSwarm.h"
 #include "AnimationTeletype.h"
 #include "AnimationWipe.h"
 #include "utl/array.h"
@@ -76,6 +77,7 @@
 #define ANIMATIONS_SUPPORT_SAND 1           /*!< Whether Sand is built in. */
 #define ANIMATIONS_SUPPORT_LIFE 1           /*!< Whether Life is built in. */
 #define ANIMATIONS_SUPPORT_DECODE 1         /*!< Whether Decode is built in. */
+#define ANIMATIONS_SUPPORT_SWARM 1          /*!< Whether Swarm is built in. */
 
 /*!
  * \brief The task cycle every animation starts with, in scheduler ticks: the speed 246 of the
@@ -198,6 +200,9 @@ class Animations {
 #if ANIMATIONS_SUPPORT_DECODE
     kDecode, /*!< Decode, AnimationDecode. */
 #endif
+#if ANIMATIONS_SUPPORT_SWARM
+    kSwarm, /*!< Swarm, AnimationSwarm. */
+#endif
     kNumberOfAnimations /*!< The number of ids, kNone included; not an animation. */
   };
 
@@ -314,6 +319,9 @@ class Animations {
 #endif
 #if ANIMATIONS_SUPPORT_DECODE
       , AnimationDecode
+#endif
+#if ANIMATIONS_SUPPORT_SWARM
+      , AnimationSwarm
 #endif
       >;
   // clang-format on

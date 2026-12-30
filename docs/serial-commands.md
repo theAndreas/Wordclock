@@ -181,6 +181,7 @@ numbers, these shift if an animation is disabled through its
 | 26 | Sand | The letters of the previous time trickle down into a heap at the bottom; then the new time rises out of it |
 | 27 | Life | The previous time lives on by the rules of Conway's Game of Life for up to twelve generations, then the new time fades in |
 | 28 | Decode | Letters flicker at random all over the display, and those of the new time lock in one after the other from the top left |
+| 29 | Swarm | Every lit letter glides from its place in the previous time to one in the new time, all of them at once |
 
 ### Animation mode (`command 9 -M<mode>`)
 
@@ -191,8 +192,8 @@ to it.
 | mode | Meaning |
 |------|---------|
 | 0 | Fixed — always the animation selected with `-A` |
-| 1 | Random — draws one of the animations 1–28 on each word change |
-| 2 | Sequence — runs the animations 1–28 in order, one on each word change |
+| 1 | Random — draws one of the animations 1–29 on each word change |
+| 2 | Sequence — runs the animations 1–29 in order, one on each word change |
 
 A mode only selects while no animation is running: a word change during a running
 animation does not start another one, and the running animation ends on the newer

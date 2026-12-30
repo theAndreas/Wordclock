@@ -216,7 +216,10 @@ constexpr utl::array<char const*, Animations::kNumberOfAnimations> kAnimationVal
      "Life",
 #endif
 #if ANIMATIONS_SUPPORT_DECODE
-     "Decode"
+     "Decode",
+#endif
+#if ANIMATIONS_SUPPORT_SWARM
+     "Swarm"
 #endif
     }};
 // Sized by the enumeration, under whose switches the names stand: a name too many does not

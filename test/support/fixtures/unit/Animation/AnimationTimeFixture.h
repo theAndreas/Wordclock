@@ -14,6 +14,7 @@
 #include "AnimationDecode.h"
 #include "AnimationLife.h"
 #include "AnimationSand.h"
+#include "AnimationSwarm.h"
 #include "test/support/clock_face.h"
 
 // The animations that take their time through Animation::TakeTime().
