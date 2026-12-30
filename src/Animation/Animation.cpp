@@ -73,6 +73,14 @@ bool Animation::TurnPixelToClockWords(ClockWords::WordsListType const& clock_wor
   return true;
 }
 
+Animation::CentreOffsetType Animation::ToCentreOffset(uint8_t column, uint8_t row) {
+  // Twice the column minus the last column, and the same of the rows.
+  constexpr int kLastColumn{static_cast<int>(DISPLAY_NUMBER_OF_COLUMNS) - 1};
+  constexpr int kLastRow{static_cast<int>(DISPLAY_NUMBER_OF_ROWS) - 1};
+  return CentreOffsetType{static_cast<int8_t>((2 * static_cast<int>(column)) - kLastColumn),
+                          static_cast<int8_t>((2 * static_cast<int>(row)) - kLastRow)};
+}
+
 void Animation::FinishWithClockWords(ClockWords::WordsListType const& clock_words_table) {
   Display::GetInstance().Clear();
   Clock::SetTime(clock_words_table);
