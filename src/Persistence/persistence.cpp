@@ -26,9 +26,8 @@
 #include "Storage.h"
 #include "Text.h"
 #include "utl/array.h"
-#include "utl/bit.h"
+#include "utl/bitset.h"
 #include "utl/byte.h"
-#include "utl/limits.h"
 #include "utl/span.h"
 
 namespace persistence {
@@ -62,13 +61,12 @@ constexpr uint8_t kOverlaySlotTemperature{1u};
 constexpr uint8_t kOverlaySlotText{2u};
 
 /*
- * The widest fields come first, the four-byte one and then the two-byte ones, so the struct
- * needs no padding between its members and its layout follows from the declaration rather
- * than from the compiler's alignment rules. What padding remains at the end is covered by
+ * The two-byte fields come first and all behind them are bytes, so the struct needs no
+ * padding between its members and its layout follows from the declaration rather than from
+ * the compiler's alignment rules. What padding remains at the end is covered by
  * zero-initialising every instance, which the checksum and the comparison both depend on.
  */
 struct SettingsType {
-  uint32_t animation_favourites;
   uint16_t magic;
   uint16_t illuminance_calibration_max;
   uint16_t illuminance_calibration_min;
@@ -86,6 +84,8 @@ struct SettingsType {
   uint8_t clock_show_it_is_permanently;
   uint8_t animations_mode;
   uint8_t animation_id;
+  // A bit per animation id, kept in bytes, so it grows with the animations as the speeds do.
+  utl::bitset<Animations::kNumberOfAnimations> animation_favourites;
   utl::array<uint8_t, Animations::kNumberOfAnimations> animation_task_cycles;
   utl::array<OverlaySettingsType, kNumberOfOverlaySlots> overlays;
   /*
@@ -143,18 +143,13 @@ constexpr uint16_t kSettingsMagic{0x5743u};
  *  18  the life animation, a speed more
  *  19  the decode animation, a speed more
  *  20  the swarm animation, a speed more
+ *  21  the favourites in a bit per animation, however many there are
  */
-constexpr uint8_t kSettingsVersion{20u};
+constexpr uint8_t kSettingsVersion{21u};
 
 static_assert(sizeof(SettingsType) <= Storage::kCapacity,
               "Persistence: the settings no longer fit the store, please raise STORAGE_CAPACITY on "
               "every platform");
-// A bit of animation_favourites per animation id: a further animation widens the field, and with
-// it the format, kSettingsVersion.
-static_assert(Animations::kNumberOfAnimations <=
-                  utl::numeric_limits<decltype(SettingsType::animation_favourites)>::digits,
-              "Persistence: the favourites no longer fit animation_favourites, please widen it "
-              "and raise kSettingsVersion");
 
 /*
  * What was last written, so Task() can tell a changed setting from an unchanged one
@@ -324,10 +319,7 @@ void GatherAnimations(SettingsType& settings) {
     auto const animation_id{static_cast<Animations::AnimationIdType>(index)};
 
     settings.animation_task_cycles[index] = animations.GetTaskCycle(animation_id);
-    if (animations.IsFavourite(animation_id)) {
-      settings.animation_favourites =
-          utl::Bit<uint32_t>::SetBit(settings.animation_favourites, static_cast<uint8_t>(index));
-    }
+    settings.animation_favourites[index] = animations.IsFavourite(animation_id);
   }
 }
 
@@ -387,10 +379,8 @@ void ApplyAnimations(SettingsType const& settings) {
 
   for (uint_fast8_t index{0u}; index < Animations::kNumberOfAnimations; index++) {
     auto const animation_id{static_cast<Animations::AnimationIdType>(index)};
-    bool const is_favourite{
-        utl::Bit<uint32_t>::ReadBit(settings.animation_favourites, static_cast<uint8_t>(index))};
 
-    animations.SetFavourite(animation_id, is_favourite);
+    animations.SetFavourite(animation_id, settings.animation_favourites[index]);
     animations.SetTaskCycle(animation_id, settings.animation_task_cycles[index]);
   }
 
