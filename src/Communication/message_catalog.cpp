@@ -29,6 +29,7 @@
  * built in or not.
  */
 #include "Animations.h"
+#include "Showpiece.h"
 #include "Text.h"
 /*
  * For the ranges. The limits themselves are private to these classes, but the predicates
@@ -299,6 +300,11 @@ static_assert(
     "the text has to be the last of the overlay options, see NumberOfOverlayOptionsWithoutText");
 
 #if OVERLAYS_SUPPORT_SHOWPIECE
+// Showpiece::PieceType, in the order of the enum.
+constexpr auto kPieceValueNames{utl::make_array("Fireworks", "Rainbow", "Heartbeat")};
+static_assert(NumberOf(kPieceValueNames) == Showpiece::kNumberOfPieces,
+              "a piece without a name, or a name without a piece");
+
 // MsgCmdOverlayShowpieceParser, a time of the day in place of the period of the others.
 constexpr auto kOverlayShowpieceOptions{
     utl::make_array(OptionType{'A', "Active", ArgumentType::kUint8, NAMED(0u, kBooleanValueNames)},
@@ -310,7 +316,8 @@ constexpr auto kOverlayShowpieceOptions{
                     OptionType{'N', "Minute", ArgumentType::kUint8,
                                MEASURED(ClockTime::MinuteType, ClockTime::IsMinuteValid)},
                     OptionType{'E', "Endurance (s)", ArgumentType::kUint8, 1u, kByteMax},
-                    OptionType{'S', "Speed", ArgumentType::kUint8, 0u, kByteMax})};
+                    OptionType{'S', "Speed", ArgumentType::kUint8, 0u, kByteMax},
+                    OptionType{'K', "Kind", ArgumentType::kUint8, NAMED(0u, kPieceValueNames)})};
 #endif
 
 /*

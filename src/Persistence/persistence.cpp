@@ -23,12 +23,14 @@
 #include "OverlayText.h"
 #include "Overlays.h"
 #include "PersistenceError.h"
+#include "Showpiece.h"
 #include "Storage.h"
 #include "Text.h"
 #include "utl/array.h"
 #include "utl/bitset.h"
 #include "utl/byte.h"
 #include "utl/span.h"
+#include "utl/utility.h"
 
 namespace persistence {
 namespace {
@@ -57,6 +59,7 @@ struct ShowpieceSettingsType {
   uint8_t hour;
   uint8_t minute;
   uint8_t speed;
+  uint8_t piece;
   uint8_t is_active;
 };
 
@@ -158,8 +161,9 @@ constexpr uint16_t kSettingsMagic{0x5743u};
  *  20  the swarm animation, a speed more
  *  21  the favourites in a bit per animation, however many there are
  *  22  the showpiece overlay
+ *  23  the piece it shows
  */
-constexpr uint8_t kSettingsVersion{22u};
+constexpr uint8_t kSettingsVersion{23u};
 
 static_assert(sizeof(SettingsType) <= Storage::kCapacity,
               "Persistence: the settings no longer fit the store, please raise STORAGE_CAPACITY on "
@@ -323,6 +327,7 @@ void GatherShowpiece(SettingsType& settings) {
   showpiece.hour = overlays.GetShowpieceHour();
   showpiece.minute = overlays.GetShowpieceMinute();
   showpiece.speed = overlays.GetShowpieceSpeed();
+  showpiece.piece = utl::to_underlying(overlays.GetShowpiecePiece());
   showpiece.is_active = overlays.GetShowpieceIsActive() ? 1u : 0u;
 }
 #endif
@@ -335,6 +340,7 @@ void ApplyShowpiece(SettingsType const& settings) {
   overlays.SetShowpieceDay(showpiece.day);
   overlays.SetShowpieceValidInDays(showpiece.valid_in_days);
   overlays.SetShowpieceSpeed(showpiece.speed);
+  static_cast<void>(overlays.SetShowpiecePiece(static_cast<Showpiece::PieceType>(showpiece.piece)));
   static_cast<void>(overlays.SetShowpieceHour(showpiece.hour));
   static_cast<void>(overlays.SetShowpieceMinute(showpiece.minute));
   static_cast<void>(overlays.SetShowpieceEnduranceInSeconds(showpiece.endurance_in_seconds));

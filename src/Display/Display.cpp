@@ -11,6 +11,7 @@
 #include "DisplayWord.h"
 #include "Pixel.h"
 #include "utl/bit.h"
+#include "utl/min_max.h"
 #include "utl/utility.h"
 
 void Display::Init() {
@@ -75,6 +76,11 @@ void Display::ApplyColor() {
   color_.DimmColors(applied_brightness_);
 #endif
 
+  // Pixels in colours of their own do not carry the display's, neither the previous nor this one.
+  if (own_colors_channel_sum_ != 0u) {
+    return;
+  }
+
   /* The pixels already on the display still carry the previous color */
   for (IndexType index{0}; index < DISPLAY_NUMBER_OF_PIXELS; index++) {
     if (GetPixel(index)) {
@@ -116,7 +122,8 @@ uint8_t Display::GetNumberOfLitPixels() const {
  * Built from the colour and a count rather than from the pixel values, and that is not a
  * shortcut: which dimming path is compiled decides whether the buffer holds the dimmed colour
  * or the plain one, and only the plain one says what the strip would draw at full brightness.
- * Every lit pixel carries the same colour, so a count is all the buffer has to give.
+ * Every lit pixel carries the same colour, so a count is all the buffer has to give. Where pixels
+ * have colours of their own, each is counted with the brightest of them.
  *
  * An upper bound on purpose. SetPixel() with its own brightness leaves a pixel dimmer than
  * the colour, and a limiter that guessed low would be one that does not protect.
@@ -127,12 +134,23 @@ uint8_t Display::GetNumberOfLitPixels() const {
  * guess in the one direction this must never guess.
  */
 uint8_t Display::GetCurrentLimit() const {
-  Pixel const shown{color_.GetColorToShow()};
-  uint16_t const channel_sum{
-      display_current_limit::ToChannelSum(shown.GetRed(), shown.GetGreen(), shown.GetBlue())};
+  uint16_t const channel_sum{(own_colors_channel_sum_ != 0u) ? own_colors_channel_sum_
+                                                             : GetChannelSumToShow()};
 
   return display_current_limit::ToBrightnessLimit(DISPLAY_NUMBER_OF_PIXELS, GetNumberOfLitPixels(),
                                                   channel_sum);
+}
+
+uint16_t Display::GetChannelSumToShow() const {
+  Pixel const shown{color_.GetColorToShow()};
+  return display_current_limit::ToChannelSum(shown.GetRed(), shown.GetGreen(), shown.GetBlue());
+}
+
+// A pixel in the display's colour among those with one of their own, as command 10 lights one.
+void Display::CountColorOfDisplay() {
+  if (own_colors_channel_sum_ != 0u) {
+    own_colors_channel_sum_ = utl::Max(own_colors_channel_sum_, GetChannelSumToShow());
+  }
 }
 
 /*
@@ -243,6 +261,7 @@ utl::Status Display::SetPixel(uint8_t column, uint8_t row) {
     return utl::IndexError::kOutOfRange;
   }
 
+  CountColorOfDisplay();
   return GetPixels().SetPixel(ToIndex(column, row), GetColorToWrite());
 }
 
@@ -260,7 +279,24 @@ utl::Status Display::SetPixel(uint8_t column, uint8_t row, uint8_t brightness) {
     return utl::IndexError::kOutOfRange;
   }
 
+  CountColorOfDisplay();
   return GetPixels().SetPixel(ToIndex(column, row), GetColorDimmed(brightness));
+}
+
+utl::Status Display::SetPixelInColor(uint8_t column, uint8_t row, Pixel color) {
+  if (!IsColumnAndRowValid(column, row)) {
+    return utl::IndexError::kOutOfRange;
+  }
+
+  uint16_t const channel_sum{
+      display_current_limit::ToChannelSum(color.GetRed(), color.GetGreen(), color.GetBlue())};
+  own_colors_channel_sum_ = utl::Max(own_colors_channel_sum_, channel_sum);
+
+#if DISPLAY_USE_PIXELS_DIMMING
+  return GetPixels().SetPixel(ToIndex(column, row), color);
+#else
+  return GetPixels().SetPixel(ToIndex(column, row), DisplayColor::Dimm(color, applied_brightness_));
+#endif
 }
 
 utl::Status Display::SetPixel(IndexType index) {

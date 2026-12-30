@@ -24,6 +24,7 @@ enum class OverlayError : uint8_t {
   kBusy,             /*!< An overlay shows already. */
   kNoneShowing,      /*!< No overlay shows. */
   kInvalidTime,      /*!< The hour or the minute is none of a day. */
+  kInvalidPiece,     /*!< The piece is none of Showpiece::PieceType. */
   kCount,            /*!< No code: the number of codes, which sizes the table. */
 };
 

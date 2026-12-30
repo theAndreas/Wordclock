@@ -12,14 +12,15 @@
 #include <string_view>
 
 #include "Animations.h"
-#include "Fireworks.h"
 #include "OverlayError.h"
 #include "RealTimeClock.h"
+#include "Showpiece.h"
 #include "Temperature.h"
 #include "Text.h"
 #include "sim/DS3231.h"
 #include "test/support/clock_face.h"
 #include "test/support/fixtures/unit/Overlay/OverlaysFixture.h"
+#include "test/support/picture.h"
 #include "test/support/printers.h"
 
 namespace {
@@ -302,7 +303,7 @@ TEST_F(OverlaysTest, ShowsTheFireworksAtTheTurnOfTheYear) {
   EXPECT_FALSE(IsShowingAt(ClockDate{2026u, 12u, 31u}, ClockTime{23u, 59u, 59u}))
       << "the fireworks must wait for midnight";
   EXPECT_TRUE(IsShowingAt(new_year, ClockTime{0u, 0u, 0u})) << "and start with the new year";
-  EXPECT_TRUE(Fireworks::GetInstance().IsRunning()) << "with the rockets going up";
+  EXPECT_TRUE(Showpiece::GetInstance().IsRunning()) << "with the rockets going up";
 
   Overlays& overlays{Overlays::GetInstance()};
   int seconds{0};
@@ -312,7 +313,7 @@ TEST_F(OverlaysTest, ShowsTheFireworksAtTheTurnOfTheYear) {
     overlays.Task();
   }
   EXPECT_EQ(seconds, 60) << "they must end after a minute";
-  EXPECT_FALSE(Fireworks::GetInstance().IsRunning()) << "with no rocket going up any more";
+  EXPECT_FALSE(Showpiece::GetInstance().IsRunning()) << "with no rocket going up any more";
 
   EXPECT_FALSE(IsShowingAt(ClockDate{2027u, 1u, 2u}, ClockTime{0u, 0u, 0u}))
       << "the night after must have none";
@@ -400,10 +401,33 @@ TEST_F(OverlaysTest, StartsTheShowpieceWhenItIsTold) {
   EXPECT_TRUE(overlays.ShowShowpieceNow().IsOk()) << "asked for now, it must start at any time";
   EXPECT_EQ(overlays.ShowShowpieceNow(), OverlayError::kBusy) << "but not over a show";
   overlays.SetShowpieceIsActive(false);
-  EXPECT_FALSE(Fireworks::GetInstance().IsRunning()) << "switched off, it must end";
+  EXPECT_FALSE(Showpiece::GetInstance().IsRunning()) << "switched off, it must end";
   EXPECT_EQ(overlays.ShowShowpieceNow(), OverlayError::kSwitchedOff) << "and stay away";
 
   overlays.ResetToDefaults();
+}
+
+/*!
+ * Test that the overlay shows the piece it is set to, from its next start on, that one that is none
+ * is refused, and that a new clock has the fireworks.
+ */
+TEST_F(OverlaysTest, ShowsThePieceItIsSetTo) {
+  StartFromANewClock();
+  Overlays& overlays{Overlays::GetInstance()};
+  EXPECT_EQ(overlays.GetShowpiecePiece(), Showpiece::PieceType::kFireworks) << "a new clock's";
+
+  EXPECT_TRUE(overlays.SetShowpiecePiece(Showpiece::PieceType::kRainbow).IsOk()) << "it is a piece";
+  EXPECT_EQ(overlays.SetShowpiecePiece(Showpiece::PieceType::kNumberOfPieces),
+            OverlayError::kInvalidPiece)
+      << "the number of pieces is none";
+  EXPECT_EQ(overlays.GetShowpiecePiece(), Showpiece::PieceType::kRainbow) << "and changes nothing";
+
+  EXPECT_TRUE(overlays.ShowShowpieceNow().IsOk()) << "it must start";
+  Showpiece::GetInstance().Task();
+  EXPECT_EQ(CountLit(ReadPicture()), DISPLAY_NUMBER_OF_PIXELS) << "and show the rainbow";
+
+  overlays.ResetToDefaults();
+  EXPECT_EQ(overlays.GetShowpiecePiece(), Showpiece::PieceType::kFireworks) << "as a reset does";
 }
 
 }  // namespace

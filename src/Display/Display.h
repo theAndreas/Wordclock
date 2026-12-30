@@ -169,6 +169,11 @@ class Display {
    * has actually moved rather than on every task run.
    */
   uint8_t applied_current_limit_{display_current_limit::kNoLimit};
+  /*
+   * The largest channel sum among the pixels while some carry a colour of their own, and 0 while
+   * all carry the display's. The current limit goes by it, as it must never guess low.
+   */
+  uint16_t own_colors_channel_sum_{0u};
   DisplayColor color_;
   DisplayBrightness brightness_;
 
@@ -206,6 +211,9 @@ class Display {
 
   [[nodiscard]] uint8_t GetNumberOfLitPixels() const;
   [[nodiscard]] uint8_t GetCurrentLimit() const;
+
+  [[nodiscard]] uint16_t GetChannelSumToShow() const;
+  void CountColorOfDisplay();
 
   [[nodiscard]] Pixel GetColorDimmed(uint8_t brightness) const;
 
@@ -249,6 +257,11 @@ class Display {
 
   /*! \brief Returns the colour set, which a running colour cycle does not change. */
   [[nodiscard]] Pixel GetColor() const { return color_.GetColor(); }
+
+  /*!
+   * \brief Returns the colour shown: the colour cycle's while it runs, the colour set otherwise.
+   */
+  [[nodiscard]] Pixel GetColorToShow() const { return color_.GetColorToShow(); }
 
   /*! \brief Returns the red value of the colour set. */
   [[nodiscard]] ColorType GetColorRed() const { return color_.GetColorRed(); }
@@ -496,6 +509,22 @@ class Display {
    *         are then left as they were.
    */
   utl::Status SetPixel(uint8_t column, uint8_t row, uint8_t brightness);
+
+  /*!
+   * \brief Lights the pixel at `column` and `row` in a colour of its own, dimmed to the brightness
+   *        of the display.
+   *
+   * From this call until Clear() a change of the colour or of the brightness leaves the lit pixels
+   * as they are, as the display does not know their colours: whoever draws them draws them again.
+   * The current limit counts every lit pixel with the brightest of the colours until then.
+   *
+   * \param[in] column The column of the grid, counted from 0.
+   * \param[in] row The row of the grid, counted from 0.
+   * \param[in] color The colour; black turns the pixel off.
+   * \return Ok, or utl::IndexError::kOutOfRange if `column` or `row` lies off the grid; the pixels
+   *         are then left as they were.
+   */
+  utl::Status SetPixelInColor(uint8_t column, uint8_t row, Pixel color);
 
   /*!
    * \brief Turns the pixel at `column` and `row` off.
@@ -782,12 +811,16 @@ class Display {
    * sizes a supply. So it asks for the cap itself rather than leaving a task to notice.
    */
   void Test() {
+    own_colors_channel_sum_ = 0u;
     GetPixels().SetPixels(GetColorToWrite());
     ApplyCurrentLimit();
   }
 
   /*! \brief Turns every pixel off. */
-  void Clear() { GetPixels().ClearPixels(); }
+  void Clear() {
+    own_colors_channel_sum_ = 0u;
+    GetPixels().ClearPixels();
+  }
 
   /*! \brief Returns whether every pixel is off. */
   [[nodiscard]] bool IsCleared() const {
@@ -907,7 +940,8 @@ class Display {
   [[nodiscard]] Pixel GetColorCycle() const { return color_.GetCycleColor(); }
 
   /*!
-   * \brief Sets the colour back to white, and rewrites the lit pixels in it.
+   * \brief Sets the colour back to white, and rewrites the lit pixels in it, unless some have
+   *        colours of their own, as SetPixelInColor() gives them.
    *
    * White again, and through DisplayColor's own reset so that what this puts back is the one
    * named value the settings reset and the member initialiser already use. A colour cycle keeps
@@ -926,6 +960,7 @@ class Display {
    * and the display is enabled. Then, if the brightness DisplayBrightness::CalcBrightness()
    * arrives at moved since the last call, it rewrites every lit pixel in the colour dimmed to
    * it, or under DISPLAY_USE_PIXELS_DIMMING writes the lower of it and the limit to the master.
+   * Pixels in colours of their own, as SetPixelInColor() gives them, are not rewritten.
    */
   void ApplyBrightness();
 

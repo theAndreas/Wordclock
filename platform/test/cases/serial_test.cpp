@@ -273,12 +273,13 @@ TEST(SerialTest, AnswersAMissingOrUnknownOption) {
 TEST(SerialTest, AnswersTheShowpieceOverlay) {
   Overlays::GetInstance().ResetToDefaults();
 
-  EXPECT_EQ(AnswerTo("17\n"), "17 H=0 N=0 M=1 D=1 V=0 E=60 S=244 A=1")
+  EXPECT_EQ(AnswerTo("17\n"), "17 H=0 N=0 M=1 D=1 V=0 E=60 S=244 K=0 A=1")
       << "a new clock shows the fireworks at the turn of the year";
-  EXPECT_EQ(AnswerTo("17 -M12 -D24 -H18 -N30 -A0\n"), "17 H=18 N=30 M=12 D=24 V=0 E=60 S=244 A=0")
+  EXPECT_EQ(AnswerTo("17 -M12 -D24 -H18 -N30 -K2 -A0\n"),
+            "17 H=18 N=30 M=12 D=24 V=0 E=60 S=244 K=2 A=0")
       << "each option sets its field";
-  EXPECT_EQ(AnswerTo("17 -H24 -N60 -E0\n"),
-            "17 Error=4:H Error=4:N Error=4:E H=18 N=30 M=12 D=24 V=0 E=60 S=244 A=0")
+  EXPECT_EQ(AnswerTo("17 -H24 -N60 -E0 -K3\n"),
+            "17 Error=4:H Error=4:N Error=4:E Error=4:K H=18 N=30 M=12 D=24 V=0 E=60 S=244 K=2 A=0")
       << "what is out of bounds is named and leaves the setting";
   EXPECT_EQ(AnswerTo("1 -P41\n"), "1 RpcId=41 Error=8") << "switched off, it is not shown";
 

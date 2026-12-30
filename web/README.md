@@ -44,7 +44,8 @@ the frame: the bytes arrive already dimmed, so a word at low brightness would be
 a dark background, unreadable in exactly the case somebody opens the view for. The console
 therefore paints every lit pixel one fixed high-contrast colour, and the panel paints its plate
 in the colour it *set*, dimmed by the brightness it set - which is the setting read back from
-command 2 and not the frame. So a hue that actually left the controller is checked by reading
+command 2 and not the frame. The rainbow of the showpiece overlay is therefore a plate lit all
+over in that one colour. So a hue that actually left the controller is checked by reading
 the bytes, which the tests do, and not by looking.
 
 Three things the panel had to be shaped by rather than shape:
@@ -107,7 +108,7 @@ emits every file the clock serves - both pages, the manifest and the icons, each
 asset list - as an array **into the build directory**, so `pio run -t upload` ships page and
 firmware together and their versions cannot drift apart - the failure a second partition invites. The generated header is a build product
 on purpose; a checked-in one rots the moment someone edits the HTML and forgets to regenerate
-it. At the moment the panel is 72 KB of source and 11 KB compressed, the console 57 and 6.7 -
+it. At the moment the panel is 73 KB of source and 11 KB compressed, the console 57 and 6.7 -
 so the panel costs some 10 KB of flash on top of what the console alone did. That pair of
 numbers is measured rather than remembered: `tools/documented_image_sizes.py` holds this paragraph
 against the files beside it.

@@ -400,4 +400,36 @@ TEST_F(DisplayTest, ReadsTheLitPixelsOfARowAndAColumn) {
   display.Clear();
 }
 
+/*!
+ * Test that a pixel in a colour of its own is dimmed to the brightness of the display, keeps its
+ * colour when that of the display changes, and that Clear() ends it: what is lit afterwards follows
+ * the display again.
+ */
+TEST_F(DisplayTest, KeepsAPixelInItsOwnColour) {
+  StartFromADefaultDisplay();
+  Display& display{Display::GetInstance()};
+  Pixels const& pixels{Pixels::GetInstance()};
+  uint8_t const index{Display::ColumnAndRowToIndex(3u, 2u)};
+
+  EXPECT_TRUE(display.SetPixel(3u, 2u).IsOk()) << "on the grid";
+  uint8_t const red_of_white{pixels.GetPixel(index).GetRed()};
+  EXPECT_TRUE(display.SetPixelInColor(3u, 2u, Pixel(255u, 0u, 0u)).IsOk()) << "on the grid";
+  EXPECT_EQ(pixels.GetPixel(index).GetRed(), red_of_white) << "dimmed as the display's colour is";
+  EXPECT_EQ(pixels.GetPixel(index).GetBlue(), 0u) << "and red alone";
+
+  display.SetColor(0u, 0u, 255u);
+  EXPECT_EQ(pixels.GetPixel(index).GetRed(), red_of_white) << "the display's colour is not its own";
+  EXPECT_EQ(pixels.GetPixel(index).GetBlue(), 0u) << "and must not be written over it";
+
+  display.Clear();
+  EXPECT_TRUE(display.SetPixel(3u, 2u).IsOk()) << "on the grid";
+  display.SetColor(0u, 255u, 0u);
+  EXPECT_GT(pixels.GetPixel(index).GetGreen(), 0u) << "cleared, it follows the display again";
+
+  EXPECT_EQ(display.SetPixelInColor(DISPLAY_NUMBER_OF_COLUMNS, 0u, Pixel(255u, 0u, 0u)),
+            utl::IndexError::kOutOfRange)
+      << "a column off the grid must be refused";
+  StartFromADefaultDisplay();
+}
+
 }  // namespace

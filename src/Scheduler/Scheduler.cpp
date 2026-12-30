@@ -12,12 +12,12 @@
 #include "ColorCycle.h"
 #include "Communication.h"
 #include "DisplayManager.h"
-#include "Fireworks.h"
 #include "Illuminance.h"
 #include "NightSwitch.h"
 #include "Overlays.h"
 #include "Persistence/persistence.h"
 #include "Power.h"
+#include "Showpiece.h"
 #include "Temperature.h"
 #include "Text.h"
 #include "Uptime.h"
@@ -95,8 +95,8 @@ void Scheduler::TriggerDrawingTasks() {
   if (IsDue(TaskIdType::kText, Text::GetInstance().GetTaskCycle())) {
     Text::GetInstance().Task(true);
   }
-  if (IsDue(TaskIdType::kFireworks, Fireworks::GetInstance().GetTaskCycle())) {
-    Fireworks::GetInstance().Task();
+  if (IsDue(TaskIdType::kShowpiece, Showpiece::GetInstance().GetTaskCycle())) {
+    Showpiece::GetInstance().Task();
   }
 }
 

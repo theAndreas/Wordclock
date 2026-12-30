@@ -78,7 +78,6 @@ class ColorCycle {
   constexpr ColorCycle() = default;
   ~ColorCycle() = default;
 
-  static Pixel ToColour(HueType hue);
   static bool IsDisplayShowingAnything();
 
  public:
@@ -102,6 +101,15 @@ class ColorCycle {
    * \return The ticks per step, or 0 for a cycle standing still.
    */
   [[nodiscard]] uint8_t GetTaskCycle() const { return task_cycle_; }
+
+  /*!
+   * \brief Returns a hue as a colour, at full saturation and full value.
+   *
+   * \param[in] hue The hue, one of 256 steps round the wheel: 0 is red, a third of the way round
+   *                green and two thirds blue.
+   * \return The colour; one of its channels is always at 255 and one at 0.
+   */
+  static Pixel ToColour(uint8_t hue);
 
   /*! \brief Returns whether the cycle runs. */
   [[nodiscard]] bool GetIsActive() const { return is_active_; }

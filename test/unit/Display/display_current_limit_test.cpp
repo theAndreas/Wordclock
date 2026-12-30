@@ -80,6 +80,44 @@ TEST_F(DisplayCurrentLimitTest, FollowsTheColour) {
 }
 
 /*!
+ * Test that pixels in colours of their own are counted by the brightest of them, not by the colour
+ * of the display, which none of them may have: a rainbow over a red clock would otherwise draw
+ * twice what the budget was held to.
+ *
+ * - The display red, every letter lit in yellow: capped at the limit of yellow.
+ * - One of them blue: no less, as the others are still yellow.
+ * - One of them in the colour of the display, turned white: capped at the limit of white.
+ */
+TEST_F(DisplayCurrentLimitTest, CountsTheBrightestOfThePixelsOwnColours) {
+  Display& display{Display::GetInstance()};
+  uint8_t const yellow_limit{display_current_limit::ToBrightnessLimit(
+      PIXELS_NUMBER_OF_LEDS, PIXELS_NUMBER_OF_LEDS,
+      display_current_limit::ToChannelSum(255u, 255u, 0u))};
+  uint8_t const white_limit{display_current_limit::ToBrightnessLimit(
+      PIXELS_NUMBER_OF_LEDS, PIXELS_NUMBER_OF_LEDS, kWhiteChannelSum)};
+
+  display.SetColor(255u, 0u, 0u);
+  display.Clear();
+  for (uint8_t row{0u}; row < DISPLAY_NUMBER_OF_ROWS; row++) {
+    for (uint8_t column{0u}; column < DISPLAY_NUMBER_OF_COLUMNS; column++) {
+      EXPECT_TRUE(display.SetPixelInColor(column, row, Pixel(255u, 255u, 0u)).IsOk())
+          << "every pixel of the grid must be taken";
+    }
+  }
+  display.ApplyBrightness();
+  EXPECT_EQ(GetMaster(), yellow_limit) << "the pixels are yellow, whatever the display is";
+
+  EXPECT_TRUE(display.SetPixelInColor(0u, 0u, Pixel(0u, 0u, 255u)).IsOk()) << "on the grid";
+  display.ApplyBrightness();
+  EXPECT_EQ(GetMaster(), yellow_limit) << "a darker colour among them must not lift the cap";
+
+  display.SetColor(255u, 255u, 255u);
+  EXPECT_TRUE(display.SetPixel(1u, 0u).IsOk()) << "on the grid";
+  display.ApplyBrightness();
+  EXPECT_EQ(GetMaster(), white_limit) << "a white one among them must lower it";
+}
+
+/*!
  * Test that a clock face that comes back after a full display is the face that went away, which
  * shows where the cap is applied. The cap rides on the strip's master, so the buffer keeps the
  * colour it was written with. Applying the cap to the colour instead would leave it a fifth darker
