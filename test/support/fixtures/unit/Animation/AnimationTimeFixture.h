@@ -9,6 +9,7 @@
 #include <gtest/gtest.h>
 
 #include "Animation.h"
+#include "AnimationBlinds.h"
 #include "AnimationCurtain.h"
 #include "test/support/clock_face.h"
 
