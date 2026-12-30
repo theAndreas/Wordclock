@@ -44,7 +44,8 @@ the frame: the bytes arrive already dimmed, so a word at low brightness would be
 a dark background, unreadable in exactly the case somebody opens the view for. The console
 therefore paints every lit pixel one fixed high-contrast colour, and the panel paints its plate
 in the colour it *set*, dimmed by the brightness it set - which is the setting read back from
-command 2 and not the frame. So a hue that actually left the controller is checked by reading
+command 2 and not the frame. The rainbow of the showpiece overlay is therefore a plate lit all
+over in that one colour. So a hue that actually left the controller is checked by reading
 the bytes, which the tests do, and not by looking.
 
 Three things the panel had to be shaped by rather than shape:

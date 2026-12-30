@@ -10,6 +10,7 @@
 #include <cstddef>
 #include <vector>
 
+#include "ColorCycle.h"
 #include "Display.h"
 #include "Pixels.h"
 #include "Showpiece.h"
@@ -63,6 +64,34 @@ TEST(HeartbeatTest, DimsBetweenTheBeats) {
 
   EXPECT_GT(pulse, rest) << "the rest must be darker than the pulse";
   EXPECT_GT(rest, 0u) << "but the heart still lit";
+  showpiece.Stop();
+}
+
+/*!
+ * Test that a colour cycle that steps while the heart rests leaves it dim, as the pulses would be
+ * lost otherwise, and that the next step takes the cycle's colour.
+ *
+ * - The rest of a white heart, the cycle started: the pixel as it was.
+ * - The next step: the heart in the cycle's red, without blue.
+ */
+TEST(HeartbeatTest, KeepsItsPulsesFromTheColourCycle) {
+  StartFromADefaultDisplay();
+  Showpiece& showpiece{Showpiece::GetInstance()};
+  ColorCycle& cycle{ColorCycle::GetInstance()};
+  Pixels const& pixels{Pixels::GetInstance()};
+  uint8_t const index{Display::ColumnAndRowToIndex(5u, 4u)};
+
+  showpiece.Start(Showpiece::PieceType::kHeartbeat);
+  static_cast<void>(TakeSteps(showpiece, 7));
+  uint8_t const rest{pixels.GetPixel(index).GetRed()};
+  cycle.ResetToDefaults();
+  cycle.SetIsActive(true);
+  EXPECT_EQ(pixels.GetPixel(index).GetRed(), rest) << "the cycle must not light the rest up";
+
+  static_cast<void>(TakeSteps(showpiece, 1));
+  EXPECT_EQ(pixels.GetPixel(index).GetBlue(), 0u) << "the next step must be in its red";
+  EXPECT_EQ(pixels.GetPixel(index).GetRed(), rest) << "and as dim";
+  cycle.SetIsActive(false);
   showpiece.Stop();
 }
 

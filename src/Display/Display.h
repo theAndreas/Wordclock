@@ -258,6 +258,11 @@ class Display {
   /*! \brief Returns the colour set, which a running colour cycle does not change. */
   [[nodiscard]] Pixel GetColor() const { return color_.GetColor(); }
 
+  /*!
+   * \brief Returns the colour shown: the colour cycle's while it runs, the colour set otherwise.
+   */
+  [[nodiscard]] Pixel GetColorToShow() const { return color_.GetColorToShow(); }
+
   /*! \brief Returns the red value of the colour set. */
   [[nodiscard]] ColorType GetColorRed() const { return color_.GetColorRed(); }
 
@@ -935,7 +940,8 @@ class Display {
   [[nodiscard]] Pixel GetColorCycle() const { return color_.GetCycleColor(); }
 
   /*!
-   * \brief Sets the colour back to white, and rewrites the lit pixels in it.
+   * \brief Sets the colour back to white, and rewrites the lit pixels in it, unless some have
+   *        colours of their own, as SetPixelInColor() gives them.
    *
    * White again, and through DisplayColor's own reset so that what this puts back is the one
    * named value the settings reset and the member initialiser already use. A colour cycle keeps
@@ -954,6 +960,7 @@ class Display {
    * and the display is enabled. Then, if the brightness DisplayBrightness::CalcBrightness()
    * arrives at moved since the last call, it rewrites every lit pixel in the colour dimmed to
    * it, or under DISPLAY_USE_PIXELS_DIMMING writes the lower of it and the limit to the master.
+   * Pixels in colours of their own, as SetPixelInColor() gives them, are not rewritten.
    */
   void ApplyBrightness();
 

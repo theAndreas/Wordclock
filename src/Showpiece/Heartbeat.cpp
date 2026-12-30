@@ -9,6 +9,7 @@
 #include "Heartbeat.h"
 
 #include "Display.h"
+#include "Pixel.h"
 #include "utl/array.h"
 #include "utl/bit.h"
 
@@ -56,12 +57,19 @@ constexpr utl::array<BeatStepType, 8u> kBeat{{{true, 255u},
                                               {false, 70u},
                                               {false, 70u}}};
 
+/*
+ * In a colour of its own, though it is the display's: a step of the colour cycle or a change of the
+ * brightness would otherwise write the pixels anew at full, and the pulses would be lost.
+ */
 void DrawHeart(HeartType const& heart, uint8_t brightness) {
+  Pixel color{Display::GetInstance().GetColorToShow()};
+  color.DimmPixel(brightness);
+
   for (uint8_t row{0u}; row < DISPLAY_NUMBER_OF_ROWS; row++) {
     for (uint8_t column{0u}; column < DISPLAY_NUMBER_OF_COLUMNS; column++) {
       if (utl::Bit<Display::PixelRowType>::ReadBit(heart[row], column)) {
         // On the grid, as the loops walk it.
-        static_cast<void>(Display::GetInstance().SetPixel(column, row, brightness));
+        static_cast<void>(Display::GetInstance().SetPixelInColor(column, row, color));
       }
     }
   }
