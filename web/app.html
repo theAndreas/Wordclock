@@ -625,10 +625,14 @@
                 </section>
 
                 <section class="card" data-card="showpiece" hidden>
-                    <h2>Fireworks</h2>
+                    <h2>Showpiece</h2>
                     <div class="row tight">
-                        <label for="showpiece-active">Show them on their day</label>
+                        <label for="showpiece-active">Show it on its day</label>
                         <input type="checkbox" id="showpiece-active">
+                    </div>
+                    <div class="row">
+                        <label for="showpiece-kind">Show</label>
+                        <select id="showpiece-kind"></select>
                     </div>
                     <div class="row">
                         <label for="showpiece-month">Month</label>
@@ -648,7 +652,7 @@
                     </div>
                     <div class="row">
                         <label for="showpiece-now">Right now</label>
-                        <button class="act" type="button" id="showpiece-now">Show them</button>
+                        <button class="act" type="button" id="showpiece-now">Show it</button>
                     </div>
                 </section>
             </div>
@@ -1271,7 +1275,7 @@
         }
     }
 
-    /* ---- the fireworks, an overlay with a time of the day in place of a period -------- */
+    /* ---- the showpiece, an overlay with a time of the day in place of a period -------- */
     /* From the browser rather than a list written out here, in the language of this page. */
     const MONTHS = Array.from({ length: 12 }, (_, index) =>
         new Date(2000, index, 1).toLocaleDateString("en", { month: "long" }));
@@ -1286,6 +1290,9 @@
         const day = document.getElementById("showpiece-day");
         const time = document.getElementById("showpiece-time");
         const now = document.getElementById("showpiece-now");
+        const kind = document.getElementById("showpiece-kind");
+
+        fillSelect(kind, optionOf(command, "K"));
 
         /* Zero lifts the limit, which the protocol says with a number and a reader in words. */
         fillSelect(month, { min: 0, values: ["every month", ...MONTHS] });
@@ -1294,6 +1301,7 @@
         /* The clock refuses to show an overlay that is switched off, so the button says so
            before it is pressed rather than doing nothing after. */
         bind(command.number, "A", active, "flag", { after: (value) => { now.disabled = value === "0"; } });
+        bind(command.number, "K", kind, "number");
         bind(command.number, "M", month, "number");
         bind(command.number, "D", day, "number");
         bindTime(command.number, time, "H", "N");
