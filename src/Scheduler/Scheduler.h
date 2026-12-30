@@ -41,6 +41,7 @@ class Scheduler {
     kCommunication,  /*!< The task of Communication. */
     kOverlays,       /*!< The task of Overlays. */
     kText,           /*!< The task of Text. */
+    kFireworks,      /*!< The task of Fireworks. */
     kPersistence,    /*!< The task of Persistence. */
     kUptime,         /*!< The task of Uptime. */
     kNightSwitch,    /*!< The task of NightSwitch. */
